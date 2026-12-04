@@ -88,3 +88,34 @@ requirements.txt was regenerated using UTF-8 without a byte-order mark.
 The regenerated file was checked programmatically to confirm that it did not begin with a BOM.
 
 Lesson: dependency files should use the intended encoding explicitly, and encoding-sensitive fixes should be verified programmatically.
+
+## Week 1 — Lesson 2
+
+### 2.1 — Variables and data types
+
+- Python uses dynamic and strong typing.
+- Basic data types: str, int, float, bool and NoneType.
+- The type() function identifies the type of a variable.
+- Comparison operators produce Boolean results.
+- Logical operators: and, or, not.
+- Explicit comparison of Boolean variables to True is redundant.
+- F-strings provide readable formatted output.
+
+### Practical exercise
+
+Created exercises/python_basics.py to simulate API status and response time validation.
+
+Combined independent validation conditions into an overall test result.
+
+Successfully executed all four combinations of status and performance validation.
+
+### QA principles
+
+- Code correctness and verified test coverage are separate concepts.
+- Independent Boolean conditions should be tested in combination.
+- Expected and actual results must be compared.
+- Repetitive manual execution is a candidate for automation.
+
+### Agentic QA principle
+
+An AI agent should not consider an implementation verified solely because the code appears correct. Execution evidence is required.

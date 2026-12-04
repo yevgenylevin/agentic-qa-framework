@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2
+Current stage: Week 1, Lesson 2.2
 
 ## Completed lessons
 
@@ -30,6 +30,17 @@ Current stage: Week 1, Lesson 2
 - GitHub repository creation
 - Remote synchronization
 - Remote code inspection by ChatGPT
+
+### Week 1 — Lesson 2.1: Variables and Data Types
+
+- Basic Python data types
+- Variable declaration
+- Type inspection
+- Comparison operators
+- Boolean operators
+- F-string formatting
+- Simulated API validation
+- All four Boolean scenarios verified
 
 ## Last verified test result
 
@@ -55,14 +66,7 @@ Current stage: Week 1, Lesson 2
 
 ## Next lesson
 
-Week 1 — Lesson 2: Python fundamentals for QA automation.
-
-- Variables and data types
-- Lists and dictionaries
-- Functions
-- Conditions and loops
-- Assertions
-- Test data management
+Week 1 — Lesson 2.2: Lists and Dictionaries.
 
 ## Repository
 
