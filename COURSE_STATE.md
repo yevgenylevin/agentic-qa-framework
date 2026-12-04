@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.2
+Current stage: Week 1, Lesson 2.3
 
 ## Completed lessons
 
@@ -42,6 +42,20 @@ Current stage: Week 1, Lesson 2.2
 - Simulated API validation
 - All four Boolean scenarios verified
 
+### Week 1 — Lesson 2.2: Lists and Dictionaries
+
+- List creation, indexing and manipulation
+- Membership validation
+- Dictionary creation and manipulation
+- Mandatory and optional key retrieval
+- KeyError and basic exception handling
+- Nested dictionaries and lists
+- Equality versus object identity
+- Lists of dictionaries
+- Structured test data
+- Expected versus actual result validation
+- All exercise requirements verified
+
 ## Last verified test result
 
 - Passed: 1
@@ -66,7 +80,7 @@ Current stage: Week 1, Lesson 2.2
 
 ## Next lesson
 
-Week 1 — Lesson 2.2: Lists and Dictionaries.
+Week 1 — Lesson 2.3: Functions and Return Values.
 
 ## Repository
 

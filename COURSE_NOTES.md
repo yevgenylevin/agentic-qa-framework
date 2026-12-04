@@ -119,3 +119,59 @@ Successfully executed all four combinations of status and performance validation
 ### Agentic QA principle
 
 An AI agent should not consider an implementation verified solely because the code appears correct. Execution evidence is required.
+
+### 2.2 — Lists and Dictionaries
+
+**Lists**
+
+- Ordered and mutable collections.
+- Positive and negative indexing.
+- List manipulation using append() and remove().
+- Collection size using len().
+- Membership validation using in and not in.
+- Case sensitivity in string comparisons.
+
+**Dictionaries**
+
+- Key-value data structures.
+- Direct key access and optional retrieval using get().
+- Adding and modifying dictionary entries.
+- Dictionary inspection using keys(), values() and items().
+- Missing keys and KeyError.
+- Basic exception handling using try/except.
+
+**Nested collections**
+
+- Dictionaries containing dictionaries and lists.
+- Accessing and modifying nested data.
+- Validating simulated API response fields.
+- Permission list validation and manipulation.
+- Difference between equality and object identity using == and is.
+
+**Lists of dictionaries**
+
+- Representing multiple test scenarios using structured data.
+- Accessing individual test scenarios.
+- Separating expected results from actual results.
+- Calculating and storing validation outcomes.
+- Foundation for data-driven testing.
+
+### Practical exercises
+
+- exercises/python_collections.py
+- exercises/python_nested_collections.py
+- exercises/python_test_data.py
+
+All exercise requirements and submitted execution results were successfully validated.
+
+### QA principles
+
+- Explicit requirements should be followed, including configuration values and output formats.
+- Missing mandatory API fields must not be silently ignored.
+- Exception handling must not conceal test failures.
+- A negative application outcome can represent a successful test.
+- Structured test data reduces repetitive manual modifications.
+
+### Agentic QA principle
+
+AI agents should distinguish between application outcomes and test verdicts. Exception handling and data retrieval strategies must preserve the integrity of validation rather than conceal failures.
