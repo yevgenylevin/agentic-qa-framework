@@ -56,3 +56,35 @@ Potential classifications:
 - Insufficient evidence
 
 An agent must never modify assertions solely to make a test pass.
+
+## Technical debt resolutions — 2026-12-04
+
+### TD-001: Docker Desktop
+
+Docker Desktop was unavailable after the earlier environment setup. After restarting Windows, the Docker Desktop engine was restored.
+
+The environment was confirmed with both `docker pull hello-world` and execution of the hello-world container. The specific root cause of the original engine failure was not conclusively identified.
+
+Lesson: verify Docker recovery by successfully pulling and running an image, not merely by observing the desktop application.
+
+### TD-002: Copilot capabilities
+
+GitHub Copilot Chat, repository context awareness, instruction compliance and inline Python code completion were all successfully verified.
+
+Lesson: Copilot assistance consists of distinct capabilities and should be validated separately before relying on it for repository-aware and code-generation work.
+
+### TD-003: pytest-playwright warning
+
+The PytestRemovedIn10Warning was traced to the base_url fixture in pytest-playwright 0.10.0.
+
+Pytest was downgraded from 9.2.0 to 9.1.0 as a compatibility workaround. The resulting dependency set had no conflicts.
+
+Lesson: investigate warnings to their originating fixture and dependency versions, and verify that compatibility workarounds introduce no dependency conflicts.
+
+### TD-004: requirements.txt encoding
+
+requirements.txt was regenerated using UTF-8 without a byte-order mark.
+
+The regenerated file was checked programmatically to confirm that it did not begin with a BOM.
+
+Lesson: dependency files should use the intended encoding explicitly, and encoding-sensitive fixes should be verified programmatically.

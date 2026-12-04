@@ -35,15 +35,23 @@ Current stage: Week 1, Lesson 2
 
 - Passed: 1
 - Failed: 0
-- Warnings: 1
-- Duration: 0.99 seconds
+- Warnings: 0
+- Duration: 2.10 seconds
 
 ## Technical debt
 
-- TD-001: Docker Desktop engine unavailable
-- TD-002: Copilot functionality not yet verified
-- TD-003: PytestRemovedIn10Warning
-- TD-004: UTF-8 BOM in requirements.txt
+- TD-001: Resolved on 2026-12-04 — Docker Desktop engine restored after the Windows restart; successfully pulled and executed the hello-world image. The root cause was not conclusively identified.
+- TD-002: Resolved on 2026-12-04 — GitHub Copilot Chat, repository context awareness, instruction compliance and inline Python code completion were successfully verified.
+- TD-003: Resolved on 2026-12-04 — The PytestRemovedIn10Warning originated from the base_url fixture in pytest-playwright 0.10.0. Downgraded Pytest from 9.2.0 to 9.1.0 as a compatibility workaround; no dependency conflicts were found.
+- TD-004: Resolved on 2026-12-04 — Regenerated requirements.txt using UTF-8 without BOM and verified the BOM absence programmatically.
+
+## Technical debt resolution lessons
+
+- A Windows restart can restore a Docker Desktop engine after a prior engine failure even when the underlying root cause cannot be determined conclusively.
+- Successful Docker execution should include an actual pull and container run rather than only confirming that Docker Desktop is open.
+- Copilot verification should cover chat, repository awareness, instruction compliance and inline code completion as separate capabilities.
+- pytest-playwright fixture compatibility can require checking the installed pytest and pytest-playwright versions together; the Pytest 9.1.0 downgrade resolved the `base_url` warning without dependency conflicts.
+- requirements.txt encoding should be explicitly confirmed as UTF-8 without BOM, preferably by programmatic verification after regeneration.
 
 ## Next lesson
 
