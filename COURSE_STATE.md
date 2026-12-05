@@ -6,11 +6,11 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.3
+Current stage: Week 1, Lesson 2.4
 
 ## Completed lessons
 
-### Week 1 — Lesson 1: Environment Setup
+### Week 1 â€” Lesson 1: Environment Setup
 
 - Development environment configuration
 - VS Code and Python extensions
@@ -31,7 +31,7 @@ Current stage: Week 1, Lesson 2.3
 - Remote synchronization
 - Remote code inspection by ChatGPT
 
-### Week 1 — Lesson 2.1: Variables and Data Types
+### Week 1 â€” Lesson 2.1: Variables and Data Types
 
 - Basic Python data types
 - Variable declaration
@@ -42,7 +42,7 @@ Current stage: Week 1, Lesson 2.3
 - Simulated API validation
 - All four Boolean scenarios verified
 
-### Week 1 — Lesson 2.2: Lists and Dictionaries
+### Week 1 â€” Lesson 2.2: Lists and Dictionaries
 
 - List creation, indexing and manipulation
 - Membership validation
@@ -56,12 +56,30 @@ Current stage: Week 1, Lesson 2.3
 - Expected versus actual result validation
 - All exercise requirements verified
 
+### Week 1 — Lesson 2.3: Functions and Return Values
+
+- Function declarations and return values
+- Function composition
+- Structured dictionary return values
+- Default parameters
+- Positional and keyword arguments
+- Local and global variable scope
+- Variable shadowing
+- NameError investigation and resolution
+- Type hints and runtime behavior
+- Data-driven validation
+- Automated assertions and diagnostic messages
+- Positive, negative and boundary value testing
+- All four exercise scripts verified
+- Regression test passed without warnings
+
+
 ## Last verified test result
 
 - Passed: 1
 - Failed: 0
 - Warnings: 0
-- Duration: 2.10 seconds
+- Duration: 0.97 seconds
 
 ## Technical debt
 
@@ -80,7 +98,7 @@ Current stage: Week 1, Lesson 2.3
 
 ## Next lesson
 
-Week 1 — Lesson 2.3: Functions and Return Values.
+Week 1 — Lesson 2.4: Conditions, Loops and Iteration.
 
 ## Repository
 
