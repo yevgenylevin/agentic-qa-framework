@@ -175,3 +175,57 @@ All exercise requirements and submitted execution results were successfully vali
 ### Agentic QA principle
 
 AI agents should distinguish between application outcomes and test verdicts. Exception handling and data retrieval strategies must preserve the integrity of validation rather than conceal failures.
+
+## Week 1 — Lesson 2.3: Functions and Return Values
+
+Date: 2026-12-05
+
+### Key concepts
+
+- Functions encapsulate reusable logic and reduce code duplication.
+- Parameters define function inputs, while arguments provide actual values.
+- Return values allow functions to communicate results to callers.
+- Function composition enables complex validation using smaller functions.
+- Dictionaries can provide structured diagnostic information.
+- Default parameters simplify function calls.
+- Keyword arguments improve readability and reduce argument ordering mistakes.
+- Local variables are isolated from global variables.
+- Variable shadowing can cause unexpected behavior.
+- Accessing an undefined variable raises a NameError.
+- Type hints define expected types but do not enforce them at runtime.
+- Assertions validate actual results against expected results.
+- Assertion messages improve failure diagnostics.
+- A negative validation result does not necessarily mean that the test itself failed.
+- Boundary values must be explicitly tested.
+
+### Practical exercises
+
+- exercises/python_functions.py
+- exercises/python_scope.py
+- exercises/python_type_hints.py
+- exercises/python_validation.py
+
+### Practical outcome
+
+Implemented a reusable API validation component that accepts structured test data and returns individual and combined validation results.
+
+Verified five data-driven scenarios:
+
+- Positive validation
+- Status failure
+- Performance failure
+- Combined failure
+- Boundary value
+
+All five scenarios passed their assertions.
+
+### Regression verification
+
+- Pytest: 1 passed
+- Failures: 0
+- Warnings: 0
+- Execution time: 0.97 seconds
+
+### Next lesson
+
+Lesson 2.4 — Conditions, Loops and Iteration.
