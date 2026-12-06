@@ -330,3 +330,39 @@ before recommending corrective actions.
 ### Next lesson
 
 Lesson 2.6 — Modules and Imports.
+
+## Week 1 — Lesson 2.6: Modules and Imports
+
+### Key concepts
+
+- Modules allow functionality to be separated into reusable Python files.
+- Packages organize related modules under a common namespace.
+- Standard library modules do not require additional dependency installation.
+- Explicit imports improve readability and reduce naming conflicts.
+- Top-level module statements execute during initial import.
+- The main guard prevents unintended execution of application logic.
+- Relative imports require a valid package context.
+- Python module search paths and the current working directory are separate concepts.
+- Executing a module with `python -m` preserves its package context.
+
+### Practical implementation
+
+Created a modular test runner with independent validation, test data and execution components.
+
+Implemented and verified absolute and relative imports, package initialization, explicit function execution and import behavior.
+
+### Troubleshooting
+
+Encountered a circular import caused by the validators module attempting to import itself. Identified the root cause through traceback analysis and restored the independent validation functions.
+
+Investigated the expected relative import failure during direct script execution.
+
+Compared `sys.path`, `__name__`, `__package__`, `os.getcwd()` and `sys.executable` during direct and package execution.
+
+### Verification
+
+- Standalone runner: three test cases with all expected verdicts.
+- Import without unintended test execution: successful.
+- Package execution: successful.
+- Playwright regression: one passed, zero failed, zero warnings.
+- Regression execution duration: 3.79 seconds.

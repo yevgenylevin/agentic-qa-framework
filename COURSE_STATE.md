@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.5
+Current stage: Week 1, Lesson 2.6
 
 ## Completed lessons
 
@@ -96,13 +96,34 @@ Current stage: Week 1, Lesson 2.5
 - PASSED, FAILED and ERROR classification
 - All seven expected test verdicts verified
 
+### Week 1 — Lesson 2.6: Modules and Imports
+
+- Python standard library modules
+- Direct imports and module aliases
+- Custom module implementation
+- Separation of concerns
+- Modular test runner architecture
+- Module import side effects
+- Main guard implementation
+- Explicit execution of imported functions
+- Python packages and `__init__.py`
+- Absolute and relative imports
+- Direct execution versus package execution
+- Circular import investigation and resolution
+- Python module search path investigation
+- Working directory versus module search path
+- Package context investigation
+- Successful package integration
+- Import side-effect regression validation
+- Existing framework regression passed without warnings
+
 
 ## Last verified test result
 
 - Passed: 1
 - Failed: 0
 - Warnings: 0
-- Duration: 0.72 seconds
+- Duration: 3.79 seconds
 
 ## Technical debt
 
@@ -121,7 +142,7 @@ Current stage: Week 1, Lesson 2.5
 
 ## Next lesson
 
-Week 1 — Lesson 2.6: Modules and Imports.
+Week 1 — Lesson 2.7: Object-Oriented Programming.
 
 ## Repository
 
