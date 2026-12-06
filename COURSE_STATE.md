@@ -108,7 +108,7 @@ Current stage: Week 1, Lesson 2.4
 
 ## Next lesson
 
-Week 1 — Lesson 2.4: Conditions, Loops and Iteration.
+Week 1 — Lesson 2.5: Exception Handling.
 
 ## Repository
 
