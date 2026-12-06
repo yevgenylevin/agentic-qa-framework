@@ -366,3 +366,77 @@ Compared `sys.path`, `__name__`, `__package__`, `os.getcwd()` and `sys.executabl
 - Package execution: successful.
 - Playwright regression: one passed, zero failed, zero warnings.
 - Regression execution duration: 3.79 seconds.
+
+## Week 1 — Lesson 2.7: Object-Oriented Programming
+
+Date: 2026-12-06
+
+### Concepts covered
+
+- Classes, objects, constructors and instance methods
+- Class attributes and shared mutable state
+- Encapsulation, properties and input validation
+- Inheritance, overriding and MRO
+- Multiple inheritance and cooperative super()
+- Polymorphism, ABC and duck typing
+- Structural typing with Protocol
+- Composition and dependency injection
+- Mocking and interaction verification
+- Enums and immutable dataclasses
+- SOLID principles: SRP and OCP
+- Structured execution results
+- JSON serialization and persistence
+- Process exit codes and CI/CD integration
+
+### Practical project
+
+Implemented a modular QA mini-framework containing:
+
+- models.py
+- clients.py
+- validators.py
+- test_cases.py
+- runner.py
+- reporter.py
+- main.py
+- regression.py
+
+### Defects investigated
+
+- Shared mutable class attributes
+- Invalid object state
+- Missing parent initialization
+- Non-cooperative multiple inheritance
+- Interface contract violations
+- Invalid execution result types
+- Incorrect result identities
+- Dependency failures
+- Malformed API responses
+- Pytest test discovery conflicts
+
+### Architectural lessons
+
+- Prefer composition over unnecessary inheritance.
+- Inject dependencies to improve testability.
+- Isolate mutable state between test executions.
+- Validate component contracts explicitly.
+- Distinguish application failures from execution errors.
+- Preserve immutable execution results.
+- Separate execution, validation and reporting responsibilities.
+- Avoid import-time execution side effects.
+- Keep generated artifacts outside version control.
+- Configure automated test discovery boundaries explicitly.
+
+### Verification results
+
+- Mini-framework regression: 5/5 passed.
+- Existing Playwright regression: 1/1 passed.
+- Pytest warnings: 0.
+- Dependency integrity: verified.
+- Python syntax compilation: verified.
+- Module imports: successful with no console output.
+
+### Technical debt
+
+TD-005 resolved by explicitly configuring Pytest discovery
+through pytest.ini.

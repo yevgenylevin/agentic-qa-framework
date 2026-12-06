@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.6
+Current stage: Week 1, Lesson 2.7
 
 ## Completed lessons
 
@@ -117,13 +117,76 @@ Current stage: Week 1, Lesson 2.6
 - Import side-effect regression validation
 - Existing framework regression passed without warnings
 
+### Week 1 — Lesson 2.7: Object-Oriented Programming
+
+- Classes and objects
+- Constructors and instance attributes
+- Instance methods and method binding
+- Class attributes and attribute shadowing
+- Shared mutable state and test isolation
+- Encapsulation and name mangling
+- Properties, setters and controlled validation
+- Automated boundary value testing
+- Inheritance and parent initialization
+- Method overriding
+- Method Resolution Order (MRO)
+- Multiple inheritance and diamond inheritance
+- Cooperative and non-cooperative inheritance
+- Polymorphism and abstract base classes
+- Duck typing and interface contracts
+- Structural typing and Protocol
+- Composition and dependency injection
+- Test doubles and unittest.mock
+- Mock interaction and exception verification
+- Resilient execution and error classification
+- Enums and frozen dataclasses
+- Modular OOP-based QA mini-framework
+- Reusable API, UI and performance validators
+- Unified test execution engine
+- Execution statistics and JSON reporting
+- Process exit codes
+- Temporary directories and filesystem isolation
+- Mock patching
+- Automated framework regression suite
+- Pytest discovery configuration
+- Import verification
+- Syntax and dependency verification
+- All framework regression checks passed
 
 ## Last verified test result
 
+### Existing Pytest regression
+
 - Passed: 1
 - Failed: 0
+- Errors: 0
 - Warnings: 0
-- Duration: 3.79 seconds
+- Duration: 3.88 seconds
+
+### OOP mini-framework regression
+
+- Total regression functions: 5
+- Passed: 5
+- Failed: 0
+- Errors: 0
+- Exit code: 0
+
+### Mini-framework demonstration execution
+
+- Total test cases: 9
+- PASSED: 3
+- FAILED: 3
+- ERROR: 3
+- Pass rate: 33.33%
+- Expected exit code: 2
+- All expected verdicts verified
+
+### Additional verification
+
+- Dependency integrity: PASSED
+- Python compilation: PASSED
+- Module import verification: PASSED
+- Pytest discovery verification: PASSED
 
 ## Technical debt
 
@@ -131,6 +194,7 @@ Current stage: Week 1, Lesson 2.6
 - TD-002: Resolved on 2026-12-04 — GitHub Copilot Chat, repository context awareness, instruction compliance and inline Python code completion were successfully verified.
 - TD-003: Resolved on 2026-12-04 — The PytestRemovedIn10Warning originated from the base_url fixture in pytest-playwright 0.10.0. Downgraded Pytest from 9.2.0 to 9.1.0 as a compatibility workaround; no dependency conflicts were found.
 - TD-004: Resolved on 2026-12-04 — Regenerated requirements.txt using UTF-8 without BOM and verified the BOM absence programmatically.
+- TD-005: Resolved on 2026-12-06 — Pytest incorrectly discovered the mini-framework test_cases.py implementation module and attempted to collect imported TestResult and TestStatus classes. Added pytest.ini with testpaths = tests. Collection and execution regression passed without warnings. The independent mini-framework regression remained unaffected.
 
 ## Technical debt resolution lessons
 
@@ -139,10 +203,11 @@ Current stage: Week 1, Lesson 2.6
 - Copilot verification should cover chat, repository awareness, instruction compliance and inline code completion as separate capabilities.
 - pytest-playwright fixture compatibility can require checking the installed pytest and pytest-playwright versions together; the Pytest 9.1.0 downgrade resolved the `base_url` warning without dependency conflicts.
 - requirements.txt encoding should be explicitly confirmed as UTF-8 without BOM, preferably by programmatic verification after regeneration.
+- Pytest discovery boundaries should be explicitly configured to prevent implementation modules from being incorrectly collected as test modules.
 
 ## Next lesson
 
-Week 1 — Lesson 2.7: Object-Oriented Programming.
+Week 1 — Lesson 2.8: Python File Handling, JSON and Configuration Management.
 
 ## Repository
 

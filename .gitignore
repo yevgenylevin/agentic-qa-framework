@@ -19,3 +19,6 @@ playwright-report/
 
 # Local IDE settings
 .vscode/
+
+# Mini-framework generated reports
+/exercises/oop/mini_framework/output/
