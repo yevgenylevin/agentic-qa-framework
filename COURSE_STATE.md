@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.4
+Current stage: Week 1, Lesson 2.5
 
 ## Completed lessons
 
@@ -83,13 +83,26 @@ Current stage: Week 1, Lesson 2.4
 - Standalone Python test runner
 - Execution summaries and pass rate calculation
 
+### Week 1 — Lesson 2.5: Exception Handling
+
+- Exception and traceback investigation
+- Try, except, else and finally
+- Multiple exception types
+- Explicit exception raising
+- Custom exception classes
+- Input validation
+- Data-driven exception testing
+- Resilient test runner
+- PASSED, FAILED and ERROR classification
+- All seven expected test verdicts verified
+
 
 ## Last verified test result
 
 - Passed: 1
 - Failed: 0
 - Warnings: 0
-- Duration: 0.97 seconds
+- Duration: 0.72 seconds
 
 ## Technical debt
 
@@ -108,7 +121,7 @@ Current stage: Week 1, Lesson 2.4
 
 ## Next lesson
 
-Week 1 — Lesson 2.5: Exception Handling.
+Week 1 — Lesson 2.6: Modules and Imports.
 
 ## Repository
 

@@ -264,3 +264,69 @@ Implemented a standalone Python test runner that
 validates HTTP status codes and response times,
 executes multiple test cases, aggregates results,
 and generates an execution summary.
+
+## Week 1 — Lesson 2.5: Exception Handling
+
+Date: 2026-12-06
+
+### Topics covered
+
+- Python exceptions and traceback investigation
+- Try and except blocks
+- Handling multiple exception types
+- KeyError, TypeError and ValueError
+- Else and finally blocks
+- Resource cleanup
+- Raising exceptions explicitly
+- Custom exception classes
+- Exception inheritance
+- Input type and range validation
+- Boolean rejection in numeric validation
+- Data-driven exception testing
+- Distinguishing FAILED from ERROR
+- Resilient test execution
+
+### Practical exercises
+
+- exercises/python_exceptions.py
+- exercises/python_multiple_exceptions.py
+- exercises/python_exception_flow.py
+- exercises/python_raise.py
+- exercises/python_custom_exceptions.py
+- exercises/python_resilient_runner.py
+
+### Practical outcome
+
+Implemented a resilient Python test runner that
+validates input data, handles specific exceptions,
+continues execution after individual test errors,
+and distinguishes PASSED, FAILED and ERROR outcomes.
+
+### Execution results
+
+- Total tests: 7
+- Passed: 2
+- Failed: 2
+- Errors: 3
+- Pass rate: 28.6%
+
+All seven expected verdicts were verified.
+
+### QA principles
+
+- Application errors and automation errors are distinct.
+- Exceptions must not conceal legitimate test failures.
+- Invalid input must be detected before comparison.
+- Individual execution errors should not unnecessarily
+  terminate an entire test suite.
+- Diagnostic messages should identify failure causes.
+
+### Agentic QA principle
+
+AI agents must distinguish between product defects,
+test failures, invalid test data and execution errors
+before recommending corrective actions.
+
+### Next lesson
+
+Lesson 2.6 — Modules and Imports.
