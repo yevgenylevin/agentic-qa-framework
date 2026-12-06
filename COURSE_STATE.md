@@ -73,6 +73,16 @@ Current stage: Week 1, Lesson 2.4
 - All four exercise scripts verified
 - Regression test passed without warnings
 
+### Week 1 — Lesson 2.4: Python Conditions and Loops
+
+- Conditional and nested conditional statements
+- For and while loops
+- Test execution counters
+- Code refactoring and regression validation
+- Service availability simulation
+- Standalone Python test runner
+- Execution summaries and pass rate calculation
+
 
 ## Last verified test result
 

@@ -229,3 +229,38 @@ All five scenarios passed their assertions.
 ### Next lesson
 
 Lesson 2.4 — Conditions, Loops and Iteration.
+
+## Week 1 — Lesson 2.4: Python Conditions and Loops
+
+### Topics covered
+
+- Conditional statements: if, elif, else
+- Nested conditional statements
+- For loops
+- While loops
+- Boolean operators: and, not
+- Execution counters
+- Increment operators
+- DRY principle
+- Code refactoring
+- Regression testing
+- Service availability polling
+- Maximum retry attempts
+- Test execution summaries
+- Pass rate calculation
+- Conditional expressions
+- Division by zero protection
+
+### Practical exercises
+
+- exercises/python_conditions.py
+- exercises/python_loops.py
+- exercises/python_while.py
+- exercises/python_test_runner.py
+
+### Outcome
+
+Implemented a standalone Python test runner that
+validates HTTP status codes and response times,
+executes multiple test cases, aggregates results,
+and generates an execution summary.
