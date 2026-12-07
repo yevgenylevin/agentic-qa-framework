@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.8.1 — Completed
+Current stage: Week 1, Lesson 2.8.2 — Completed
 
 ## Completed lessons
 
@@ -166,6 +166,40 @@ Current stage: Week 1, Lesson 2.8.1 — Completed
 - PowerShell regression test matrix
 - Validation: 14/14 scenarios passed
 
+### Week 1 — Lesson 2.8.2: Path Management with pathlib
+
+- Platform-independent path construction
+- Absolute and relative path resolution
+- Working-directory-independent execution
+- Filesystem inspection and directory management
+- Temporary directory isolation
+- Directory traversal and recursive file discovery
+- Deterministic filesystem enumeration
+- Dynamic repository root discovery
+- Configurable project markers and search boundaries
+- Strict path validation
+- Iterable and keyword argument unpacking
+- Static methods and pure path objects
+- QA Artifact Manager implementation
+- Cross-platform filename validation
+- Path traversal prevention
+- Execution directory isolation
+- Component lifecycle management
+- Controlled security defect reproduction
+- Independent regression scenario execution
+- Exception type and message validation
+- Controlled failure and error injection
+- Regression exit code contracts
+- Protection against optimized Python execution
+
+Validation:
+- Repository discovery regression: 14/14 passed
+- Artifact Manager regression: 18/18 passed
+- Report parser regression: 14/14 passed
+- Playwright regression: 1/1 passed
+- Dependency integrity: PASSED
+- Python compilation: PASSED
+
 ## Last verified test result
 
 ### Existing Pytest regression
@@ -174,7 +208,7 @@ Current stage: Week 1, Lesson 2.8.1 — Completed
 - Failed: 0
 - Errors: 0
 - Warnings: 0
-- Duration: 3.88 seconds
+- Duration: 1.90 seconds
 
 ### OOP mini-framework regression
 
@@ -220,7 +254,7 @@ Current stage: Week 1, Lesson 2.8.1 — Completed
 
 ## Next lesson
 
-Week 1 — Lesson 2.8.2: Path Management with pathlib
+Week 1 — Lesson 2.8.3: Structured Data Handling with JSON and CSV
 
 ## Repository
 

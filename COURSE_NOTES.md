@@ -501,3 +501,118 @@ All 14 automated black-box test scenarios passed.
   memory.
 - Generated execution artifacts should be excluded from
   version control.
+
+### Lesson 2.8.2 — Path Management with pathlib
+
+Completed: 2026-12-07
+
+#### Practical exercises
+
+- exercises/file_handling/path_basics.py
+- exercises/file_handling/path_resolution.py
+- exercises/file_handling/path_operations.py
+- exercises/file_handling/path_discovery.py
+- exercises/file_handling/repository_discovery.py
+- exercises/file_handling/repository_discovery_regression.py
+- exercises/file_handling/artifact_manager.py
+- exercises/file_handling/artifact_manager_defects.py
+- exercises/file_handling/artifact_manager_regression.py
+
+#### Practical outcome
+
+Implemented a reusable QA Artifact Manager supporting
+isolated execution directories, predefined artifact
+categories, validated filenames, deterministic artifact
+discovery and initialization lifecycle management.
+
+Implemented dynamic repository discovery with configurable
+project markers, strict path validation, optional diagnostics
+and bounded parent directory traversal.
+
+#### Defects reproduced and corrected
+
+- DEF-001: Category directory escape
+- DEF-002: Absolute filename escape
+- DEF-003: Run ID path traversal
+- DEF-004: Absolute run ID
+- DEF-005: Duplicate run ID
+- DEF-006: Empty run ID
+
+All six corrections were verified through regression testing.
+
+The artifact_manager_defects.py script is retained as a
+historical defect reproduction exercise. It intentionally
+fails against the hardened implementation and is not part
+of the passing regression suite.
+
+#### Regression engine validation
+
+Verified independent scenario execution, failure and error
+classification, continued execution after failures, result
+aggregation and process exit codes.
+
+Demonstrated false-positive test verdicts caused by Python
+optimization removing assert statements.
+
+Implemented an explicit __debug__ guard and verified
+command-line and environment-based optimization rejection.
+
+Resolved a missing sys import discovered during negative
+execution testing.
+
+#### Regression exit code contract
+
+- 0: All scenarios passed
+- 1: Assertion failures
+- 2: Execution errors
+- 3: Invalid execution configuration
+
+#### Known limitations
+
+- LIM-001: Partial initialization does not roll back.
+- LIM-002: Existing artifact files can be overwritten.
+- LIM-003: Symbolic link and junction regression coverage
+  remains incomplete.
+- LIM-004: TOCTOU race conditions are not fully prevented.
+- LIM-005: Optimization protection is local to the
+  Artifact Manager regression runner.
+- LIM-006: Repository discovery validates marker existence,
+  not Git repository integrity.
+
+These limitations are documented and deferred.
+
+#### Final verification
+
+- Repository discovery: 14/14 passed
+- Artifact Manager: 18/18 passed
+- Report parser: 14/14 passed
+- Playwright: 1/1 passed
+- Total verified regression scenarios: 47/47
+- Pytest warnings: 0
+- Pytest duration: 1.90 seconds
+- Dependency integrity: PASSED
+- Syntax compilation: PASSED
+
+#### QA engineering principles
+
+- Avoid working-directory-dependent automation.
+- Validate filesystem inputs using explicit contracts.
+- Separate path containment from execution isolation.
+- Reproduce defects before implementing corrections.
+- Verify exception reasons, not only exception types.
+- Isolate test scenarios and continue after individual failures.
+- Test the reliability of test infrastructure itself.
+- Reject invalid execution configurations.
+- Document known limitations without overstating security.
+
+#### Agentic QA principles
+
+AI agents interacting with the filesystem must respect
+explicit path boundaries and validate generated paths.
+
+Agents must distinguish verified functionality from
+untested assumptions and must not treat successful
+execution as sufficient evidence of correctness.
+
+Automated quality gates must reject invalid execution
+configurations and preserve truthful test results.
