@@ -617,7 +617,7 @@ execution as sufficient evidence of correctness.
 Automated quality gates must reject invalid execution
 configurations and preserve truthful test results.
 
-### Lesson 2.8.3 — Structured Data Handling with JSON and CSV
+### Lesson 2.8.3 — JSON Structured Data Handling
 
 JSON section completed: 2026-12-07
 
@@ -743,8 +743,8 @@ the verified automated regression suite.
 Mutation detection was not independently verified
 for these JSON components.
 
-#### Next step
+#### Next lesson
 
-Step 3.1 — CSV Reading and Writing.
+Week 1 — Lesson 2.8.4: CSV Reading and Writing.
 
-The CSV section has not been started.
+The CSV lesson has not yet been started.

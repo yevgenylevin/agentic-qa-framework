@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.8.3 — JSON completed, CSV pending
+Current stage: Week 1, Lesson 2.8.3 — Completed
 
 ## Completed lessons
 
@@ -200,7 +200,7 @@ Validation:
 - Dependency integrity: PASSED
 - Python compilation: PASSED
 
-### Week 1 — Lesson 2.8.3: Structured Data Handling (In Progress)
+### Week 1 — Lesson 2.8.3: JSON Structured Data Handling (Completed)
 
 #### JSON — Completed
 
@@ -243,7 +243,7 @@ Controlled mutation testing was intentionally skipped
 because equivalent defect injection techniques were
 practiced during earlier lessons.
 
-#### CSV — Pending
+### Week 1 — Lesson 2.8.4: CSV (Pending)
 
 CSV reading, writing, validation and data-driven
 test execution have not yet been started.
@@ -312,7 +312,7 @@ test execution have not yet been started.
 
 ## Next lesson
 
-Week 1 — Lesson 2.8.3, Step 3.1: CSV Reading and Writing
+Week 1 — Lesson 2.8.4: CSV
 
 ## Repository
 
