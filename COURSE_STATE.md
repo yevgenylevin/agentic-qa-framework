@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.8.3 — Completed
+Current stage: Week 1, Lesson 2.8.4 — Completed
 
 ## Completed lessons
 
@@ -243,12 +243,69 @@ Controlled mutation testing was intentionally skipped
 because equivalent defect injection techniques were
 practiced during earlier lessons.
 
-### Week 1 — Lesson 2.8.4: CSV (Pending)
+### Week 1 — Lesson 2.8.4: CSV Structured Data Handling (Completed)
 
-CSV reading, writing, validation and data-driven
-test execution have not yet been started.
+- CSV reading and writing using the Python standard library
+- Header handling and iterator consumption
+- Dictionary-based CSV processing
+- Quoted fields and embedded delimiters
+- Missing, empty and unexpected column detection
+- CSV report generation and round-trip verification
+- In-memory serialization using StringIO
+- DictWriter restval and extrasaction configuration
+- Explicit numeric type conversion
+- Keyword-only function parameters
+- Structural and business validation
+- HTTP status and response time validation
+- Non-finite numeric value rejection
+- Dataset-level header validation
+- Duplicate header and test ID detection
+- UTF-8 BOM compatibility
+- Strict CSV parsing
+- Multiline field handling
+- LF and CRLF regression coverage
+- Fail-fast dataset loading
+- CSV-driven test execution
+- Structured execution reports
+- Report schema validation
+- CI/CD exit code contracts
+- Generated artifact management
+- Pytest fixture isolation
+- Custom parameterized test identifiers
+- Component integration testing
+- Test discovery verification
+- Regression suite organization
+
+Validation:
+
+- Numeric conversion scenarios: 21/21 passed
+- Standalone dataset regression: 12/12 passed
+- CSV validation Pytest suite: 44/44 passed
+- CSV execution Pytest suite: 12/12 passed
+- Combined CSV regression: 56/56 passed
+- Full Pytest regression: 79/79 passed
+- Pytest warnings: 0
+- Full regression duration: 1.37 seconds
+- Exit code: 0
+- Python compilation: PASSED
+- Dependency integrity: PASSED
+- Generated artifact exclusion: PASSED
 
 ## Last verified test result
+
+### Combined Pytest regression
+
+- Playwright: 1/1 passed
+- JSON regression: 22/22 passed
+- CSV validation: 44/44 passed
+- CSV execution and reporting: 12/12 passed
+- Total collected: 79
+- Passed: 79
+- Failed: 0
+- Errors: 0
+- Warnings: 0
+- Duration: 1.37 seconds
+- Exit code: 0
 
 ### JSON regression suite
 
@@ -300,6 +357,9 @@ test execution have not yet been started.
 - TD-003: Resolved on 2026-12-04 — The PytestRemovedIn10Warning originated from the base_url fixture in pytest-playwright 0.10.0. Downgraded Pytest from 9.2.0 to 9.1.0 as a compatibility workaround; no dependency conflicts were found.
 - TD-004: Resolved on 2026-12-04 — Regenerated requirements.txt using UTF-8 without BOM and verified the BOM absence programmatically.
 - TD-005: Resolved on 2026-12-06 — Pytest incorrectly discovered the mini-framework test_cases.py implementation module and attempted to collect imported TestResult and TestStatus classes. Added pytest.ini with testpaths = tests. Collection and execution regression passed without warnings. The independent mini-framework regression remained unaffected.
+- TD-006: Resolved on 2026-12-07 — Windows newline conversion caused a false failure in the multiline CSV regression scenario. Explicit newline handling resolved the issue. Permanent LF and CRLF regression tests were added.
+- TD-007: Resolved on 2026-12-07 — Incorrect indentation in the CSV regression runner caused incomplete scenario counting. Execution block corrected and counter consistency verification added.
+- TD-008: Resolved on 2026-12-07 — JSON regression tests were excluded from automatic Pytest discovery because they resided outside the configured tests directory. The regression file was relocated without source modifications. All 79 tests are now automatically discovered and passing.
 
 ## Technical debt resolution lessons
 
@@ -309,10 +369,14 @@ test execution have not yet been started.
 - pytest-playwright fixture compatibility can require checking the installed pytest and pytest-playwright versions together; the Pytest 9.1.0 downgrade resolved the `base_url` warning without dependency conflicts.
 - requirements.txt encoding should be explicitly confirmed as UTF-8 without BOM, preferably by programmatic verification after regeneration.
 - Pytest discovery boundaries should be explicitly configured to prevent implementation modules from being incorrectly collected as test modules.
+- Test fixture generation must explicitly control newline handling when exact multiline string preservation is required.
+- Regression runners must verify that the number of processed scenarios matches the expected scenario count.
+- Successful execution exit codes do not guarantee complete test discovery.
+- Automated regression tests should reside within the configured test discovery boundaries.
 
 ## Next lesson
 
-Week 1 — Lesson 2.8.4: CSV
+Week 1 — Lesson 2.8.5: YAML Configuration Files
 
 ## Repository
 

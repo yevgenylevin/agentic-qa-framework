@@ -748,3 +748,161 @@ for these JSON components.
 Week 1 — Lesson 2.8.4: CSV Reading and Writing.
 
 The CSV lesson has not yet been started.
+
+## Week 1 — Lesson 2.8.4: CSV Structured Data Handling
+
+Date: 2026-12-07
+
+Status: Completed
+
+### Objectives
+
+- Process CSV-based test datasets.
+- Implement defensive CSV validation.
+- Execute data-driven tests.
+- Generate structured CSV execution reports.
+- Establish automated component and integration regression coverage.
+
+### Concepts covered
+
+- csv.reader and csv.DictReader
+- csv.writer and csv.DictWriter
+- Header consumption and iterator exhaustion
+- Quoting, delimiters and multiline fields
+- Missing and unexpected CSV columns
+- Empty strings versus None values
+- StringIO and in-memory serialization
+- restval and extrasaction
+- Explicit type conversion
+- Keyword-only parameters
+- Structural and business validation
+- Dataset-level validation
+- UTF-8 BOM compatibility
+- Strict CSV parsing
+- Fail-fast execution
+- Pytest fixtures and parametrization
+- Custom test identifiers
+- Filesystem isolation
+- Regression coverage verification
+
+### Implementation
+
+Implemented reusable CSV dataset validation and execution components.
+
+Core modules:
+
+- exercises/file_handling/csv_validator.py
+- exercises/file_handling/csv_test_runner.py
+
+Test datasets:
+
+- exercises/file_handling/csv_test_data.csv
+- exercises/file_handling/csv_malformed_data.csv
+
+Automated regression suites:
+
+- tests/test_csv_validation.py
+- tests/test_csv_execution.py
+
+### Execution architecture
+
+CSV dataset loading -> structural validation -> type conversion -> business validation -> test execution -> structured results -> CSV report generation.
+
+The demonstration runner uses simulated API results rather than actual HTTP requests.
+
+### Execution contract
+
+- Exit code 0: All tests passed.
+- Exit code 1: One or more tests failed.
+- Exit code 2: Dataset or report generation error.
+
+### Demonstration results
+
+- Total tests: 5
+- Passed: 3
+- Failed: 2
+- Pass rate: 60.00%
+- Expected exit code: 1
+- CSV report content verified successfully.
+
+### Debugging and defect investigation
+
+#### CSV validator import failure
+
+The required dataset validation functions were absent from the saved source file.
+
+Root cause confirmed using source inspection and Python AST inspection.
+
+The missing implementation was appended and successfully verified.
+
+#### Platform-dependent newline conversion
+
+The multiline CSV regression initially failed because Windows converted LF line endings to CRLF during fixture generation.
+
+The CSV reader preserved the original line endings correctly.
+
+The defect was in the test fixture rather than the CSV validator.
+
+Resolution:
+
+- Explicit newline handling during fixture creation.
+- Permanent regression coverage for LF and CRLF.
+
+#### Regression runner counter defect
+
+An indentation issue introduced during debugging caused incomplete scenario counting.
+
+The execution block was corrected.
+
+A counter consistency check was added to detect incomplete regression execution.
+
+#### Incomplete Pytest discovery
+
+The initial combined Pytest execution collected only 57 tests instead of the expected 79.
+
+The JSON regression suite resided outside the tests directory configured in pytest.ini.
+
+Resolution:
+
+- Relocated test_json_regression.py into tests/.
+- Preserved the existing Pytest discovery configuration.
+- Confirmed a 100% identical Git rename.
+- Verified automatic discovery of all 79 tests.
+
+### Regression results
+
+- Numeric conversion demonstration: 21/21 verified.
+- Dataset edge-case regression: 12/12 passed.
+- CSV validation Pytest suite: 44/44 passed.
+- CSV execution Pytest suite: 12/12 passed.
+- Combined CSV regression: 56/56 passed.
+
+Full Pytest regression:
+
+- Playwright: 1 passed.
+- JSON: 22 passed.
+- CSV validation: 44 passed.
+- CSV execution: 12 passed.
+- Total: 79 passed.
+- Failed: 0.
+- Errors: 0.
+- Warnings: 0.
+- Duration: 1.37 seconds.
+- Exit code: 0.
+
+### Additional verification
+
+- Python compilation: PASSED.
+- Dependency integrity: PASSED.
+- Generated report exclusion: PASSED.
+- Generated report cleanup: PASSED.
+
+### Implementation boundaries
+
+- CSV report generation includes schema validation.
+- Full report value validation and atomic CSV persistence were intentionally not implemented.
+- Equivalent defensive persistence techniques were previously covered during the JSON lesson.
+
+### Next lesson
+
+Week 1 — Lesson 2.8.5: YAML Configuration Files.

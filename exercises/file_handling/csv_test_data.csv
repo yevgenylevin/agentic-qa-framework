@@ -1,0 +1,6 @@
+id,description,expected_status,actual_status,max_response_time,actual_response_time
+TC-001,Successful login,200,200,1.0,0.8
+TC-002,Invalid credentials,401,401,1.0,0.5
+TC-003,Missing resource,200,404,1.0,0.7
+TC-004,Slow response,200,200,1.0,1.5
+TC-005,"Search by name, email",200,200,1.0,0.9

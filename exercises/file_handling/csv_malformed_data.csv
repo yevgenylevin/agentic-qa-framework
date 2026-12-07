@@ -1,0 +1,7 @@
+id,description,expected_status,actual_status,max_response_time,actual_response_time
+TC-001,Valid record,200,200,1.0,0.8
+TC-002,Missing column,200,200,1.0
+TC-003,Extra column,200,200,1.0,0.8,unexpected
+TC-004,Empty field,200,,1.0,0.8
+TC-005,Invalid numeric value,abc,200,1.0,0.8
+,Missing ID,200,200,1.0,0.8
