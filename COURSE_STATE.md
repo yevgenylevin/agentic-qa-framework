@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.7
+Current stage: Week 1, Lesson 2.8.1 — Completed
 
 ## Completed lessons
 
@@ -153,6 +153,19 @@ Current stage: Week 1, Lesson 2.7
 - Syntax and dependency verification
 - All framework regression checks passed
 
+### Week 1 — Lesson 2.8.1: File Reading and Writing
+
+- File operations and context managers
+- File cursor management
+- Streaming file processing
+- Defensive report parsing
+- Regular expression validation
+- Duplicate detection
+- File exception handling
+- CI/CD exit code contracts
+- PowerShell regression test matrix
+- Validation: 14/14 scenarios passed
+
 ## Last verified test result
 
 ### Existing Pytest regression
@@ -207,7 +220,7 @@ Current stage: Week 1, Lesson 2.7
 
 ## Next lesson
 
-Week 1 — Lesson 2.8: Python File Handling, JSON and Configuration Management.
+Week 1 — Lesson 2.8.2: Path Management with pathlib
 
 ## Repository
 

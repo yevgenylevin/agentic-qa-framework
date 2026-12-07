@@ -22,3 +22,6 @@ playwright-report/
 
 # Mini-framework generated reports
 /exercises/oop/mini_framework/output/
+
+# Generated QA execution reports
+/test_report.txt

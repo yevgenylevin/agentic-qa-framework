@@ -440,3 +440,64 @@ Implemented a modular QA mini-framework containing:
 
 TD-005 resolved by explicitly configuring Pytest discovery
 through pytest.ini.
+
+### Lesson 2.8.1 — File Reading and Writing
+
+Completed: 2026-12-07
+
+#### Concepts covered
+
+- File modes: r, w, a, x, r+, b.
+- Context managers and automatic resource cleanup.
+- UTF-8 encoding.
+- Relative paths and current working directory.
+- read(), readline(), readlines(), and line iteration.
+- File cursor positioning using seek().
+- String processing and normalization.
+- Sets and duplicate detection.
+- Regular expression validation using re.fullmatch().
+- Defensive file processing and exception handling.
+- Memory considerations when processing large files.
+- Application exit codes and CI/CD integration.
+- Data-driven black-box testing using PowerShell.
+
+#### Practical implementation
+
+Created:
+- exercises/file_handling/file_basics.py
+- exercises/file_handling/report_parser.py
+- exercises/file_handling/robust_report_parser.py
+- exercises/file_handling/validate_report_parser.ps1
+
+Implemented a report parser supporting:
+- PASSED, FAILED, and SKIPPED statuses.
+- Case-insensitive status normalization.
+- Strict test ID validation.
+- Duplicate detection.
+- Malformed record detection.
+- File access and encoding error handling.
+- Execution statistics and parsing diagnostics.
+
+#### Exit code contract
+
+- 0: All executed tests passed.
+- 1: One or more tests failed.
+- 2: Report parsing errors.
+- 3: File access or reading errors.
+- 4: No executed tests found.
+
+#### Validation
+
+All 14 automated black-box test scenarios passed.
+
+#### Key findings
+
+- Successful script execution does not necessarily mean
+  successful test execution.
+- Silently ignoring malformed records can produce false
+  positive CI/CD results.
+- Streaming file content reduces memory usage, but
+  accumulated collections may still consume significant
+  memory.
+- Generated execution artifacts should be excluded from
+  version control.
