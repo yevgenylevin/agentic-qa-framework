@@ -616,3 +616,135 @@ execution as sufficient evidence of correctness.
 
 Automated quality gates must reject invalid execution
 configurations and preserve truthful test results.
+
+### Lesson 2.8.3 — Structured Data Handling with JSON and CSV
+
+JSON section completed: 2026-12-07
+
+#### Concepts covered
+
+- JSON serialization and deserialization.
+- Differences between dump, dumps, load and loads.
+- JSON data type conversion and preservation.
+- Unsupported Python data types.
+- Custom serialization callbacks.
+- ISO 8601 timezone-aware timestamps.
+- Cross-platform path serialization.
+- Dataclass serialization.
+- Deterministic output formatting.
+- Safe JSON persistence using atomic file replacement.
+- Temporary file cleanup.
+- Defensive JSON deserialization.
+- Separation of syntax, structural and business validation.
+- Boolean inheritance and numeric validation.
+- Duplicate JSON key detection.
+- Non-standard JSON constant rejection.
+- Floating-point overflow detection.
+- Exception chaining.
+- Pytest parametrization and exception verification.
+- Isolated filesystem testing using tmp_path.
+
+#### Practical exercises
+
+- exercises/structured_data/json_basics.py
+- exercises/structured_data/json_types.py
+- exercises/structured_data/json_unsupported_types.py
+- exercises/structured_data/json_custom_serializer.py
+- exercises/structured_data/json_file_operations.py
+- exercises/structured_data/json_atomic_write.py
+- exercises/structured_data/json_defensive_parsing.py
+- exercises/structured_data/json_strict_parsing.py
+- exercises/structured_data/test_json_regression.py
+
+#### Practical outcome
+
+Implemented reusable components for strict JSON parsing,
+application payload validation and safe JSON persistence.
+
+The atomic writer preserves existing report contents
+when serialization fails and removes temporary files
+during normal exception handling.
+
+The strict parser rejects duplicate keys, non-standard
+numeric constants and floating-point overflow, including
+invalid values within nested objects.
+
+#### Defect investigated and resolved
+
+The strict parser initially failed to import
+validate_payload because the required refactoring
+had not been applied to the defensive parser.
+
+The missing function was identified through traceback
+analysis and inspection of module declarations.
+
+Parsing and payload validation were separated without
+changing existing validation behavior.
+
+Both parsers subsequently passed all 13 expected scenarios.
+
+#### Automated regression verification
+
+- Valid response scenarios: 3/3
+- Strict parser rejection scenarios: 8/8
+- Payload validation scenarios: 7/7
+- Atomic persistence scenarios: 4/4
+- Total: 22/22 passed
+- Failures: 0
+- Errors: 0
+- Warnings: 0
+- Duration: 0.25 seconds
+- Exit code: 0
+
+#### Known limitations
+
+- Atomic replacement does not guarantee durability
+  during sudden power loss.
+- Concurrent writers are not coordinated.
+- Temporary file cleanup cannot be guaranteed after
+  forced process termination or filesystem failures.
+- Custom set serialization assumes mutually sortable
+  elements.
+- JSON deserialization does not automatically reconstruct
+  custom Python object types.
+- Strict parsing is not a complete security-hardened
+  solution for arbitrary untrusted input.
+
+#### QA engineering principles
+
+- Successful parsing does not guarantee valid application data.
+- A valid API response does not necessarily indicate success.
+- Preserve existing artifacts when updates fail.
+- Reject ambiguous structured data explicitly.
+- Separate parsing from application-specific validation.
+- Verify public component interfaces after refactoring.
+- Test exception types and diagnostic messages.
+- Distinguish successful test collection from execution.
+- Keep automated regression scenarios independently executable.
+
+#### Agentic QA principles
+
+AI-generated structured data must be parsed and validated
+before being consumed by automation components.
+
+Agents should preserve existing artifacts during failed
+updates and distinguish malformed input from legitimate
+application failures.
+
+#### Course scope decision
+
+Controlled JSON mutation testing was intentionally skipped
+because equivalent defect injection and regression
+verification techniques were covered in earlier lessons.
+
+The decision avoids unnecessary repetition while preserving
+the verified automated regression suite.
+
+Mutation detection was not independently verified
+for these JSON components.
+
+#### Next step
+
+Step 3.1 — CSV Reading and Writing.
+
+The CSV section has not been started.

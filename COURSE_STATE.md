@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.8.2 — Completed
+Current stage: Week 1, Lesson 2.8.3 — JSON completed, CSV pending
 
 ## Completed lessons
 
@@ -200,7 +200,65 @@ Validation:
 - Dependency integrity: PASSED
 - Python compilation: PASSED
 
+### Week 1 — Lesson 2.8.3: Structured Data Handling (In Progress)
+
+#### JSON — Completed
+
+- JSON serialization and deserialization
+- JSON-compatible data types and type conversion
+- Unsupported data types and serialization exceptions
+- Custom serialization callbacks
+- Dataclass, datetime, set and path serialization
+- Deterministic JSON formatting
+- JSON file reading and writing
+- Atomic file replacement
+- Temporary file lifecycle management
+- Original file preservation during serialization failures
+- Defensive JSON parsing
+- Structural and business validation
+- Boolean rejection in numeric validation
+- Non-finite numeric value detection
+- Strict JSON parsing
+- Duplicate key detection
+- Nested object validation
+- Numeric overflow detection
+- Exception chaining
+- Separation of parsing and payload validation
+- Pytest parametrization
+- Exception type and message validation
+- Filesystem isolation using tmp_path
+- Automated JSON regression testing
+
+Validation:
+- Unsupported type scenarios: 8/8 verified
+- Atomic persistence scenarios: 4/4 verified
+- Defensive parser scenarios: 13/13 verified
+- Strict parser scenarios: 13/13 verified
+- JSON regression suite: 22/22 passed
+- Pytest warnings: 0
+- Execution duration: 0.25 seconds
+- Exit code: 0
+
+Controlled mutation testing was intentionally skipped
+because equivalent defect injection techniques were
+practiced during earlier lessons.
+
+#### CSV — Pending
+
+CSV reading, writing, validation and data-driven
+test execution have not yet been started.
+
 ## Last verified test result
+
+### JSON regression suite
+
+- Collected: 22
+- Passed: 22
+- Failed: 0
+- Errors: 0
+- Warnings: 0
+- Duration: 0.25 seconds
+- Exit code: 0
 
 ### Existing Pytest regression
 
@@ -254,7 +312,7 @@ Validation:
 
 ## Next lesson
 
-Week 1 — Lesson 2.8.3: Structured Data Handling with JSON and CSV
+Week 1 — Lesson 2.8.3, Step 3.1: CSV Reading and Writing
 
 ## Repository
 
