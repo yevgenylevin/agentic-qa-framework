@@ -28,8 +28,3 @@ playwright-report/
 
 # Generated CSV execution reports
 /exercises/file_handling/generated/
-
-# Local environment configuration and secrets
-.env
-.env.*
-!.env.example

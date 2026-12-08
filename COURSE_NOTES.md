@@ -654,7 +654,7 @@ JSON section completed: 2026-12-07
 - exercises/structured_data/json_atomic_write.py
 - exercises/structured_data/json_defensive_parsing.py
 - exercises/structured_data/json_strict_parsing.py
-- exercises/structured_data/test_json_regression.py
+- tests/test_json_regression.py (originally created under exercises/structured_data/; relocated during Lesson 2.8.4 for automatic discovery)
 
 #### Practical outcome
 
@@ -747,7 +747,7 @@ for these JSON components.
 
 Week 1 — Lesson 2.8.4: CSV Reading and Writing.
 
-The CSV lesson has not yet been started.
+Subsequently completed on 2026-12-07; see Lesson 2.8.4 below.
 
 ## Week 1 — Lesson 2.8.4: CSV Structured Data Handling
 
@@ -1017,7 +1017,7 @@ The configuration component assumes ordinary acyclic configuration data. Native 
 
 Week 1 — Lesson 2.8.6: Environment Variables and Secrets.
 
-The next lesson has not been started.
+Subsequently completed on 2026-12-08; see Lesson 2.8.6 below.
 
 ## Week 1 — Lesson 2.8.6: Environment Variables and Secrets
 
@@ -1115,4 +1115,14 @@ Standalone demonstrations, not added to the Pytest total:
 
 ### Next lesson
 
-Pending curriculum confirmation — no subsequent lesson is explicitly defined in the current course plan.
+Week 1 — Lessons 2.8.7 and 2.8.8: targeted coverage-gap review (pending).
+
+- 2.8.7 — Configuration validation and defaults: review existing YAML, environment-variable and unified-loader coverage; implement only meaningful missing behavior or regression coverage.
+- 2.8.8 — Configuration precedence and environment selection: review the existing five-layer precedence, explicit environment selection and isolation contracts; address only meaningful gaps.
+- 2.8.9 — Practical data-driven automation framework: proceed with the full practical implementation after the gap review.
+
+Review the documented differences between environment-adapter and YAML/runtime numeric constraints, default handling and environment selection before deciding whether any implementation changes are needed. Record the review outcome and any deliberately deferred limitations; do not mark a lesson complete before verification.
+
+Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
+
+No work on Lessons 2.8.7–2.8.9 has been started.

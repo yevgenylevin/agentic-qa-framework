@@ -10,7 +10,7 @@ Current stage: Week 1, Lesson 2.8.6 — Completed
 
 ## Completed lessons
 
-### Week 1 â€” Lesson 1: Environment Setup
+### Week 1 — Lesson 1: Environment Setup
 
 - Development environment configuration
 - VS Code and Python extensions
@@ -31,7 +31,7 @@ Current stage: Week 1, Lesson 2.8.6 — Completed
 - Remote synchronization
 - Remote code inspection by ChatGPT
 
-### Week 1 â€” Lesson 2.1: Variables and Data Types
+### Week 1 — Lesson 2.1: Variables and Data Types
 
 - Basic Python data types
 - Variable declaration
@@ -42,7 +42,7 @@ Current stage: Week 1, Lesson 2.8.6 — Completed
 - Simulated API validation
 - All four Boolean scenarios verified
 
-### Week 1 â€” Lesson 2.2: Lists and Dictionaries
+### Week 1 — Lesson 2.2: Lists and Dictionaries
 
 - List creation, indexing and manipulation
 - Membership validation
@@ -493,7 +493,7 @@ Additional verification (not included in the 239-test total):
 - TD-005: Resolved on 2026-12-06 — Pytest incorrectly discovered the mini-framework test_cases.py implementation module and attempted to collect imported TestResult and TestStatus classes. Added pytest.ini with testpaths = tests. Collection and execution regression passed without warnings. The independent mini-framework regression remained unaffected.
 - TD-006: Resolved on 2026-12-07 — Windows newline conversion caused a false failure in the multiline CSV regression scenario. Explicit newline handling resolved the issue. Permanent LF and CRLF regression tests were added.
 - TD-007: Resolved on 2026-12-07 — Incorrect indentation in the CSV regression runner caused incomplete scenario counting. Execution block corrected and counter consistency verification added.
-- TD-008: Resolved on 2026-12-07 — JSON regression tests were excluded from automatic Pytest discovery because they resided outside the configured tests directory. The regression file was relocated without source modifications. All 79 tests are now automatically discovered and passing.
+- TD-008: Resolved on 2026-12-07 — JSON regression tests were excluded from automatic Pytest discovery because they resided outside the configured tests directory. The regression file was relocated without source modifications. At that milestone, all 79 tests were automatically discovered and passing.
 - TD-009: Resolved on 2026-12-08 — Unexpected requirements.txt changes occurred during dependency file regeneration. Restored the committed dependency baseline and explicitly added PyYAML==6.0.4. Installed dependencies were verified against the expected versions. The exact root cause of the unexpected regeneration output was not established.
 - TD-010: Resolved on 2026-12-08 — Incorrect indentation and duplicated implementation caused repeated reporting and serialization console headings. Corrected the implementation and added permanent console output regression using the Pytest capsys fixture.
 - TD-011: Resolved on 2026-12-08 — Inconsistent standalone and package-based imports could cause module resolution problems and inconsistent exception class identities. Reusable YAML components were standardized on package-based imports.
@@ -519,7 +519,17 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Pending curriculum confirmation — no subsequent lesson is explicitly defined in the current course plan.
+Week 1 — Lessons 2.8.7 and 2.8.8: targeted coverage-gap review (pending).
+
+- 2.8.7 — Configuration validation and defaults: review existing YAML, environment-variable and unified-loader coverage; implement only meaningful missing behavior or regression coverage.
+- 2.8.8 — Configuration precedence and environment selection: review the existing five-layer precedence, explicit environment selection and isolation contracts; address only meaningful gaps.
+- 2.8.9 — Practical data-driven automation framework: proceed with the full practical implementation after the gap review.
+
+Review the documented differences between environment-adapter and YAML/runtime numeric constraints, default handling and environment selection before deciding whether any implementation changes are needed. Record the review outcome and any deliberately deferred limitations; do not mark a lesson complete before verification.
+
+Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
+
+No work on Lessons 2.8.7–2.8.9 has been started.
 
 ## Repository
 
