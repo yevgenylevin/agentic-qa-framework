@@ -1018,3 +1018,101 @@ The configuration component assumes ordinary acyclic configuration data. Native 
 Week 1 — Lesson 2.8.6: Environment Variables and Secrets.
 
 The next lesson has not been started.
+
+## Week 1 — Lesson 2.8.6: Environment Variables and Secrets
+
+Date: 2026-12-08
+
+Status: Completed
+
+### Concepts and implementation
+
+- Process environment variables are strings scoped to a process. A child process may inherit the parent's environment when launched; changes made in the child do not update the parent process.
+- Mandatory and optional variable retrieval distinguish missing values from present values. Missing, empty and whitespace-only mandatory values are rejected with a custom `EnvironmentVariableError`.
+- Optional values use defaults only when the variable is absent; blank provided values are rejected. Valid original string values, including leading and trailing spaces, are preserved.
+- Integer, float and Boolean conversions use explicit parsing. A non-empty string such as `"false"` is truthy in Python, so Boolean settings must not be interpreted by generic string truthiness.
+- Non-finite floats (`nan`, `inf` and overflow to infinity), invalid numeric values, out-of-range values and unsupported choices are rejected with deterministic messages.
+- Configuration loading is fail-fast: invalid values stop loading instead of silently falling back or being coerced.
+- python-dotenv is installed and pinned at version 1.2.4.
+- Local `.env` files provide developer-specific settings; the tracked `.env.example` file is the template. Git ignore rules exclude `.env` and `.env.*` while exempting `.env.example`.
+- `load_dotenv(..., override=False)` leaves existing process variables in precedence over values from the file. `dotenv_values` reads values into a mapping without mutating `os.environ`; interpolation is disabled in the isolation and unified-loader paths.
+- Environment snapshots and copied input mappings support source isolation. `None` for the injected process environment means use `os.environ`; an explicitly empty mapping `{}` means use no process overrides.
+- The environment adapter accepts a `Mapping`, uses nested tuple unpacking and `setdefault`, and maps only allowlisted variables into the existing YAML configuration schema. Unknown variables, including credentials, are ignored.
+- `QA_TIMEOUT` is read in seconds, validated, and converted explicitly to browser milliseconds. Parsed `False` and zero values are retained rather than lost through truthiness-based defaults.
+- Temporary directories isolate dotenv exercises. Tests verify file contents and cleanup, handle a missing dotenv file, and wrap filesystem/encoding failures with chained configuration exceptions.
+- Credential retrieval and validation are separate from the general configuration dictionary. `SecretValue` redacts both `str()` and `repr()` and exposes its original value only through explicit `reveal()`.
+- `SecretValue` uses `__slots__` to omit the normal instance dictionary, but slots are not encryption or comprehensive access control: direct `_value` access and `reveal()` remain possible.
+- The credential loader checks the process mapping first, then reads `.env` only if the credential key is absent. If a higher-priority process credential is present but empty or otherwise invalid, it is rejected and does not fall back to the file value.
+- Pytest uses `monkeypatch` for process-environment isolation, exact type assertions for conversions, `capsys` for console redaction, and `caplog` for logging redaction.
+
+### Configuration precedence and loader behavior
+
+General configuration precedence, lowest to highest:
+
+1. Base YAML.
+2. Environment-specific YAML.
+3. Local `.env` configuration.
+4. Process environment variables.
+5. Explicit runtime overrides.
+
+The unified configuration loader validates each layer before applying the next layer. An invalid lower-priority layer is not masked by a valid higher-priority value. It also snapshots the injected/process mapping, preserves its inputs, excludes credentials from the returned configuration, and validates runtime overrides.
+
+Credential loading has a distinct policy: process-first lookup with fallback to `.env` only when the credential is absent. A present but invalid process credential fails validation.
+
+### Practical exercises
+
+- Read required and optional environment variables; test absent, empty, whitespace-only and valid values while preserving original strings.
+- Convert numeric and Boolean values, reject non-finite floats and validate boundaries and allowed values.
+- Compare `load_dotenv` mutation and override behavior with non-mutating `dotenv_values` reads and disabled interpolation.
+- Map allowlisted variables into the existing YAML shape and verify timeout units, `False`, zero and ignored unknown keys.
+- Compose and validate all five configuration layers using injected mappings, including the distinction between `None` and `{}`.
+- Isolate dotenv files in temporary directories, verify file lifecycle and exercise missing-file and filesystem-error handling.
+- Retrieve fictional credentials with process-first precedence and verify redaction in representations, console output and logs.
+
+### Regression and verification results
+
+Automated Pytest regression:
+
+- Previous regression baseline: 239 tests.
+- Unified configuration integration: 14/14 passed in 0.58 seconds.
+- Environment component regression: 36/36 passed in 0.22 seconds.
+- Credential regression: 23/23 passed in 0.45 seconds.
+- New permanent automated tests: 73.
+- Full regression: 312/312 passed in 3.79 seconds.
+- Failed: 0; errors: 0; warnings: 0.
+- Exit code: 0.
+
+Standalone demonstrations, not added to the Pytest total:
+
+- Typed environment conversion: 20/20 expected outcomes.
+- Business configuration validation: 6/6 scenarios.
+- Dotenv precedence: 3/3 scenarios.
+- Environment adapter: 5/5 explicit verification checks and 8/8 negative scenarios.
+- Unified configuration demonstration: all five layers verified and seven final checks passed.
+- Credential demonstration: 6/6 redaction checks and 3/3 negative scenarios.
+
+### Known limitations and security boundaries
+
+- `.env` files are plaintext; Git exclusion is not encryption.
+- `SecretValue` redacts ordinary string and representation output only. It does not encrypt the value or provide comprehensive access protection. Explicit `reveal()`, direct attribute access and unrestricted process access can expose credentials.
+- python-dotenv is not a strict syntax validator; malformed lines may be skipped.
+- The environment adapter deliberately ignores unknown variables.
+- Credentials are deliberately excluded from the general configuration dictionary.
+- Environment selection remains explicit.
+- `QA_LOG_LEVEL` and `QA_RESPONSE_LIMIT` are validated in the business-level environment exercise but are not integrated into the existing YAML schema/adapter.
+- Numeric constraints applied by the environment adapter are not necessarily identical to constraints on direct YAML or runtime overrides.
+- No external secret manager or CI/CD credential integration has been implemented.
+- All credential exercises use fictional training values. No real API authentication was performed.
+- Repository inspection found no committed subprocess-specific exercise or automated test; parent/child inheritance is documented as process behavior rather than claimed as a dedicated regression case.
+
+### Git and QA engineering lessons
+
+- `.env.example` is exempted from the `.env.*` ignore rule; the real `.env` remains ignored. A verbose `git check-ignore -v .env.example` can return exit code 0 because it reports the matching explicit negation pattern. Non-verbose `git check-ignore .env.example` returning exit code 1 confirmed that the template was not ignored.
+- Environment-variable inputs are untrusted configuration: distinguish absence from blank input, validate explicitly, preserve valid values, and fail fast on invalid higher-priority inputs.
+- Test external process state through injected mappings or `monkeypatch`; snapshot caller-owned mappings and verify they remain unchanged.
+- Keep secret retrieval out of general settings, redact logs and console output, and be explicit about the narrow guarantees provided by representation redaction.
+- Environment allowlists prevent unrelated process variables from unexpectedly changing application configuration.
+
+### Next lesson
+
+Pending curriculum confirmation — no subsequent lesson is explicitly defined in the current course plan.

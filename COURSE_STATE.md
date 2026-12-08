@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.8.5 — Completed
+Current stage: Week 1, Lesson 2.8.6 — Completed
 
 ## Completed lessons
 
@@ -338,7 +338,65 @@ Date completed: 2026-12-08
 
 Final regression results and additional standalone verification are recorded below under "Last verified test result." Standalone regression counts are not added to the 239-test Pytest total.
 
+### Week 1 — Lesson 2.8.6: Environment Variables and Secrets (Completed)
+
+Date completed: 2026-12-08
+
+- Process environment variables, process isolation and parent-child environment inheritance
+- Mandatory and optional variable retrieval; missing, empty and whitespace-only value validation
+- Custom environment-variable exceptions with deterministic messages and fail-fast validation
+- Preservation of original credential and string values
+- Integer, float and Boolean conversion; non-empty Boolean-string truthiness pitfalls
+- Non-finite numeric rejection, numeric boundaries and allowed-value validation
+- python-dotenv installation and version pinning: 1.2.4
+- Local `.env` configuration, `.env.example` template and Git ignore behavior
+- `load_dotenv` override behavior; `dotenv_values` non-mutating reads with interpolation disabled
+- Environment snapshots, source isolation and temporary-directory/file lifecycle checks
+- `Mapping` interfaces, nested tuple unpacking and `setdefault`
+- Allowlisted environment-variable mapping into the existing YAML configuration schema
+- Browser timeout conversion from seconds to milliseconds; preservation of `False` and zero
+- Unified five-layer configuration loading and injected process-environment mappings
+- Distinguishing `None` from an explicitly empty injected mapping
+- Missing dotenv file handling and chained filesystem exceptions
+- Separate credential retrieval and validation
+- `SecretValue` redacted `str` and `repr`, explicit retrieval through `reveal()`, and `__slots__` limitations
+- Process-first credential precedence; invalid higher-priority credentials are rejected rather than masked by fallback
+- Pytest environment isolation with `monkeypatch` and exact type assertions
+- Console redaction with `capsys` and logging redaction with `caplog`
+
+Configuration precedence, lowest to highest:
+
+1. Base YAML
+2. Environment-specific YAML
+3. Local `.env` configuration
+4. Process environment variables
+5. Explicit runtime overrides
+
+The general configuration loader validates each layer before applying the next. The credential loader checks the process environment first and falls back to `.env` only when the requested credential is absent; a present but invalid process credential fails validation.
+
 ## Last verified test result
+
+### Final environment and secrets lesson regression baseline — 2026-12-08
+
+- Previous regression baseline: 239 tests
+- Unified configuration integration: 14/14 passed in 0.58 seconds
+- Environment component regression: 36/36 passed in 0.22 seconds
+- Credential regression: 23/23 passed in 0.45 seconds
+- New permanent automated tests: 73
+- Full regression: 312/312 passed in 3.79 seconds
+- Failed: 0
+- Errors: 0
+- Warnings: 0
+- Exit code: 0
+
+Standalone demonstrations (not included in the Pytest total):
+
+- Typed environment conversion: 20/20 expected outcomes
+- Business configuration validation: 6/6 scenarios
+- Dotenv precedence: 3/3 scenarios
+- Environment adapter: 5/5 explicit verification checks and 8/8 negative scenarios
+- Unified configuration demonstration: all five layers verified and seven final checks passed
+- Credential demonstration: 6/6 redaction checks and 3/3 negative scenarios
 
 ### Final YAML lesson regression baseline — 2026-12-08
 
@@ -461,7 +519,7 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 2.8.6: Environment Variables and Secrets
+Pending curriculum confirmation — no subsequent lesson is explicitly defined in the current course plan.
 
 ## Repository
 
