@@ -1,0 +1,9 @@
+environment: staging
+
+api:
+  base_url: https://staging.example.com
+
+execution:
+  retries: 2
+  parallel: true
+  max_workers: 4

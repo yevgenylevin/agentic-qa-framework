@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.8.4 — Completed
+Current stage: Week 1, Lesson 2.8.5 — Completed
 
 ## Completed lessons
 
@@ -291,7 +291,83 @@ Validation:
 - Dependency integrity: PASSED
 - Generated artifact exclusion: PASSED
 
+### Week 1 — Lesson 2.8.5: YAML Configuration Files (Completed)
+
+Date completed: 2026-12-08
+
+- PyYAML installation and dependency version pinning
+- YAML syntax, mappings, sequences and scalar values
+- Implicit YAML type conversion, including booleans, octal integers, dates and null values
+- Explicit quotation and string preservation
+- Safe YAML serialization and deserialization
+- Working-directory-independent configuration loading
+- YAML file generation and round-trip verification
+- Shallow and deep copying
+- Configuration isolation and original file preservation
+- Defensive YAML parsing
+- Custom SafeLoader inheritance and method overriding
+- Duplicate root and nested mapping key detection
+- String-only mapping key validation
+- Unsupported YAML tag and merge key rejection
+- Configuration schema and business-level validation
+- Mandatory and unexpected configuration field validation
+- Exact data type validation and Boolean rejection in integer fields
+- Boundary value and allowed-value validation
+- Basic URL validation
+- Configuration validator non-mutation contract
+- Nested dictionary access using dotted paths
+- Stacked Pytest parametrization and Cartesian product coverage
+- Environment-specific YAML configuration
+- Recursive dictionary merging
+- List replacement and falsy override value preservation
+- Configuration precedence and source isolation
+- Negative component integration testing
+- Unified configuration loader
+- Environment allowlisting and path traversal prevention
+- Runtime configuration overrides
+- Fail-fast validation of configuration layers
+- Filesystem exception handling and exception chaining
+- Temporary configuration directory isolation using shutil.copytree
+- Simulated permission failures using monkeypatch
+- Console output regression using capsys
+- Configuration-driven Playwright browser initialization
+- Dynamic attribute retrieval using getattr
+- Pytest fixture lifecycle management using yield
+- Shared Playwright session management through fixture dependency injection
+- Test execution order dependency investigation and resolution
+
+Final regression results and additional standalone verification are recorded below under "Last verified test result." Standalone regression counts are not added to the 239-test Pytest total.
+
 ## Last verified test result
+
+### Final YAML lesson regression baseline — 2026-12-08
+
+- Original Playwright test: 1/1 passed
+- JSON regression: 22/22 passed
+- CSV regression: 56/56 passed
+- YAML configuration validation: 86/86 passed
+- YAML configuration merging and negative integration: 28/28 passed
+- YAML configuration loader: 25/25 passed
+- Strict YAML parser: 18/18 passed
+- YAML file operations: 2/2 passed
+- YAML–Playwright integration: 1/1 passed
+- Total collected: 239
+- Passed: 239
+- Failed: 0
+- Errors: 0
+- Warnings: 0
+- Duration: 2.58 seconds
+- Exit code: 0
+
+Additional verification (not included in the 239-test total):
+
+- Standalone YAML parser limitation scenarios: 12/12
+- Standalone strict YAML parser regression: 16/16
+- Configuration isolation checks: 5/5
+- Environment configuration demonstrations: 3/3
+- Standalone YAML–Playwright integration: 1/1 passed
+- Original Playwright test followed by YAML integration: 2/2 passed
+- Reverse execution order: 2/2 passed
 
 ### Combined Pytest regression
 
@@ -360,6 +436,10 @@ Validation:
 - TD-006: Resolved on 2026-12-07 — Windows newline conversion caused a false failure in the multiline CSV regression scenario. Explicit newline handling resolved the issue. Permanent LF and CRLF regression tests were added.
 - TD-007: Resolved on 2026-12-07 — Incorrect indentation in the CSV regression runner caused incomplete scenario counting. Execution block corrected and counter consistency verification added.
 - TD-008: Resolved on 2026-12-07 — JSON regression tests were excluded from automatic Pytest discovery because they resided outside the configured tests directory. The regression file was relocated without source modifications. All 79 tests are now automatically discovered and passing.
+- TD-009: Resolved on 2026-12-08 — Unexpected requirements.txt changes occurred during dependency file regeneration. Restored the committed dependency baseline and explicitly added PyYAML==6.0.4. Installed dependencies were verified against the expected versions. The exact root cause of the unexpected regeneration output was not established.
+- TD-010: Resolved on 2026-12-08 — Incorrect indentation and duplicated implementation caused repeated reporting and serialization console headings. Corrected the implementation and added permanent console output regression using the Pytest capsys fixture.
+- TD-011: Resolved on 2026-12-08 — Inconsistent standalone and package-based imports could cause module resolution problems and inconsistent exception class identities. Reusable YAML components were standardized on package-based imports.
+- TD-012: Resolved on 2026-12-08 — The YAML–Playwright integration test passed independently but failed during full regression with an asyncio event loop conflict. The custom fixture attempted to initialize a second synchronous Playwright session while the pytest-playwright session was active. Resolved by injecting the plugin-managed playwright fixture and retaining independent browser lifecycle management. Verified standalone execution, both execution orders and the full 239-test regression.
 
 ## Technical debt resolution lessons
 
@@ -373,10 +453,15 @@ Validation:
 - Regression runners must verify that the number of processed scenarios matches the expected scenario count.
 - Successful execution exit codes do not guarantee complete test discovery.
 - Automated regression tests should reside within the configured test discovery boundaries.
+- Dependency-file regeneration can produce unexpected changes; compare against the committed baseline and verify the installed package versions rather than assuming generated output is correct.
+- Regression tests should assert user-visible console behavior when duplicate output would obscure execution results.
+- Reusable package components should use consistent package-based imports to avoid module resolution and exception identity differences.
+- Integrations must reuse plugin-managed asynchronous resources where applicable; independent ownership of a browser lifecycle does not justify initializing a conflicting event loop.
+- Run integration tests independently, in both execution orders, and as part of the full suite to expose fixture lifecycle and order dependencies.
 
 ## Next lesson
 
-Week 1 — Lesson 2.8.5: YAML Configuration Files
+Week 1 — Lesson 2.8.6: Environment Variables and Secrets
 
 ## Repository
 

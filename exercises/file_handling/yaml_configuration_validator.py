@@ -1,0 +1,238 @@
+from typing import Any
+from urllib.parse import urlsplit
+
+from exercises.file_handling.yaml_strict_parser import (
+    ConfigurationError
+)
+
+
+def require_fields(
+    value: Any,
+    expected_fields: set[str],
+    path: str
+) -> None:
+
+    if not isinstance(value, dict):
+        raise ConfigurationError(
+            f"{path} must be a mapping"
+        )
+
+    actual_fields = set(value)
+
+    missing = expected_fields - actual_fields
+    unexpected = actual_fields - expected_fields
+
+    if missing:
+        raise ConfigurationError(
+            f"{path}: missing fields: {sorted(missing)}"
+        )
+
+    if unexpected:
+        raise ConfigurationError(
+            f"{path}: unexpected fields: "
+            f"{sorted(unexpected, key=str)}"
+        )
+
+
+def require_type(
+    value: Any,
+    expected_type: type,
+    path: str
+) -> None:
+
+    if type(value) is not expected_type:
+        raise ConfigurationError(
+            f"{path} must be {expected_type.__name__}, "
+            f"got {type(value).__name__}"
+        )
+
+
+def require_text(value: Any, path: str) -> None:
+
+    require_type(value, str, path)
+
+    if not value.strip():
+        raise ConfigurationError(
+            f"{path} must not be empty"
+        )
+
+
+def require_choice(
+    value: Any,
+    allowed: set[str],
+    path: str
+) -> None:
+
+    require_type(value, str, path)
+
+    if value not in allowed:
+        raise ConfigurationError(
+            f"{path} has unsupported value: {value!r}. "
+            f"Allowed values: {sorted(allowed)}"
+        )
+
+
+def require_integer(
+    value: Any,
+    minimum: int,
+    path: str
+) -> None:
+
+    require_type(value, int, path)
+
+    if value < minimum:
+        raise ConfigurationError(
+            f"{path} must be at least {minimum}, "
+            f"got {value}"
+        )
+
+
+def require_url(value: Any, path: str) -> None:
+
+    require_text(value, path)
+
+    try:
+        parsed = urlsplit(value)
+
+        if parsed.scheme not in {"http", "https"}:
+            raise ConfigurationError(
+                f"{path} must use HTTP or HTTPS"
+            )
+
+        if not parsed.hostname:
+            raise ConfigurationError(
+                f"{path} must contain a hostname"
+            )
+
+        # Accessing port also validates its format and range.
+        _ = parsed.port
+
+    except ValueError as error:
+        raise ConfigurationError(
+            f"{path} contains an invalid URL"
+        ) from error
+
+def validate_configuration(configuration: dict) -> None:
+
+    require_fields(
+        configuration,
+        {
+            "project",
+            "environment",
+            "browser",
+            "api",
+            "execution",
+            "reporting"
+        },
+        "configuration"
+    )
+
+    project = configuration["project"]
+
+    require_fields(
+        project,
+        {"name", "version"},
+        "project"
+    )
+
+    require_text(project["name"], "project.name")
+    require_text(project["version"], "project.version")
+
+    require_choice(
+        configuration["environment"],
+        {"development", "staging", "production"},
+        "environment"
+    )
+
+    browser = configuration["browser"]
+
+    require_fields(
+        browser,
+        {"name", "headless", "timeout"},
+        "browser"
+    )
+
+    require_choice(
+        browser["name"],
+        {"chromium", "firefox", "webkit"},
+        "browser.name"
+    )
+
+    require_type(
+        browser["headless"], bool, "browser.headless"
+    )
+
+    require_integer(
+        browser["timeout"], 1, "browser.timeout"
+    )
+
+    api = configuration["api"]
+
+    require_fields(
+        api,
+        {"base_url", "timeout", "verify_ssl"},
+        "api"
+    )
+
+    require_url(api["base_url"], "api.base_url")
+    require_integer(api["timeout"], 1, "api.timeout")
+    require_type(api["verify_ssl"], bool, "api.verify_ssl")
+
+    execution = configuration["execution"]
+
+    require_fields(
+        execution,
+        {"retries", "parallel", "max_workers"},
+        "execution"
+    )
+
+    require_integer(
+        execution["retries"], 0, "execution.retries"
+    )
+
+    require_type(
+        execution["parallel"], bool, "execution.parallel"
+    )
+
+    require_integer(
+        execution["max_workers"], 1, "execution.max_workers"
+    )
+
+    reporting = configuration["reporting"]
+
+    require_fields(
+        reporting,
+        {"enabled", "formats", "output_directory"},
+        "reporting"
+    )
+
+    require_type(
+        reporting["enabled"], bool, "reporting.enabled"
+    )
+
+    formats = reporting["formats"]
+
+    require_type(formats, list, "reporting.formats")
+
+    if not formats:
+        raise ConfigurationError(
+            "reporting.formats must not be empty"
+        )
+
+    for index, report_format in enumerate(formats):
+
+        require_choice(
+            report_format,
+            {"json", "csv"},
+            f"reporting.formats[{index}]"
+        )
+
+    if len(formats) != len(set(formats)):
+        raise ConfigurationError(
+            "reporting.formats contains duplicate values"
+        )
+
+    require_text(
+        reporting["output_directory"],
+        "reporting.output_directory"
+    )

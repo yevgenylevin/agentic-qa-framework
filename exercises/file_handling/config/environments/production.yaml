@@ -1,0 +1,18 @@
+environment: production
+
+browser:
+  headless: true
+  timeout: 15000
+
+api:
+  base_url: https://production.example.com
+  timeout: 5
+
+execution:
+  retries: 0
+  parallel: false
+  max_workers: 1
+
+reporting:
+  formats:
+    - json

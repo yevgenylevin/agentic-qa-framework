@@ -906,3 +906,115 @@ Full Pytest regression:
 ### Next lesson
 
 Week 1 — Lesson 2.8.5: YAML Configuration Files.
+
+## Week 1 — Lesson 2.8.5: YAML Configuration Files
+
+Date: 2026-12-08
+
+Status: Completed
+
+### Concepts covered
+
+- PyYAML installation and dependency version pinning.
+- YAML syntax: mappings, sequences and scalar values.
+- Implicit type conversion for booleans, octal integers, dates and null values.
+- Quoting values explicitly to preserve strings.
+- Safe serialization and deserialization.
+- Working-directory-independent configuration loading.
+- YAML file generation and round-trip verification.
+- Shallow and deep copying, configuration isolation and original-file preservation.
+- Defensive parsing with a custom SafeLoader subclass and overridden methods.
+- Duplicate mapping key detection at root and nested levels.
+- String-only mapping keys; rejection of unsupported tags and merge keys.
+- Configuration schema and business-level validation.
+- Mandatory and unexpected fields, exact types and Boolean rejection in integer fields.
+- Boundary values, allowed values and basic URL validation.
+- Validator non-mutation contract.
+- Dotted-path access to nested dictionaries.
+- Stacked Pytest parametrization and Cartesian product coverage.
+- Environment-specific YAML and recursive dictionary merging.
+- List replacement, falsy override preservation, configuration precedence and source isolation.
+- Negative component integration testing and a unified configuration loader.
+- Environment allowlisting, path traversal prevention and runtime overrides.
+- Fail-fast validation across configuration layers.
+- Filesystem exception handling and exception chaining.
+- Temporary configuration isolation with shutil.copytree and simulated permission failures with monkeypatch.
+- Console output regression with capsys.
+- Configuration-driven Playwright browser initialization, getattr and yield-managed fixtures.
+- Shared Playwright session management through fixture dependency injection.
+- Test execution order dependency investigation and resolution.
+
+### Implementation architecture
+
+The lesson builds from safe YAML file operations and strict parsing to field-level and business-level validation. Environment-specific files are loaded independently, recursively merged with list replacement and falsy override preservation, then combined according to explicit precedence. The unified loader validates configuration layers and restricts environment selection and configuration paths. Tests verify isolation and non-mutation, expected failure behavior, and integration with Playwright.
+
+The Playwright integration obtains the shared plugin-managed playwright fixture through dependency injection while retaining independent browser lifecycle management. The configuration selects browser initialization dynamically using getattr. The fixture uses yield to manage its lifecycle.
+
+### Practical exercises
+
+- Install and pin PyYAML; inspect YAML scalar conversion and preserve values that must remain strings.
+- Safely load, serialize, generate and reload YAML while verifying round-trip values and preserving source files.
+- Implement strict defensive parsing, including duplicate-key and key-type checks and rejection of unsupported tags and merge keys.
+- Validate configuration structure, exact types, required and unexpected fields, business constraints, boundaries and allowed values without mutating input.
+- Read nested settings by dotted paths and exercise combinations with stacked parametrization.
+- Load environment-specific files, recursively merge mappings, replace lists, preserve falsy overrides and verify precedence and source isolation.
+- Exercise the unified loader's allowlist, path traversal defenses, runtime overrides and fail-fast validation.
+- Simulate filesystem permission failures and verify chained exceptions and console output.
+- Initialize a Playwright browser from configuration and test shared fixture lifecycle behavior and execution-order independence.
+
+### Defects investigated and resolutions
+
+- Requirements regeneration unexpectedly altered the dependency file. The committed baseline was restored, PyYAML==6.0.4 was explicitly added, and installed versions were checked. The exact cause of the regeneration output was not established (TD-009).
+- Incorrect indentation and duplicated implementation caused repeated reporting and serialization headings. The implementation was corrected and permanent capsys regression coverage was added (TD-010).
+- Mixed standalone and package-based imports risked module-resolution errors and distinct exception class identities. Reusable YAML components were standardized on package-based imports (TD-011).
+- The integration passed alone but encountered an asyncio event loop conflict in full regression because its custom fixture initialized another synchronous Playwright session while pytest-playwright was active. Injecting the plugin-managed playwright fixture resolved the conflict while preserving independent browser lifecycle management. Standalone execution, both execution orders and the full suite were verified (TD-012).
+- Execution-order dependence was investigated explicitly. The original Playwright test followed by YAML integration and the reverse order both passed.
+
+### Regression coverage and verified results
+
+Final Pytest regression baseline:
+
+- Original Playwright test: 1/1 passed.
+- JSON regression: 22/22 passed.
+- CSV regression: 56/56 passed.
+- YAML configuration validation: 86/86 passed.
+- YAML configuration merging and negative integration: 28/28 passed.
+- YAML configuration loader: 25/25 passed.
+- Strict YAML parser: 18/18 passed.
+- YAML file operations: 2/2 passed.
+- YAML–Playwright integration: 1/1 passed.
+- Total collected: 239; passed: 239; failed: 0; errors: 0; warnings: 0.
+- Duration: 2.58 seconds; exit code: 0.
+- New YAML-related Pytest tests: 160.
+
+Additional verification, not included in the 239-test total:
+
+- Standalone YAML parser limitation scenarios: 12/12.
+- Standalone strict YAML parser regression: 16/16.
+- Configuration isolation checks: 5/5.
+- Environment configuration demonstrations: 3/3.
+- Standalone YAML–Playwright integration: 1/1 passed.
+- Original Playwright test followed by YAML integration: 2/2 passed.
+- Reverse execution order: 2/2 passed.
+
+### Verified functionality and implementation limitations
+
+The results above verify the documented parser, file-operation, validation, merging, loader and Chromium integration scenarios. Configuration isolation checks verified that source configuration remained isolated in those tested cases.
+
+The configuration component assumes ordinary acyclic configuration data. Native YAML merge keys are deliberately unsupported. Cross-browser compatibility has not yet been verified. URL validation checks basic URL structure and does not establish network reachability. Configuration-driven Playwright integration was verified using Chromium without external network requests.
+
+### QA engineering lessons learned
+
+- Pin dependencies and compare regenerated dependency files with the committed baseline; verify installed versions independently. Record unresolved causes rather than presenting them as known.
+- Regression tests should capture console output when duplicate headings can obscure execution behavior.
+- Consistent package-based imports avoid module resolution ambiguity and inconsistent exception class identities.
+- Reuse plugin-managed fixtures when they own shared runtime resources; do not initialize a competing synchronous Playwright session.
+- Run integration tests in isolation, in both relevant execution orders, and in the full suite to detect event-loop and fixture-lifecycle coupling.
+- Keep independent verification counts distinct from the collected Pytest total.
+- Distinguish verified scope from limitations: successful URL syntax checks do not prove reachability, and Chromium coverage does not establish cross-browser behavior.
+
+### Next lesson
+
+Week 1 — Lesson 2.8.6: Environment Variables and Secrets.
+
+The next lesson has not been started.

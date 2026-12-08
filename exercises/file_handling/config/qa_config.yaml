@@ -1,0 +1,27 @@
+project:
+  name: agentic-qa-framework
+  version: "1.0"
+
+environment: staging
+
+browser:
+  name: chromium
+  headless: true
+  timeout: 30000
+
+api:
+  base_url: https://api.example.com
+  timeout: 10
+  verify_ssl: true
+
+execution:
+  retries: 2
+  parallel: false
+  max_workers: 4
+
+reporting:
+  enabled: true
+  formats:
+    - json
+    - csv
+  output_directory: generated
