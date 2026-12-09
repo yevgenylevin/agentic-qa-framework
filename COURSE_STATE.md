@@ -1016,7 +1016,11 @@ Lesson 3.1 commit e97c0f6 was successfully pushed and independently verified on 
 
 Lesson 2.8.9 commit 4342863 was successfully pushed and verified on the remote main branch.
 
-Implementation and documentation changes for Lessons 3.2.1 and 3.2.2 remain uncommitted and unpushed.
+Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complete lessons 3.2.1 and 3.2.2 - Reusable HTTP client and Session lifecycle” — and successfully pushed to branch main. Full SHA: 7e00d4cf06a26c66a83d183ae7518c2e4220c4f4. The local and remote commit hashes are identical, independent GitHub verification succeeded, and the working tree was clean after the push.
+
+The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
+
+Latest verified regression: 443/443 passed in 7.28 seconds. Lesson 3.2.1 and Lesson 3.2.2 are completed, committed, pushed and remotely verified. Lesson 3.2 remains in progress, and 3.2.3 — Base URL and Endpoint Management — remains pending. The next practical exercise is creation and execution of `url_management_demo.py`.
 
 ## Repository
 
