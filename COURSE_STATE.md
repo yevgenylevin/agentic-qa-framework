@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 2.8.7 — Completed
+Current stage: Week 1 — Lesson 2.8.8 — Completed
 
 ## Completed lessons
 
@@ -446,9 +446,55 @@ Known limitations and intentional decisions:
 - No additional dependencies were introduced.
 - Existing default-handling behavior was retained.
 - No external API requests or real browser navigation were introduced during this lesson.
-- Git commit, push and remote verification are still pending.
+- Git commit 0e3264a was created and pushed successfully.
+- The local and remote branches were verified as synchronized.
+
+### Week 1 — Lesson 2.8.8: Configuration Precedence and Environment Selection (Completed)
+
+Date completed: 2026-12-09
+
+- Conducted a targeted coverage-gap review of the existing configuration architecture.
+- Reviewed existing precedence, environment allowlisting, environment mismatch rejection, source isolation and cross-source validation without unnecessary repetition.
+- Added three permanent regression tests to `tests/test_unified_configuration.py`:
+  - `test_repeated_environment_switching`
+  - `test_configuration_override_leakage`
+  - `test_recovery_after_failed_configuration_load`
+- Covered ordered environment switching within one process, state leakage prevention, mutable object isolation and object identity assertions.
+- Covered failure isolation, recoverability and exception contracts.
+- Verified that loading another environment or a valid configuration after a failed load does not retain state from the failed configuration.
+- Verified mutable nested configuration values are isolated between separately loaded configurations.
+- No production implementation changes, new dependencies or identified implementation defects were introduced.
+
+Verified regression results:
+- Previous baseline: 336/336 passed in 5.77 seconds.
+- Environment switching regression: 15/15 passed in 0.54 seconds.
+- Override leakage regression: 16/16 passed in 0.42 seconds.
+- Final unified configuration suite: 17/17 passed in 0.38 seconds.
+- Full regression: 339/339 passed in 3.58 seconds.
+- Failures: 0.
+- Errors: 0.
+- Warnings: 0.
+- Exit code: 0.
+- Three new permanent regression tests.
+- No production implementation changes or new dependencies.
+- No implementation defects were identified.
+- Lesson 2.8.8 Git commit, push and remote verification remain pending.
 
 ## Last verified test result
+
+### Final configuration precedence lesson regression baseline — 2026-12-09
+
+- Previous baseline: 336/336 passed in 5.77 seconds.
+- Environment switching regression: 15/15 passed in 0.54 seconds.
+- Override leakage regression: 16/16 passed in 0.42 seconds.
+- Final unified configuration suite: 17/17 passed in 0.38 seconds.
+- Full regression: 339/339 passed in 3.58 seconds.
+- Failures: 0.
+- Errors: 0.
+- Warnings: 0.
+- Exit code: 0.
+- Three new permanent regression tests.
+- No production implementation changes or new dependencies.
 
 ### Final environment and secrets lesson regression baseline — 2026-12-08
 
@@ -595,15 +641,13 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 2.8.8: Configuration Precedence and Environment Selection.
-
-- Lesson 2.8.8 remains a targeted coverage-gap review.
-- Do not repeat previously verified five-layer configuration precedence, environment allowlisting or source isolation exercises.
-- Lesson 2.8.9 remains the practical data-driven automation framework implementation.
+Week 1 — Lesson 2.8.9 — Practical Data-Driven Automation Framework Implementation.
 
 Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
 
-Lesson 2.8.7 is completed. No work on Lessons 2.8.8–2.8.9 has been started.
+Lesson 2.8.7 is completed. Lesson 2.8.8 is completed. Lesson 2.8.9 has not started.
+
+Lesson 2.8.8 Git commit, push and remote verification remain pending.
 
 ## Repository
 

@@ -279,3 +279,123 @@ def test_configuration_precedence_and_isolation(
 
     assert "dummy-file-token" not in repr(configuration)
     assert "dummy-process-token" not in repr(configuration)
+
+def test_repeated_environment_switching(tmp_path):
+
+    scenarios = [
+        ("development", 60000, False, 0),
+        ("staging", 30000, True, 2),
+        ("production", 15000, True, 0),
+        ("development", 60000, False, 0),
+    ]
+
+    for environment, timeout, headless, retries in scenarios:
+
+        configuration = load_unified_configuration(
+            environment,
+            env_path=tmp_path / ".env",
+            process_environment={},
+        )
+
+        assert configuration["environment"] == environment
+        assert configuration["browser"]["timeout"] == timeout
+        assert configuration["browser"]["headless"] is headless
+        assert configuration["execution"]["retries"] == retries
+
+def test_configuration_override_leakage(tmp_path):
+
+    env_path = tmp_path / ".env"
+
+    first = load_unified_configuration(
+        "staging",
+        env_path=env_path,
+        process_environment={
+            "QA_BROWSER": "firefox",
+            "QA_HEADLESS": "false",
+        },
+        runtime_overrides={
+            "browser": {
+                "timeout": 90000,
+            },
+            "execution": {
+                "retries": 5,
+            },
+        },
+    )
+
+    assert first["browser"]["name"] == "firefox"
+    assert first["browser"]["timeout"] == 90000
+    assert first["browser"]["headless"] is False
+    assert first["execution"]["retries"] == 5
+
+    first["reporting"]["formats"].append("xml")
+
+    second = load_unified_configuration(
+        "staging",
+        env_path=env_path,
+        process_environment={},
+    )
+
+    assert second["browser"]["name"] == "chromium"
+    assert second["browser"]["timeout"] == 30000
+    assert second["browser"]["headless"] is True
+    assert second["execution"]["retries"] == 2
+    assert second["reporting"]["formats"] == ["json", "csv"]
+
+    assert first is not second
+    assert first["browser"] is not second["browser"]
+    assert first["reporting"] is not second["reporting"]
+    assert (
+        first["reporting"]["formats"]
+        is not second["reporting"]["formats"]
+    )
+
+def test_recovery_after_failed_configuration_load(tmp_path):
+
+    env_path = tmp_path / ".env"
+
+    baseline = load_unified_configuration(
+        "staging",
+        env_path=env_path,
+        process_environment={},
+    )
+
+    original_baseline = deepcopy(baseline)
+
+    with pytest.raises(
+        ConfigurationError,
+        match="execution.retries",
+    ):
+        load_unified_configuration(
+            "staging",
+            env_path=env_path,
+            process_environment={
+                "QA_BROWSER": "firefox",
+                "QA_HEADLESS": "false",
+            },
+            runtime_overrides={
+                "browser": {
+                    "timeout": 90000,
+                },
+                "execution": {
+                    "retries": 6,
+                },
+            },
+        )
+
+    recovered = load_unified_configuration(
+        "staging",
+        env_path=env_path,
+        process_environment={},
+    )
+
+    assert baseline == original_baseline
+    assert recovered == original_baseline
+
+    assert recovered is not baseline
+    assert recovered["browser"] is not baseline["browser"]
+
+    assert recovered["browser"]["name"] == "chromium"
+    assert recovered["browser"]["timeout"] == 30000
+    assert recovered["browser"]["headless"] is True
+    assert recovered["execution"]["retries"] == 2

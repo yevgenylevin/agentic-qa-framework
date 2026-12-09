@@ -1200,18 +1200,62 @@ Status: Completed
 - Existing default-handling behavior was retained.
 - Base YAML remains the source of default values.
 - No external API requests or real browser navigation were introduced.
-- Git commit, push and remote verification are still pending.
+- Git commit 0e3264a was created and pushed successfully.
+- The local and remote branches were verified as synchronized.
+
+## Week 1 — Lesson 2.8.8: Configuration Precedence and Environment Selection
+
+Date: 2026-12-09
+
+Status: Completed
+
+### Targeted coverage-gap review
+
+- Reviewed the existing configuration architecture rather than repeating previously verified foundational coverage.
+- Existing precedence, environment allowlisting, environment mismatch rejection, source isolation and cross-source validation were retained and reviewed.
+- The review identified no implementation defect requiring a production change.
+- No new dependencies or Python implementation changes were introduced.
+
+### Permanent regression coverage
+
+Three permanent tests were appended to `tests/test_unified_configuration.py`:
+
+- `test_repeated_environment_switching`
+- `test_configuration_override_leakage`
+- `test_recovery_after_failed_configuration_load`
+
+Concepts covered include:
+
+- Ordered environment switching within one process.
+- Prevention of configuration and override state leakage.
+- Mutable object isolation and object identity assertions.
+- Isolation of a failed configuration load.
+- Recovery after a validation exception.
+- Exception type and diagnostic contracts.
+
+The repeated-switching test verifies that sequential environment loads retain only the selected environment's expected state. The override-leakage test verifies that runtime overrides and nested mutable values do not affect later loads. The recovery test verifies that a failed load leaves no residual state and that a subsequent valid load restores the baseline configuration with distinct mutable objects.
+
+### Regression and verification results
+
+- Previous baseline: 336/336 passed in 5.77 seconds.
+- Environment switching regression: 15/15 passed in 0.54 seconds.
+- Override leakage regression: 16/16 passed in 0.42 seconds.
+- Final unified configuration suite: 17/17 passed in 0.38 seconds.
+- Full regression: 339/339 passed in 3.58 seconds.
+- Failures: 0.
+- Errors: 0.
+- Warnings: 0.
+- Exit code: 0.
+- Three new permanent regression tests.
 
 ### Next lesson
 
-Week 1 — Lesson 2.8.8: Configuration Precedence and Environment Selection.
+Week 1 — Lesson 2.8.9 — Practical Data-Driven Automation Framework Implementation.
 
-Lesson 2.8.8 remains a targeted coverage-gap review. Do not repeat previously verified five-layer configuration precedence, environment allowlisting or source isolation exercises.
-
-Lesson 2.8.9 remains the practical data-driven automation framework implementation.
-
-The agreed curriculum decision remains to prioritize practical portfolio components and avoid unnecessary expansion of foundational material.
+The lesson has not started. The agreed curriculum decision remains to prioritize practical portfolio components and avoid unnecessary expansion of foundational material.
 
 Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
 
-Lesson 2.8.7 is completed. No work on Lessons 2.8.8–2.8.9 has been started.
+Lesson 2.8.7 is completed. Lesson 2.8.8 is completed. Lesson 2.8.9 has not started.
+
+Lesson 2.8.8 Git commit, push and remote verification remain pending.
