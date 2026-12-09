@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.2 — Completed
+Current stage: Week 1 — Lesson 3.2.3 — Completed
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -756,7 +756,95 @@ Session verification boundaries:
 - Earlier local Flask verification returned `Connection: close`.
 - `Session` object reuse and physical TCP connection reuse are distinct verification objectives.
 
+### Week 1 — Lesson 3.2.3: Base URL and Endpoint Management (Technically Completed)
+
+Date completed: 2026-12-09
+
+- Created `exercises/api_testing/url_management_demo.py`.
+- Extended `exercises/api_testing/http_client.py` and `tests/test_http_client.py`.
+- Compared manual URL concatenation with `urllib.parse.urljoin()` and introduced URL structure inspection using `urlsplit()`.
+- Implemented `_normalize_base_url()`, `_validate_endpoint()` and `_build_url()`.
+- Validated base URLs before `Session` allocation and endpoints before HTTP request execution.
+- Restricted base URLs to HTTP and HTTPS.
+- Rejected missing hostnames, embedded credentials, invalid ports, whitespace, query strings and fragments in base URLs.
+- Rejected empty endpoint paths, absolute URLs, alternative network locations, fragments and plain or simply percent-encoded directory traversal.
+- Preserved API path prefixes, legitimate query parameters and existing boundary slash normalization.
+- Preserved existing `Session` lifecycle and HTTP response behavior.
+
+Verified results:
+
+| Verification | Result |
+|---|---|
+| Previous full regression | 443/443 passed in 7.28 seconds |
+| URL management demonstration | Passed, exit code 0 |
+| Initial RED phase | 28 collected; 20 passed and 8 intentional failures in 1.27 seconds |
+| Corrected RED phase discovery | 35 collected in 0.23 seconds |
+| Corrected RED phase execution | 20 passed and 15 intentional failures in 1.32 seconds; exit code 1 |
+| GREEN phase | 35/35 passed in 0.94 seconds |
+| Intermediate full regression | 461/461 passed in 9.46 seconds |
+| Final HTTP client discovery | 56 tests collected in 0.38 seconds |
+| Final HTTP client regression | 56/56 passed in 2.76 seconds |
+| Final full regression | 482/482 passed in 11.01 seconds |
+| New permanent automated tests | 39 |
+| Final failures | 0 |
+| Final errors | 0 |
+| Warnings | None reported |
+| Real HTTP demonstration | 3/3 passed, including HTTP 200 and 404 responses |
+| Prepared request URL | `http://127.0.0.1:5000/health`, HTTP 200 |
+| Python compilation | Passed |
+| Dependency integrity | Passed |
+| Tracked-file Git whitespace validation | Passed |
+| Successful verification exit codes | 0 |
+
+New test coverage:
+
+- API prefix preservation: 3.
+- Invalid base URLs: 7.
+- Invalid endpoints: 8.
+- Additional base URL edge cases: 7.
+- Additional invalid endpoint edge cases: 9.
+- Valid endpoint edge cases: 5.
+
+Learning outcomes:
+
+- `urljoin()` can replace API path prefixes or destination hosts.
+- URL parsing is not equivalent to URL validation.
+- Validation must precede resource allocation and request execution.
+- Path traversal and query parameter contents require different treatment.
+- Test discovery must be independently verified.
+- The initial RED phase omitted seven base URL tests. They were added, and the expected RED phase was reproduced before implementation.
+
+Verification boundaries:
+
+- API prefix preservation was verified through mocked `Session` calls.
+- Actual HTTP communication and root-level URL normalization were verified against the local Flask service.
+- URL validation is not a comprehensive security or SSRF prevention mechanism.
+
+Git commit, push and remote verification are pending.
+
 ## Last verified test result
+
+### Base URL and endpoint management baseline — 2026-12-09
+
+- Previous full regression: 443/443 passed in 7.28 seconds.
+- URL management demonstration: Passed, exit code 0.
+- Initial RED phase: 28 collected; 20 passed and 8 intentional failures in 1.27 seconds.
+- Corrected RED phase: 35 collected; 20 passed and 15 intentional failures in 1.32 seconds; exit code 1.
+- GREEN phase: 35/35 passed in 0.94 seconds.
+- Intermediate full regression: 461/461 passed in 9.46 seconds.
+- Final HTTP client discovery: 56 tests collected in 0.38 seconds.
+- Final HTTP client regression: 56/56 passed in 2.76 seconds.
+- Final full regression: 482/482 passed in 11.01 seconds.
+- New permanent automated tests: 39.
+- Final real HTTP demonstration: 3/3 passed, including HTTP 200 and 404 responses.
+- Prepared request URL: `http://127.0.0.1:5000/health`, HTTP 200.
+- Python compilation: Passed.
+- Dependency integrity: Passed.
+- Tracked-file Git whitespace validation: Passed.
+- Failures: 0.
+- Errors: 0.
+- Warnings: None reported.
+- Successful verification exit codes: 0.
 
 ### Requests Session and connection reuse baseline — 2026-12-09
 
@@ -985,11 +1073,10 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.2.3: Base URL and Endpoint Management.
+Week 1 — Lesson 3.2.4: Configuration-driven Initialization.
 
 Planned topics:
 
-- 3.2.3 — Base URL and Endpoint Management.
 - 3.2.4 — Configuration-driven Initialization.
 - 3.2.5 — Default and Per-request Headers.
 - 3.2.6 — Connection and Read Timeouts.
@@ -1020,7 +1107,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 443/443 passed in 7.28 seconds. Lesson 3.2.1 and Lesson 3.2.2 are completed, committed, pushed and remotely verified. Lesson 3.2 remains in progress, and 3.2.3 — Base URL and Endpoint Management — remains pending. The next practical exercise is creation and execution of `url_management_demo.py`.
+Latest verified regression: 482/482 passed in 11.01 seconds. Lessons 3.2.1 and 3.2.2 are committed, pushed and remotely verified. Lesson 3.2.3 — Base URL and Endpoint Management — is technically completed; its Git commit, push and remote verification are pending. Lesson 3.2 remains in progress. The next lesson is 3.2.4 — Configuration-driven Initialization.
 
 ## Repository
 

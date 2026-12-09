@@ -215,3 +215,172 @@ def test_context_manager_closes_session_on_exception(
     assert exc_info.value is expected_error
 
     mock_session.return_value.close.assert_called_once_with()
+
+@pytest.mark.parametrize(
+    "base_url, endpoint, expected_url",
+    [
+        (
+            "https://example.com/api/v1",
+            "/users",
+            "https://example.com/api/v1/users",
+        ),
+        (
+            "https://example.com/api/v1/",
+            "users/42",
+            "https://example.com/api/v1/users/42",
+        ),
+        (
+            "https://example.com/api/v1",
+            "/users?active=true",
+            "https://example.com/api/v1/users?active=true",
+        ),
+    ],
+)
+def test_get_preserves_api_prefix(
+    mock_session,
+    base_url,
+    endpoint,
+    expected_url,
+):
+
+    with HttpClient(base_url) as client:
+        client.get(endpoint)
+
+    mock_session.return_value.get.assert_called_once_with(
+        expected_url,
+        timeout=5.0,
+    )
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "",
+        "/",
+        "https://other.com/users",
+        "//other.com/users",
+        "../health",
+        "users/../health",
+        "/users#fragment",
+        "   ",
+    ],
+)
+def test_invalid_endpoint_is_rejected(
+    mock_session,
+    endpoint,
+):
+
+    with HttpClient("https://example.com/api/v1") as client:
+
+        with pytest.raises(ValueError):
+            client.get(endpoint)
+
+        mock_session.return_value.get.assert_not_called()
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        "example.com",
+        "ftp://example.com",
+        "https://",
+        "https://user:password@example.com",
+        "https://example.com?active=true",
+        "https://example.com#fragment",
+        "https://example.com:99999",
+    ],
+)
+def test_invalid_base_url_is_rejected(
+    mock_session,
+    base_url,
+):
+
+    with pytest.raises(ValueError):
+        HttpClient(base_url)
+
+    mock_session.assert_not_called()
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        "",
+        "   ",
+        "https://example .com",
+        "https://example.com:abc",
+        "https://example.com:0",
+        "https://example.com?",
+        "https://example.com#",
+    ],
+)
+def test_base_url_edge_cases(
+    mock_session,
+    base_url,
+):
+
+    with pytest.raises(ValueError):
+        HttpClient(base_url)
+
+    mock_session.assert_not_called()
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "///",
+        "?active=true",
+        "/?active=true",
+        "/users#",
+        "/users name",
+        "./users",
+        "/users/%2E%2E/health",
+        "/users/%2e%2e/health",
+        "/users%2F..%2Fhealth",
+    ],
+)
+def test_endpoint_edge_cases(
+    mock_session,
+    endpoint,
+):
+
+    with HttpClient("https://example.com/api/v1") as client:
+
+        with pytest.raises(ValueError):
+            client.get(endpoint)
+
+        mock_session.return_value.get.assert_not_called()
+
+@pytest.mark.parametrize(
+    "endpoint, expected_url",
+    [
+        (
+            "/users/john%20doe",
+            "https://example.com/api/v1/users/john%20doe",
+        ),
+        (
+            "/users?search=john%20doe",
+            "https://example.com/api/v1/users?search=john%20doe",
+        ),
+        (
+            "/files/report.json",
+            "https://example.com/api/v1/files/report.json",
+        ),
+        (
+            "/users?redirect=https://other.com",
+            "https://example.com/api/v1/users?redirect=https://other.com",
+        ),
+        (
+            "/users?search=../health",
+            "https://example.com/api/v1/users?search=../health",
+        ),
+    ],
+)
+def test_valid_endpoint_edge_cases(
+    mock_session,
+    endpoint,
+    expected_url,
+):
+
+    with HttpClient("https://example.com/api/v1") as client:
+        client.get(endpoint)
+
+    mock_session.return_value.get.assert_called_once_with(
+        expected_url,
+        timeout=5.0,
+    )
