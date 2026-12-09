@@ -6,7 +6,9 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 2.8.9 — Completed
+Current stage: Week 1 — Lesson 3.1 — Completed
+
+Lesson 3 — REST API Testing — In progress
 
 Lesson 2.8 — File Handling and Configuration — Completed
 
@@ -561,7 +563,95 @@ Known limitations and intentional decisions:
 - Credential management remains available for future authenticated testing.
 - Lesson 2.8.9 commit 4342863 was successfully pushed and verified on the remote main branch.
 
+### Week 1 — Lesson 3.1: HTTP Fundamentals and Real API Requests (Completed)
+
+Date completed: 2026-12-09
+
+- Covered HTTP request and response fundamentals.
+- Built and operated a local Flask REST API service.
+- Exercised positive and negative HTTP requests using cURL and Requests.
+- Inspected HTTP status codes, headers, media types and response bodies.
+- Investigated HTTP response timing and timeout semantics.
+- Added JSON response parsing and defensive response processing.
+- Covered malformed JSON, unexpected content types and HTTP 204 responses.
+- Covered mislabelled JSON and application/problem+json responses.
+- Separated HTTP success, JSON validity and test success.
+- Added custom response processing exceptions and exception chaining.
+- Added reusable HTTP status, content-type and empty-body assertions.
+- Exercised data-driven assertion execution and exit-code contracts.
+- Used constructed `Response` objects for component testing.
+- Used Pytest factory fixtures and parametrization.
+- Added real HTTP integration testing.
+- Used dynamic port allocation, background server threads and module-scoped fixtures.
+- Automated server lifecycle management and resource cleanup.
+- Investigated dependency manifest regeneration and active-interpreter resolution.
+
+Files created:
+- `exercises/api_testing/__init__.py`
+- `exercises/api_testing/http_basics.py`
+- `exercises/api_testing/http_status_demo.py`
+- `exercises/api_testing/json_responses.py`
+- `exercises/api_testing/response_assertions.py`
+- `exercises/api_testing/response_assertions_demo.py`
+- `exercises/api_testing/response_processing.py`
+- `exercises/api_testing/response_processing_demo.py`
+- `exercises/api_testing/service.py`
+- `tests/test_http_response_processing.py`
+- `tests/test_http_response_assertions.py`
+- `tests/test_http_integration.py`
+
+Regression suite:
+
+| Regression suite | Passed | Duration |
+|---|---:|---:|
+| Initial baseline | 368/368 | 7.15s |
+| Post-dependency correction | 368/368 | 5.83s |
+| HTTP response processing | 34/34 | 0.40s |
+| Intermediate full regression | 402/402 | 6.80s |
+| HTTP response assertions | 16/16 | 0.58s |
+| Real HTTP integration | 8/8 | 1.40s |
+| Combined HTTP regression | 58/58 | 0.56s |
+| Final full regression | 426/426 | 6.45s |
+
+- New permanent automated tests: 58.
+- Final regression failures: 0.
+- Final regression errors: 0.
+- Warnings reported: 0.
+- Final regression exit code: 0.
+
+Standalone `http_status_demo.py` verification:
+- Executed against the running local Flask service on 2026-12-09 using the project virtual environment.
+- Verified five expected outcomes: `/health`, `/empty`, `/invalid-json`, `/problem` and `/nonexistent`.
+
+Known limitations:
+- HTTP communication is limited to GET requests.
+- Authentication, CRUD operations and database validation remain pending.
+- The service uses predefined, stateless response data.
+- JSON Schema is installed but validation has not yet been implemented.
+- Strict duplicate-key and non-finite number rejection are not enforced for HTTP JSON responses.
+- Session management and configurable retries are not implemented.
+- Standalone demonstrations use port 5000, while integration tests use dynamically allocated ports.
+- Flask development server is used exclusively for local testing.
+
 ## Last verified test result
+
+### HTTP fundamentals and real API requests baseline — 2026-12-09
+
+Latest actual full-regression verification:
+- Full regression: 426/426 passed in 7.36 seconds.
+- Failures: 0.
+- Errors: 0.
+- Warnings: 0.
+- Exit code: 0.
+- Python compilation: PASSED.
+- `pip check`: PASSED, no broken requirements.
+- Exact requirements.txt consistency with virtual-environment `pip freeze`: PASSED.
+- Requirements manifest: 31 pinned packages.
+- UTF-8 without BOM: PASSED.
+- `http_status_demo.py`: PASSED against a running local service for five expected outcomes.
+- Git whitespace validation: PASSED.
+
+The historical 426/426 result of 6.45 seconds is retained in the Lesson 3.1 regression table. The 7.36-second result is the newly measured full-regression duration.
 
 ### Final practical data-driven framework regression baseline — 2026-12-09
 
@@ -716,6 +806,7 @@ Additional verification (not included in the 239-test total):
 - TD-011: Resolved on 2026-12-08 — Inconsistent standalone and package-based imports could cause module resolution problems and inconsistent exception class identities. Reusable YAML components were standardized on package-based imports.
 - TD-012: Resolved on 2026-12-08 — The YAML–Playwright integration test passed independently but failed during full regression with an asyncio event loop conflict. The custom fixture attempted to initialize a second synchronous Playwright session while the pytest-playwright session was active. Resolved by injecting the plugin-managed playwright fixture and retaining independent browser lifecycle management. Verified standalone execution, both execution orders and the full 239-test regression.
 - TD-013: Resolved on 2026-12-09 — Execution retry upper boundaries were inconsistent: the environment adapter rejected six retries while runtime overrides accepted them. Shared configuration constraints and maximum-boundary support were added; all five configuration sources now enforce the 0–5 retry boundary consistently. Six retries were rejected by environment variables and runtime overrides after correction.
+- TD-014: Resolved on 2026-12-09 — Regenerating requirements.txt through an unqualified Python executable in `subprocess.check_output` selected the system Python installation instead of the active virtual environment. Direct PowerShell execution selected the project virtual environment and returned 31 packages; implicit subprocess execution selected the system Python and returned eight packages; explicit subprocess execution using `sys.executable` selected the project virtual environment and returned 31 packages. The original requirements.txt was restored, then regenerated with `sys.executable`, with exact manifest consistency, 31 pinned packages including all 13 previously pinned packages and 18 new packages, UTF-8 without BOM, dependency integrity and the full 368-test regression verified after correction.
 
 ## Technical debt resolution lessons
 
@@ -735,14 +826,35 @@ Additional verification (not included in the 239-test total):
 - Integrations must reuse plugin-managed asynchronous resources where applicable; independent ownership of a browser lifecycle does not justify initializing a conflicting event loop.
 - Run integration tests independently, in both execution orders, and as part of the full suite to expose fixture lifecycle and order dependencies.
 - Defects should be reproduced before correction, expected failures should be retained as evidence of the RED phase, and shared boundaries should have one source of truth across configuration paths.
+- Python subprocesses that must inherit the parent interpreter environment should launch through `sys.executable`; TD-009 is a potentially related historical dependency-manifest incident, but its original root cause was not conclusively established.
 
 ## Next lesson
 
-The next documented curriculum stage is REST API testing and database validation.
+Week 1 — Lesson 3.2: Reusable Python HTTP Client.
+
+Planned topics:
+
+- HTTP client class implementation.
+- Requests `Session` and connection reuse.
+- Base URL and endpoint management.
+- Configuration-driven initialization.
+- Default and per-request headers.
+- Configurable connection and read timeouts.
+- Explicit transport exception handling.
+- Dependency injection and testability.
+- Reuse of existing response processing and assertion components.
 
 Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
 
 Lessons 2.8.7, 2.8.8 and 2.8.9 are completed.
+
+Lesson 3.1 is completed.
+
+Lesson 2.8 — File Handling and Configuration is completed.
+
+Lesson 3 — REST API Testing is in progress.
+
+Lesson 2.8.9 and 3.1 Git commit, push and remote verification remain pending.
 
 Lesson 2.8 — File Handling and Configuration is completed.
 
