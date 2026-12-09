@@ -1485,7 +1485,7 @@ These standalone counts are separate from permanent Pytest regression totals.
 - Final exit code: 0.
 
 Final verification using the project virtual environment:
-- Newly measured full regression: 426/426 passed in 7.36 seconds.
+- Historical subsequent full regression: 426/426 passed in 7.36 seconds.
 - Python compilation: PASSED.
 - `pip check`: PASSED.
 - Exact requirements.txt consistency with `pip freeze`: PASSED.
@@ -1494,21 +1494,155 @@ Final verification using the project virtual environment:
 - Git whitespace validation: PASSED.
 - Git status reviewed; existing implementation/dependency changes remained unmodified and no documentation-only commit was created.
 
+## Week 1 — Lesson 3.2.1: HTTP Client Architecture
+
+Date: 2026-12-09
+
+Status: Completed
+
+### Implementation and architecture
+
+- Created a reusable `HttpClient` class.
+- Centralized base URL and default timeout management.
+- Implemented basic URL boundary slash normalization.
+- Preserved original `requests.Response` objects.
+- Preserved HTTP error responses for negative testing without automatically invoking `raise_for_status()`.
+- Reused existing response processing and assertion components.
+- Verified real HTTP communication with the local Flask service.
+- Implemented isolated unit tests using `unittest.mock`.
+- Verified dependency interactions and response object identity.
+
+### Files created
+
+- `exercises/api_testing/http_client.py`
+- `exercises/api_testing/http_client_demo.py`
+- `tests/test_http_client.py`
+
+### Verified results
+
+| Verification | Result |
+|---|---|
+| Previous regression baseline | 426/426 passed in 6.94s |
+| Standalone HTTP demonstration | 3/3 scenarios passed |
+| Targeted HTTP client regression | 11/11 passed in 0.37s |
+| Full regression | 437/437 passed in 7.82s |
+| New permanent automated tests | 11 |
+| Failures | 0 |
+| Errors | 0 |
+| Warnings | 0 |
+| Python compilation | Passed |
+| Exit codes | All 0 |
+| Requests version | 2.34.2 |
+
+The 11 permanent tests cover five URL normalization scenarios, two timeout scenarios and four HTTP response status scenarios.
+
+### Troubleshooting and learning outcomes
+
+- The initial standalone demonstration failed with `requests.exceptions.ConnectionError` and `WinError 10061`.
+- The root cause was that running `python -m exercises.api_testing.service` executed the module but did not start the Flask server because the module has no `app.run()` entry point.
+- The issue was resolved with `python -m flask --app exercises.api_testing.service run --host 127.0.0.1 --port 5000`.
+- No application or HTTP client implementation correction was required.
+- Successful Python module execution proves module loading and execution, not service availability.
+- Transport failures represent communication failures distinct from valid HTTP error responses.
+- HTTP error responses are valid `requests.Response` objects and are preserved for negative testing without automatic `raise_for_status()` calls.
+
+### Known limitations
+
+- The client uses `requests.get()` rather than a persistent `Session`.
+- Only GET requests are implemented.
+- URL validation is limited to boundary slash normalization.
+- Transport exceptions propagate directly from Requests.
+
+## Week 1 — Lesson 3.2.2: Requests Session and Connection Reuse
+
+Date: 2026-12-09
+
+Status: Completed
+
+### Implementation and architecture
+
+- Migrated `HttpClient` from individual `requests.get()` calls to a persistent `requests.Session` instance.
+- Implemented explicit `Session` resource management.
+- Implemented context manager support using `__enter__()` and `__exit__()`.
+- Added `Self` and `TracebackType` type annotations.
+- Implemented idempotent `close()` behavior.
+- Implemented terminal client closure semantics.
+- Rejected requests and context re-entry after closure.
+- Verified cleanup during exceptions without suppressing the original exception.
+- Migrated existing unit tests to mock the `Session` constructor with `autospec=True`.
+- Preserved all 11 existing HTTP client test scenarios.
+- Added six permanent `Session` lifecycle regression tests.
+- Updated the original HTTP client demonstration to use context-managed resource cleanup.
+
+### New files created
+
+- `exercises/api_testing/session_demo.py`
+- `exercises/api_testing/client_lifecycle_demo.py`
+
+### Existing files extended
+
+- `exercises/api_testing/http_client.py`
+- `exercises/api_testing/http_client_demo.py`
+- `tests/test_http_client.py`
+
+### Verified results
+
+| Verification | Result |
+|---|---|
+| Previous Lesson 3.2.1 baseline | 437/437 passed in 7.82s |
+| Session state demonstration | 6/6 assertions passed |
+| Client lifecycle demonstration | Passed |
+| Adapted original unit tests | 11/11 passed in 0.57s |
+| Intermediate targeted regression | 12/12 passed in 0.83s |
+| Intermediate full regression | 438/438 passed in 6.93s |
+| Final test discovery | 17 tests collected in 0.40s |
+| Final targeted regression | 17/17 passed in 1.03s |
+| Final full regression | 443/443 passed in 7.28s |
+| Final real HTTP demonstration | 3/3 passed |
+| New permanent automated tests | 6 |
+| Python compilation | Passed |
+| Final regression failures | 0 |
+| Final regression errors | 0 |
+| Final regression warnings | 0 |
+| Successful execution exit codes | 0 |
+
+### Troubleshooting and learning outcomes
+
+1. Mock migration after implementation refactoring:
+   - Deliberately executing the original unit tests after introducing `requests.Session` observed eight failures and three unfinished tests. Execution was interrupted with `KeyboardInterrupt` after 36.89 seconds.
+   - Existing `requests.get` mocks no longer intercepted the `Session`-based implementation, so tests attempted unintended real connections and observed `ConnectionError` exceptions.
+   - Resolution used `autospec=True` mocks for the `Session` constructor while preserving the original test scenarios and coverage.
+
+2. Incomplete test implementation:
+   - An intermediate regression passed all 438 discovered tests, but five intended lifecycle tests had not been added to the test file.
+   - The discrepancy was identified by comparing expected and actual test counts and inspecting the test source.
+   - Resolution added the five missing tests and explicitly verified discovery with `pytest --collect-only` before the final regression.
+   - A completely passing regression does not guarantee complete intended test coverage.
+
+### Session verification boundaries
+
+- Shared `Session` headers and cookies were verified through prepared requests without sending network traffic.
+- Reuse of one `Session` instance across multiple HTTP requests was verified.
+- Actual HTTP communication was verified through the context-managed client.
+- Resource cleanup was verified through mock interaction assertions.
+- Actual TCP connection reuse was not demonstrated.
+- The local Flask development server returned `Connection: close` in earlier verification.
+- `Session` object reuse and physical TCP connection reuse are distinct verification objectives.
+
 ### Next lesson
 
-Week 1 — Lesson 3.2: Reusable Python HTTP Client.
+Week 1 — Lesson 3.2.3: Base URL and Endpoint Management.
 
-Planned topics:
+Planned remaining topics:
 
-- HTTP client class implementation.
-- Requests `Session` and connection reuse.
-- Base URL and endpoint management.
-- Configuration-driven initialization.
-- Default and per-request headers.
-- Configurable connection and read timeout.
-- Explicit transport exception handling.
-- Dependency injection and testability.
-- Reuse of existing response processing and assertion components.
+- 3.2.3 — Base URL and Endpoint Management.
+- 3.2.4 — Configuration-driven Initialization.
+- 3.2.5 — Default and Per-request Headers.
+- 3.2.6 — Connection and Read Timeouts.
+- 3.2.7 — Transport Exception Handling.
+- 3.2.8 — Dependency Injection and Testability.
+- 3.2.9 — Integration, Regression and Final Verification.
+- Reuse of existing response processing and assertion components remains a cross-cutting architectural requirement.
 
 The agreed curriculum decision remains to avoid redundant foundational exercises, prioritize reusable portfolio components and meaningful regression coverage, and progress toward real REST API automation, UI automation, SQL, Docker, CI/CD, agentic AI and MCP.
 
@@ -1516,8 +1650,16 @@ Lessons 2.8.7, 2.8.8 and 2.8.9 are completed.
 
 Lesson 3.1 is completed.
 
+Lesson 3.2.1 is completed.
+
+Lesson 3.2.2 is completed.
+
+Lesson 3.2 — Reusable Python HTTP Client remains in progress.
+
 Lesson 2.8 — File Handling and Configuration is completed.
 
 Lesson 3 — REST API Testing is in progress.
 
 Lesson 3.1 commit e97c0f6 was successfully pushed and independently verified on the remote main branch.
+
+Implementation and documentation changes for Lessons 3.2.1 and 3.2.2 remain uncommitted and unpushed.
