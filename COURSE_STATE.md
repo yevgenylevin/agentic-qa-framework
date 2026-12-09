@@ -756,7 +756,7 @@ Session verification boundaries:
 - Earlier local Flask verification returned `Connection: close`.
 - `Session` object reuse and physical TCP connection reuse are distinct verification objectives.
 
-### Week 1 — Lesson 3.2.3: Base URL and Endpoint Management (Technically Completed)
+### Week 1 — Lesson 3.2.3: Base URL and Endpoint Management (Completed)
 
 Date completed: 2026-12-09
 
@@ -820,7 +820,16 @@ Verification boundaries:
 - Actual HTTP communication and root-level URL normalization were verified against the local Flask service.
 - URL validation is not a comprehensive security or SSRF prevention mechanism.
 
-Git commit, push and remote verification are pending.
+Git finalization:
+
+- Commit: `1feaea4` — “Complete lesson 3.2.3 - Base URL and endpoint management”.
+- Full SHA: `1feaea495e9f7ebbbdfedb2e7b1662f4facf27af`.
+- Branch: `main`.
+- Files changed: 5; insertions: 494; deletions: 10.
+- Push succeeded.
+- Local and remote commit hashes are identical.
+- Working tree was clean after the push.
+- Independent GitHub commit and documentation verification succeeded.
 
 ## Last verified test result
 
@@ -1107,7 +1116,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 482/482 passed in 11.01 seconds. Lessons 3.2.1 and 3.2.2 are committed, pushed and remotely verified. Lesson 3.2.3 — Base URL and Endpoint Management — is technically completed; its Git commit, push and remote verification are pending. Lesson 3.2 remains in progress. The next lesson is 3.2.4 — Configuration-driven Initialization.
+Latest verified regression: 482/482 passed in 11.01 seconds. Lessons 3.2.1, 3.2.2 and 3.2.3 are completed, committed, pushed and remotely verified. Lesson 3.2.3 commit `1feaea495e9f7ebbbdfedb2e7b1662f4facf27af` on `main` contains 5 files changed, 494 insertions and 10 deletions. The local and remote commit hashes are identical, the working tree was clean after the push, and independent GitHub commit and documentation verification succeeded. Lesson 3.2 remains in progress. The next lesson is 3.2.4 — Configuration-driven Initialization.
 
 ## Repository
 
