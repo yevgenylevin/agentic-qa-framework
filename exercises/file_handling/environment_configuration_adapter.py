@@ -1,3 +1,4 @@
+
 from collections.abc import Mapping
 from typing import Any
 
@@ -7,6 +8,14 @@ from exercises.file_handling.environment_validator import (
     parse_boolean,
     validate_choice,
     validate_range,
+)
+
+from exercises.file_handling.configuration_constraints import (
+    MILLISECONDS_PER_SECOND,
+    MIN_BROWSER_TIMEOUT_SECONDS,
+    MAX_BROWSER_TIMEOUT_SECONDS,
+    MIN_RETRIES,
+    MAX_RETRIES,
 )
 
 
@@ -61,7 +70,11 @@ def build_environment_overrides(
 
             value = parse_integer(name, raw_value)
 
-            minimum = 0 if name == "QA_RETRIES" else 1
+            minimum = (
+                MIN_RETRIES
+                if name == "QA_RETRIES"
+                else 1
+            )
 
             if value < minimum:
                 raise EnvironmentVariableError(
@@ -71,13 +84,23 @@ def build_environment_overrides(
 
             if name == "QA_TIMEOUT":
 
-                validate_range(name, value, 1, 300)
+                validate_range(
+                    name,
+                    value,
+                    MIN_BROWSER_TIMEOUT_SECONDS,
+                    MAX_BROWSER_TIMEOUT_SECONDS,
+                )
 
-                value *= 1000
+                value *= MILLISECONDS_PER_SECOND
 
             elif name == "QA_RETRIES":
 
-                validate_range(name, value, 0, 5)
+                validate_range(
+                    name,
+                    value,
+                    MIN_RETRIES,
+                    MAX_RETRIES,
+                )
 
         overrides.setdefault(section, {})[field] = value
 

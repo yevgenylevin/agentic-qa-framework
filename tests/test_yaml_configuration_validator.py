@@ -368,3 +368,50 @@ def test_malformed_configuration_section(
 
     assert expected_section in message
     assert "must be a mapping" in message
+
+
+@pytest.mark.parametrize(
+    "path,value,maximum",
+    [
+        ("browser.timeout", 300001, 300000),
+        ("execution.retries", 6, 5),
+    ],
+)
+def test_reject_values_above_maximum(
+    valid_configuration,
+    path,
+    value,
+    maximum,
+):
+    set_nested_value(
+        valid_configuration,
+        path,
+        value,
+    )
+
+    with pytest.raises(ConfigurationError) as error:
+        validate_configuration(valid_configuration)
+
+    assert path in str(error.value)
+    assert f"must be at most {maximum}" in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "path,value",
+    [
+        ("browser.timeout", 300000),
+        ("execution.retries", 5),
+    ],
+)
+def test_accept_maximum_values(
+    valid_configuration,
+    path,
+    value,
+):
+    set_nested_value(
+        valid_configuration,
+        path,
+        value,
+    )
+
+    validate_configuration(valid_configuration)

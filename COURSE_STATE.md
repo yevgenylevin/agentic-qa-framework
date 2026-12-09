@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1, Lesson 2.8.6 — Completed
+Current stage: Week 1 — Lesson 2.8.7 — Completed
 
 ## Completed lessons
 
@@ -374,6 +374,80 @@ Configuration precedence, lowest to highest:
 
 The general configuration loader validates each layer before applying the next. The credential loader checks the process environment first and falls back to `.env` only when the requested credential is absent; a present but invalid process credential fails validation.
 
+### Week 1 — Lesson 2.8.7: Configuration Validation and Defaults (Completed)
+
+Date completed: 2026-12-09
+
+- Reviewed existing configuration validation, default handling and regression coverage across YAML, environment and runtime configuration paths.
+- Identified inconsistent upper numeric boundaries between the environment adapter and YAML/runtime configuration validator.
+- Reproduced the defect: six execution retries were rejected by the environment adapter but accepted through runtime overrides.
+- Applied Red-Green-Refactor methodology.
+- Extended `require_integer()` with an optional keyword-only `maximum` parameter.
+- Preserved exact integer type validation, minimum boundaries, exception types and diagnostic messages.
+- Introduced shared configuration constraints to eliminate duplicated upper boundaries.
+- Established browser timeout boundaries of 1–300000 milliseconds internally and 1–300 whole seconds for environment variables.
+- Established execution retry boundaries of 0–5.
+- Preserved existing API timeout and maximum worker constraints.
+- Verified consistent upper-boundary enforcement across all five configuration sources.
+- Verified inheritance of base configuration defaults.
+- Retained base YAML as the source of default values rather than introducing redundant Python defaults.
+
+Files created:
+- `exercises/file_handling/configuration_constraints.py`
+- `exercises/file_handling/configuration_consistency_demo.py`
+- `tests/test_configuration_consistency.py`
+
+Implementation and regression files modified:
+- `exercises/file_handling/yaml_configuration_validator.py`
+- `exercises/file_handling/environment_configuration_adapter.py`
+- `tests/test_yaml_configuration_validator.py`
+
+Defect investigation:
+- The inconsistent numeric constraints were reproduced and corrected as a resolved technical defect.
+- The RED phase produced two expected failures and two passes. Both failures correctly reported that `ConfigurationError` was not raised.
+- During implementation, an accidental duplicate `require_integer()` definition and incorrect function indentation were identified and corrected before successful regression execution.
+- The GREEN phase verified all four new boundary tests and preserved the existing regression baseline.
+- The REFACTOR phase centralized shared constraints without changing verified behavior.
+- The original reproduction script subsequently confirmed that both environment variables and runtime overrides rejected six retries.
+
+Verified regression results:
+- Previous baseline: 312 tests passed in 2.75 seconds.
+- RED phase: 2 expected failures, 2 passes, 86 deselected.
+- GREEN phase targeted regression: 4/4 passed.
+- GREEN phase full regression: 316/316 passed in 5.18 seconds.
+- Refactored component regression: 140/140 passed in 0.99 seconds.
+- Refactored full regression: 316/316 passed in 3.19 seconds.
+- Cross-source integration: 20/20 passed in 0.92 seconds.
+- Final full regression: 336/336 passed in 3.32 seconds.
+- New permanent regression tests: 24.
+- Failures: 0.
+- Errors: 0.
+- Warnings: 0.
+- Final exit code: 0.
+- Python compilation: PASSED.
+- Dependency integrity: PASSED.
+- Shared constraints verification: PASSED.
+- Tracked-file Git whitespace verification: PASSED.
+
+QA engineering principles:
+- Reproduce defects before correcting implementation.
+- Verify expected failures during the RED phase.
+- Preserve existing behavior during refactoring.
+- Maintain a single source of truth for shared business constraints.
+- Distinguish source-specific input conversion from internal configuration constraints.
+- Test equivalent logical values across configuration sources.
+- Keep expected boundary values independent from implementation constants in regression tests.
+- Isolate integration tests using temporary configuration files.
+- Avoid redundant implementations when existing functionality already satisfies requirements.
+
+Known limitations and intentional decisions:
+- Environment variables accept whole seconds, while internal browser timeout values support millisecond precision.
+- No new upper boundaries were introduced for API timeout or maximum workers.
+- No additional dependencies were introduced.
+- Existing default-handling behavior was retained.
+- No external API requests or real browser navigation were introduced during this lesson.
+- Git commit, push and remote verification are still pending.
+
 ## Last verified test result
 
 ### Final environment and secrets lesson regression baseline — 2026-12-08
@@ -498,6 +572,7 @@ Additional verification (not included in the 239-test total):
 - TD-010: Resolved on 2026-12-08 — Incorrect indentation and duplicated implementation caused repeated reporting and serialization console headings. Corrected the implementation and added permanent console output regression using the Pytest capsys fixture.
 - TD-011: Resolved on 2026-12-08 — Inconsistent standalone and package-based imports could cause module resolution problems and inconsistent exception class identities. Reusable YAML components were standardized on package-based imports.
 - TD-012: Resolved on 2026-12-08 — The YAML–Playwright integration test passed independently but failed during full regression with an asyncio event loop conflict. The custom fixture attempted to initialize a second synchronous Playwright session while the pytest-playwright session was active. Resolved by injecting the plugin-managed playwright fixture and retaining independent browser lifecycle management. Verified standalone execution, both execution orders and the full 239-test regression.
+- TD-013: Resolved on 2026-12-09 — Execution retry upper boundaries were inconsistent: the environment adapter rejected six retries while runtime overrides accepted them. Shared configuration constraints and maximum-boundary support were added; all five configuration sources now enforce the 0–5 retry boundary consistently. Six retries were rejected by environment variables and runtime overrides after correction.
 
 ## Technical debt resolution lessons
 
@@ -516,20 +591,19 @@ Additional verification (not included in the 239-test total):
 - Reusable package components should use consistent package-based imports to avoid module resolution and exception identity differences.
 - Integrations must reuse plugin-managed asynchronous resources where applicable; independent ownership of a browser lifecycle does not justify initializing a conflicting event loop.
 - Run integration tests independently, in both execution orders, and as part of the full suite to expose fixture lifecycle and order dependencies.
+- Defects should be reproduced before correction, expected failures should be retained as evidence of the RED phase, and shared boundaries should have one source of truth across configuration paths.
 
 ## Next lesson
 
-Week 1 — Lessons 2.8.7 and 2.8.8: targeted coverage-gap review (pending).
+Week 1 — Lesson 2.8.8: Configuration Precedence and Environment Selection.
 
-- 2.8.7 — Configuration validation and defaults: review existing YAML, environment-variable and unified-loader coverage; implement only meaningful missing behavior or regression coverage.
-- 2.8.8 — Configuration precedence and environment selection: review the existing five-layer precedence, explicit environment selection and isolation contracts; address only meaningful gaps.
-- 2.8.9 — Practical data-driven automation framework: proceed with the full practical implementation after the gap review.
-
-Review the documented differences between environment-adapter and YAML/runtime numeric constraints, default handling and environment selection before deciding whether any implementation changes are needed. Record the review outcome and any deliberately deferred limitations; do not mark a lesson complete before verification.
+- Lesson 2.8.8 remains a targeted coverage-gap review.
+- Do not repeat previously verified five-layer configuration precedence, environment allowlisting or source isolation exercises.
+- Lesson 2.8.9 remains the practical data-driven automation framework implementation.
 
 Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
 
-No work on Lessons 2.8.7–2.8.9 has been started.
+Lesson 2.8.7 is completed. No work on Lessons 2.8.8–2.8.9 has been started.
 
 ## Repository
 

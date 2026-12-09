@@ -1,3 +1,4 @@
+
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -5,6 +6,12 @@ from exercises.file_handling.yaml_strict_parser import (
     ConfigurationError
 )
 
+from exercises.file_handling.configuration_constraints import (
+    MIN_BROWSER_TIMEOUT_MS,
+    MAX_BROWSER_TIMEOUT_MS,
+    MIN_RETRIES,
+    MAX_RETRIES,
+)
 
 def require_fields(
     value: Any,
@@ -75,7 +82,9 @@ def require_choice(
 def require_integer(
     value: Any,
     minimum: int,
-    path: str
+    path: str,
+    *,
+    maximum: int | None = None,
 ) -> None:
 
     require_type(value, int, path)
@@ -83,6 +92,12 @@ def require_integer(
     if value < minimum:
         raise ConfigurationError(
             f"{path} must be at least {minimum}, "
+            f"got {value}"
+        )
+
+    if maximum is not None and value > maximum:
+        raise ConfigurationError(
+            f"{path} must be at most {maximum}, "
             f"got {value}"
         )
 
@@ -111,6 +126,7 @@ def require_url(value: Any, path: str) -> None:
         raise ConfigurationError(
             f"{path} contains an invalid URL"
         ) from error
+
 
 def validate_configuration(configuration: dict) -> None:
 
@@ -163,7 +179,10 @@ def validate_configuration(configuration: dict) -> None:
     )
 
     require_integer(
-        browser["timeout"], 1, "browser.timeout"
+        browser["timeout"],
+        MIN_BROWSER_TIMEOUT_MS,
+        "browser.timeout",
+        maximum=MAX_BROWSER_TIMEOUT_MS,
     )
 
     api = configuration["api"]
@@ -187,7 +206,10 @@ def validate_configuration(configuration: dict) -> None:
     )
 
     require_integer(
-        execution["retries"], 0, "execution.retries"
+        execution["retries"],
+        MIN_RETRIES,
+        "execution.retries",
+        maximum=MAX_RETRIES,
     )
 
     require_type(
