@@ -559,7 +559,7 @@ Known limitations and intentional decisions:
 - No new dependencies were introduced.
 - Existing reusable components were retained without unnecessary rewriting.
 - Credential management remains available for future authenticated testing.
-- Lesson 2.8.9 Git commit, push and remote verification remain pending.
+- Lesson 2.8.9 commit 4342863 was successfully pushed and verified on the remote main branch.
 
 ## Last verified test result
 
@@ -746,7 +746,7 @@ Lessons 2.8.7, 2.8.8 and 2.8.9 are completed.
 
 Lesson 2.8 — File Handling and Configuration is completed.
 
-Lesson 2.8.9 Git commit, push and remote verification remain pending.
+Lesson 2.8.9 commit 4342863 was successfully pushed and verified on the remote main branch.
 
 ## Repository
 
