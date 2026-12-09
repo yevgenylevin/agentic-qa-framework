@@ -6,7 +6,9 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 2.8.8 — Completed
+Current stage: Week 1 — Lesson 2.8.9 — Completed
+
+Lesson 2.8 — File Handling and Configuration — Completed
 
 ## Completed lessons
 
@@ -478,9 +480,104 @@ Verified regression results:
 - Three new permanent regression tests.
 - No production implementation changes or new dependencies.
 - No implementation defects were identified.
-- Lesson 2.8.8 Git commit, push and remote verification remain pending.
+- Lesson 2.8.8 commit 0e9aeba was pushed and the local and remote branches were verified as synchronized.
+
+### Week 1 — Lesson 2.8.9: Practical Data-Driven Automation Framework Implementation (Completed)
+
+Date completed: 2026-12-09
+
+- Reviewed the existing component inventory and interfaces.
+- Applied the adapter design pattern.
+- Reused existing CSV execution logic through the OOP `TestRunner`.
+- Added dictionary-to-object adaptation and enum conversion.
+- Separated framework concerns into orchestration, adapters and reporting.
+- Added fail-fast configuration and dataset validation.
+- Used dictionary comprehension and indexed metadata lookup.
+- Enriched execution results without repeated test execution.
+- Added configuration-driven JSON and CSV reporting.
+- Added atomic JSON persistence.
+- Verified cross-format semantic consistency.
+- Preserved artifact isolation and duplicate execution ID protection.
+- Added an `argparse` command-line interface and testable CLI entry point.
+- Separated standard output from standard error.
+- Verified operating-system process exit codes.
+- Added subprocess-based end-to-end testing.
+- Isolated Python interpreter and process environment usage.
+- Used factory fixtures and subprocess timeout protection.
+- Verified execution error precedence over ordinary test failures.
+
+Files created:
+- `exercises/data_driven_framework/__init__.py`
+- `exercises/data_driven_framework/adapters.py`
+- `exercises/data_driven_framework/orchestrator.py`
+- `exercises/data_driven_framework/reporting.py`
+- `exercises/data_driven_framework/cli.py`
+- `tests/test_data_driven_adapters.py`
+- `tests/test_data_driven_reporting.py`
+- `tests/test_data_driven_cli.py`
+- `tests/test_data_driven_orchestrator.py`
+
+Verified regression results:
+- Previous baseline: 339/339 passed in 7.39 seconds.
+- Adapter regression: 9/9 passed in 0.14 seconds.
+- Reporting regression: 7/7 passed in 0.46 seconds.
+- Combined adapter and reporting regression: 16/16 passed in 0.51 seconds.
+- CLI end-to-end regression: 9/9 passed in 2.74 seconds.
+- Intermediate full regression: 364/364 passed in 5.53 seconds.
+- Exit-code contract regression: 4/4 passed in 0.09 seconds.
+- Final full regression: 368/368 passed in 5.29 seconds.
+- New permanent automated tests: 29.
+- Failures: 0.
+- Errors: 0.
+- Warnings: 0.
+- Final regression exit code: 0.
+
+Manual integrated execution:
+- Five simulated test records: 3 PASSED, 2 FAILED, 0 ERROR.
+- Pass rate: 60%.
+- Exit code: 1.
+
+Manual CLI verification:
+- Help: exit code 0.
+- Mixed execution: exit code 1.
+- Duplicate run ID: exit code 2.
+
+Automated subprocess testing also confirmed:
+- Successful execution: exit code 0.
+- Configuration and dataset error handling.
+- Argument validation.
+- Preservation of existing reports.
+
+Known limitations and intentional decisions:
+- Execution remains simulated and sequential.
+- No real REST API requests or authenticated requests were introduced.
+- Retry, parallel execution and browser settings are not yet operational.
+- CSV remains the input dataset format; JSON and CSV are supported report formats.
+- Report duration represents simulated response time rather than measured execution duration.
+- JSON persistence is atomic individually, but JSON and CSV persistence are not transactional as a pair.
+- Execution ERROR precedence was verified at the exit-code calculation level, not through real network failures.
+- No new dependencies were introduced.
+- Existing reusable components were retained without unnecessary rewriting.
+- Credential management remains available for future authenticated testing.
+- Lesson 2.8.9 Git commit, push and remote verification remain pending.
 
 ## Last verified test result
+
+### Final practical data-driven framework regression baseline — 2026-12-09
+
+- Previous baseline: 339/339 passed in 7.39 seconds.
+- Adapter regression: 9/9 passed in 0.14 seconds.
+- Reporting regression: 7/7 passed in 0.46 seconds.
+- Combined adapter and reporting regression: 16/16 passed in 0.51 seconds.
+- CLI end-to-end regression: 9/9 passed in 2.74 seconds.
+- Intermediate full regression: 364/364 passed in 5.53 seconds.
+- Exit-code contract regression: 4/4 passed in 0.09 seconds.
+- Final full regression: 368/368 passed in 5.29 seconds.
+- New permanent automated tests: 29.
+- Failures: 0.
+- Errors: 0.
+- Warnings: 0.
+- Exit code: 0.
 
 ### Final configuration precedence lesson regression baseline — 2026-12-09
 
@@ -641,13 +738,15 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 2.8.9 — Practical Data-Driven Automation Framework Implementation.
+The next documented curriculum stage is REST API testing and database validation.
 
 Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
 
-Lesson 2.8.7 is completed. Lesson 2.8.8 is completed. Lesson 2.8.9 has not started.
+Lessons 2.8.7, 2.8.8 and 2.8.9 are completed.
 
-Lesson 2.8.8 Git commit, push and remote verification remain pending.
+Lesson 2.8 — File Handling and Configuration is completed.
+
+Lesson 2.8.9 Git commit, push and remote verification remain pending.
 
 ## Repository
 

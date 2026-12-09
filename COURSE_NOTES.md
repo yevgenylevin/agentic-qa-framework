@@ -1247,15 +1247,108 @@ The repeated-switching test verifies that sequential environment loads retain on
 - Warnings: 0.
 - Exit code: 0.
 - Three new permanent regression tests.
+- Lesson 2.8.8 commit 0e9aeba was pushed and the local and remote branches were verified as synchronized.
+
+## Week 1 — Lesson 2.8.9: Practical Data-Driven Automation Framework Implementation
+
+Date: 2026-12-09
+
+Status: Completed
+
+### Architecture and concepts covered
+
+- Existing component inventory and interface analysis.
+- Adapter design pattern.
+- Reuse of existing CSV execution logic through the OOP `TestRunner`.
+- Dictionary-to-object adaptation and enum conversion.
+- Separation of concerns and execution orchestration.
+- Fail-fast configuration and dataset validation.
+- Dictionary comprehension and indexed metadata lookup.
+- Execution result enrichment without repeated test execution.
+- Configuration-driven JSON and CSV reporting.
+- Atomic JSON persistence.
+- Cross-format semantic consistency.
+- Artifact isolation and duplicate execution ID protection.
+- `argparse` command-line interface.
+- Testable CLI entry point.
+- Standard output and standard error separation.
+- Actual operating-system process exit codes.
+- Subprocess-based end-to-end testing.
+- Python interpreter and process environment isolation.
+- Factory fixtures and subprocess timeout protection.
+- Execution error precedence over ordinary test failures.
+
+### Files created
+
+- `exercises/data_driven_framework/__init__.py`
+- `exercises/data_driven_framework/adapters.py`
+- `exercises/data_driven_framework/orchestrator.py`
+- `exercises/data_driven_framework/reporting.py`
+- `exercises/data_driven_framework/cli.py`
+- `tests/test_data_driven_adapters.py`
+- `tests/test_data_driven_reporting.py`
+- `tests/test_data_driven_cli.py`
+- `tests/test_data_driven_orchestrator.py`
+
+### Verified results
+
+- Previous baseline: 339/339 passed in 7.39 seconds.
+- Adapter regression: 9/9 passed in 0.14 seconds.
+- Reporting regression: 7/7 passed in 0.46 seconds.
+- Combined adapter and reporting regression: 16/16 passed in 0.51 seconds.
+- CLI end-to-end regression: 9/9 passed in 2.74 seconds.
+- Intermediate full regression: 364/364 passed in 5.53 seconds.
+- Exit-code contract regression: 4/4 passed in 0.09 seconds.
+- Final full regression: 368/368 passed in 5.29 seconds.
+- New permanent automated tests: 29.
+- Failures: 0.
+- Errors: 0.
+- Warnings: 0.
+- Final regression exit code: 0.
+
+Manual integrated execution verified five simulated test records:
+
+- 3 PASSED.
+- 2 FAILED.
+- 0 ERROR.
+- 60% pass rate.
+- Exit code 1.
+
+Manual CLI verification confirmed:
+
+- Help exit code 0.
+- Mixed execution exit code 1.
+- Duplicate run ID exit code 2.
+
+Automated subprocess testing additionally confirmed:
+
+- Successful execution exit code 0.
+- Configuration and dataset error handling.
+- Argument validation.
+- Preservation of existing reports.
+
+### Known limitations and intentional decisions
+
+- Execution remains simulated and sequential.
+- No real REST API requests or authenticated requests were introduced.
+- Retry, parallel execution and browser settings are not yet operational.
+- CSV remains the input dataset format; JSON and CSV are supported report formats.
+- Report duration represents simulated response time rather than measured execution duration.
+- JSON persistence is atomic individually, but JSON and CSV persistence are not transactional as a pair.
+- Execution ERROR precedence was verified at the exit-code calculation level, not through real network failures.
+- No new dependencies were introduced.
+- Existing reusable components were retained without unnecessary rewriting.
+- Credential management remains available for future authenticated testing.
+- Lesson 2.8.9 Git commit, push and remote verification remain pending.
 
 ### Next lesson
 
-Week 1 — Lesson 2.8.9 — Practical Data-Driven Automation Framework Implementation.
+The next documented curriculum stage is REST API testing and database validation.
 
-The lesson has not started. The agreed curriculum decision remains to prioritize practical portfolio components and avoid unnecessary expansion of foundational material.
+No more detailed numbered lesson is explicitly documented beyond Lesson 2.8.9.
 
 Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
 
-Lesson 2.8.7 is completed. Lesson 2.8.8 is completed. Lesson 2.8.9 has not started.
+Lessons 2.8.7, 2.8.8 and 2.8.9 are completed.
 
-Lesson 2.8.8 Git commit, push and remote verification remain pending.
+Lesson 2.8 — File Handling and Configuration is completed.
