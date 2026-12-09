@@ -854,9 +854,7 @@ Lesson 2.8 — File Handling and Configuration is completed.
 
 Lesson 3 — REST API Testing is in progress.
 
-Lesson 2.8.9 and 3.1 Git commit, push and remote verification remain pending.
-
-Lesson 2.8 — File Handling and Configuration is completed.
+Lesson 3.1 commit e97c0f6 was successfully pushed and independently verified on the remote main branch.
 
 Lesson 2.8.9 commit 4342863 was successfully pushed and verified on the remote main branch.
 
