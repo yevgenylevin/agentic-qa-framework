@@ -1,8 +1,18 @@
+import math
 from types import TracebackType
-from typing import Self
+from typing import Any, Self
 from urllib.parse import unquote, urlsplit
 
 import requests
+
+from exercises.file_handling.yaml_configuration_validator import (
+    require_fields,
+    require_integer,
+    require_type,
+)
+from exercises.file_handling.yaml_strict_parser import (
+    ConfigurationError,
+)
 
 
 class HttpClient:
@@ -11,12 +21,84 @@ class HttpClient:
         self,
         base_url: str,
         timeout: float = 5.0,
+        *,
+        verify_ssl: bool = True,
     ) -> None:
 
+        if not isinstance(base_url, str):
+            raise TypeError("base_url must be a string")
+
         self._base_url = self._normalize_base_url(base_url)
+
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+        ):
+            raise TypeError(
+                "timeout must be an integer or float"
+            )
+
+        if timeout <= 0 or (
+            isinstance(timeout, float)
+            and not math.isfinite(timeout)
+        ):
+            raise ValueError(
+                "timeout must be a positive finite number"
+            )
+
+        if type(verify_ssl) is not bool:
+            raise TypeError("verify_ssl must be a Boolean")
+
         self._timeout = timeout
         self._session = requests.Session()
+        self._session.verify = verify_ssl
         self._closed = False
+
+    @classmethod
+    def from_configuration(
+        cls,
+        configuration: dict[str, Any],
+    ) -> Self:
+
+        require_type(
+            configuration,
+            dict,
+            "configuration",
+        )
+
+        if "api" not in configuration:
+            raise ConfigurationError(
+                "configuration is missing the api section"
+            )
+
+        api_configuration = configuration["api"]
+
+        require_fields(
+            api_configuration,
+            {"base_url", "timeout", "verify_ssl"},
+            "api",
+        )
+        require_type(
+            api_configuration["base_url"],
+            str,
+            "api.base_url",
+        )
+        require_integer(
+            api_configuration["timeout"],
+            1,
+            "api.timeout",
+        )
+        require_type(
+            api_configuration["verify_ssl"],
+            bool,
+            "api.verify_ssl",
+        )
+
+        return cls(
+            api_configuration["base_url"],
+            timeout=api_configuration["timeout"],
+            verify_ssl=api_configuration["verify_ssl"],
+        )
 
     @staticmethod
     def _normalize_base_url(base_url: str) -> str:

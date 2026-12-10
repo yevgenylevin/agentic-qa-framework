@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.3 — Completed
+Current stage: Week 1 — Lesson 3.2.4 — Technically Completed
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -831,7 +831,117 @@ Git finalization:
 - Working tree was clean after the push.
 - Independent GitHub commit and documentation verification succeeded.
 
+### Week 1 — Lesson 3.2.4: Configuration-driven Initialization (Technically Completed)
+
+Date: 2026-12-10
+
+Status: Technically completed; Git commit, push and remote verification pending.
+
+Initial baseline:
+
+- HTTP client regression: 56/56 passed in 1.85 seconds.
+- Full regression: 482/482 passed in 10.97 seconds.
+- Starting commit: `23ad5dd6db349077b5627bfb784346b15f35be6b`.
+- Working tree initially clean.
+- Local and remote commit hashes were identical.
+
+Implementation:
+
+- Extended `HttpClient` with keyword-only `verify_ssl`, defaulting to `True`.
+- Implemented constructor argument validation before `Session` allocation.
+- Added typed `from_configuration()` alternative constructor returning `Self`.
+- Reused existing configuration validation helpers and `ConfigurationError`.
+- Preserved the positive integer timeout requirement for unified configuration.
+- Supported positive finite integer and fractional timeouts for direct constructor initialization.
+- Preserved `ValueError` for invalid configured URL strings.
+- Applied SSL verification through `Session.verify`.
+- Preserved existing URL construction, response handling and `Session` lifecycle behavior.
+- Created `exercises/api_testing/configuration_driven_client_demo.py`.
+- Extended `tests/test_http_client.py` with 51 permanent regression cases.
+
+RED phase:
+
+- 85 tests collected in 0.63 seconds.
+- 57 passed and 28 intentional failures in 3.45 seconds.
+- 26 failures were caused by the missing `from_configuration()` class method.
+- Two failures were caused by the missing `verify_ssl` constructor argument.
+- Exit code: 1, as expected.
+
+GREEN phase:
+
+- HTTP client regression: 85/85 passed in 2.29 seconds.
+- Full regression: 511/511 passed in 12.56 seconds.
+- Both exit codes: 0.
+- Git whitespace validation: Passed.
+- Production implementation reviewed and accepted.
+
+Coverage-gap review:
+
+- Added 22 permanent parameterized regression cases.
+- 107 tests collected in 0.27 seconds.
+- HTTP client regression: 107/107 passed in 2.79 seconds.
+- Full regression: 533/533 passed in 9.37 seconds.
+- No production implementation defects were identified during the review.
+
+Practical demonstration:
+
+- Initial execution with the local Flask service stopped: 0 passed, 3 failed; exit code 1.
+- Successful execution with the Flask service running: 3/3 checks passed; exit code 0.
+- Effective API base URL: `http://127.0.0.1:5000/`.
+- Effective timeout: 10 seconds.
+- SSL verification: `True`.
+- `GET /health`: HTTP 200; healthy status verified.
+- `GET /users/1`: HTTP 200; user ID 1 verified.
+- `GET /nonexistent`: HTTP 404.
+
+Final verification:
+
+- Full regression: 533/533 passed in 9.04 seconds.
+- Python compilation: Passed.
+- Dependency integrity: Passed.
+- Tracked-file Git whitespace validation: Passed.
+- Successful final verification exit codes: 0.
+- Warnings: None reported.
+
+Learning outcomes:
+
+- Alternative constructors and separation of responsibilities.
+- Keyword-only constructor parameters.
+- Boolean values as a subclass of integers in Python.
+- Rejection of non-finite timeout values.
+- Validation before resource allocation.
+- Reusing configuration validation infrastructure.
+- Distinguishing configured integer timeout values from direct-constructor fractional timeout values.
+- Positive and negative execution-path verification.
+
+Verification boundaries:
+
+- Actual local HTTP communication was verified.
+- SSL configuration propagation was verified through regression tests.
+- Actual TLS certificate verification was not demonstrated.
+- Standalone demonstration checks are not included in the Pytest total.
+
 ## Last verified test result
+
+### Configuration-driven initialization baseline — 2026-12-10
+
+- Previous HTTP client regression: 56/56 passed in 1.85 seconds.
+- Previous full regression: 482/482 passed in 10.97 seconds.
+- RED phase: 85 collected; 57 passed and 28 intentional failures in 3.45 seconds; exit code 1.
+- GREEN phase HTTP client regression: 85/85 passed in 2.29 seconds.
+- GREEN phase full regression: 511/511 passed in 12.56 seconds.
+- Coverage-gap review: 22 new permanent parameterized cases.
+- Coverage-gap HTTP client discovery: 107 tests collected in 0.27 seconds.
+- Coverage-gap HTTP client regression: 107/107 passed in 2.79 seconds.
+- Coverage-gap full regression: 533/533 passed in 9.37 seconds.
+- Demonstration with service stopped: 0 passed, 3 failed; exit code 1.
+- Demonstration with service running: 3/3 passed; exit code 0.
+- Final full regression: 533/533 passed in 9.04 seconds.
+- Python compilation: Passed.
+- Dependency integrity: Passed.
+- Tracked-file Git whitespace validation: Passed.
+- Final verification exit codes: 0.
+- Warnings: None reported.
 
 ### Base URL and endpoint management baseline — 2026-12-09
 
@@ -903,7 +1013,7 @@ Subsequent verification:
 - `http_status_demo.py`: PASSED against a running local service for five expected outcomes.
 - Git whitespace validation: PASSED.
 
-The historical 426/426 results are retained in the Lesson 3.1 regression records, and the 437/437 result of 7.82 seconds is retained as the Lesson 3.2.1 baseline. The 443/443 result of 7.28 seconds is the latest measured overall full-regression duration.
+The historical 426/426 results are retained in the Lesson 3.1 regression records, the 437/437 result of 7.82 seconds is retained as the Lesson 3.2.1 baseline, and 443/443 in 7.28 seconds was the latest overall full-regression result at that earlier milestone.
 
 ### Final practical data-driven framework regression baseline — 2026-12-09
 
@@ -1082,11 +1192,10 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.2.4: Configuration-driven Initialization.
+Week 1 — Lesson 3.2.5: Default and Per-request Headers.
 
 Planned topics:
 
-- 3.2.4 — Configuration-driven Initialization.
 - 3.2.5 — Default and Per-request Headers.
 - 3.2.6 — Connection and Read Timeouts.
 - 3.2.7 — Transport Exception Handling.
@@ -1116,7 +1225,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 482/482 passed in 11.01 seconds. Lessons 3.2.1, 3.2.2 and 3.2.3 are completed, committed, pushed and remotely verified. Lesson 3.2.3 commit `1feaea495e9f7ebbbdfedb2e7b1662f4facf27af` on `main` contains 5 files changed, 494 insertions and 10 deletions. The local and remote commit hashes are identical, the working tree was clean after the push, and independent GitHub commit and documentation verification succeeded. Lesson 3.2 remains in progress. The next lesson is 3.2.4 — Configuration-driven Initialization.
+Latest verified regression: 533/533 passed in 9.04 seconds. Lessons 3.2.1, 3.2.2 and 3.2.3 are completed, committed, pushed and remotely verified. Lesson 3.2.4 — Configuration-driven Initialization — is technically completed; Git commit, push and remote verification are pending. Lesson 3.2 remains in progress. The next lesson is 3.2.5 — Default and Per-request Headers.
 
 ## Repository
 

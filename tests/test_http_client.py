@@ -1,8 +1,15 @@
+from copy import deepcopy
 from unittest.mock import call, patch
 
 import pytest
 import requests
 
+from exercises.file_handling.unified_configuration_loader import (
+    load_unified_configuration,
+)
+from exercises.file_handling.yaml_strict_parser import (
+    ConfigurationError,
+)
 from exercises.api_testing.http_client import HttpClient
 
 
@@ -13,6 +20,8 @@ def mock_session():
         "exercises.api_testing.http_client.requests.Session",
         autospec=True,
     ) as session_factory:
+
+        session_factory.return_value.verify = True
 
         yield session_factory
 
@@ -384,3 +393,454 @@ def test_valid_endpoint_edge_cases(
         expected_url,
         timeout=5.0,
     )
+
+
+@pytest.fixture
+def valid_api_configuration():
+
+    return {
+        "api": {
+            "base_url": "https://example.com/api/v1",
+            "timeout": 12,
+            "verify_ssl": True,
+        },
+    }
+
+
+def test_initializes_from_valid_configuration(
+    mock_session,
+    valid_api_configuration,
+):
+
+    with HttpClient.from_configuration(
+        valid_api_configuration
+    ) as client:
+
+        assert isinstance(client, HttpClient)
+
+    mock_session.assert_called_once_with()
+
+
+def test_configuration_preserves_api_base_url_prefix(
+    mock_session,
+    valid_api_configuration,
+):
+
+    with HttpClient.from_configuration(
+        valid_api_configuration
+    ) as client:
+
+        client.get("/users")
+
+    mock_session.return_value.get.assert_called_once_with(
+        "https://example.com/api/v1/users",
+        timeout=12,
+    )
+
+
+def test_configuration_sets_timeout_in_seconds(
+    mock_session,
+    valid_api_configuration,
+):
+
+    with HttpClient.from_configuration(
+        valid_api_configuration
+    ) as client:
+
+        client.get("/health")
+
+    mock_session.return_value.get.assert_called_once_with(
+        "https://example.com/api/v1/health",
+        timeout=12,
+    )
+
+
+@pytest.mark.parametrize(
+    "verify_ssl",
+    [True, False],
+)
+def test_configuration_sets_session_ssl_verification(
+    mock_session,
+    valid_api_configuration,
+    verify_ssl,
+):
+
+    valid_api_configuration["api"]["verify_ssl"] = verify_ssl
+
+    client = HttpClient.from_configuration(
+        valid_api_configuration
+    )
+
+    assert mock_session.return_value.verify is verify_ssl
+
+    client.close()
+
+
+def test_direct_constructor_enables_ssl_verification_by_default(
+    mock_session,
+):
+
+    client = HttpClient("https://example.com")
+
+    assert mock_session.return_value.verify is True
+
+    client.close()
+
+
+@pytest.mark.parametrize(
+    "verify_ssl",
+    [True, False],
+)
+def test_direct_constructor_sets_explicit_ssl_verification(
+    mock_session,
+    verify_ssl,
+):
+
+    client = HttpClient(
+        "https://example.com",
+        verify_ssl=verify_ssl,
+    )
+
+    assert mock_session.return_value.verify is verify_ssl
+
+    client.close()
+
+
+def test_missing_api_configuration_is_rejected_before_session_allocation(
+    mock_session,
+):
+
+    with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration({})
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "missing_field",
+    ["base_url", "timeout", "verify_ssl"],
+)
+def test_missing_api_fields_are_rejected_before_session_allocation(
+    mock_session,
+    valid_api_configuration,
+    missing_field,
+):
+
+    valid_api_configuration["api"].pop(missing_field)
+
+    with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration(
+            valid_api_configuration
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "api_section",
+    [
+        pytest.param(None, id="none"),
+        pytest.param([], id="list"),
+        pytest.param("invalid", id="string"),
+    ],
+)
+def test_invalid_api_section_type_is_rejected_before_session_allocation(
+    mock_session,
+    api_section,
+):
+
+    with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration(
+            {"api": api_section}
+        )
+
+    mock_session.assert_not_called()
+
+
+def test_invalid_configured_base_url_preserves_value_error(
+    mock_session,
+    valid_api_configuration,
+):
+
+    valid_api_configuration["api"]["base_url"] = (
+        "ftp://example.com"
+    )
+
+    with pytest.raises(ValueError):
+        HttpClient.from_configuration(
+            valid_api_configuration
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "timeout",
+    [
+        pytest.param(0, id="zero"),
+        pytest.param(-1, id="negative"),
+        pytest.param("12", id="string"),
+        pytest.param(True, id="boolean"),
+        pytest.param(float("nan"), id="nan"),
+        pytest.param(float("inf"), id="positive-infinity"),
+        pytest.param(float("-inf"), id="negative-infinity"),
+    ],
+)
+def test_invalid_configured_timeout_is_rejected_before_session_allocation(
+    mock_session,
+    valid_api_configuration,
+    timeout,
+):
+
+    valid_api_configuration["api"]["timeout"] = timeout
+
+    with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration(
+            valid_api_configuration
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "verify_ssl",
+    [
+        pytest.param(1, id="integer"),
+        pytest.param("false", id="string"),
+        pytest.param(None, id="none"),
+    ],
+)
+def test_invalid_configured_ssl_type_is_rejected_before_session_allocation(
+    mock_session,
+    valid_api_configuration,
+    verify_ssl,
+):
+
+    valid_api_configuration["api"]["verify_ssl"] = verify_ssl
+
+    with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration(
+            valid_api_configuration
+        )
+
+    mock_session.assert_not_called()
+
+
+def test_configuration_is_not_modified(
+    mock_session,
+    valid_api_configuration,
+):
+
+    original_configuration = deepcopy(
+        valid_api_configuration
+    )
+
+    client = HttpClient.from_configuration(
+        valid_api_configuration
+    )
+
+    client.close()
+
+    assert valid_api_configuration == original_configuration
+
+
+def test_initializes_from_unified_configuration_loader(
+    mock_session,
+    tmp_path,
+):
+
+    configuration = load_unified_configuration(
+        "staging",
+        env_path=tmp_path / ".env",
+        process_environment={},
+    )
+
+    with HttpClient.from_configuration(
+        configuration
+    ) as client:
+
+        client.get("/health")
+
+    assert configuration["api"] == {
+        "base_url": "https://staging.example.com",
+        "timeout": 10,
+        "verify_ssl": True,
+    }
+    mock_session.return_value.get.assert_called_once_with(
+        "https://staging.example.com/health",
+        timeout=10,
+    )
+    assert mock_session.return_value.verify is True
+
+
+def test_runtime_configuration_overrides_reach_http_client(
+    mock_session,
+    tmp_path,
+):
+
+    configuration = load_unified_configuration(
+        "staging",
+        env_path=tmp_path / ".env",
+        process_environment={},
+        runtime_overrides={
+            "api": {
+                "base_url": "https://runtime.example.com/api/v2",
+                "timeout": 17,
+                "verify_ssl": False,
+            },
+        },
+    )
+
+    with HttpClient.from_configuration(
+        configuration
+    ) as client:
+
+        client.get("/health")
+
+    mock_session.return_value.get.assert_called_once_with(
+        "https://runtime.example.com/api/v2/health",
+        timeout=17,
+    )
+    assert mock_session.return_value.verify is False
+
+
+@pytest.mark.parametrize(
+    "configuration",
+    [
+        pytest.param(None, id="none"),
+        pytest.param([], id="list"),
+        pytest.param("invalid", id="string"),
+    ],
+)
+def test_invalid_configuration_root_type_is_rejected_before_session_allocation(
+    mock_session,
+    configuration,
+):
+
+    with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration(configuration)
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        pytest.param(None, id="none"),
+        pytest.param(123, id="integer"),
+        pytest.param(True, id="boolean"),
+    ],
+)
+def test_invalid_configured_base_url_type_is_rejected_before_session_allocation(
+    mock_session,
+    valid_api_configuration,
+    base_url,
+):
+
+    valid_api_configuration["api"]["base_url"] = base_url
+
+    with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration(
+            valid_api_configuration
+        )
+
+    mock_session.assert_not_called()
+
+
+def test_unexpected_api_configuration_field_is_rejected_before_session_allocation(
+    mock_session,
+    valid_api_configuration,
+):
+
+    valid_api_configuration["api"]["unexpected"] = True
+
+    with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration(
+            valid_api_configuration
+        )
+
+    mock_session.assert_not_called()
+
+
+def test_fractional_configured_timeout_is_rejected_before_session_allocation(
+    mock_session,
+    valid_api_configuration,
+):
+
+    valid_api_configuration["api"]["timeout"] = 1.5
+
+    with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration(
+            valid_api_configuration
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "timeout, expected_exception",
+    [
+        pytest.param("5", TypeError, id="string"),
+        pytest.param(True, TypeError, id="boolean"),
+        pytest.param(None, TypeError, id="none"),
+        pytest.param(0, ValueError, id="zero"),
+        pytest.param(-1, ValueError, id="negative"),
+        pytest.param(float("nan"), ValueError, id="nan"),
+        pytest.param(float("inf"), ValueError, id="positive-infinity"),
+        pytest.param(float("-inf"), ValueError, id="negative-infinity"),
+    ],
+)
+def test_invalid_direct_timeout_is_rejected_before_session_allocation(
+    mock_session,
+    timeout,
+    expected_exception,
+):
+
+    with pytest.raises(expected_exception):
+        HttpClient(
+            "https://example.com",
+            timeout=timeout,
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "verify_ssl",
+    [
+        pytest.param(1, id="integer"),
+        pytest.param("true", id="string"),
+        pytest.param(None, id="none"),
+    ],
+)
+def test_invalid_direct_ssl_type_is_rejected_before_session_allocation(
+    mock_session,
+    verify_ssl,
+):
+
+    with pytest.raises(TypeError):
+        HttpClient(
+            "https://example.com",
+            verify_ssl=verify_ssl,
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        pytest.param(None, id="none"),
+        pytest.param(123, id="integer"),
+        pytest.param(True, id="boolean"),
+    ],
+)
+def test_invalid_direct_base_url_type_is_rejected_before_session_allocation(
+    mock_session,
+    base_url,
+):
+
+    with pytest.raises(TypeError):
+        HttpClient(base_url)
+
+    mock_session.assert_not_called()
