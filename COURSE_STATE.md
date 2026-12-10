@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.5 — Technically completed; Git finalization pending
+Current stage: Week 1 — Lesson 3.2.5 — Completed, committed, pushed and remotely verified
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -933,11 +933,11 @@ Git finalization:
 - Working tree was clean after the push.
 - Independent GitHub commit and documentation verification succeeded.
 
-### Week 1 — Lesson 3.2.5: Default and Per-request Headers (Technically completed)
+### Week 1 — Lesson 3.2.5: Default and Per-request Headers (Completed)
 
 Date: 2026-12-10
 
-Status: Technically completed. Git commit, push and independent remote verification are pending.
+Status: Completed, committed, pushed and remotely verified.
 
 Teaching methodology:
 
@@ -993,6 +993,19 @@ Verification boundaries:
 - Invalid-header rejection was verified locally and through automated interaction assertions.
 - Standalone experiments and demonstration checks are not included in the 592-test Pytest total.
 - Exception context suppression prevents normal traceback display but does not erase underlying exception data.
+
+Git finalization:
+
+- Commit: `4fdf4a105523efee801fbc455a917497853643b6` — “Complete lesson 3.2.5 - Default and per-request headers”.
+- Branch: `main`.
+- Files changed: 8; insertions: 1,265; deletions: 8.
+- Staged whitespace validation passed.
+- Push succeeded.
+- Local and remote commit hashes matched.
+- Working tree was clean.
+- Independent GitHub retrieval verified the commit, all eight committed file paths and both documentation files.
+- Final regression: 592/592 passed in 9.89 seconds.
+- Practical demonstration: 6/6 passed.
 
 ## Last verified test result
 
@@ -1307,7 +1320,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 592/592 passed in 9.89 seconds. Lessons 3.2.1, 3.2.2, 3.2.3 and 3.2.4 are completed, committed, pushed and remotely verified. Lesson 3.2.5 — Default and Per-request Headers is technically completed; Git commit, push and independent remote verification are pending. Lesson 3.2 remains in progress. The next lesson is 3.2.6 — Connection and Read Timeouts.
+Latest verified regression: 592/592 passed in 9.89 seconds. Lessons 3.2.1, 3.2.2, 3.2.3, 3.2.4 and 3.2.5 are completed, committed, pushed and remotely verified. Lesson 3.2.5 commit `4fdf4a105523efee801fbc455a917497853643b6` on `main` contains 8 files changed, 1,265 insertions and 8 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification succeeded. Lesson 3.2 remains in progress. The next lesson is 3.2.6 — Connection and Read Timeouts.
 
 ## Repository
 

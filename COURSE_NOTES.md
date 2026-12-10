@@ -1862,7 +1862,7 @@ Status: Completed, committed, pushed and remotely verified.
 
 Date: 2026-12-10
 
-Status: Technically completed. Git commit, push and independent remote verification are pending.
+Status: Completed, committed, pushed and remotely verified.
 
 Starting commit: `2a44c1a0987a68bbac2629df4cd863e4cb7657b6`.
 
@@ -1973,8 +1973,21 @@ Starting commit: `2a44c1a0987a68bbac2629df4cd863e4cb7657b6`.
 - Standalone experiments and demonstration checks are not included in the 592-test Pytest total.
 - Exception context suppression prevents normal traceback display but does not erase underlying exception data.
 
+### Git finalization
+
+- Commit: `4fdf4a105523efee801fbc455a917497853643b6` — “Complete lesson 3.2.5 - Default and per-request headers”.
+- Branch: `main`.
+- Files changed: 8; insertions: 1,265; deletions: 8.
+- Staged whitespace validation passed.
+- Push succeeded.
+- Local and remote commit hashes matched.
+- Working tree was clean.
+- Independent GitHub retrieval verified the commit, all eight committed file paths and both documentation files.
+- Final regression: 592/592 passed in 9.89 seconds.
+- Practical demonstration: 6/6 passed.
+
 ### Next lesson
 
 Week 1 — Lesson 3.2.6: Connection and Read Timeouts.
 
-Latest verified regression: 592/592 passed in 9.89 seconds. Lessons 3.2.1, 3.2.2, 3.2.3 and 3.2.4 are completed, committed, pushed and remotely verified. Lesson 3.2.5 — Default and Per-request Headers is technically completed; Git commit, push and independent remote verification are pending. Lesson 3.2 remains in progress. The next lesson is 3.2.6 — Connection and Read Timeouts.
+Latest verified regression: 592/592 passed in 9.89 seconds. Lessons 3.2.1, 3.2.2, 3.2.3, 3.2.4 and 3.2.5 are completed, committed, pushed and remotely verified. Lesson 3.2.5 commit `4fdf4a105523efee801fbc455a917497853643b6` on `main` contains 8 files changed, 1,265 insertions and 8 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification succeeded. Lesson 3.2 remains in progress. The next lesson is 3.2.6 — Connection and Read Timeouts.
