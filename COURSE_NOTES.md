@@ -2193,3 +2193,72 @@ Status: Completed, committed, pushed and remotely verified.
 Week 1 — Lesson 3.2.8: Dependency Injection and Testability.
 
 Lesson 3.2 and Lesson 3 remain in progress.
+
+## Week 1 — Lesson 3.2.8: Dependency Injection and Testability
+
+Date: 2026-12-10
+
+Status: Implementation, runtime verification and source review completed. Git commit, push and independent remote verification are pending.
+
+### Starting checkpoint
+
+- Commit: `16f959f68b3ad3da5c962cd1a72edb0f49a807d4`.
+- Working tree was clean; local and remote HEAD matched.
+- HTTP client regression baseline: 244/244 passed in 6.07 seconds.
+- Full regression baseline: 670/670 passed in 13.08 seconds.
+
+### Concepts and implementation
+
+- Added constructor-based session factory dependency injection with `Callable` type annotations.
+- Compared injecting a session instance with injecting a factory that creates a session.
+- Resolved the default `requests.Session` dependency dynamically at construction time rather than capturing it in a default argument; reviewed Python default argument evaluation.
+- Used explicit `None` checks and verified support for falsey callable factories.
+- Rejected non-callable factories before invocation while preserving existing client configuration validation before allocation.
+- Preserved session ownership, request and context-manager lifecycle behavior, and identity of exceptions raised by factories.
+- Extended `from_configuration()` to support dependency injection.
+- Added mock-based tests that inject sessions without patching internal Requests dependencies.
+- Verified independent real-session header and cookie isolation without sending network requests.
+- Preserved compatibility with existing callers and regression tests.
+
+### RED-GREEN verification
+
+- Agent-reported RED phase: 14 failures.
+- Added 16 permanent regression tests; existing tests were preserved.
+
+### Final independent verification
+
+- HTTP client regression: 260/260 passed in 6.69 seconds.
+- Full regression: 686/686 passed in 12.52 seconds.
+- Standalone dependency injection demonstration passed.
+- Failures: 0; errors: 0; warnings reported: 0.
+- Python compilation, dependency integrity and Git whitespace validation passed.
+- All independent verification exit codes: 0.
+- Independent source review passed.
+
+### Interpreter verification
+
+- Copilot used `py -3.12`, which selected the system Python installation.
+- The activated project's `python` command selected `.venv/Scripts/python.exe`.
+- All required runtime checks were independently reproduced successfully using the project virtual environment.
+- Future agent-assisted verification should explicitly select the project virtual environment interpreter.
+- No dependency or environment modifications were necessary.
+
+### Files created
+
+- `exercises/api_testing/dependency_injection_demo.py`.
+
+### Files modified
+
+- `exercises/api_testing/http_client.py`.
+- `tests/test_http_client.py`.
+
+### Git finalization
+
+- No commit or push was performed.
+- Commit, push and independent remote verification remain pending.
+
+### Next lesson
+
+Week 1 — Lesson 3.2.9: Integration, Regression and Final Verification.
+
+Lesson 3.2 and Lesson 3 remain in progress.

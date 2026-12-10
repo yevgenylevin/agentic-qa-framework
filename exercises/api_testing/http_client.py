@@ -1,5 +1,6 @@
 import math
 import re
+from collections.abc import Callable
 from types import TracebackType
 from typing import Any, Self
 from urllib.parse import unquote, urlsplit
@@ -35,6 +36,11 @@ type TimeoutValue = int | float | tuple[
 
 
 class HttpClient:
+    """HTTP client that owns and closes its requests session.
+
+    An injected session factory must return a fresh compatible session for
+    each client.
+    """
 
     def __init__(
         self,
@@ -43,6 +49,7 @@ class HttpClient:
         *,
         verify_ssl: bool = True,
         default_headers: dict[str, str] | None = None,
+        session_factory: Callable[[], requests.Session] | None = None,
     ) -> None:
 
         if not isinstance(base_url, str):
@@ -57,8 +64,19 @@ class HttpClient:
 
         self._validate_headers(default_headers)
 
+        if (
+            session_factory is not None
+            and not callable(session_factory)
+        ):
+            raise TypeError("session_factory must be callable")
+
         self._timeout = timeout
-        self._session = requests.Session()
+        factory = (
+            requests.Session
+            if session_factory is None
+            else session_factory
+        )
+        self._session = factory()
         self._session.verify = verify_ssl
 
         if default_headers is not None:
@@ -107,6 +125,8 @@ class HttpClient:
     def from_configuration(
         cls,
         configuration: dict[str, Any],
+        *,
+        session_factory: Callable[[], requests.Session] | None = None,
     ) -> Self:
 
         require_type(
@@ -147,6 +167,7 @@ class HttpClient:
             api_configuration["base_url"],
             timeout=api_configuration["timeout"],
             verify_ssl=api_configuration["verify_ssl"],
+            session_factory=session_factory,
         )
 
     @staticmethod

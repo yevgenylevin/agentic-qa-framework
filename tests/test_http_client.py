@@ -1,6 +1,7 @@
 import traceback
 from copy import deepcopy
-from unittest.mock import call, patch
+from typing import Any
+from unittest.mock import Mock, call, patch
 
 import pytest
 import requests
@@ -2249,3 +2250,300 @@ def test_unexpected_non_requests_exception_propagates_unchanged(
 
     assert exc_info.value is original_error
     mock_session.return_value.get.assert_called_once()
+
+
+def test_default_session_factory_is_resolved_at_construction(
+    monkeypatch,
+):
+
+    session = Mock()
+    session.headers = Mock()
+    session_factory = Mock(return_value=session)
+    monkeypatch.setattr(
+        "exercises.api_testing.http_client.requests.Session",
+        session_factory,
+    )
+
+    with HttpClient("https://example.com") as client:
+        assert isinstance(client, HttpClient)
+
+    session_factory.assert_called_once_with()
+    session.close.assert_called_once_with()
+
+
+def test_injected_mock_session_factory_needs_no_session_patch():
+
+    session = Mock()
+    session.headers = Mock()
+    session_factory = Mock(return_value=session)
+
+    with HttpClient(
+        "https://example.com",
+        session_factory=session_factory,
+    ) as client:
+        assert isinstance(client, HttpClient)
+
+    session_factory.assert_called_once_with()
+    session.close.assert_called_once_with()
+
+
+def test_session_factory_is_invoked_once_per_client():
+
+    session = Mock()
+    session.headers = Mock()
+    session_factory = Mock(return_value=session)
+
+    client = HttpClient(
+        "https://example.com",
+        session_factory=session_factory,
+    )
+
+    session_factory.assert_called_once_with()
+    client.close()
+
+
+def test_falsey_callable_session_factory_is_used():
+
+    session = Mock()
+    session.headers = Mock()
+
+    class FalseyFactory:
+
+        def __call__(self):
+            return session
+
+        def __bool__(self):
+            return False
+
+    session_factory = FalseyFactory()
+    client = HttpClient(
+        "https://example.com",
+        session_factory=session_factory,
+    )
+
+    assert client._session is session
+    client.close()
+    session.close.assert_called_once_with()
+
+
+def test_non_callable_session_factory_is_rejected():
+
+    session_constructor = Mock()
+    invalid_factory: Any = object()
+
+    with patch(
+        "exercises.api_testing.http_client.requests.Session",
+        session_constructor,
+    ):
+        with pytest.raises(
+            TypeError,
+            match="session_factory must be callable",
+        ):
+            HttpClient(
+                "https://example.com",
+                session_factory=invalid_factory,
+            )
+
+    session_constructor.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "base_url, options, error_type, message",
+    [
+        pytest.param(
+            "ftp://example.com",
+            {},
+            ValueError,
+            "Base URL must use HTTP or HTTPS",
+            id="base-url",
+        ),
+        pytest.param(
+            "https://example.com",
+            {"timeout": 0},
+            ValueError,
+            "timeout must be a positive finite number",
+            id="timeout",
+        ),
+        pytest.param(
+            "https://example.com",
+            {"verify_ssl": 1},
+            TypeError,
+            "verify_ssl must be a Boolean",
+            id="verify-ssl",
+        ),
+        pytest.param(
+            "https://example.com",
+            {"default_headers": {"Bad Header": "value"}},
+            ValueError,
+            "Invalid HTTP header name",
+            id="default-headers",
+        ),
+    ],
+)
+def test_configuration_validation_precedes_session_factory(
+    base_url,
+    options,
+    error_type,
+    message,
+):
+
+    session_factory = Mock()
+
+    with pytest.raises(error_type, match=message):
+        HttpClient(
+            base_url,
+            session_factory=session_factory,
+            **options,
+        )
+
+    session_factory.assert_not_called()
+
+
+def test_session_factory_exception_propagates_unchanged():
+
+    expected_error = RuntimeError("session creation failed")
+    session_factory = Mock(side_effect=expected_error)
+
+    with pytest.raises(RuntimeError) as exc_info:
+        HttpClient(
+            "https://example.com",
+            session_factory=session_factory,
+        )
+
+    assert exc_info.value is expected_error
+    session_factory.assert_called_once_with()
+
+
+def test_injected_session_receives_request_options():
+
+    session = Mock()
+    session.headers = Mock()
+    session_factory = Mock(return_value=session)
+
+    with HttpClient(
+        "https://example.com/api",
+        timeout=7,
+        session_factory=session_factory,
+    ) as client:
+        client.get(
+            "/health",
+            headers={"X-Request-ID": "injected"},
+            timeout=(1, 2),
+        )
+
+    session.get.assert_called_once_with(
+        "https://example.com/api/health",
+        timeout=(1, 2),
+        headers={"X-Request-ID": "injected"},
+    )
+
+
+def test_injected_session_transport_exception_is_translated():
+
+    session = Mock()
+    session.headers = Mock()
+    original_error = requests.exceptions.ReadTimeout(
+        "simulated read timeout"
+    )
+    session.get.side_effect = original_error
+
+    with HttpClient(
+        "https://example.com",
+        session_factory=lambda: session,
+    ) as client:
+        with pytest.raises(HttpReadTimeoutError) as exc_info:
+            client.get("/health")
+
+    assert exc_info.value.__cause__ is original_error
+    session.close.assert_called_once_with()
+
+
+def test_injected_session_context_manager_closes_on_exit():
+
+    session = Mock()
+    session.headers = Mock()
+    client = HttpClient(
+        "https://example.com",
+        session_factory=lambda: session,
+    )
+
+    with client:
+        pass
+
+    session.close.assert_called_once_with()
+
+
+def test_injected_session_close_is_idempotent():
+
+    session = Mock()
+    session.headers = Mock()
+    client = HttpClient(
+        "https://example.com",
+        session_factory=lambda: session,
+    )
+
+    client.close()
+    client.close()
+
+    session.close.assert_called_once_with()
+
+
+def test_from_configuration_forwards_session_factory(
+    valid_api_configuration,
+):
+
+    session = Mock()
+    session.headers = Mock()
+    session_factory = Mock(return_value=session)
+
+    with HttpClient.from_configuration(
+        valid_api_configuration,
+        session_factory=session_factory,
+    ) as client:
+        assert isinstance(client, HttpClient)
+
+    session_factory.assert_called_once_with()
+    session.close.assert_called_once_with()
+
+
+def test_real_sessions_created_by_factory_are_isolated():
+
+    sessions = []
+
+    def create_session():
+        session = requests.Session()
+        sessions.append(session)
+        return session
+
+    first_client = HttpClient(
+        "https://example.com",
+        default_headers={"X-Client": "first"},
+        session_factory=create_session,
+    )
+    second_client = HttpClient(
+        "https://example.com",
+        default_headers={"X-Client": "second"},
+        session_factory=create_session,
+    )
+
+    try:
+        first_session, second_session = sessions
+        assert first_session is not second_session
+
+        first_session.cookies.set("client", "first")
+        second_session.cookies.set("client", "second")
+
+        first_request = first_session.prepare_request(
+            requests.Request("GET", "https://example.com/")
+        )
+        second_request = second_session.prepare_request(
+            requests.Request("GET", "https://example.com/")
+        )
+
+        assert first_request.headers["X-Client"] == "first"
+        assert second_request.headers["X-Client"] == "second"
+        assert first_request.headers["Cookie"] == "client=first"
+        assert second_request.headers["Cookie"] == "client=second"
+    finally:
+        first_client.close()
+        second_client.close()

@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.7 — Completed, committed, pushed and remotely verified
+Current stage: Week 1 — Lesson 3.2.8 — Implementation, runtime verification and source review completed; Git finalization pending
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -1183,7 +1183,84 @@ Git finalization:
 - Independent GitHub verification confirmed the commit, all nine file paths and both documentation files.
 - Final regression: 670/670 passed in 12.72 seconds.
 
+### Week 1 — Lesson 3.2.8: Dependency Injection and Testability
+
+Date: 2026-12-10
+
+Status: Implementation, runtime verification and source review completed. Git commit, push and independent remote verification are pending.
+
+Starting checkpoint:
+
+- Commit: `16f959f68b3ad3da5c962cd1a72edb0f49a807d4`.
+- Working tree was clean; local and remote HEAD matched.
+- HTTP client regression baseline: 244/244 passed in 6.07 seconds.
+- Full regression baseline: 670/670 passed in 13.08 seconds.
+
+Concepts and implementation:
+
+- Constructor-based session factory dependency injection and callable type annotations.
+- Session injection versus factory injection.
+- Dynamic default dependency resolution and Python default argument evaluation.
+- Explicit `None` checks, including support for falsey callable factories.
+- Factory validation before invocation.
+- Session ownership and lifecycle contracts.
+- Factory exception identity preservation.
+- Configuration-based dependency injection.
+- Mock-based testing without patching internal Requests dependencies.
+- Independent real-session header and cookie isolation without network access.
+- Backward compatibility with existing callers and regression tests.
+
+RED-GREEN verification:
+
+- Agent-reported RED phase: 14 failures.
+- Added 16 permanent regression tests; existing tests were preserved.
+
+Final independent verification:
+
+- HTTP client regression: 260/260 passed in 6.69 seconds.
+- Full regression: 686/686 passed in 12.52 seconds.
+- Standalone dependency injection demonstration passed.
+- Failures: 0; errors: 0; warnings reported: 0.
+- Python compilation, dependency integrity and Git whitespace validation passed.
+- All independent verification exit codes: 0.
+- Independent source review passed.
+
+Interpreter verification:
+
+- Copilot used `py -3.12`, which selected the system Python installation.
+- The activated project's `python` command selected `.venv/Scripts/python.exe`.
+- All required runtime checks were independently reproduced successfully using the project virtual environment.
+- Future agent-assisted verification should explicitly select the project virtual environment interpreter.
+- No dependency or environment modifications were necessary.
+
+Files created:
+
+- `exercises/api_testing/dependency_injection_demo.py`.
+
+Files modified:
+
+- `exercises/api_testing/http_client.py`.
+- `tests/test_http_client.py`.
+
+Git finalization:
+
+- No commit or push was performed.
+- Commit, push and independent remote verification remain pending.
+
 ## Last verified test result
+
+### Dependency injection and testability — 2026-12-10
+
+- Starting checkpoint: commit `16f959f68b3ad3da5c962cd1a72edb0f49a807d4`; working tree clean and local/remote HEAD matched.
+- Starting HTTP client regression: 244/244 passed in 6.07 seconds.
+- Starting full regression: 670/670 passed in 13.08 seconds.
+- Agent-reported RED phase: 14 failures; 16 permanent regression tests were added and existing tests were preserved.
+- Final HTTP client regression: 260/260 passed in 6.69 seconds.
+- Final full regression: 686/686 passed in 12.52 seconds.
+- Standalone dependency injection demonstration passed.
+- Failures: 0; errors: 0; warnings reported: 0.
+- Python compilation, dependency integrity and Git whitespace validation passed; all independent verification exit codes were 0.
+- Independent source review passed. Implementation, runtime verification and review are complete; Git finalization remains pending.
 
 ### Transport exception handling baseline — 2026-12-10
 
@@ -1488,11 +1565,10 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.2.8: Dependency Injection and Testability.
+Week 1 — Lesson 3.2.9: Integration, Regression and Final Verification.
 
 Planned topics:
 
-- 3.2.8 — Dependency Injection and Testability.
 - 3.2.9 — Integration, Regression and Final Verification.
 - Reuse of existing response processing and assertion components remains a cross-cutting architectural requirement.
 
@@ -1518,7 +1594,9 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 670/670 passed in 12.72 seconds. Lessons 3.2.1 through 3.2.7 are completed, committed, pushed and remotely verified. Lesson 3.2.7 commit `3014a24eb115aa07eb445eb9a6f94b543134fda8` on `main` contains 9 files changed, 1,075 insertions and 16 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all nine paths and both documentation files. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.8 — Dependency Injection and Testability.
+At the Lesson 3.2.7 checkpoint, the latest verified regression was 670/670 passed in 12.72 seconds. Lessons 3.2.1 through 3.2.7 were completed, committed, pushed and remotely verified. Lesson 3.2.7 commit `3014a24eb115aa07eb445eb9a6f94b543134fda8` on `main` contains 9 files changed, 1,075 insertions and 16 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all nine paths and both documentation files.
+
+Current lesson status: Week 1 — Lesson 3.2.8 implementation, runtime verification and source review are complete. The final independently verified regression is 686/686 passed in 12.52 seconds; the HTTP client regression is 260/260 passed in 6.69 seconds. Git commit, push and independent remote verification are pending. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.9 — Integration, Regression and Final Verification.
 
 ## Repository
 
