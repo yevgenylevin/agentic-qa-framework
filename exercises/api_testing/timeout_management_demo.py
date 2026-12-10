@@ -5,6 +5,7 @@ from threading import Thread
 import requests
 
 from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.http_exceptions import HttpTransportError
 from exercises.api_testing.timeout_experiment import (
     DelayedResponseHandler,
 )
@@ -23,13 +24,13 @@ def main() -> int:
             "TM-02",
             "Scalar override 0.5",
             {"timeout": 0.5},
-            "ReadTimeout",
+            "HttpReadTimeoutError",
         ),
         (
             "TM-03",
             "Tuple override (3, 0.5)",
             {"timeout": (3, 0.5)},
-            "ReadTimeout",
+            "HttpReadTimeoutError",
         ),
         (
             "TM-04",
@@ -102,7 +103,7 @@ def main() -> int:
                             "/slow",
                             **request_kwargs,
                         )
-                    except requests.exceptions.ReadTimeout as error:
+                    except HttpTransportError as error:
                         actual_outcome = type(error).__name__
                     except (
                         requests.exceptions.RequestException,

@@ -2087,4 +2087,97 @@ Starting commit: `57a64be237232ba2e51ac0dd41ee15121ba35c80`.
 
 Week 1 — Lesson 3.2.7: Transport Exception Handling.
 
-Latest verified regression: 641/641 passed in 13.78 seconds. Lessons 3.2.1 through 3.2.6 are completed, committed, pushed and remotely verified. Lesson 3.2.6 commit `38f2ae90cc9c1ac93d59fc3bd0002634751ecb2b` on `main` contains 6 files changed, 929 insertions and 18 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all six paths and both documentation files. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.7 — Transport Exception Handling.
+At the Lesson 3.2.6 checkpoint, the latest verified regression was 641/641 passed in 13.78 seconds. Lessons 3.2.1 through 3.2.6 were completed, committed, pushed and remotely verified. Lesson 3.2.6 commit `38f2ae90cc9c1ac93d59fc3bd0002634751ecb2b` on `main` contains 6 files changed, 929 insertions and 18 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all six paths and both documentation files. Lesson 3.2 and Lesson 3 remained in progress. The next lesson at that checkpoint was 3.2.7 — Transport Exception Handling.
+
+## Week 1 — Lesson 3.2.7: Transport Exception Handling
+
+Date: 2026-12-10
+
+Status: Implementation, runtime verification and source review completed; Git commit, push and independent remote verification pending.
+
+### Starting checkpoint
+
+- Previous documentation commit: `88b4567`.
+- HTTP client regression baseline: 215/215 passed in 6.03 seconds.
+- Full regression baseline: 641/641 passed in 14.48 seconds.
+
+### Teaching methodology
+
+- Preserved the established human-led, selectively delegated methodology and curriculum.
+- Copilot assisted with 22 additional collected regression cases.
+- Production implementation authorship was not established; no exclusive attribution to manual work or Copilot is made.
+
+### Manual educational experiments
+
+- Created `exercises/api_testing/transport_exception_experiment.py`.
+- Investigated the installed Requests exception hierarchy, Method Resolution Order and multiple inheritance. All 10 inheritance scenarios passed; exit code 0.
+- Created `exercises/api_testing/exception_ordering_experiment.py`.
+- Demonstrated general-first versus specific-first exception handlers. All 12 classification checks passed; exit code 0.
+
+### Framework exception design and implementation
+
+- Created `exercises/api_testing/http_exceptions.py` with six framework exception classes independent of Requests and a single-inheritance classification hierarchy. Compilation passed.
+- Implemented five supported Requests-to-framework exception mappings with explicit exception chaining and fixed translated messages.
+- Preserved input validation, HTTP response behavior, request options and Session lifecycle.
+- Did not introduce retries or broad exception catching.
+
+### RED and GREEN phases
+
+- Added seven collected regression cases. Discovery collected 222 tests in 0.63 seconds: 217 passed and five intentional translation failures occurred in 7.59 seconds. Exit code 1 was expected; unsupported exception propagation passed.
+- GREEN HTTP client regression: 222/222 passed in 6.37 seconds.
+- GREEN full regression: 648/648 passed in 12.61 seconds.
+
+### Extended regression coverage
+
+- Added 22 Copilot-assisted collected cases; total new permanent regression cases for the lesson: 29.
+- HTTP client discovery: 244 tests in 0.57 seconds.
+- HTTP client regression: 244/244 passed in 6.07 seconds.
+- Full regression: 670/670 passed in 13.06 seconds.
+- Verified exception inheritance and classification, cause identity, top-level translated-message sanitization, request options, recovery, interaction counts, Session cleanup, unsupported exceptions and validation boundaries.
+- No production implementation defects were identified.
+
+### Practical integration
+
+- Updated `exercises/api_testing/timeout_management_demo.py` to expect framework-specific timeout exceptions. All eight scenarios passed; exit code 0.
+- Created `exercises/api_testing/transport_exception_demo.py` using real local HTTP and TCP communication.
+- Initial execution passed seven of eight scenarios. On Windows, the reserved non-listening port produced `ConnectTimeout` instead of the expected `ConnectionError`.
+- Redesigned TE-04 with a controlled local TCP server that accepts and reads the HTTP request, then closes the connection without sending a response. The corrected demonstration passed all eight scenarios; exit code 0.
+- Verified read-timeout translation, premature peer closure, TLS protocol failure against a plain local HTTP server, client recovery, HTTP 404 and 500 responses, and invalid timeout rejection.
+
+### Final demonstration source review
+
+- Completed and accepted review of `exercises/api_testing/transport_exception_demo.py`, `exercises/api_testing/timeout_management_demo.py` and `exercises/api_testing/exception_ordering_experiment.py`.
+- No blocking implementation defects were identified.
+
+### Final verification
+
+- Full regression: 670/670 passed in 12.72 seconds; exit code 0.
+- Python compilation, dependency integrity and Git whitespace validation passed.
+- No new dependencies.
+
+### Verification boundaries
+
+- Controlled connection-timeout expiration was not independently demonstrated.
+- TE-04 verifies premature peer closure, not connection refusal.
+- Sanitization applies to translated exception messages, not the complete chained traceback.
+- Context cleanup when a translated exception escapes was directly tested with `ReadTimeout`.
+- Standalone experiments and integration scenarios are not included in the 670-test Pytest total.
+
+### Files created
+
+- `exercises/api_testing/transport_exception_experiment.py`.
+- `exercises/api_testing/exception_ordering_experiment.py`.
+- `exercises/api_testing/http_exceptions.py`.
+- `exercises/api_testing/transport_exception_demo.py`.
+
+### Files modified
+
+- `exercises/api_testing/http_client.py`.
+- `exercises/api_testing/timeout_management_demo.py`.
+- `tests/test_http_client.py`.
+
+### Next lesson
+
+Week 1 — Lesson 3.2.8: Dependency Injection and Testability.
+
+Lesson 3.2 and Lesson 3 remain in progress. Git commit, push and independent remote verification for Lesson 3.2.7 remain pending.

@@ -12,7 +12,14 @@ from exercises.file_handling.yaml_strict_parser import (
     ConfigurationError,
 )
 from exercises.api_testing.http_client import HttpClient
-
+from exercises.api_testing.http_exceptions import (
+    HttpTransportError,
+    HttpTimeoutError,
+    HttpConnectionError,
+    HttpConnectTimeoutError,
+    HttpReadTimeoutError,
+    HttpSSLError,
+)
 
 @pytest.fixture
 def mock_session():
@@ -541,6 +548,11 @@ def test_per_request_headers_and_timeout_are_forwarded_together(
 
 def test_closed_client_rejects_timeout_override(mock_session):
 
+    mock_session.return_value.get.side_effect = (
+        requests.exceptions.ConnectTimeout(
+            "simulated transport failure"
+        )
+    )
     client = HttpClient("http://example.com")
     client.close()
 
@@ -731,6 +743,11 @@ def test_invalid_endpoint_is_rejected(
     mock_session,
     endpoint,
 ):
+    mock_session.return_value.get.side_effect = (
+        requests.exceptions.ConnectTimeout(
+            "simulated transport failure"
+        )
+    )
 
     with HttpClient("https://example.com/api/v1") as client:
 
@@ -1911,3 +1928,324 @@ def test_duplicate_request_headers_are_rejected_before_get(
             )
 
     mock_session.return_value.get.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "native_exception, framework_exception, expected_message",
+    [
+        pytest.param(
+            requests.exceptions.ConnectTimeout,
+            HttpConnectTimeoutError,
+            "HTTP connection timed out",
+            id="connect-timeout",
+        ),
+        pytest.param(
+            requests.exceptions.ReadTimeout,
+            HttpReadTimeoutError,
+            "HTTP read timed out",
+            id="read-timeout",
+        ),
+        pytest.param(
+            requests.exceptions.SSLError,
+            HttpSSLError,
+            "HTTP SSL/TLS failure",
+            id="ssl-error",
+        ),
+        pytest.param(
+            requests.exceptions.ConnectionError,
+            HttpConnectionError,
+            "HTTP connection failed",
+            id="connection-error",
+        ),
+        pytest.param(
+            requests.exceptions.Timeout,
+            HttpTimeoutError,
+            "HTTP request timed out",
+            id="timeout",
+        ),
+    ],
+)
+def test_transport_exception_is_translated(
+    mock_session,
+    native_exception,
+    framework_exception,
+    expected_message,
+):
+    original_error = native_exception(
+        "https://user:simulated-password@example.test/path"
+        "?access_token=simulated-secret-token"
+    )
+    mock_session.return_value.get.side_effect = original_error
+
+    with HttpClient("https://example.com") as client:
+        with pytest.raises(framework_exception) as exc_info:
+            client.get("/health")
+
+    assert type(exc_info.value) is framework_exception
+    assert str(exc_info.value) == expected_message
+    assert exc_info.value.__cause__ is original_error
+    mock_session.return_value.get.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "native_exception",
+    [
+        pytest.param(
+            requests.exceptions.HTTPError,
+            id="http-error",
+        ),
+        pytest.param(
+            requests.exceptions.RequestException,
+            id="request-exception",
+        ),
+        pytest.param(
+            requests.exceptions.InvalidURL,
+            id="invalid-url",
+        ),
+        pytest.param(
+            requests.exceptions.TooManyRedirects,
+            id="too-many-redirects",
+        ),
+        pytest.param(
+            requests.exceptions.ChunkedEncodingError,
+            id="chunked-encoding-error",
+        ),
+    ],
+)
+def test_unsupported_request_exception_is_not_translated(
+    mock_session,
+    native_exception,
+):
+    original_error = native_exception("simulated unsupported diagnostic")
+    mock_session.return_value.get.side_effect = original_error
+
+    with HttpClient("https://example.com") as client:
+        with pytest.raises(native_exception) as exc_info:
+            client.get("/health")
+
+    assert exc_info.value is original_error
+    mock_session.return_value.get.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "child, parent, expected",
+    [
+        pytest.param(
+            HttpTransportError,
+            Exception,
+            True,
+            id="transport-error-is-exception",
+        ),
+        pytest.param(
+            HttpTimeoutError,
+            HttpTransportError,
+            True,
+            id="timeout-is-transport-error",
+        ),
+        pytest.param(
+            HttpConnectionError,
+            HttpTransportError,
+            True,
+            id="connection-is-transport-error",
+        ),
+        pytest.param(
+            HttpConnectTimeoutError,
+            HttpTimeoutError,
+            True,
+            id="connect-timeout-is-timeout",
+        ),
+        pytest.param(
+            HttpReadTimeoutError,
+            HttpTimeoutError,
+            True,
+            id="read-timeout-is-timeout",
+        ),
+        pytest.param(
+            HttpSSLError,
+            HttpConnectionError,
+            True,
+            id="ssl-is-connection-error",
+        ),
+        pytest.param(
+            HttpConnectTimeoutError,
+            HttpConnectionError,
+            False,
+            id="connect-timeout-is-not-connection-error",
+        ),
+        pytest.param(
+            HttpReadTimeoutError,
+            HttpConnectionError,
+            False,
+            id="read-timeout-is-not-connection-error",
+        ),
+        pytest.param(
+            HttpSSLError,
+            HttpTimeoutError,
+            False,
+            id="ssl-is-not-timeout",
+        ),
+    ],
+)
+def test_framework_exception_inheritance(
+    child,
+    parent,
+    expected,
+):
+    assert issubclass(child, parent) is expected
+
+
+@pytest.mark.parametrize(
+    "native_exception, framework_exception, expected_message, request_options, expected_kwargs",
+    [
+        pytest.param(
+            requests.exceptions.ReadTimeout,
+            HttpReadTimeoutError,
+            "HTTP read timed out",
+            {"headers": {"X-Request-ID": "lesson-3-2-7"}},
+            {
+                "timeout": 5.0,
+                "headers": {"X-Request-ID": "lesson-3-2-7"},
+            },
+            id="with-per-request-headers",
+        ),
+        pytest.param(
+            requests.exceptions.ConnectTimeout,
+            HttpConnectTimeoutError,
+            "HTTP connection timed out",
+            {"timeout": (1, 3)},
+            {"timeout": (1, 3)},
+            id="with-timeout-override",
+        ),
+    ],
+)
+def test_transport_exception_is_translated_with_request_options(
+    mock_session,
+    native_exception,
+    framework_exception,
+    expected_message,
+    request_options,
+    expected_kwargs,
+):
+    original_error = native_exception(
+        "https://user:simulated-password@example.test/path"
+        "?access_token=simulated-secret-token"
+    )
+    mock_session.return_value.get.side_effect = original_error
+
+    with HttpClient("https://example.com") as client:
+        with pytest.raises(framework_exception) as exc_info:
+            client.get("/health", **request_options)
+
+    assert type(exc_info.value) is framework_exception
+    assert str(exc_info.value) == expected_message
+    assert exc_info.value.__cause__ is original_error
+    mock_session.return_value.get.assert_called_once_with(
+        "https://example.com/health",
+        **expected_kwargs,
+    )
+
+
+@pytest.mark.parametrize(
+    "native_exception, framework_exception, expected_message",
+    [
+        pytest.param(
+            requests.exceptions.ConnectTimeout,
+            HttpConnectTimeoutError,
+            "HTTP connection timed out",
+            id="connect-timeout",
+        ),
+        pytest.param(
+            requests.exceptions.ReadTimeout,
+            HttpReadTimeoutError,
+            "HTTP read timed out",
+            id="read-timeout",
+        ),
+        pytest.param(
+            requests.exceptions.SSLError,
+            HttpSSLError,
+            "HTTP SSL/TLS failure",
+            id="ssl-error",
+        ),
+        pytest.param(
+            requests.exceptions.ConnectionError,
+            HttpConnectionError,
+            "HTTP connection failed",
+            id="connection-error",
+        ),
+        pytest.param(
+            requests.exceptions.Timeout,
+            HttpTimeoutError,
+            "HTTP request timed out",
+            id="timeout",
+        ),
+    ],
+)
+def test_client_recovers_after_transport_failure_without_retry_or_early_close(
+    mock_session,
+    native_exception,
+    framework_exception,
+    expected_message,
+):
+    original_error = native_exception("simulated transport failure")
+    expected_response = requests.Response()
+    mock_session.return_value.get.side_effect = [
+        original_error,
+        expected_response,
+    ]
+
+    with HttpClient("https://example.com") as client:
+        with pytest.raises(framework_exception) as exc_info:
+            client.get("/health")
+
+        assert type(exc_info.value) is framework_exception
+        assert str(exc_info.value) == expected_message
+        assert exc_info.value.__cause__ is original_error
+        mock_session.return_value.get.assert_called_once()
+        mock_session.return_value.close.assert_not_called()
+
+        response = client.get("/health")
+        assert response is expected_response
+        assert mock_session.return_value.get.call_count == 2
+
+    mock_session.return_value.close.assert_called_once_with()
+
+
+def test_context_manager_closes_after_translated_exception_escapes(
+    mock_session,
+):
+    original_error = requests.exceptions.ReadTimeout(
+        "simulated transport failure"
+    )
+    mock_session.return_value.get.side_effect = original_error
+
+    with pytest.raises(HttpReadTimeoutError) as exc_info:
+        with HttpClient("https://example.com") as client:
+            client.get("/health")
+
+    assert type(exc_info.value) is HttpReadTimeoutError
+    assert str(exc_info.value) == "HTTP read timed out"
+    assert exc_info.value.__cause__ is original_error
+    mock_session.return_value.get.assert_called_once()
+    mock_session.return_value.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    "native_exception",
+    [
+        pytest.param(ValueError, id="value-error"),
+        pytest.param(RuntimeError, id="runtime-error"),
+    ],
+)
+def test_unexpected_non_requests_exception_propagates_unchanged(
+    mock_session,
+    native_exception,
+):
+    original_error = native_exception("simulated unexpected failure")
+    mock_session.return_value.get.side_effect = original_error
+
+    with HttpClient("https://example.com") as client:
+        with pytest.raises(native_exception) as exc_info:
+            client.get("/health")
+
+    assert exc_info.value is original_error
+    mock_session.return_value.get.assert_called_once()

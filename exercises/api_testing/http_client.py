@@ -16,6 +16,13 @@ from exercises.file_handling.yaml_configuration_validator import (
 from exercises.file_handling.yaml_strict_parser import (
     ConfigurationError,
 )
+from exercises.api_testing.http_exceptions import (
+    HttpTimeoutError,
+    HttpConnectionError,
+    HttpConnectTimeoutError,
+    HttpReadTimeoutError,
+    HttpSSLError,
+)
 
 _HEADER_NAME_PATTERN = re.compile(
     r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+"
@@ -327,17 +334,38 @@ class HttpClient:
             self._validate_timeout(timeout)
             effective_timeout = timeout
 
-        if headers is None:
+        try:
+            if headers is None:
+                return self._session.get(
+                    url,
+                    timeout=effective_timeout,
+                )
+
             return self._session.get(
                 url,
                 timeout=effective_timeout,
+                headers=headers,
             )
-
-        return self._session.get(
-            url,
-            timeout=effective_timeout,
-            headers=headers,
-        )
+        except requests.exceptions.ConnectTimeout as exc:
+            raise HttpConnectTimeoutError(
+                "HTTP connection timed out"
+            ) from exc
+        except requests.exceptions.ReadTimeout as exc:
+            raise HttpReadTimeoutError(
+                "HTTP read timed out"
+            ) from exc
+        except requests.exceptions.SSLError as exc:
+            raise HttpSSLError(
+                "HTTP SSL/TLS failure"
+            ) from exc
+        except requests.exceptions.ConnectionError as exc:
+            raise HttpConnectionError(
+                "HTTP connection failed"
+            ) from exc
+        except requests.exceptions.Timeout as exc:
+            raise HttpTimeoutError(
+                "HTTP request timed out"
+            ) from exc
 
     def close(self) -> None:
 

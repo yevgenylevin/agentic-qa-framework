@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.6 — Completed, committed, pushed and remotely verified
+Current stage: Week 1 — Lesson 3.2.7 — Implementation, runtime verification and source review completed; Git commit, push and independent remote verification pending
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -1089,7 +1089,102 @@ Git finalization:
 - Independent GitHub verification confirmed the commit, all six file paths and both documentation files.
 - Final regression: 641/641 passed in 13.78 seconds.
 
+### Week 1 — Lesson 3.2.7: Transport Exception Handling
+
+Date: 2026-12-10
+
+Status: Implementation, runtime verification and source review completed; Git commit, push and independent remote verification pending.
+
+Starting checkpoint:
+
+- Previous documentation commit: `88b4567`.
+- HTTP client baseline: 215/215 passed in 6.03 seconds.
+- Full regression baseline: 641/641 passed in 14.48 seconds.
+
+Teaching methodology:
+
+- Preserved the human-led, selectively delegated methodology and existing course objectives.
+- Added 22 Copilot-assisted collected regression cases.
+- Production implementation authorship was not established and is not attributed exclusively to manual work or Copilot.
+
+Manual educational experiments:
+
+- Created `exercises/api_testing/transport_exception_experiment.py` to inspect the installed Requests exception hierarchy, Method Resolution Order and multiple inheritance. All 10 inheritance scenarios passed; exit code 0.
+- Created `exercises/api_testing/exception_ordering_experiment.py` to compare general-first and specific-first exception handling. All 12 classification checks passed; exit code 0.
+
+Framework exception design and implementation:
+
+- Created `exercises/api_testing/http_exceptions.py` with six framework exception classes independent of Requests and a single-inheritance classification hierarchy. Compilation passed.
+- Implemented five specific Requests-to-framework transport exception mappings with explicit exception chaining and fixed translated messages.
+- Preserved input validation, HTTP response behavior, request options and Session lifecycle. No retries or broad exception fallback were introduced.
+
+RED and GREEN phases:
+
+- Added seven collected regression cases. Discovery collected 222 tests in 0.63 seconds; 217 passed and five intentional translation failures occurred in 7.59 seconds. Exit code 1 was expected; unsupported exception propagation passed.
+- GREEN HTTP client regression: 222/222 passed in 6.37 seconds.
+- GREEN full regression: 648/648 passed in 12.61 seconds.
+
+Extended regression coverage:
+
+- Added 22 Copilot-assisted collected regression cases; total new permanent cases for the lesson: 29.
+- HTTP client discovery: 244 tests in 0.57 seconds; regression: 244/244 passed in 6.07 seconds.
+- Full regression: 670/670 passed in 13.06 seconds.
+- Verified exception inheritance and classification, cause identity, translated-message sanitization, request options, client recovery, interaction counts, Session cleanup, unsupported exceptions and validation boundaries.
+- No production implementation defects were identified.
+
+Practical integration:
+
+- Updated `exercises/api_testing/timeout_management_demo.py` for framework-specific timeout exceptions; all eight scenarios passed, exit code 0.
+- Created `exercises/api_testing/transport_exception_demo.py` using real local HTTP and TCP communication.
+- Initial demonstration passed seven of eight scenarios. On Windows, the reserved non-listening port produced `ConnectTimeout` instead of the expected `ConnectionError`.
+- Redesigned TE-04 to use a controlled local TCP server that receives the HTTP request and closes the connection without a response. The corrected demonstration passed all eight scenarios, exit code 0.
+- Verified read-timeout translation, premature peer closure, TLS protocol failure against a plain HTTP server, client recovery, HTTP 404 and 500 responses, and invalid timeout rejection.
+
+Final demonstration source review:
+
+- Completed and accepted review of `exercises/api_testing/transport_exception_demo.py`, `exercises/api_testing/timeout_management_demo.py` and `exercises/api_testing/exception_ordering_experiment.py`.
+- No blocking implementation defects were identified.
+
+Final verification:
+
+- Full regression: 670/670 passed in 12.72 seconds; exit code 0.
+- Python compilation, dependency integrity and Git whitespace validation passed.
+- No new dependencies.
+
+Verification boundaries:
+
+- Controlled connection-timeout expiration was not independently demonstrated; TE-04 verifies premature peer closure, not connection refusal.
+- Sanitization applies to translated exception messages, not the complete chained traceback.
+- Context cleanup when a translated exception escapes was directly tested with `ReadTimeout`.
+- Standalone experiments and integration demonstrations are not included in the 670-test Pytest total.
+
+Files created:
+
+- `exercises/api_testing/transport_exception_experiment.py`.
+- `exercises/api_testing/exception_ordering_experiment.py`.
+- `exercises/api_testing/http_exceptions.py`.
+- `exercises/api_testing/transport_exception_demo.py`.
+
+Files modified:
+
+- `exercises/api_testing/http_client.py`.
+- `exercises/api_testing/timeout_management_demo.py`.
+- `tests/test_http_client.py`.
+
 ## Last verified test result
+
+### Transport exception handling baseline — 2026-12-10
+
+- Starting HTTP client regression: 215/215 passed in 6.03 seconds.
+- Starting full regression: 641/641 passed in 14.48 seconds.
+- RED phase: 222 collected; 217 passed and five intentional failures in 7.59 seconds; exit code 1 was expected.
+- GREEN HTTP client regression: 222/222 passed in 6.37 seconds.
+- GREEN full regression: 648/648 passed in 12.61 seconds.
+- Extended HTTP client regression: 244/244 passed in 6.07 seconds.
+- Extended full regression: 670/670 passed in 13.06 seconds.
+- Final full regression: 670/670 passed in 12.72 seconds.
+- Corrected integration demonstration: 8/8 passed; exit code 0.
+- Final verification exit codes: 0.
 
 ### Connection and read timeouts baseline — 2026-12-10
 
@@ -1381,11 +1476,10 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.2.7: Transport Exception Handling.
+Week 1 — Lesson 3.2.8: Dependency Injection and Testability.
 
 Planned topics:
 
-- 3.2.7 — Transport Exception Handling.
 - 3.2.8 — Dependency Injection and Testability.
 - 3.2.9 — Integration, Regression and Final Verification.
 - Reuse of existing response processing and assertion components remains a cross-cutting architectural requirement.
@@ -1412,7 +1506,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 641/641 passed in 13.78 seconds. Lessons 3.2.1 through 3.2.6 are completed, committed, pushed and remotely verified. Lesson 3.2.6 commit `38f2ae90cc9c1ac93d59fc3bd0002634751ecb2b` on `main` contains 6 files changed, 929 insertions and 18 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all six paths and both documentation files. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.7 — Transport Exception Handling.
+Latest verified regression: 670/670 passed in 12.72 seconds. Lessons 3.2.1 through 3.2.6 are completed, committed, pushed and remotely verified. Lesson 3.2.7 implementation, runtime verification and source review are complete; Git commit, push and independent remote verification remain pending. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.8 — Dependency Injection and Testability.
 
 ## Repository
 
