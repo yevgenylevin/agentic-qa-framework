@@ -2198,7 +2198,7 @@ Lesson 3.2 and Lesson 3 remain in progress.
 
 Date: 2026-12-10
 
-Status: Implementation, runtime verification and source review completed. Git commit, push and independent remote verification are pending.
+Status: Completed, committed, pushed and remotely verified.
 
 ### Starting checkpoint
 
@@ -2254,8 +2254,16 @@ Status: Implementation, runtime verification and source review completed. Git co
 
 ### Git finalization
 
-- No commit or push was performed.
-- Commit, push and independent remote verification remain pending.
+- Commit: `a247c49a1bff7a27c5197eae84435c479a18176b` — “Complete lesson 3.2.8 - Dependency injection and testability.”
+- Branch: `main`.
+- Files changed: 5; insertions: 560; deletions: 6.
+- Staged whitespace validation passed; exit code 0.
+- Push succeeded.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Independent GitHub verification confirmed the commit, all five file paths and both documentation files.
+- Final HTTP client regression: 260/260 passed in 6.69 seconds.
+- Final full regression: 686/686 passed in 12.52 seconds.
 
 ### Next lesson
 

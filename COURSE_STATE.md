@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.8 — Implementation, runtime verification and source review completed; Git finalization pending
+Current stage: Week 1 — Lesson 3.2.8 — Completed, committed, pushed and remotely verified
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -1187,7 +1187,7 @@ Git finalization:
 
 Date: 2026-12-10
 
-Status: Implementation, runtime verification and source review completed. Git commit, push and independent remote verification are pending.
+Status: Completed, committed, pushed and remotely verified.
 
 Starting checkpoint:
 
@@ -1244,8 +1244,16 @@ Files modified:
 
 Git finalization:
 
-- No commit or push was performed.
-- Commit, push and independent remote verification remain pending.
+- Commit: `a247c49a1bff7a27c5197eae84435c479a18176b` — “Complete lesson 3.2.8 - Dependency injection and testability.”
+- Branch: `main`.
+- Files changed: 5; insertions: 560; deletions: 6.
+- Staged whitespace validation passed; exit code 0.
+- Push succeeded.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Independent GitHub verification confirmed the commit, all five file paths and both documentation files.
+- Final HTTP client regression: 260/260 passed in 6.69 seconds.
+- Final full regression: 686/686 passed in 12.52 seconds.
 
 ## Last verified test result
 
@@ -1260,7 +1268,7 @@ Git finalization:
 - Standalone dependency injection demonstration passed.
 - Failures: 0; errors: 0; warnings reported: 0.
 - Python compilation, dependency integrity and Git whitespace validation passed; all independent verification exit codes were 0.
-- Independent source review passed. Implementation, runtime verification and review are complete; Git finalization remains pending.
+- Independent source review passed. Implementation, runtime verification, source review and Git finalization are complete.
 
 ### Transport exception handling baseline — 2026-12-10
 
@@ -1596,7 +1604,7 @@ The commit contains 7 files with 769 insertions and 25 deletions. Independent re
 
 At the Lesson 3.2.7 checkpoint, the latest verified regression was 670/670 passed in 12.72 seconds. Lessons 3.2.1 through 3.2.7 were completed, committed, pushed and remotely verified. Lesson 3.2.7 commit `3014a24eb115aa07eb445eb9a6f94b543134fda8` on `main` contains 9 files changed, 1,075 insertions and 16 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all nine paths and both documentation files.
 
-Current lesson status: Week 1 — Lesson 3.2.8 implementation, runtime verification and source review are complete. The final independently verified regression is 686/686 passed in 12.52 seconds; the HTTP client regression is 260/260 passed in 6.69 seconds. Git commit, push and independent remote verification are pending. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.9 — Integration, Regression and Final Verification.
+Current lesson status: Week 1 — Lesson 3.2.8 is completed, committed, pushed and remotely verified as commit `a247c49a1bff7a27c5197eae84435c479a18176b` on `main`. The final independently verified regression is 686/686 passed in 12.52 seconds; the HTTP client regression is 260/260 passed in 6.69 seconds. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.9 — Integration, Regression and Final Verification.
 
 ## Repository
 
