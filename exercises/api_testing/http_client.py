@@ -21,13 +21,18 @@ _HEADER_NAME_PATTERN = re.compile(
     r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+"
 )
 
+type TimeoutValue = int | float | tuple[
+    int | float,
+    int | float,
+]
+
 
 class HttpClient:
 
     def __init__(
         self,
         base_url: str,
-        timeout: float = 5.0,
+        timeout: TimeoutValue = 5.0,
         *,
         verify_ssl: bool = True,
         default_headers: dict[str, str] | None = None,
@@ -37,6 +42,27 @@ class HttpClient:
             raise TypeError("base_url must be a string")
 
         self._base_url = self._normalize_base_url(base_url)
+
+        self._validate_timeout(timeout)
+
+        if type(verify_ssl) is not bool:
+            raise TypeError("verify_ssl must be a Boolean")
+
+        self._validate_headers(default_headers)
+
+        self._timeout = timeout
+        self._session = requests.Session()
+        self._session.verify = verify_ssl
+
+        if default_headers is not None:
+            self._session.headers.update(default_headers)
+
+        self._closed = False
+
+    @staticmethod
+    def _validate_scalar_timeout(
+        timeout: int | float,
+    ) -> None:
 
         if (
             isinstance(timeout, bool)
@@ -54,19 +80,21 @@ class HttpClient:
                 "timeout must be a positive finite number"
             )
 
-        if type(verify_ssl) is not bool:
-            raise TypeError("verify_ssl must be a Boolean")
+    @staticmethod
+    def _validate_timeout(timeout: TimeoutValue) -> None:
 
-        self._validate_headers(default_headers)
+        if isinstance(timeout, tuple):
+            if len(timeout) != 2:
+                raise ValueError(
+                    "timeout tuple must contain exactly two values"
+                )
 
-        self._timeout = timeout
-        self._session = requests.Session()
-        self._session.verify = verify_ssl
+            for value in timeout:
+                HttpClient._validate_scalar_timeout(value)
 
-        if default_headers is not None:
-            self._session.headers.update(default_headers)
+            return
 
-        self._closed = False
+        HttpClient._validate_scalar_timeout(timeout)
 
     @classmethod
     def from_configuration(
@@ -282,6 +310,7 @@ class HttpClient:
         endpoint: str,
         *,
         headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
     ) -> requests.Response:
 
         if self._closed:
@@ -292,15 +321,21 @@ class HttpClient:
         url = self._build_url(endpoint)
         self._validate_headers(headers)
 
+        effective_timeout = self._timeout
+
+        if timeout is not None:
+            self._validate_timeout(timeout)
+            effective_timeout = timeout
+
         if headers is None:
             return self._session.get(
                 url,
-                timeout=self._timeout,
+                timeout=effective_timeout,
             )
 
         return self._session.get(
             url,
-            timeout=self._timeout,
+            timeout=effective_timeout,
             headers=headers,
         )
 

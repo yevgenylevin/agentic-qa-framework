@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.5 — Completed, committed, pushed and remotely verified
+Current stage: Week 1 — Lesson 3.2.6 — Implementation and verification completed; Git finalization pending
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -1007,7 +1007,88 @@ Git finalization:
 - Final regression: 592/592 passed in 9.89 seconds.
 - Practical demonstration: 6/6 passed.
 
+### Week 1 — Lesson 3.2.6: Connection and Read Timeouts (Technically completed)
+
+Date: 2026-12-10
+
+Status: Implementation and verification completed. Git commit, push and independent remote verification are pending.
+
+Starting baseline:
+
+- Starting commit: `57a64be237232ba2e51ac0dd41ee15121ba35c80`.
+- Initial working tree was clean and local and remote commit hashes matched.
+- Initial HTTP client regression: 166/166 passed in 4.31 seconds.
+- Initial full regression: 592/592 passed in 10.20 seconds.
+
+Teaching methodology:
+
+- Preserved the human-led, selectively delegated approach: learn, experiment manually, design, delegate selectively, review and verify.
+- The student manually implemented the experiment, six regression tests and timeout support.
+- Copilot assisted with 43 additional collected regression cases and the practical demonstration.
+
+Implementation and learning:
+
+- Created `exercises/api_testing/timeout_experiment.py`, using an isolated local HTTP server on `127.0.0.1` with an automatically allocated port and a two-second delayed response.
+- Verified four native Requests scalar and tuple timeout scenarios: HTTP 200 in 2.01 seconds, `ReadTimeout` in 1.04 seconds, HTTP 200 in 2.02 seconds and `ReadTimeout` in 0.53 seconds. All four passed.
+- Added six manually implemented regression tests. The RED phase collected 172 HTTP client tests in 0.53 seconds: 166 passed and six intentional failures in 6.39 seconds; all failures were for the expected reasons.
+- Extended `HttpClient` with scalar and tuple timeout support and introduced the Python 3.12 `TimeoutValue` type alias.
+- Extracted reusable scalar timeout validation; implemented tuple length validation and independent connection/read component validation while preserving scalar exception types and messages.
+- Added keyword-only per-request timeout overrides, explicit `None` handling, and preservation of constructor defaults and existing header behavior.
+- Preserved the scalar-only unified configuration contract.
+- The GREEN implementation full regression passed: 598/598 in 12.10 seconds.
+
+Extended regression coverage:
+
+- Added 43 Copilot-assisted collected regression cases; total new permanent tests for the lesson: 49.
+- HTTP client discovery: 215 tests in 0.57 seconds; regression: 215/215 passed in 5.42 seconds.
+- Full regression: 641/641 passed in 11.93 seconds.
+- No production implementation defects were identified during coverage expansion; existing regression tests remained passing.
+
+Practical integration demonstration:
+
+- Created `exercises/api_testing/timeout_management_demo.py`, reusing `DelayedResponseHandler` from `timeout_experiment.py`.
+- Used one context-managed `HttpClient` and real local HTTP communication.
+- Eight scenarios passed, zero failed; exit code 0.
+- Verified scalar and tuple read timeouts, successful HTTP communication, explicit `None`, invalid override rejection and client recovery.
+- Preserved the distinction between omitted and explicitly supplied timeout arguments through dictionary unpacking.
+
+Final verification:
+
+- Full regression: 641/641 passed in 13.78 seconds.
+- Python compilation, dependency integrity and Git whitespace validation passed; each exit code was 0.
+- Git displayed an LF-to-CRLF conversion notification for `test_http_client.py`.
+- No new dependencies, unexpected failures or errors.
+
+Verification boundaries:
+
+- Actual connection-timeout expiration was not demonstrated.
+- Mock-based regression verifies timeout forwarding and validation, not actual TCP connection-timeout expiration.
+- Successful requests after overrides verify client recovery but do not independently prove exact restoration of the original tuple timeout.
+- Direct list timeout rejection, successful override preservation of tuple defaults and exact tuple forwarding for explicit `None` remain minor regression coverage gaps; these were intentionally not expanded further.
+- Standalone demonstration scenarios are not included in the 641-test Pytest total.
+
+Files created:
+
+- `exercises/api_testing/timeout_experiment.py`.
+- `exercises/api_testing/timeout_management_demo.py`.
+
+Files modified:
+
+- `exercises/api_testing/http_client.py`.
+- `tests/test_http_client.py`.
+
 ## Last verified test result
+
+### Connection and read timeouts baseline — 2026-12-10
+
+- Starting HTTP client regression: 166/166 passed in 4.31 seconds.
+- Starting full regression: 592/592 passed in 10.20 seconds.
+- RED phase: 172 collected; 166 passed and six intentional failures in 6.39 seconds.
+- GREEN full regression: 598/598 passed in 12.10 seconds.
+- Extended HTTP client regression: 215/215 passed in 5.42 seconds.
+- Extended full regression: 641/641 passed in 11.93 seconds.
+- Final full regression: 641/641 passed in 13.78 seconds.
+- Final verification exit codes: 0.
 
 ### Default and per-request headers baseline — 2026-12-10
 
@@ -1288,11 +1369,10 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.2.6: Connection and Read Timeouts.
+Week 1 — Lesson 3.2.7: Transport Exception Handling.
 
 Planned topics:
 
-- 3.2.6 — Connection and Read Timeouts.
 - 3.2.7 — Transport Exception Handling.
 - 3.2.8 — Dependency Injection and Testability.
 - 3.2.9 — Integration, Regression and Final Verification.
@@ -1320,7 +1400,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 592/592 passed in 9.89 seconds. Lessons 3.2.1, 3.2.2, 3.2.3, 3.2.4 and 3.2.5 are completed, committed, pushed and remotely verified. Lesson 3.2.5 commit `4fdf4a105523efee801fbc455a917497853643b6` on `main` contains 8 files changed, 1,265 insertions and 8 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification succeeded. Lesson 3.2 remains in progress. The next lesson is 3.2.6 — Connection and Read Timeouts.
+Latest verified regression: 641/641 passed in 13.78 seconds. Lessons 3.2.1 through 3.2.5 are completed, committed, pushed and remotely verified. Lesson 3.2.6 — Connection and Read Timeouts is technically complete; Git commit, push and independent remote verification are pending. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.7 — Transport Exception Handling.
 
 ## Repository
 

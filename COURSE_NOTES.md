@@ -1986,8 +1986,93 @@ Starting commit: `2a44c1a0987a68bbac2629df4cd863e4cb7657b6`.
 - Final regression: 592/592 passed in 9.89 seconds.
 - Practical demonstration: 6/6 passed.
 
+## Week 1 — Lesson 3.2.6: Connection and Read Timeouts
+
+Date: 2026-12-10
+
+Status: Implementation and verification completed. Git commit, push and independent remote verification are pending.
+
+Starting commit: `57a64be237232ba2e51ac0dd41ee15121ba35c80`.
+
+### Teaching methodology
+
+- Preserved the human-led, selectively delegated approach: learn, experiment manually, design, delegate selectively, review and verify.
+- The student manually implemented the experiment, six regression tests and timeout support.
+- Copilot assisted with 43 additional collected regression cases and the practical demonstration.
+
+### Manual educational experiment
+
+- Created `exercises/api_testing/timeout_experiment.py`.
+- Used an isolated local HTTP server bound to `127.0.0.1`, an automatically allocated port and a two-second delayed response.
+- Verified four native Requests scalar and tuple timeout scenarios.
+- Results: HTTP 200 in 2.01 seconds; `ReadTimeout` in 1.04 seconds; HTTP 200 in 2.02 seconds; `ReadTimeout` in 0.53 seconds.
+- All four scenarios passed.
+
+### RED phase
+
+- Added six manually implemented permanent regression tests.
+- 172 HTTP client tests collected in 0.53 seconds.
+- 166 passed and six intentional failures in 6.39 seconds.
+- All failures occurred for the expected reasons.
+
+### GREEN phase
+
+- Manually extended `HttpClient` with scalar and tuple timeout support.
+- Introduced the Python 3.12 `TimeoutValue` type alias.
+- Extracted reusable scalar timeout validation and implemented tuple length and independent component validation.
+- Preserved existing scalar validation exception types and messages.
+- Implemented keyword-only per-request timeout overrides using explicit `None` checks.
+- Preserved constructor defaults and existing header behavior.
+- Preserved the scalar-only unified configuration contract.
+- Full regression: 598/598 passed in 12.10 seconds.
+
+### Extended regression coverage
+
+- Added 43 Copilot-assisted collected regression cases.
+- Total new permanent automated tests for the lesson: 49.
+- HTTP client discovery: 215 tests in 0.57 seconds.
+- Independent HTTP client regression: 215/215 passed in 5.42 seconds.
+- Independent full regression: 641/641 passed in 11.93 seconds.
+- No production implementation defects were identified during coverage expansion; existing regression tests remained passing.
+
+### Practical integration demonstration
+
+- Created `exercises/api_testing/timeout_management_demo.py`.
+- Reused `DelayedResponseHandler` from `timeout_experiment.py`.
+- Used one context-managed `HttpClient` and real local HTTP communication.
+- Eight scenarios passed, zero failed; exit code 0.
+- Verified scalar and tuple read timeouts, successful HTTP communication, explicit `None` handling, invalid override rejection and client recovery.
+- Preserved omitted versus explicitly supplied timeout arguments through dictionary unpacking.
+
+### Final verification
+
+- Full regression: 641/641 passed in 13.78 seconds.
+- Python compilation: Passed, exit code 0.
+- Dependency integrity: Passed, exit code 0.
+- Git whitespace validation: Passed, exit code 0.
+- Git displayed an LF-to-CRLF conversion notification for `test_http_client.py`.
+- No new dependencies, unexpected failures or errors were reported.
+
+### Verification boundaries
+
+- Actual connection-timeout expiration was not demonstrated.
+- Mock-based regression verifies timeout forwarding and validation, not actual TCP connection-timeout expiration.
+- Successful requests after overrides establish client recovery but do not independently prove exact restoration of the original tuple timeout.
+- Direct list timeout rejection, successful override preservation of tuple defaults and exact tuple forwarding for explicit `None` remain minor regression coverage gaps. These gaps were intentionally not expanded further.
+- Standalone demonstration scenarios are not included in the 641-test Pytest total.
+
+### Files created
+
+- `exercises/api_testing/timeout_experiment.py`.
+- `exercises/api_testing/timeout_management_demo.py`.
+
+### Files modified
+
+- `exercises/api_testing/http_client.py`.
+- `tests/test_http_client.py`.
+
 ### Next lesson
 
-Week 1 — Lesson 3.2.6: Connection and Read Timeouts.
+Week 1 — Lesson 3.2.7: Transport Exception Handling.
 
-Latest verified regression: 592/592 passed in 9.89 seconds. Lessons 3.2.1, 3.2.2, 3.2.3, 3.2.4 and 3.2.5 are completed, committed, pushed and remotely verified. Lesson 3.2.5 commit `4fdf4a105523efee801fbc455a917497853643b6` on `main` contains 8 files changed, 1,265 insertions and 8 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification succeeded. Lesson 3.2 remains in progress. The next lesson is 3.2.6 — Connection and Read Timeouts.
+Latest verified regression: 641/641 passed in 13.78 seconds. Lessons 3.2.1 through 3.2.5 are completed, committed, pushed and remotely verified. Lesson 3.2.6 — Connection and Read Timeouts is technically complete; Git commit, push and independent remote verification are pending. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.7 — Transport Exception Handling.

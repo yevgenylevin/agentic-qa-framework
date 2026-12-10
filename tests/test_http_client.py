@@ -112,6 +112,447 @@ def test_get_uses_custom_timeout(mock_session):
     )
 
 
+def test_tuple_timeout_is_forwarded(mock_session):
+
+    with HttpClient(
+        "http://example.com",
+        timeout=(2, 10),
+    ) as client:
+
+        client.get("/health")
+
+    mock_session.return_value.get.assert_called_once_with(
+        "http://example.com/health",
+        timeout=(2, 10),
+    )
+
+
+def test_fractional_tuple_timeout_is_forwarded(mock_session):
+
+    with HttpClient(
+        "http://example.com",
+        timeout=(0.5, 2.5),
+    ) as client:
+
+        client.get("/health")
+
+    mock_session.return_value.get.assert_called_once_with(
+        "http://example.com/health",
+        timeout=(0.5, 2.5),
+    )
+
+
+@pytest.mark.parametrize(
+    "timeout",
+    [
+        pytest.param((2, 2.5), id="integer-connect-fractional-read"),
+        pytest.param((0.5, 2), id="fractional-connect-integer-read"),
+    ],
+)
+def test_mixed_tuple_timeout_components_are_forwarded(
+    mock_session,
+    timeout,
+):
+
+    with HttpClient(
+        "http://example.com",
+        timeout=timeout,
+    ) as client:
+
+        client.get("/health")
+
+    mock_session.return_value.get.assert_called_once_with(
+        "http://example.com/health",
+        timeout=timeout,
+    )
+    assert (
+        mock_session.return_value.get.call_args.kwargs["timeout"]
+        is timeout
+    )
+
+
+def test_per_request_scalar_timeout_override(mock_session):
+
+    with HttpClient(
+        "http://example.com",
+        timeout=5,
+    ) as client:
+
+        client.get("/health", timeout=1.5)
+
+    mock_session.return_value.get.assert_called_once_with(
+        "http://example.com/health",
+        timeout=1.5,
+    )
+
+
+def test_per_request_tuple_timeout_override(mock_session):
+
+    with HttpClient(
+        "http://example.com",
+        timeout=5,
+    ) as client:
+
+        client.get("/health", timeout=(1, 3))
+
+    mock_session.return_value.get.assert_called_once_with(
+        "http://example.com/health",
+        timeout=(1, 3),
+    )
+
+
+def test_timeout_override_does_not_modify_default(
+    mock_session,
+):
+
+    with HttpClient(
+        "http://example.com",
+        timeout=5,
+    ) as client:
+
+        client.get("/health", timeout=1.5)
+        client.get("/health")
+        client.get("/health", timeout=None)
+
+    assert mock_session.return_value.get.call_args_list == [
+        call(
+            "http://example.com/health",
+            timeout=1.5,
+        ),
+        call(
+            "http://example.com/health",
+            timeout=5,
+        ),
+        call(
+            "http://example.com/health",
+            timeout=5,
+        ),
+    ]
+
+
+def test_invalid_tuple_timeout_is_rejected(mock_session):
+
+    with pytest.raises(
+        ValueError,
+        match="timeout must be a positive finite number",
+    ):
+        HttpClient(
+            "http://example.com",
+            timeout=(0, 5),
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "timeout",
+    [
+        pytest.param((), id="zero-elements"),
+        pytest.param((5,), id="one-element"),
+        pytest.param((1, 2, 3), id="three-elements"),
+    ],
+)
+def test_invalid_timeout_tuple_length_is_rejected_before_session_allocation(
+    mock_session,
+    timeout,
+):
+
+    with pytest.raises(
+        ValueError,
+        match="timeout tuple must contain exactly two values",
+    ):
+        HttpClient(
+            "http://example.com",
+            timeout=timeout,
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "timeout",
+    [
+        pytest.param((True, 5), id="boolean-connect"),
+        pytest.param((5, False), id="boolean-read"),
+        pytest.param(("1", 5), id="string-connect"),
+        pytest.param((5, "1"), id="string-read"),
+        pytest.param((None, 5), id="none-connect"),
+        pytest.param((5, None), id="none-read"),
+        pytest.param(((1, 2), 5), id="nested-connect"),
+        pytest.param((5, (1, 2)), id="nested-read"),
+    ],
+)
+def test_invalid_timeout_tuple_component_types_are_rejected_before_session_allocation(
+    mock_session,
+    timeout,
+):
+
+    with pytest.raises(
+        TypeError,
+        match="timeout must be an integer or float",
+    ):
+        HttpClient(
+            "http://example.com",
+            timeout=timeout,
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "timeout",
+    [
+        pytest.param((5, 0), id="zero-read"),
+        pytest.param((-1, 5), id="negative-connect"),
+        pytest.param((5, -1), id="negative-read"),
+        pytest.param((float("nan"), 5), id="nan-connect"),
+        pytest.param((5, float("nan")), id="nan-read"),
+        pytest.param((float("inf"), 5), id="positive-infinity-connect"),
+        pytest.param((5, float("inf")), id="positive-infinity-read"),
+        pytest.param((float("-inf"), 5), id="negative-infinity-connect"),
+        pytest.param((5, float("-inf")), id="negative-infinity-read"),
+    ],
+)
+def test_invalid_timeout_tuple_component_values_are_rejected_before_session_allocation(
+    mock_session,
+    timeout,
+):
+
+    with pytest.raises(
+        ValueError,
+        match="timeout must be a positive finite number",
+    ):
+        HttpClient(
+            "http://example.com",
+            timeout=timeout,
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "timeout, error_type, message",
+    [
+        pytest.param(
+            0,
+            ValueError,
+            "timeout must be a positive finite number",
+            id="zero",
+        ),
+        pytest.param(
+            -1,
+            ValueError,
+            "timeout must be a positive finite number",
+            id="negative",
+        ),
+        pytest.param(
+            False,
+            TypeError,
+            "timeout must be an integer or float",
+            id="boolean",
+        ),
+        pytest.param(
+            "1",
+            TypeError,
+            "timeout must be an integer or float",
+            id="string",
+        ),
+        pytest.param(
+            float("nan"),
+            ValueError,
+            "timeout must be a positive finite number",
+            id="nan",
+        ),
+        pytest.param(
+            float("inf"),
+            ValueError,
+            "timeout must be a positive finite number",
+            id="positive-infinity",
+        ),
+        pytest.param(
+            float("-inf"),
+            ValueError,
+            "timeout must be a positive finite number",
+            id="negative-infinity",
+        ),
+    ],
+)
+def test_invalid_per_request_scalar_timeout_is_rejected_before_get(
+    mock_session,
+    timeout,
+    error_type,
+    message,
+):
+
+    with HttpClient("http://example.com") as client:
+
+        with pytest.raises(error_type, match=message):
+            client.get("/health", timeout=timeout)
+
+    mock_session.return_value.get.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "timeout, error_type, message",
+    [
+        pytest.param(
+            (),
+            ValueError,
+            "timeout tuple must contain exactly two values",
+            id="empty-tuple",
+        ),
+        pytest.param(
+            (1, 2, 3),
+            ValueError,
+            "timeout tuple must contain exactly two values",
+            id="three-elements",
+        ),
+        pytest.param(
+            (0, 5),
+            ValueError,
+            "timeout must be a positive finite number",
+            id="zero-connect",
+        ),
+        pytest.param(
+            (5, 0),
+            ValueError,
+            "timeout must be a positive finite number",
+            id="zero-read",
+        ),
+        pytest.param(
+            (5, False),
+            TypeError,
+            "timeout must be an integer or float",
+            id="boolean-read",
+        ),
+    ],
+)
+def test_invalid_per_request_tuple_timeout_is_rejected_before_get(
+    mock_session,
+    timeout,
+    error_type,
+    message,
+):
+
+    with HttpClient("http://example.com") as client:
+
+        with pytest.raises(error_type, match=message):
+            client.get("/health", timeout=timeout)
+
+    mock_session.return_value.get.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "invalid_timeout, message",
+    [
+        pytest.param(
+            0,
+            "timeout must be a positive finite number",
+            id="zero-scalar",
+        ),
+        pytest.param(
+            (0, 5),
+            "timeout must be a positive finite number",
+            id="zero-connect-tuple",
+        ),
+        pytest.param(
+            (),
+            "timeout tuple must contain exactly two values",
+            id="empty-tuple",
+        ),
+    ],
+)
+def test_default_timeout_is_preserved_after_rejected_override(
+    mock_session,
+    invalid_timeout,
+    message,
+):
+
+    with HttpClient(
+        "http://example.com",
+        timeout=(2, 10),
+    ) as client:
+
+        with pytest.raises(ValueError, match=message):
+            client.get("/health", timeout=invalid_timeout)
+
+        client.get("/health")
+
+    assert mock_session.return_value.get.call_args_list == [
+        call(
+            "http://example.com/health",
+            timeout=(2, 10),
+        ),
+    ]
+
+
+@pytest.mark.parametrize(
+    "timeout",
+    [
+        pytest.param(1.5, id="scalar-override"),
+        pytest.param((0.5, 2.5), id="tuple-override"),
+    ],
+)
+def test_timeout_override_with_tuple_default(
+    mock_session,
+    timeout,
+):
+
+    with HttpClient(
+        "http://example.com",
+        timeout=(2, 10),
+    ) as client:
+
+        client.get("/health", timeout=timeout)
+
+    mock_session.return_value.get.assert_called_once_with(
+        "http://example.com/health",
+        timeout=timeout,
+    )
+
+
+@pytest.mark.parametrize(
+    "timeout",
+    [
+        pytest.param(1.5, id="scalar-timeout"),
+        pytest.param((1, 3), id="tuple-timeout"),
+    ],
+)
+def test_per_request_headers_and_timeout_are_forwarded_together(
+    mock_session,
+    timeout,
+):
+
+    headers = {"X-Request-ID": "timeout-test"}
+
+    with HttpClient("http://example.com") as client:
+        client.get(
+            "/health",
+            headers=headers,
+            timeout=timeout,
+        )
+
+    mock_session.return_value.get.assert_called_once_with(
+        "http://example.com/health",
+        timeout=timeout,
+        headers=headers,
+    )
+
+
+def test_closed_client_rejects_timeout_override(mock_session):
+
+    client = HttpClient("http://example.com")
+    client.close()
+
+    with pytest.raises(
+        RuntimeError,
+        match="HTTP client is closed",
+    ):
+        client.get("/health", timeout=(1, 3))
+
+    mock_session.return_value.get.assert_not_called()
+
+
 @pytest.mark.parametrize(
     "status_code",
     [200, 400, 404, 500],
@@ -784,6 +1225,24 @@ def test_fractional_configured_timeout_is_rejected_before_session_allocation(
     valid_api_configuration["api"]["timeout"] = 1.5
 
     with pytest.raises(ConfigurationError):
+        HttpClient.from_configuration(
+            valid_api_configuration
+        )
+
+    mock_session.assert_not_called()
+
+
+def test_tuple_configured_timeout_remains_invalid_before_session_allocation(
+    mock_session,
+    valid_api_configuration,
+):
+
+    valid_api_configuration["api"]["timeout"] = (1, 3)
+
+    with pytest.raises(
+        ConfigurationError,
+        match=r"api\.timeout must be int, got tuple",
+    ):
         HttpClient.from_configuration(
             valid_api_configuration
         )
