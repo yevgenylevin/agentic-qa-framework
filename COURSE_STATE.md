@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.6 — Implementation and verification completed; Git finalization pending
+Current stage: Week 1 — Lesson 3.2.6 — Completed, committed, pushed and remotely verified
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -1007,11 +1007,11 @@ Git finalization:
 - Final regression: 592/592 passed in 9.89 seconds.
 - Practical demonstration: 6/6 passed.
 
-### Week 1 — Lesson 3.2.6: Connection and Read Timeouts (Technically completed)
+### Week 1 — Lesson 3.2.6: Connection and Read Timeouts (Completed)
 
 Date: 2026-12-10
 
-Status: Implementation and verification completed. Git commit, push and independent remote verification are pending.
+Status: Completed, committed, pushed and remotely verified.
 
 Starting baseline:
 
@@ -1076,6 +1076,18 @@ Files modified:
 
 - `exercises/api_testing/http_client.py`.
 - `tests/test_http_client.py`.
+
+Git finalization:
+
+- Commit: `38f2ae90cc9c1ac93d59fc3bd0002634751ecb2b` — “Complete lesson 3.2.6 - Connection and read timeouts”.
+- Branch: `main`.
+- Files changed: 6; insertions: 929; deletions: 18.
+- Staged whitespace validation passed.
+- Push succeeded.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Independent GitHub verification confirmed the commit, all six file paths and both documentation files.
+- Final regression: 641/641 passed in 13.78 seconds.
 
 ## Last verified test result
 
@@ -1400,7 +1412,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 641/641 passed in 13.78 seconds. Lessons 3.2.1 through 3.2.5 are completed, committed, pushed and remotely verified. Lesson 3.2.6 — Connection and Read Timeouts is technically complete; Git commit, push and independent remote verification are pending. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.7 — Transport Exception Handling.
+Latest verified regression: 641/641 passed in 13.78 seconds. Lessons 3.2.1 through 3.2.6 are completed, committed, pushed and remotely verified. Lesson 3.2.6 commit `38f2ae90cc9c1ac93d59fc3bd0002634751ecb2b` on `main` contains 6 files changed, 929 insertions and 18 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all six paths and both documentation files. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.7 — Transport Exception Handling.
 
 ## Repository
 
