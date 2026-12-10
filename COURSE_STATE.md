@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.4 — Technically Completed
+Current stage: Week 1 — Lesson 3.2.4 — Completed
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -831,11 +831,11 @@ Git finalization:
 - Working tree was clean after the push.
 - Independent GitHub commit and documentation verification succeeded.
 
-### Week 1 — Lesson 3.2.4: Configuration-driven Initialization (Technically Completed)
+### Week 1 — Lesson 3.2.4: Configuration-driven Initialization (Completed)
 
 Date: 2026-12-10
 
-Status: Technically completed; Git commit, push and remote verification pending.
+Status: Completed, committed, pushed and remotely verified.
 
 Initial baseline:
 
@@ -920,6 +920,18 @@ Verification boundaries:
 - SSL configuration propagation was verified through regression tests.
 - Actual TLS certificate verification was not demonstrated.
 - Standalone demonstration checks are not included in the Pytest total.
+
+Git finalization:
+
+- Commit: `e39a3bd` — “Complete lesson 3.2.4 - Configuration-driven initialization”.
+- Full SHA: `e39a3bd11cf3bd7e846fa7fbe2a8b5c460fa48ef`.
+- Branch: `main`.
+- Files changed: 5; insertions: 943; deletions: 8.
+- Staged whitespace validation passed.
+- Push succeeded.
+- Local and remote commit hashes are identical.
+- Working tree was clean after the push.
+- Independent GitHub commit and documentation verification succeeded.
 
 ## Last verified test result
 
@@ -1225,7 +1237,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 533/533 passed in 9.04 seconds. Lessons 3.2.1, 3.2.2 and 3.2.3 are completed, committed, pushed and remotely verified. Lesson 3.2.4 — Configuration-driven Initialization — is technically completed; Git commit, push and remote verification are pending. Lesson 3.2 remains in progress. The next lesson is 3.2.5 — Default and Per-request Headers.
+Latest verified regression: 533/533 passed in 9.04 seconds. Lessons 3.2.1, 3.2.2, 3.2.3 and 3.2.4 are completed, committed, pushed and remotely verified. Lesson 3.2.4 commit `e39a3bd11cf3bd7e846fa7fbe2a8b5c460fa48ef` on `main` contains 5 files changed, 943 insertions and 8 deletions. Staged whitespace validation passed, the push succeeded, local and remote commit hashes are identical, the working tree was clean after the push, and independent GitHub commit and documentation verification succeeded. Lesson 3.2 remains in progress. The next lesson is 3.2.5 — Default and Per-request Headers.
 
 ## Repository
 
