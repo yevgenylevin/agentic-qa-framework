@@ -6,9 +6,11 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.9 — Completed, committed, pushed and remotely verified
+Current stage: Week 1 — Lesson 3.3.1 — Technically completed; Git finalization pending
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
+
+Lesson 3.3 — In progress
 
 Lesson 3 — REST API Testing — In progress
 
@@ -1687,7 +1689,7 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-To be determined after technical completion of Lesson 3.2; Lesson 3 — REST API Testing remains in progress.
+3.3.2 — Local Flask CRUD Service.
 
 Planned topics:
 
@@ -1717,7 +1719,47 @@ The commit contains 7 files with 769 insertions and 25 deletions. Independent re
 
 At the Lesson 3.2.7 checkpoint, the latest verified regression was 670/670 passed in 12.72 seconds. Lessons 3.2.1 through 3.2.7 were completed, committed, pushed and remotely verified. Lesson 3.2.7 commit `3014a24eb115aa07eb445eb9a6f94b543134fda8` on `main` contains 9 files changed, 1,075 insertions and 16 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all nine paths and both documentation files.
 
-Current lesson status: Week 1 — Lesson 3.2.9 and Lesson 3.2 — Reusable Python HTTP Client are completed, committed, pushed and remotely verified as commit `c68dfd1ba145071e1ae65bd3ee981191933a473e` on `main`. Full regression: 699/699 passed in 14.68 seconds; HTTP client regression: 260/260 passed in 5.89 seconds; HTTP integration regression: 15/15 passed in 3.02 seconds. All nine Lesson 3.2 sublessons are complete, and Lesson 3 remains in progress. The next lesson has not yet been determined.
+At the Lesson 3.2.9 checkpoint, Week 1 — Lesson 3.2.9 and Lesson 3.2 — Reusable Python HTTP Client were completed, committed, pushed and remotely verified as commit `c68dfd1ba145071e1ae65bd3ee981191933a473e` on `main`. Full regression: 699/699 passed in 14.68 seconds; HTTP client regression: 260/260 passed in 5.89 seconds; HTTP integration regression: 15/15 passed in 3.02 seconds. All nine Lesson 3.2 sublessons were complete; Lesson 3 remained in progress.
+
+### Week 1 — Lesson 3.3.1: HTTP Method Semantics and Idempotency
+
+Date: 2026-12-10
+
+Status: Technically completed. Git commit, push and independent remote verification are pending.
+
+#### Starting checkpoint
+
+- Commit: `ac8746dd77cd9ccf67897874203710bf7d575aa2`.
+- Working tree was clean.
+- Initial full regression: 699/699 passed in 15.94 seconds.
+
+#### Implementation
+
+- Created `exercises/api_testing/http_method_semantics_experiment.py`.
+- Used isolated Flask applications, in-memory resource stores and Flask `test_client`.
+- Demonstrated repeated GET, POST, PUT, idempotent assignment PATCH, non-idempotent increment PATCH and repeated DELETE behavior.
+- Added explicit HTTP status, response and resource-state assertions, scenario failure reporting, nonzero failure exit handling and module import safety.
+- No existing HTTP client or Flask service was modified.
+- No new permanent Pytest tests or dependencies were added.
+
+#### Verified results
+
+- Standalone experiment: 6/6 scenarios passed.
+- Import safety: passed.
+- Pylance diagnostics: none.
+- Independent ChatGPT source review: approved.
+- Final full regression: 699/699 passed in 20.77 seconds.
+
+#### Considerations for Lesson 3.3.2
+
+The following are considerations for the experimental implementation and the upcoming local CRUD service lesson, not unresolved defects in the existing HTTP client:
+
+- Potential ID allocation collision when PUT creates a resource.
+- Resource ID immutability.
+- Request payload validation.
+- Explicit rejection of Boolean values where integer values are required.
+
+Lesson 3.3.1 is technically completed. Lesson 3.3 remains in progress. Next lesson: 3.3.2 — Local Flask CRUD Service.
 
 ## Repository
 

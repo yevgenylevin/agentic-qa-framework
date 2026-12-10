@@ -2384,3 +2384,54 @@ Lesson 3.2 — Reusable Python HTTP Client is completed, committed, pushed and r
 ### Next lesson
 
 To be determined after technical completion of Lesson 3.2.
+
+## Week 1 — Lesson 3.3.1: HTTP Method Semantics and Idempotency
+
+Date: 2026-12-10
+
+Status: Technically completed. Git commit, push and independent remote verification are pending.
+
+### Starting checkpoint
+
+- Commit: `ac8746dd77cd9ccf67897874203710bf7d575aa2`.
+- Working tree was clean.
+- Initial full regression: 699/699 passed in 15.94 seconds.
+
+### Experiment
+
+Created `exercises/api_testing/http_method_semantics_experiment.py` as a standalone experiment using isolated Flask applications, in-memory resource stores and Flask `test_client`.
+
+The six scenarios demonstrated:
+
+- Repeated identical GET requests without modifying resource state.
+- Repeated POST requests creating separate resources.
+- Repeated identical PUT requests producing the same final state.
+- Idempotent PATCH assigning a specific field value.
+- Non-idempotent PATCH incrementing a numeric field.
+- Repeated DELETE requests returning different status codes while leaving the resource absent.
+
+HTTP status codes, response values and resource states are checked with explicit assertions. The experiment prints scenario descriptions, intermediate states and final PASS/FAIL results, returns a nonzero exit code for failed scenarios, and does not execute scenarios during module import.
+
+### Verified results
+
+- Standalone experiment: 6/6 scenarios passed.
+- Import safety: passed.
+- Pylance diagnostics: none.
+- Independent ChatGPT source review: approved.
+- Final full regression: 699/699 passed in 20.77 seconds.
+- No new permanent Pytest tests or dependencies were added.
+
+### Considerations for Lesson 3.3.2
+
+These are considerations for the experimental implementation and the upcoming local CRUD service lesson, not unresolved defects in the existing HTTP client:
+
+- Potential ID allocation collision when PUT creates a resource.
+- Resource ID immutability.
+- Request payload validation.
+- Explicit rejection of Boolean values where integer values are required.
+
+Lesson 3.3.1 is technically completed. Lesson 3.3 remains in progress.
+
+### Next lesson
+
+3.3.2 — Local Flask CRUD Service.
