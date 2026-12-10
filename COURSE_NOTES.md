@@ -2275,7 +2275,7 @@ Lesson 3.2 and Lesson 3 remain in progress.
 
 Date: 2026-12-10
 
-Status: Technical implementation, runtime verification and independent source review completed. Git finalization remains pending.
+Status: Completed, committed, pushed and remotely verified.
 
 ### Starting checkpoint
 
@@ -2330,6 +2330,18 @@ Status: Technical implementation, runtime verification and independent source re
 - Independent source review passed.
 - Standalone demonstrations are not included in the permanent Pytest total.
 
+### Git finalization
+
+- Commit: `c68dfd1ba145071e1ae65bd3ee981191933a473e` — “Complete lesson 3.2.9 and finalize reusable HTTP client.”
+- Branch: `main`.
+- Files changed: 6; insertions: 591; deletions: 17.
+- Post-commit whitespace validation passed; exit code 0.
+- Push succeeded.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Independent GitHub verification confirmed the commit, all six file paths and both documentation files.
+- Final full regression: 699/699 passed in 14.68 seconds.
+
 ### Limitations
 
 - Real connection-timeout expiration remains unverified; simulated exception coverage exists.
@@ -2361,7 +2373,7 @@ All nine sublessons are technically complete:
 8. Dependency Injection and Testability.
 9. Integration, Regression and Final Verification.
 
-Lesson 3.2 — Reusable Python HTTP Client is technically complete. Lesson 3 — REST API Testing remains in progress. Git finalization remains pending.
+Lesson 3.2 — Reusable Python HTTP Client is completed, committed, pushed and remotely verified. Lesson 3 — REST API Testing remains in progress.
 
 ### Overall Lesson 3.2 regression growth
 
