@@ -6,9 +6,9 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.8 — Completed, committed, pushed and remotely verified
+Current stage: Week 1 — Lesson 3.2.9 — Technical implementation, verification and independent source review complete; Git finalization pending
 
-Lesson 3.2 — Reusable Python HTTP Client — In progress
+Lesson 3.2 — Reusable Python HTTP Client — Technically complete; Git finalization pending
 
 Lesson 3 — REST API Testing — In progress
 
@@ -1255,7 +1255,109 @@ Git finalization:
 - Final HTTP client regression: 260/260 passed in 6.69 seconds.
 - Final full regression: 686/686 passed in 12.52 seconds.
 
+### Week 1 — Lesson 3.2.9: Integration, Regression and Final Verification
+
+Date: 2026-12-10
+
+Status: Technical implementation, runtime verification and independent source review completed. Git finalization remains pending.
+
+Starting checkpoint:
+
+- Commit: `d97d62c765531abb9c87dc59616de1910c40ca3a`.
+- Working tree was clean.
+- Full regression: 686/686 passed in 13.10 seconds.
+- Dependency integrity and Git whitespace validation passed.
+
+Architectural audit and reproduced defects:
+
+- Reviewed HTTP client consumers, local service infrastructure, response processing, response assertions and integration tests.
+- Found outdated exception handling in `configuration_driven_client_demo.py` and `header_management_demo.py`; the handlers caught native Requests exceptions but not translated `HttpTransportError` exceptions.
+- Reproduced the configuration-driven demonstration failure with an injected mock session raising `requests.exceptions.ReadTimeout`. Confirmed exception chaining was preserved and the session closed exactly once despite the unhandled translated exception.
+- Identified and corrected the additional invalid-header fallback handler in `header_management_demo.py`.
+
+Corrective implementation and integration:
+
+- Updated affected consumers to handle both `HttpTransportError` and native Requests exceptions while preserving reporting behavior and return contracts.
+- Preserved existing direct Requests integration tests as an independent response-processing baseline.
+- Added integration coverage for unified configuration using the dynamically allocated local server URL, real session-factory injection, successful requests, ordinary HTTP error responses, malformed JSON, unexpected content types, actual header transmission, case-insensitive overrides, request-header non-persistence, and independent client isolation.
+- Reused the existing Flask service and delayed-response handler infrastructure.
+- Added local read-timeout translation, exception-chaining and subsequent-request recovery coverage using dynamically allocated ports and bounded request timeouts.
+- Used no external network dependencies, added no dependencies, and made no changes to the core `HttpClient`.
+
+Agent-reported RED-GREEN execution results:
+
+- Initial consumer RED phase: two failures and two passes.
+- Additional invalid-header fallback RED phase: one failure and one pass.
+- Total agent-reported RED failures: three; these execution counts are distinct from independent defect reproduction and final regression verification.
+- All consumer regressions passed after correction.
+- Added six consumer regression cases and seven integration cases, 13 new permanent automated test cases total.
+
+Independent defect reproduction:
+
+- Manually reproduced the configuration-driven demonstration failure using an injected mock session raising `requests.exceptions.ReadTimeout`.
+- Confirmed the translated exception retained its cause and the client context closed the session exactly once.
+- The invalid-header fallback was separately identified and covered by its own regression test.
+
+Independently verified final results:
+
+- Consumer regression: 6/6 passed in 0.50 seconds.
+- HTTP integration regression: 15/15 passed in 3.02 seconds.
+- HTTP client regression: 260/260 passed in 5.89 seconds.
+- Timeout management demonstration: 8/8 passed.
+- Transport exception demonstration: 8/8 passed.
+- Full regression: 699/699 passed in 14.68 seconds.
+- Failures: 0; errors: 0; warnings reported: 0.
+- Python compilation, dependency integrity and Git whitespace validation passed.
+- All independent verification exit codes: 0.
+- Correct project virtual environment interpreter verified.
+- Independent source review passed.
+- Standalone demonstrations are not included in the permanent Pytest total.
+
+Limitations:
+
+- Real connection-timeout expiration remains unverified; simulated exception coverage exists.
+- SSL configuration propagation is verified, but the configuration integration test does not perform an HTTPS certificate-validation exchange.
+- The controlled local read-timeout test remains inherently timing-dependent.
+- No claim is made that complete chained exception tracebacks are sanitized.
+
+Files created:
+
+- `tests/test_http_demo_consumers.py`.
+
+Files modified:
+
+- `exercises/api_testing/configuration_driven_client_demo.py`.
+- `exercises/api_testing/header_management_demo.py`.
+- `tests/test_http_integration.py`.
+
+Lesson 3.2 technical completion:
+
+- All nine sublessons are technically complete: HTTP Client Architecture; Requests Session and Connection Reuse; Base URL and Endpoint Management; Configuration-driven Initialization; Default and Per-request Headers; Connection and Read Timeouts; Transport Exception Handling; Dependency Injection and Testability; and Integration, Regression and Final Verification.
+- Lesson 3.2 is technically complete. Lesson 3 — REST API Testing remains in progress.
+
+Overall Lesson 3.2 regression growth:
+
+- Full regression at the Lesson 3.1 checkpoint: 426 passing tests.
+- Full regression at the Lesson 3.2 checkpoint: 699 passing tests.
+- Net increase: 273 permanent automated regression cases, a 64.1% increase from the Lesson 3.1 checkpoint.
+
 ## Last verified test result
+
+### Integration, regression and final verification — 2026-12-10
+
+- Starting checkpoint: `d97d62c765531abb9c87dc59616de1910c40ca3a`; working tree clean.
+- Starting full regression: 686/686 passed in 13.10 seconds.
+- Agent-reported RED-GREEN execution results: initial consumer phase had two failures and two passes; the additional invalid-header fallback phase had one failure and one pass; three agent-reported RED failures total.
+- Independently reproduced the configuration-driven demonstration defect with a mock-session `ReadTimeout`; confirmed preserved exception chaining and exactly-once session cleanup. The additional invalid-header fallback was separately identified and covered by its own regression test.
+- Added six consumer regression cases and seven integration cases; 13 new permanent test cases total.
+- Consumer regression: 6/6 passed in 0.50 seconds.
+- HTTP integration regression: 15/15 passed in 3.02 seconds.
+- HTTP client regression: 260/260 passed in 5.89 seconds.
+- Timeout and transport demonstrations: 8/8 each.
+- Final full regression: 699/699 passed in 14.68 seconds.
+- Failures: 0; errors: 0; warnings reported: 0.
+- Python compilation, dependency integrity and Git whitespace validation passed; all independent verification exit codes were 0.
+- Independently verified final regression and source review passed. Lesson 3.2 is technically complete; Git finalization remains pending.
 
 ### Dependency injection and testability — 2026-12-10
 
@@ -1573,11 +1675,10 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.2.9: Integration, Regression and Final Verification.
+To be determined after technical completion of Lesson 3.2; Lesson 3 — REST API Testing remains in progress.
 
 Planned topics:
 
-- 3.2.9 — Integration, Regression and Final Verification.
 - Reuse of existing response processing and assertion components remains a cross-cutting architectural requirement.
 
 Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
@@ -1604,7 +1705,7 @@ The commit contains 7 files with 769 insertions and 25 deletions. Independent re
 
 At the Lesson 3.2.7 checkpoint, the latest verified regression was 670/670 passed in 12.72 seconds. Lessons 3.2.1 through 3.2.7 were completed, committed, pushed and remotely verified. Lesson 3.2.7 commit `3014a24eb115aa07eb445eb9a6f94b543134fda8` on `main` contains 9 files changed, 1,075 insertions and 16 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all nine paths and both documentation files.
 
-Current lesson status: Week 1 — Lesson 3.2.8 is completed, committed, pushed and remotely verified as commit `a247c49a1bff7a27c5197eae84435c479a18176b` on `main`. The final independently verified regression is 686/686 passed in 12.52 seconds; the HTTP client regression is 260/260 passed in 6.69 seconds. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.9 — Integration, Regression and Final Verification.
+Current lesson status: Week 1 — Lesson 3.2.9 implementation, regression verification and independent source review are complete. Full regression: 699/699 passed in 14.68 seconds; HTTP client regression: 260/260 passed in 5.89 seconds; HTTP integration regression: 15/15 passed in 3.02 seconds. All nine Lesson 3.2 sublessons are technically complete; Lesson 3.2 is technically complete and Lesson 3 remains in progress. Git finalization is pending. The next lesson has not yet been determined.
 
 ## Repository
 

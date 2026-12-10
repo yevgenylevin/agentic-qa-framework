@@ -6,6 +6,7 @@ from typing import Any
 import requests
 
 from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.http_exceptions import HttpTransportError
 from exercises.api_testing.response_assertions import (
     assert_content_type,
     assert_status_code,
@@ -55,7 +56,10 @@ def _run_check(
     try:
         response = client.get(endpoint)
 
-    except requests.exceptions.RequestException as error:
+    except (
+        HttpTransportError,
+        requests.exceptions.RequestException,
+    ) as error:
         print(f"FAILED: HTTP request error: {error}")
         return False
 

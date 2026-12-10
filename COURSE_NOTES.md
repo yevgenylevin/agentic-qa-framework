@@ -2270,3 +2270,105 @@ Status: Completed, committed, pushed and remotely verified.
 Week 1 — Lesson 3.2.9: Integration, Regression and Final Verification.
 
 Lesson 3.2 and Lesson 3 remain in progress.
+
+## Week 1 — Lesson 3.2.9: Integration, Regression and Final Verification
+
+Date: 2026-12-10
+
+Status: Technical implementation, runtime verification and independent source review completed. Git finalization remains pending.
+
+### Starting checkpoint
+
+- Commit: `d97d62c765531abb9c87dc59616de1910c40ca3a`.
+- Working tree was clean.
+- Full regression: 686/686 passed in 13.10 seconds.
+- Dependency integrity and Git whitespace validation passed.
+
+### Architectural audit and reproduced defects
+
+- Reviewed existing HTTP client consumers, local service infrastructure, response processing, response assertions and integration tests.
+- Identified outdated exception handlers in `configuration_driven_client_demo.py` and `header_management_demo.py`; the handlers caught native Requests exceptions but not translated framework transport exceptions.
+- Reproduced the configuration-driven demonstration defect using an injected mock session raising `requests.exceptions.ReadTimeout`.
+- Confirmed `HttpClient` preserved the original exception chain and the context manager closed the session exactly once despite the unhandled translated exception.
+- Identified and corrected the additional invalid-header fallback handler in `header_management_demo.py`.
+
+### Corrective implementation and integration coverage
+
+- Updated affected consumers to handle both `HttpTransportError` and native Requests exceptions while preserving reporting behavior and return contracts.
+- Preserved existing direct Requests integration tests as an independent response-processing baseline.
+- Added tests for unified configuration using the dynamically allocated local server URL, real session-factory injection, successful client requests, ordinary HTTP error responses, malformed JSON, unexpected content types, actual session-level header transmission, case-insensitive per-request overrides, request-header non-persistence and independent client isolation.
+- Reused the existing Flask service and delayed-response infrastructure.
+- Added local read-timeout translation, exception chaining and subsequent-request recovery coverage with dynamically allocated ports and bounded request timeouts.
+- Used no external network dependencies, added no dependencies, and made no changes to the core `HttpClient`.
+
+### Agent-reported RED-GREEN execution results
+
+- Initial consumer RED phase: two failures and two passes.
+- Additional invalid-header fallback RED phase: one failure and one pass.
+- Total agent-reported RED failures: three; these execution counts are distinct from independent defect reproduction and final regression verification.
+- All consumer regression cases passed after correction.
+- Added six consumer regression cases and seven integration cases, 13 new permanent automated test cases total.
+
+### Independent defect reproduction
+
+- Manually reproduced the configuration-driven demonstration failure using an injected mock session raising `requests.exceptions.ReadTimeout`.
+- Confirmed the translated exception retained its cause and the client context closed the session exactly once.
+- The invalid-header fallback was separately identified and covered by its own regression test.
+
+### Independently verified final results
+
+- Consumer regression: 6/6 passed in 0.50 seconds.
+- HTTP integration regression: 15/15 passed in 3.02 seconds.
+- HTTP client regression: 260/260 passed in 5.89 seconds.
+- Timeout management demonstration: 8/8 passed.
+- Transport exception demonstration: 8/8 passed.
+- Full regression: 699/699 passed in 14.68 seconds.
+- Failures: 0; errors: 0; warnings reported: 0.
+- Python compilation, dependency integrity and Git whitespace validation passed.
+- All independent verification exit codes: 0.
+- Correct project virtual environment interpreter verified.
+- Independent source review passed.
+- Standalone demonstrations are not included in the permanent Pytest total.
+
+### Limitations
+
+- Real connection-timeout expiration remains unverified; simulated exception coverage exists.
+- SSL configuration propagation is verified, but the configuration integration test does not perform an HTTPS certificate-validation exchange.
+- The controlled local read-timeout test remains inherently timing-dependent.
+- No claim is made that complete chained exception tracebacks are sanitized.
+
+### Files created
+
+- `tests/test_http_demo_consumers.py`.
+
+### Files modified
+
+- `exercises/api_testing/configuration_driven_client_demo.py`.
+- `exercises/api_testing/header_management_demo.py`.
+- `tests/test_http_integration.py`.
+
+### Lesson 3.2 technical completion
+
+All nine sublessons are technically complete:
+
+1. HTTP Client Architecture.
+2. Requests Session and Connection Reuse.
+3. Base URL and Endpoint Management.
+4. Configuration-driven Initialization.
+5. Default and Per-request Headers.
+6. Connection and Read Timeouts.
+7. Transport Exception Handling.
+8. Dependency Injection and Testability.
+9. Integration, Regression and Final Verification.
+
+Lesson 3.2 — Reusable Python HTTP Client is technically complete. Lesson 3 — REST API Testing remains in progress. Git finalization remains pending.
+
+### Overall Lesson 3.2 regression growth
+
+- Full regression at the Lesson 3.1 checkpoint: 426 passing tests.
+- Full regression at the Lesson 3.2 checkpoint: 699 passing tests.
+- Net increase: 273 permanent automated regression cases, a 64.1% increase from the Lesson 3.1 checkpoint.
+
+### Next lesson
+
+To be determined after technical completion of Lesson 3.2.

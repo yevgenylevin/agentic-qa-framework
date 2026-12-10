@@ -1,6 +1,7 @@
 import requests
 
 from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.http_exceptions import HttpTransportError
 from exercises.api_testing.response_assertions import (
     assert_content_type,
     assert_status_code,
@@ -59,7 +60,10 @@ def _run_response_check(
                 "Expected the response JSON to be an object"
             )
 
-    except requests.exceptions.RequestException as error:
+    except (
+        HttpTransportError,
+        requests.exceptions.RequestException,
+    ) as error:
         print(f"Actual headers: <request failed: {error}>")
         print("FAILED")
         return False
@@ -132,6 +136,7 @@ def _run_invalid_header_check(client: HttpClient) -> bool:
         return True
 
     except (
+        HttpTransportError,
         TypeError,
         requests.exceptions.RequestException,
     ) as error:
