@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.7 — Implementation, runtime verification and source review completed; Git commit, push and independent remote verification pending
+Current stage: Week 1 — Lesson 3.2.7 — Completed, committed, pushed and remotely verified
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -1093,7 +1093,7 @@ Git finalization:
 
 Date: 2026-12-10
 
-Status: Implementation, runtime verification and source review completed; Git commit, push and independent remote verification pending.
+Status: Completed, committed, pushed and remotely verified.
 
 Starting checkpoint:
 
@@ -1170,6 +1170,18 @@ Files modified:
 - `exercises/api_testing/http_client.py`.
 - `exercises/api_testing/timeout_management_demo.py`.
 - `tests/test_http_client.py`.
+
+Git finalization:
+
+- Commit: `3014a24eb115aa07eb445eb9a6f94b543134fda8` — “Complete lesson 3.2.7 - Transport exception handling.”
+- Branch: `main`.
+- Files changed: 9; insertions: 1,075; deletions: 16.
+- Staged whitespace validation passed; exit code 0.
+- Push succeeded.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Independent GitHub verification confirmed the commit, all nine file paths and both documentation files.
+- Final regression: 670/670 passed in 12.72 seconds.
 
 ## Last verified test result
 
@@ -1506,7 +1518,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 670/670 passed in 12.72 seconds. Lessons 3.2.1 through 3.2.6 are completed, committed, pushed and remotely verified. Lesson 3.2.7 implementation, runtime verification and source review are complete; Git commit, push and independent remote verification remain pending. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.8 — Dependency Injection and Testability.
+Latest verified regression: 670/670 passed in 12.72 seconds. Lessons 3.2.1 through 3.2.7 are completed, committed, pushed and remotely verified. Lesson 3.2.7 commit `3014a24eb115aa07eb445eb9a6f94b543134fda8` on `main` contains 9 files changed, 1,075 insertions and 16 deletions. The push succeeded, local and remote hashes matched, the working tree was clean, and independent GitHub verification confirmed the commit, all nine paths and both documentation files. Lesson 3.2 and Lesson 3 remain in progress. The next lesson is 3.2.8 — Dependency Injection and Testability.
 
 ## Repository
 

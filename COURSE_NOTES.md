@@ -2093,7 +2093,7 @@ At the Lesson 3.2.6 checkpoint, the latest verified regression was 641/641 passe
 
 Date: 2026-12-10
 
-Status: Implementation, runtime verification and source review completed; Git commit, push and independent remote verification pending.
+Status: Completed, committed, pushed and remotely verified.
 
 ### Starting checkpoint
 
@@ -2176,8 +2176,20 @@ Status: Implementation, runtime verification and source review completed; Git co
 - `exercises/api_testing/timeout_management_demo.py`.
 - `tests/test_http_client.py`.
 
+### Git finalization
+
+- Commit: `3014a24eb115aa07eb445eb9a6f94b543134fda8` — “Complete lesson 3.2.7 - Transport exception handling.”
+- Branch: `main`.
+- Files changed: 9; insertions: 1,075; deletions: 16.
+- Staged whitespace validation passed; exit code 0.
+- Push succeeded.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Independent GitHub verification confirmed the commit, all nine file paths and both documentation files.
+- Final regression: 670/670 passed in 12.72 seconds.
+
 ### Next lesson
 
 Week 1 — Lesson 3.2.8: Dependency Injection and Testability.
 
-Lesson 3.2 and Lesson 3 remain in progress. Git commit, push and independent remote verification for Lesson 3.2.7 remain pending.
+Lesson 3.2 and Lesson 3 remain in progress.
