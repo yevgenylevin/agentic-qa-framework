@@ -1858,8 +1858,123 @@ Status: Completed, committed, pushed and remotely verified.
 - Working tree was clean after the push.
 - Independent GitHub commit and documentation verification succeeded.
 
+## Week 1 — Lesson 3.2.5: Default and Per-request Headers
+
+Date: 2026-12-10
+
+Status: Technically completed. Git commit, push and independent remote verification are pending.
+
+Starting commit: `2a44c1a0987a68bbac2629df4cd863e4cb7657b6`.
+
+### Teaching methodology
+
+- The student raised concerns about excessive delegation during Lesson 3.2.4.
+- Adopted a balanced methodology: learn, experiment manually, design, delegate selectively, review and verify.
+- The student manually implemented the core header-management functionality and six regression tests.
+- Copilot assisted with 53 additional collected regression cases and the practical demonstration.
+- Curriculum and project objectives remain unchanged.
+
+### Implementation
+
+- Extended `HttpClient` with optional keyword-only `default_headers`.
+- Extended `get()` with optional keyword-only per-request `headers`.
+- Reused native Requests Session header merging and `CaseInsensitiveDict` behavior.
+- Preserved native Requests default headers and backward compatibility.
+- Implemented reusable `_validate_headers()` validation.
+- Enforced dictionary and string type requirements.
+- Enforced HTTP token syntax for header names.
+- Rejected case-insensitive duplicate names within individual dictionaries.
+- Rejected prohibited control characters and unsupported Latin-1 encoding.
+- Allowed empty values and permitted internal horizontal tabs.
+- Converted native `InvalidHeader` exceptions into sanitized `ValueError` exceptions.
+- Suppressed underlying exception display using `from None`.
+- Validated default headers before Session allocation.
+- Validated per-request headers before request execution.
+- Added `GET /headers` to the local Flask service with a response allowlist for `Accept`, `User-Agent`, `X-Environment` and `X-Request-ID`. Authorization, cookies and other headers are not returned.
+- Created `exercises/api_testing/header_experiment.py`, `exercises/api_testing/header_validation_experiment.py` and `exercises/api_testing/header_management_demo.py`.
+- Added 59 permanent collected regression cases: six manually implemented and 53 Copilot-assisted.
+
+### Verification
+
+#### Initial baseline
+
+- HTTP client regression: 107/107.
+- Full regression: 533/533.
+
+#### Manual header implementation
+
+- Initial RED phase: 107 passed and one intentional failure in 3.51 seconds.
+- An intermediate implementation exposed an initialization-order `AttributeError` because Session headers were accessed before Session creation.
+- Corrected GREEN phase: HTTP client 108/108 passed in 3.44 seconds.
+- Full regression: 534/534 passed in 8.21 seconds.
+
+#### Header validation
+
+- Initial RED phase: 108 passed and three failed in 3.33 seconds.
+- Autospecced Session mocks lacked dynamically initialized headers.
+- After correcting the mock setup, the intended RED result was reproduced: 108 passed and three failed in 3.59 seconds.
+- GREEN phase: HTTP client 111/111 passed in 3.25 seconds.
+- Full regression: 537/537 passed in 8.99 seconds.
+
+#### Exception handling review
+
+- Identified native exception propagation and sensitive exception chaining issues.
+- Added two regression tests and corrected the implementation.
+- A separate RED execution for these two tests was not captured.
+- HTTP client regression: 113/113 passed in 3.21 seconds.
+- Full regression: 539/539 passed in 9.30 seconds.
+
+#### Extended coverage
+
+- Added 53 collected regression cases through Copilot-assisted coverage expansion.
+- 166 tests collected in 0.41 seconds.
+- HTTP client regression: 166/166 passed in 3.90 seconds.
+- Full regression: 592/592 passed in 9.85 seconds.
+- No production defects were reported during coverage expansion.
+
+#### Practical demonstration
+
+- Flask test client verified the response allowlist and preservation of existing endpoint statuses.
+- Initial demonstration with Flask stopped: one passed, five failed; exit code 1.
+- Final demonstration with Flask running: six passed, zero failed; exit code 0.
+- Five live HTTP scenarios and one local invalid-header rejection scenario were verified.
+- Both manual educational experiments executed successfully without network communication.
+
+#### Final technical verification
+
+- Full regression: 592/592 passed in 9.89 seconds.
+- Python compilation: Passed.
+- Dependency integrity: Passed.
+- Tracked-file Git whitespace validation: Passed.
+- A line-ending conversion warning was observed in `test_http_client.py`; no whitespace error was reported.
+- Final successful verification exit codes: 0.
+
+### Learning outcomes
+
+- Native Session header management.
+- `CaseInsensitiveDict` and header precedence.
+- Mutable default argument pitfalls.
+- Explicit `None` checks versus truthiness.
+- Mocking `Session.send()` instead of `Session.get()` to preserve real request preparation.
+- Autospec limitations for dynamically initialized attributes.
+- Validation before resource allocation.
+- Regular expression `fullmatch`.
+- Case-insensitive duplicate detection using sets.
+- Control-character and encoding validation.
+- Sanitized exception conversion and exception context suppression.
+- Prepared-request verification versus actual HTTP transmission.
+- Human-led engineering with selective AI delegation.
+
+### Verification boundaries
+
+- Prepared-request behavior was verified with network transmission mocked.
+- Actual HTTP header transmission was verified against the local Flask service.
+- Invalid-header rejection was verified locally and through automated interaction assertions.
+- Standalone experiments and demonstration checks are not included in the 592-test Pytest total.
+- Exception context suppression prevents normal traceback display but does not erase underlying exception data.
+
 ### Next lesson
 
-Week 1 — Lesson 3.2.5: Default and Per-request Headers.
+Week 1 — Lesson 3.2.6: Connection and Read Timeouts.
 
-Latest verified regression: 533/533 passed in 9.04 seconds. Lessons 3.2.1, 3.2.2, 3.2.3 and 3.2.4 are completed, committed, pushed and remotely verified. Lesson 3.2.4 commit `e39a3bd11cf3bd7e846fa7fbe2a8b5c460fa48ef` on `main` contains 5 files changed, 943 insertions and 8 deletions. Staged whitespace validation passed, the push succeeded, local and remote commit hashes are identical, the working tree was clean after the push, and independent GitHub commit and documentation verification succeeded. Lesson 3.2 remains in progress. The next lesson is 3.2.5 — Default and Per-request Headers.
+Latest verified regression: 592/592 passed in 9.89 seconds. Lessons 3.2.1, 3.2.2, 3.2.3 and 3.2.4 are completed, committed, pushed and remotely verified. Lesson 3.2.5 — Default and Per-request Headers is technically completed; Git commit, push and independent remote verification are pending. Lesson 3.2 remains in progress. The next lesson is 3.2.6 — Connection and Read Timeouts.

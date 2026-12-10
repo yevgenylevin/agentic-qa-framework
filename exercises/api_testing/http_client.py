@@ -1,9 +1,12 @@
 import math
+import re
 from types import TracebackType
 from typing import Any, Self
 from urllib.parse import unquote, urlsplit
 
 import requests
+from requests.exceptions import InvalidHeader
+from requests.utils import check_header_validity
 
 from exercises.file_handling.yaml_configuration_validator import (
     require_fields,
@@ -12,6 +15,10 @@ from exercises.file_handling.yaml_configuration_validator import (
 )
 from exercises.file_handling.yaml_strict_parser import (
     ConfigurationError,
+)
+
+_HEADER_NAME_PATTERN = re.compile(
+    r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+"
 )
 
 
@@ -23,6 +30,7 @@ class HttpClient:
         timeout: float = 5.0,
         *,
         verify_ssl: bool = True,
+        default_headers: dict[str, str] | None = None,
     ) -> None:
 
         if not isinstance(base_url, str):
@@ -49,9 +57,15 @@ class HttpClient:
         if type(verify_ssl) is not bool:
             raise TypeError("verify_ssl must be a Boolean")
 
+        self._validate_headers(default_headers)
+
         self._timeout = timeout
         self._session = requests.Session()
         self._session.verify = verify_ssl
+
+        if default_headers is not None:
+            self._session.headers.update(default_headers)
+
         self._closed = False
 
     @classmethod
@@ -99,6 +113,77 @@ class HttpClient:
             timeout=api_configuration["timeout"],
             verify_ssl=api_configuration["verify_ssl"],
         )
+
+    @staticmethod
+    def _validate_headers(
+        headers: dict[str, str] | None,
+    ) -> None:
+
+        if headers is None:
+            return
+
+        if not isinstance(headers, dict):
+            raise TypeError("headers must be a dictionary")
+
+        for name, value in headers.items():
+            if not isinstance(name, str):
+                raise TypeError(
+                    "header names must be strings"
+                )
+
+            if not isinstance(value, str):
+                raise TypeError(
+                    "header values must be strings"
+                )
+
+        for name in headers:
+            if not _HEADER_NAME_PATTERN.fullmatch(name):
+                raise ValueError(
+                    f"Invalid HTTP header name: {name!r}"
+                )
+
+        seen_names = set()
+
+        for name in headers:
+            normalized_name = name.lower()
+
+            if normalized_name in seen_names:
+                raise ValueError(
+                    "Duplicate HTTP header names are not allowed"
+                )
+
+            seen_names.add(normalized_name)
+
+        for name, value in headers.items():
+            if any(
+                (
+                    ord(character) < 32
+                    and character != "\t"
+                )
+                or ord(character) == 127
+                for character in value
+            ):
+                raise ValueError(
+                    f"HTTP header value for {name!r} "
+                    "contains a prohibited control character"
+                )
+
+        for name, value in headers.items():
+            try:
+                check_header_validity((name, value))
+            except InvalidHeader:
+                raise ValueError(
+                    "Invalid HTTP header syntax"
+                ) from None
+
+        for name, value in headers.items():
+            try:
+                value.encode("latin-1")
+            except UnicodeEncodeError:
+                raise ValueError(
+                    f"HTTP header value for {name!r} "
+                    "is not Latin-1 encodable"
+                ) from None
 
     @staticmethod
     def _normalize_base_url(base_url: str) -> str:
@@ -195,6 +280,8 @@ class HttpClient:
     def get(
         self,
         endpoint: str,
+        *,
+        headers: dict[str, str] | None = None,
     ) -> requests.Response:
 
         if self._closed:
@@ -203,10 +290,18 @@ class HttpClient:
             )
 
         url = self._build_url(endpoint)
+        self._validate_headers(headers)
+
+        if headers is None:
+            return self._session.get(
+                url,
+                timeout=self._timeout,
+            )
 
         return self._session.get(
             url,
             timeout=self._timeout,
+            headers=headers,
         )
 
     def close(self) -> None:

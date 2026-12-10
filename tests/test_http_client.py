@@ -1,3 +1,4 @@
+import traceback
 from copy import deepcopy
 from unittest.mock import call, patch
 
@@ -24,6 +25,18 @@ def mock_session():
         session_factory.return_value.verify = True
 
         yield session_factory
+
+
+@pytest.fixture
+def mock_session_send():
+
+    with patch(
+        "requests.sessions.Session.send",
+        autospec=True,
+        return_value=requests.Response(),
+    ) as send:
+
+        yield send
 
 
 @pytest.mark.parametrize(
@@ -306,6 +319,7 @@ def test_invalid_base_url_is_rejected(
         HttpClient(base_url)
 
     mock_session.assert_not_called()
+
 
 @pytest.mark.parametrize(
     "base_url",
@@ -844,3 +858,597 @@ def test_invalid_direct_base_url_type_is_rejected_before_session_allocation(
         HttpClient(base_url)
 
     mock_session.assert_not_called()
+
+
+def test_request_headers_override_session_defaults(
+    mock_session_send,
+):
+
+    with HttpClient(
+        "https://example.com",
+        default_headers={
+            "Accept": "application/json",
+            "X-Environment": "staging",
+        },
+    ) as client:
+
+        client.get(
+            "/users",
+            headers={
+                "accept": "application/xml",
+                "X-Request-ID": "test-001",
+            },
+        )
+
+    prepared_request = mock_session_send.call_args.args[1]
+
+    assert prepared_request.url == (
+        "https://example.com/users"
+    )
+    assert (
+        prepared_request.headers["Accept"]
+        == "application/xml"
+    )
+    assert (
+        prepared_request.headers["X-Environment"]
+        == "staging"
+    )
+    assert (
+        prepared_request.headers["X-Request-ID"]
+        == "test-001"
+    )
+
+    mock_session_send.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "header_name",
+    [
+        pytest.param("X Test", id="space"),
+        pytest.param("", id="empty"),
+        pytest.param("X:Test", id="colon"),
+        pytest.param("X\nTest", id="newline"),
+    ],
+)
+def test_invalid_default_header_name_rejected(
+    mock_session,
+    header_name,
+):
+
+    mock_session.return_value.headers = (
+        requests.structures.CaseInsensitiveDict()
+    )
+
+    with pytest.raises(ValueError):
+        HttpClient(
+            "https://example.com",
+            default_headers={header_name: "value"},
+        )
+
+    mock_session.assert_not_called()
+
+
+def test_duplicate_default_headers_rejected(mock_session):
+
+    mock_session.return_value.headers = (
+        requests.structures.CaseInsensitiveDict()
+    )
+
+    with pytest.raises(ValueError):
+        HttpClient(
+            "https://example.com",
+            default_headers={
+                "Accept": "application/json",
+                "accept": "text/plain",
+            },
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "header_value",
+    [
+        pytest.param(123, id="integer"),
+        pytest.param(None, id="none"),
+        pytest.param(True, id="boolean"),
+    ],
+)
+def test_invalid_request_header_value_rejected(
+    mock_session,
+    header_value,
+):
+
+    with HttpClient("https://example.com") as client:
+
+        with pytest.raises(TypeError):
+            client.get(
+                "/users",
+                headers={"X-Test": header_value},
+            )
+
+    mock_session.return_value.get.assert_not_called()
+
+
+def test_native_header_validation_error_is_converted(
+    mock_session,
+):
+
+    sensitive_value = "synthetic-" + "token"
+
+    with pytest.raises(ValueError) as exc_info:
+        HttpClient(
+            "https://example.com",
+            default_headers={
+                "Authorization": " " + sensitive_value,
+            },
+        )
+
+    assert type(exc_info.value) is ValueError
+    assert exc_info.value.__suppress_context__ is True
+    assert exc_info.value.__cause__ is None
+    assert sensitive_value not in str(exc_info.value)
+    formatted_traceback = "".join(
+        traceback.format_exception(
+            type(exc_info.value),
+            exc_info.value,
+            exc_info.value.__traceback__,
+        )
+    )
+    assert sensitive_value not in formatted_traceback
+
+    mock_session.assert_not_called()
+
+
+def test_header_encoding_error_suppresses_context(
+    mock_session,
+):
+
+    sensitive_value = "synthetic-" + "token-\u2603"
+
+    with pytest.raises(ValueError) as exc_info:
+        HttpClient(
+            "https://example.com",
+            default_headers={
+                "Authorization": sensitive_value,
+            },
+        )
+
+    assert exc_info.value.__suppress_context__ is True
+    assert exc_info.value.__cause__ is None
+    assert sensitive_value not in str(exc_info.value)
+    formatted_traceback = "".join(
+        traceback.format_exception(
+            type(exc_info.value),
+            exc_info.value,
+            exc_info.value.__traceback__,
+        )
+    )
+    assert sensitive_value not in formatted_traceback
+
+    mock_session.assert_not_called()
+
+
+def test_native_requests_default_headers_are_preserved(
+    mock_session_send,
+):
+
+    with requests.Session() as native_session:
+        expected_headers = dict(native_session.headers)
+
+    with HttpClient("https://example.com") as client:
+        client.get("/health")
+
+    prepared_request = mock_session_send.call_args.args[1]
+
+    assert dict(prepared_request.headers) == expected_headers
+    mock_session_send.assert_called_once()
+
+
+def test_per_request_headers_work_without_custom_session_defaults(
+    mock_session_send,
+):
+
+    with HttpClient("https://example.com") as client:
+        client.get(
+            "/health",
+            headers={"X-Request-ID": "request-only"},
+        )
+
+    prepared_request = mock_session_send.call_args.args[1]
+
+    assert prepared_request.headers["X-Request-ID"] == (
+        "request-only"
+    )
+    assert prepared_request.headers["Accept"] == "*/*"
+    assert "X-Environment" not in prepared_request.headers
+    mock_session_send.assert_called_once()
+
+
+def test_per_request_headers_do_not_persist_between_requests(
+    mock_session_send,
+):
+
+    with HttpClient(
+        "https://example.com",
+        default_headers={"X-Environment": "staging"},
+    ) as client:
+
+        client.get(
+            "/first",
+            headers={"X-Request-ID": "first-request"},
+        )
+        client.get("/second")
+
+    first_request = mock_session_send.call_args_list[0].args[1]
+    second_request = mock_session_send.call_args_list[1].args[1]
+
+    assert (
+        first_request.headers["X-Request-ID"]
+        == "first-request"
+    )
+    assert "X-Request-ID" not in second_request.headers
+    assert (
+        second_request.headers["X-Environment"]
+        == "staging"
+    )
+    assert mock_session_send.call_count == 2
+
+
+def test_headers_are_isolated_between_client_instances(
+    mock_session_send,
+):
+
+    with HttpClient(
+        "https://example.com",
+        default_headers={"X-Client": "first"},
+    ) as first_client:
+
+        first_client.get(
+            "/health",
+            headers={"X-Request-ID": "first-only"},
+        )
+
+    with HttpClient(
+        "https://example.com",
+        default_headers={"X-Client": "second"},
+    ) as second_client:
+
+        second_client.get("/health")
+
+    first_request = mock_session_send.call_args_list[0].args[1]
+    second_request = mock_session_send.call_args_list[1].args[1]
+
+    assert first_request.headers["X-Client"] == "first"
+    assert second_request.headers["X-Client"] == "second"
+    assert "X-Request-ID" not in second_request.headers
+    assert mock_session_send.call_count == 2
+
+
+def test_caller_header_dictionaries_remain_unchanged(
+    mock_session_send,
+):
+
+    default_headers = {
+        "X-Environment": "staging",
+    }
+    request_headers = {
+        "X-Request-ID": "request-001",
+    }
+    original_default_headers = default_headers.copy()
+    original_request_headers = request_headers.copy()
+
+    with HttpClient(
+        "https://example.com",
+        default_headers=default_headers,
+    ) as client:
+
+        client.get("/health", headers=request_headers)
+
+    assert default_headers == original_default_headers
+    assert request_headers == original_request_headers
+    mock_session_send.assert_called_once()
+
+
+def test_default_headers_are_copied_at_client_creation(
+    mock_session_send,
+):
+
+    default_headers = {
+        "X-Environment": "staging",
+    }
+
+    with HttpClient(
+        "https://example.com",
+        default_headers=default_headers,
+    ) as client:
+
+        default_headers["X-Environment"] = "production"
+        default_headers["X-New-Header"] = "late"
+        client.get("/health")
+
+    prepared_request = mock_session_send.call_args.args[1]
+
+    assert prepared_request.headers["X-Environment"] == (
+        "staging"
+    )
+    assert "X-New-Header" not in prepared_request.headers
+    mock_session_send.assert_called_once()
+
+
+def test_empty_default_and_request_headers_are_supported(
+    mock_session,
+):
+
+    mock_session.return_value.headers = (
+        requests.structures.CaseInsensitiveDict()
+    )
+
+    with HttpClient(
+        "https://example.com",
+        default_headers={},
+    ) as client:
+
+        client.get("/health", headers={})
+
+    mock_session.return_value.get.assert_called_once_with(
+        "https://example.com/health",
+        timeout=5.0,
+        headers={},
+    )
+
+
+def test_valid_empty_latin1_and_internal_tab_values_are_prepared(
+    mock_session_send,
+):
+
+    with HttpClient("https://example.com") as client:
+        client.get(
+            "/health",
+            headers={
+                "X-Empty": "",
+                "X-Latin1": "caf\u00e9",
+                "X-Tab": "left\tright",
+            },
+        )
+
+    prepared_request = mock_session_send.call_args.args[1]
+
+    assert prepared_request.headers["X-Empty"] == ""
+    assert prepared_request.headers["X-Latin1"] == "caf\u00e9"
+    assert prepared_request.headers["X-Tab"] == "left\tright"
+    mock_session_send.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        pytest.param([], id="empty-list"),
+        pytest.param((), id="empty-tuple"),
+        pytest.param("", id="empty-string"),
+        pytest.param("headers", id="string"),
+        pytest.param(0, id="zero"),
+        pytest.param(False, id="false"),
+        pytest.param(set(), id="empty-set"),
+    ],
+)
+def test_invalid_default_header_containers_are_rejected(
+    mock_session,
+    headers,
+):
+
+    with pytest.raises(TypeError):
+        HttpClient(
+            "https://example.com",
+            default_headers=headers,
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        pytest.param([], id="empty-list"),
+        pytest.param((), id="empty-tuple"),
+        pytest.param("", id="empty-string"),
+        pytest.param("headers", id="string"),
+        pytest.param(0, id="zero"),
+        pytest.param(False, id="false"),
+        pytest.param(set(), id="empty-set"),
+    ],
+)
+def test_invalid_request_header_containers_are_rejected(
+    mock_session,
+    headers,
+):
+
+    with HttpClient("https://example.com") as client:
+
+        with pytest.raises(TypeError):
+            client.get("/health", headers=headers)
+
+    mock_session.return_value.get.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "header_name",
+    [
+        pytest.param(None, id="none"),
+        pytest.param(123, id="integer"),
+        pytest.param(True, id="boolean"),
+    ],
+)
+def test_invalid_default_header_name_types_are_rejected(
+    mock_session,
+    header_name,
+):
+
+    with pytest.raises(TypeError):
+        HttpClient(
+            "https://example.com",
+            default_headers={header_name: "value"},
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        pytest.param(
+            {"X-Test": 123},
+            id="integer-value",
+        ),
+        pytest.param(
+            {"X-Test": None},
+            id="none-value",
+        ),
+    ],
+)
+def test_invalid_default_header_value_types_are_rejected(
+    mock_session,
+    headers,
+):
+
+    with pytest.raises(TypeError):
+        HttpClient(
+            "https://example.com",
+            default_headers=headers,
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "header_name",
+    [
+        pytest.param(None, id="none"),
+        pytest.param(123, id="integer"),
+        pytest.param(True, id="boolean"),
+    ],
+)
+def test_invalid_request_header_name_types_are_rejected(
+    mock_session,
+    header_name,
+):
+
+    with HttpClient("https://example.com") as client:
+
+        with pytest.raises(TypeError):
+            client.get(
+                "/health",
+                headers={header_name: "value"},
+            )
+
+    mock_session.return_value.get.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "header_name",
+    [
+        pytest.param("X Test", id="space"),
+        pytest.param("", id="empty"),
+        pytest.param("X:Test", id="colon"),
+        pytest.param("X\nTest", id="newline"),
+    ],
+)
+def test_invalid_request_header_names_are_rejected_before_get(
+    mock_session,
+    header_name,
+):
+
+    with HttpClient("https://example.com") as client:
+
+        with pytest.raises(ValueError):
+            client.get(
+                "/health",
+                headers={header_name: "value"},
+            )
+
+    mock_session.return_value.get.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "header_value",
+    [
+        pytest.param("\x00", id="null"),
+        pytest.param("\x01", id="start-of-heading"),
+        pytest.param("\x1f", id="unit-separator"),
+        pytest.param("\r", id="carriage-return"),
+        pytest.param("\n", id="line-feed"),
+        pytest.param("\x7f", id="delete"),
+    ],
+)
+def test_prohibited_default_header_controls_are_rejected(
+    mock_session,
+    header_value,
+):
+
+    with pytest.raises(ValueError):
+        HttpClient(
+            "https://example.com",
+            default_headers={"X-Test": header_value},
+        )
+
+    mock_session.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "header_value",
+    [
+        pytest.param("\x00", id="null"),
+        pytest.param("\x01", id="start-of-heading"),
+        pytest.param("\x1f", id="unit-separator"),
+        pytest.param("\r", id="carriage-return"),
+        pytest.param("\n", id="line-feed"),
+        pytest.param("\x7f", id="delete"),
+    ],
+)
+def test_prohibited_request_header_controls_are_rejected_before_get(
+    mock_session,
+    header_value,
+):
+
+    with HttpClient("https://example.com") as client:
+
+        with pytest.raises(ValueError):
+            client.get(
+                "/health",
+                headers={"X-Test": header_value},
+            )
+
+    mock_session.return_value.get.assert_not_called()
+
+
+def test_invalid_request_header_encoding_is_rejected_before_get(
+    mock_session,
+):
+
+    with HttpClient("https://example.com") as client:
+
+        with pytest.raises(ValueError):
+            client.get(
+                "/health",
+                headers={"X-Test": "unsupported-\u2603"},
+            )
+
+    mock_session.return_value.get.assert_not_called()
+
+
+def test_duplicate_request_headers_are_rejected_before_get(
+    mock_session,
+):
+
+    with HttpClient("https://example.com") as client:
+
+        with pytest.raises(ValueError):
+            client.get(
+                "/health",
+                headers={
+                    "Accept": "application/json",
+                    "accept": "text/plain",
+                },
+            )
+
+    mock_session.return_value.get.assert_not_called()

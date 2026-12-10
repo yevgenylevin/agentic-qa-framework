@@ -1,4 +1,4 @@
-from flask import Flask, Response, jsonify
+from flask import Flask, Response, jsonify, request
 
 app = Flask(__name__)
 
@@ -19,6 +19,25 @@ def get_user():
         "active": True,
         "roles": ["tester", "viewer"]
     }), 200
+
+
+@app.get("/headers")
+def get_headers():
+    allowed_headers = (
+        "Accept",
+        "User-Agent",
+        "X-Environment",
+        "X-Request-ID",
+    )
+    received_headers = {}
+
+    for name in allowed_headers:
+        value = request.headers.get(name)
+
+        if value is not None:
+            received_headers[name] = value
+
+    return jsonify(received_headers), 200
 
 
 @app.get("/invalid-json")

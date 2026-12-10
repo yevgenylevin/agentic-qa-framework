@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.2.4 — Completed
+Current stage: Week 1 — Lesson 3.2.5 — Technically completed; Git finalization pending
 
 Lesson 3.2 — Reusable Python HTTP Client — In progress
 
@@ -933,7 +933,78 @@ Git finalization:
 - Working tree was clean after the push.
 - Independent GitHub commit and documentation verification succeeded.
 
+### Week 1 — Lesson 3.2.5: Default and Per-request Headers (Technically completed)
+
+Date: 2026-12-10
+
+Status: Technically completed. Git commit, push and independent remote verification are pending.
+
+Teaching methodology:
+
+- The student raised concerns about excessive delegation during Lesson 3.2.4.
+- Adopted a balanced methodology: learn, experiment manually, design, delegate selectively, review and verify.
+- The student manually implemented the core functionality and six regression tests.
+- Copilot assisted with 53 additional collected regression cases and the practical demonstration.
+- Curriculum and project objectives remain unchanged.
+
+Implementation:
+
+- Extended `HttpClient` with optional keyword-only `default_headers` and `get()` with optional keyword-only per-request `headers`.
+- Reused native Requests Session header merging and `CaseInsensitiveDict` behavior, preserving native defaults and backward compatibility.
+- Implemented reusable `_validate_headers()` with dictionary and string type checks, HTTP token name syntax, case-insensitive duplicate detection, control-character checks and Latin-1 encoding validation.
+- Allowed empty values and permitted internal horizontal tabs.
+- Converted native `InvalidHeader` exceptions into sanitized `ValueError` exceptions and suppressed underlying exception display with `from None`.
+- Validated default headers before Session allocation and per-request headers before request execution.
+- Added `GET /headers` to the local Flask service with an explicit allowlist.
+- Created `header_experiment.py`, `header_validation_experiment.py` and `header_management_demo.py`.
+- Added 59 permanent collected regression cases: six manually implemented and 53 Copilot-assisted.
+
+Verification:
+
+- Initial baseline: HTTP client 107/107; full regression 533/533; starting commit `2a44c1a0987a68bbac2629df4cd863e4cb7657b6`.
+- Manual implementation RED: 107 passed and one intentional failure in 3.51 seconds. An intermediate implementation exposed an initialization-order `AttributeError` by accessing Session headers before Session creation.
+- Corrected GREEN: HTTP client 108/108 in 3.44 seconds; full regression 534/534 in 8.21 seconds.
+- Header validation RED: 108 passed, three failed in 3.33 seconds. Autospecced Session mocks lacked dynamically initialized headers; after correcting the mock setup, the intended RED result was reproduced: 108 passed, three failed in 3.59 seconds.
+- Header validation GREEN: HTTP client 111/111 in 3.25 seconds; full regression 537/537 in 8.99 seconds.
+- Exception handling: identified native exception propagation and sensitive exception chaining. Two regression tests were added and the implementation corrected. A separate RED execution for these two tests was not captured.
+- HTTP client regression: 113/113 in 3.21 seconds; full regression 539/539 in 9.30 seconds.
+- Extended coverage: 166 tests collected in 0.41 seconds; HTTP client 166/166 in 3.90 seconds; full regression 592/592 in 9.85 seconds. No production defects were reported during coverage expansion.
+- Flask test client verified the header allowlist and existing endpoint statuses. The demonstration initially ran with Flask stopped (one passed, five failed; exit code 1) and later with Flask running (six passed, zero failed; exit code 0).
+- Both manual educational experiments executed successfully without network communication.
+- Final full regression: 592/592 in 9.89 seconds.
+- Python compilation, dependency integrity and tracked-file Git whitespace validation passed. A line-ending conversion warning was observed in `test_http_client.py`; no whitespace error was reported.
+- Final successful verification exit codes: 0.
+
+Learning outcomes:
+
+- Native Session header management, `CaseInsensitiveDict` and header precedence.
+- Mutable default argument pitfalls and explicit `None` checks versus truthiness.
+- Mocking `Session.send()` instead of `Session.get()` to preserve real request preparation.
+- Autospec limitations for dynamically initialized attributes.
+- Validation before resource allocation, HTTP token `fullmatch`, case-insensitive duplicate detection, control-character and encoding validation.
+- Sanitized exception conversion and exception context suppression.
+- Prepared-request verification versus actual HTTP transmission.
+- Human-led engineering with selective AI delegation.
+
+Verification boundaries:
+
+- Prepared-request behavior was verified with network transmission mocked.
+- Actual HTTP header transmission was verified against the local Flask service.
+- Invalid-header rejection was verified locally and through automated interaction assertions.
+- Standalone experiments and demonstration checks are not included in the 592-test Pytest total.
+- Exception context suppression prevents normal traceback display but does not erase underlying exception data.
+
 ## Last verified test result
+
+### Default and per-request headers baseline — 2026-12-10
+
+- Initial HTTP client regression: 107/107; initial full regression: 533/533.
+- Manual implementation corrected GREEN: HTTP client 108/108; full regression 534/534.
+- Header validation corrected GREEN: HTTP client 111/111; full regression 537/537.
+- Exception handling: HTTP client 113/113; full regression 539/539.
+- Extended HTTP client regression: 166/166; extended full regression: 592/592.
+- Final full regression: 592/592 passed in 9.89 seconds.
+- Final verification exit codes: 0.
 
 ### Configuration-driven initialization baseline — 2026-12-10
 
@@ -1204,11 +1275,10 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.2.5: Default and Per-request Headers.
+Week 1 — Lesson 3.2.6: Connection and Read Timeouts.
 
 Planned topics:
 
-- 3.2.5 — Default and Per-request Headers.
 - 3.2.6 — Connection and Read Timeouts.
 - 3.2.7 — Transport Exception Handling.
 - 3.2.8 — Dependency Injection and Testability.
@@ -1237,7 +1307,7 @@ Lessons 3.2.1 and 3.2.2 were committed together as commit 7e00d4c — “Complet
 
 The commit contains 7 files with 769 insertions and 25 deletions. Independent remote verification of COURSE_STATE.md succeeded, staged whitespace validation passed, dependency integrity passed and Python compilation passed.
 
-Latest verified regression: 533/533 passed in 9.04 seconds. Lessons 3.2.1, 3.2.2, 3.2.3 and 3.2.4 are completed, committed, pushed and remotely verified. Lesson 3.2.4 commit `e39a3bd11cf3bd7e846fa7fbe2a8b5c460fa48ef` on `main` contains 5 files changed, 943 insertions and 8 deletions. Staged whitespace validation passed, the push succeeded, local and remote commit hashes are identical, the working tree was clean after the push, and independent GitHub commit and documentation verification succeeded. Lesson 3.2 remains in progress. The next lesson is 3.2.5 — Default and Per-request Headers.
+Latest verified regression: 592/592 passed in 9.89 seconds. Lessons 3.2.1, 3.2.2, 3.2.3 and 3.2.4 are completed, committed, pushed and remotely verified. Lesson 3.2.5 — Default and Per-request Headers is technically completed; Git commit, push and independent remote verification are pending. Lesson 3.2 remains in progress. The next lesson is 3.2.6 — Connection and Read Timeouts.
 
 ## Repository
 
