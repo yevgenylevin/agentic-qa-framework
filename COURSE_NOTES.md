@@ -2383,13 +2383,13 @@ Lesson 3.2 — Reusable Python HTTP Client is completed, committed, pushed and r
 
 ### Next lesson
 
-To be determined after technical completion of Lesson 3.2.
+At the time this Lesson 3.2 checkpoint was recorded, the next lesson had not yet been determined.
 
 ## Week 1 — Lesson 3.3.1: HTTP Method Semantics and Idempotency
 
 Date: 2026-12-10
 
-Status: Technically completed. Git commit, push and independent remote verification are pending.
+Status: Completed, committed, pushed and remotely verified.
 
 ### Starting checkpoint
 
@@ -2430,8 +2430,18 @@ These are considerations for the experimental implementation and the upcoming lo
 - Request payload validation.
 - Explicit rejection of Boolean values where integer values are required.
 
-Lesson 3.3.1 is technically completed. Lesson 3.3 remains in progress.
+### Git finalization
+
+- Commit: `9f03389b628a37b43cf376be4cbabac5e1f6ff61` — “Complete lesson 3.3.1 - HTTP method semantics and idempotency”.
+- Branch: `main`.
+- Files changed: 3; insertions: 352; deletions: 3.
+- Push succeeded; local and remote commit hashes are identical.
+- Working tree was clean after the push.
+- Independent ChatGPT GitHub verification confirmed the commit, remote branch HEAD and all three changed file paths.
+- Staged whitespace validation passed.
+
+Lesson 3.3.1 is completed, committed, pushed and remotely verified. Lesson 3.3 remains in progress.
 
 ### Next lesson
 
-3.3.2 — Local Flask CRUD Service.
+Week 1 — Lesson 3.3.2 — Local Flask CRUD Service.

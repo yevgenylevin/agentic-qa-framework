@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.3.1 — Technically completed; Git finalization pending
+Current stage: Week 1 — Lesson 3.3.1 — Completed, committed, pushed and remotely verified
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -1725,7 +1725,7 @@ At the Lesson 3.2.9 checkpoint, Week 1 — Lesson 3.2.9 and Lesson 3.2 — Reusa
 
 Date: 2026-12-10
 
-Status: Technically completed. Git commit, push and independent remote verification are pending.
+Status: Completed, committed, pushed and remotely verified.
 
 #### Starting checkpoint
 
@@ -1759,7 +1759,17 @@ The following are considerations for the experimental implementation and the upc
 - Request payload validation.
 - Explicit rejection of Boolean values where integer values are required.
 
-Lesson 3.3.1 is technically completed. Lesson 3.3 remains in progress. Next lesson: 3.3.2 — Local Flask CRUD Service.
+#### Git finalization
+
+- Commit: `9f03389b628a37b43cf376be4cbabac5e1f6ff61` — “Complete lesson 3.3.1 - HTTP method semantics and idempotency”.
+- Branch: `main`.
+- Files changed: 3; insertions: 352; deletions: 3.
+- Push succeeded; local and remote commit hashes are identical.
+- Working tree was clean after the push.
+- Independent ChatGPT GitHub verification confirmed the commit, remote branch HEAD and all three changed file paths.
+- Staged whitespace validation passed.
+
+Lesson 3.3.1 is completed, committed, pushed and remotely verified. Lesson 3.3 remains in progress. Next lesson: Week 1 — Lesson 3.3.2 — Local Flask CRUD Service.
 
 ## Repository
 
