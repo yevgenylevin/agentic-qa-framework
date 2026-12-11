@@ -2685,3 +2685,62 @@ Status: Completed, committed, pushed and independently remotely verified on `fea
 Lesson 3.3.4 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
 
 Next lesson: Week 1 — Lesson 3.3.5 — PUT and PATCH Operations.
+
+## Week 1 — Lesson 3.3.5: PUT and PATCH Operations
+
+Date: 2026-12-11
+
+Status: Technical implementation, runtime verification and independent source review completed on `feature/lesson-3.3`. Git commit, push and remote verification are pending. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `46e7e57cc90b00bffcf616df5615c7a2a53cd9ce`; independently remotely verified.
+- Working tree was clean.
+- Previous verified full regression: 837/837 passed.
+- The previous runtime baseline was reused because the intervening commit modified documentation only.
+
+### RED phase
+
+- Eight tests collected in 0.28 seconds.
+- Eight expected `AttributeError` failures in 0.38 seconds, caused by the missing `put()` and `patch()` methods.
+- Zero collection errors; production code remained unchanged.
+
+### Implementation
+
+- Added public `HttpClient.put()` and `HttpClient.patch()` methods following the existing `post()` signature.
+- Both delegate directly to the generic `request()` method, forwarding endpoint, JSON payload, headers and timeout unchanged.
+- Response identity is preserved. Generic request execution remains unchanged.
+- No new abstractions or dependencies were added.
+
+### Regression coverage
+
+- Verified correct PUT and PATCH delegation, explicit argument forwarding, optional argument defaults, mocked session dispatch, response identity, payload and header immutability, and closed-client rejection without transport execution.
+
+### Final verification
+
+- Targeted regression: 8/8 passed in 0.43 seconds.
+- Full regression: 845/845 passed in 19.47 seconds.
+- Failures: 0; errors: 0.
+- Added 8 permanent regression cases.
+- Independent implementation and test source reviews approved.
+- Python compilation passed with exit code 0; dependency integrity and tracked-file whitespace validation passed.
+- Staged whitespace validation remains pending.
+
+### Files created
+
+- `tests/test_http_update_requests.py`.
+
+### Files modified
+
+- `exercises/api_testing/http_client.py`.
+
+### Architectural lesson and limitations
+
+- A centralized request execution path lets HTTP convenience methods remain thin wrappers without duplicating transport, serialization, validation or exception handling.
+- The DELETE convenience method remains deferred.
+- Real HTTP CRUD lifecycle verification remains deferred to Lesson 3.3.7.
+
+Lesson 3.3.5 is technically completed, pending Git commit, push and remote verification. Lesson 3.3 remains in progress and has not been integrated into `main`.
+
+Next lesson: Week 1 — Lesson 3.3.6 — DELETE Operations.

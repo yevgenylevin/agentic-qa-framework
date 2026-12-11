@@ -368,6 +368,40 @@ class HttpClient:
             timeout=timeout,
         )
 
+    def put(
+        self,
+        endpoint: str,
+        *,
+        json: Any = None,
+        headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
+    ) -> requests.Response:
+
+        return self.request(
+            "PUT",
+            endpoint,
+            json=json,
+            headers=headers,
+            timeout=timeout,
+        )
+
+    def patch(
+        self,
+        endpoint: str,
+        *,
+        json: Any = None,
+        headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
+    ) -> requests.Response:
+
+        return self.request(
+            "PATCH",
+            endpoint,
+            json=json,
+            headers=headers,
+            timeout=timeout,
+        )
+
     def request(
         self,
         method: str,
