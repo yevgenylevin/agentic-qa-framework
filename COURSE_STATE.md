@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.3.7 — Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`
+Current stage: Week 1 — Lesson 3.3.8 — Technical implementation and pre-merge release-readiness verification complete; Git finalization and integration pending
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -1697,13 +1697,9 @@ Additional verification (not included in the 239-test total):
 - Defects should be reproduced before correction, expected failures should be retained as evidence of the RED phase, and shared boundaries should have one source of truth across configuration paths.
 - Python subprocesses that must inherit the parent interpreter environment should launch through `sys.executable`; TD-009 is a potentially related historical dependency-manifest incident, but its original root cause was not conclusively established.
 
-## Next lesson
+## Next action
 
-Week 1 — Lesson 3.3.8 — Regression and Integration Verification.
-
-Planned topics:
-
-- Reuse of existing response processing and assertion components remains a cross-cutting architectural requirement.
+Lesson 3.3 — Pull request and integration into main.
 
 Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
 
@@ -2216,6 +2212,69 @@ Status: Completed, committed, pushed and independently remotely verified on `fea
 Lesson 3.3.7 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; Lesson 3.3.7 is not integrated into `main`.
 
 Next lesson: Week 1 — Lesson 3.3.8 — Regression and Integration Verification.
+
+### Week 1 — Lesson 3.3.8: Regression and Integration Verification
+
+Date: 2026-12-11
+
+Status: Technical implementation and pre-merge release-readiness verification completed. Git finalization, pull request, merge and post-merge verification remain pending. Lesson 3.3 remains in progress.
+
+#### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `b1e934569c4879e971a1e03d6dd97647f1fe4c08`.
+- Main baseline: `41933812444e915259818679e866fca1680371a3`.
+- Working tree was clean; the remote feature branch was independently verified.
+- Feature branch was 12 commits ahead and 0 behind `main`.
+- 14 changed files; 3,363 insertions and 141 deletions.
+- Previous verified regression: 863/863 passed.
+
+#### Cumulative release-readiness review
+
+- Confirmed that the objectives of Lessons 3.3.1 through 3.3.7 are satisfied.
+- Reviewed the centralized HTTP request architecture, all five convenience methods, session ownership and lifecycle, JSON serialization, and transport exception contracts.
+- Reviewed Flask CRUD semantics, validation, structured errors, state preservation, resource isolation and idempotency.
+- Confirmed reuse of response processing and assertion utilities, no duplicated production transport logic and no unrelated scope expansion.
+- No blocking defects were identified.
+- Pylance reported zero errors and six unused-variable diagnostics.
+- Cumulative branch whitespace validation passed.
+
+#### Initial final quality gates
+
+- Full regression: 863/863 passed in 17.88 seconds.
+- Python compilation passed with exit code 0.
+- Dependency integrity passed.
+
+#### Targeted coverage improvement
+
+- Extended the existing generic JSON-forwarding parameterization in `tests/test_http_json_requests.py` to cover DELETE as well as PUT and PATCH.
+- Renamed the test function to reflect all three methods; existing assertions were preserved.
+- Added exactly one permanent regression case; no production code or dependencies changed.
+- Independent diff review approved.
+
+#### Final verification
+
+- JSON request regression: 31/31 passed in 0.60 seconds.
+- Full regression: 864/864 passed in 16.68 seconds.
+- Failures: 0; errors: 0.
+- Python compilation and dependency integrity passed.
+- Tracked-file whitespace validation passed.
+- Staged and final cumulative whitespace validation remain pending.
+
+#### Accepted non-blocking limitations
+
+- The existing HTTP integration fixture uses default environment proxy behavior.
+- CRUD fixture partial-initialization failure paths were reviewed but not fault-injected.
+- Six unused-variable Pylance diagnostics were left unchanged.
+- CI gates will be introduced at the planned CI/CD stage.
+
+#### Lesson 3.3 milestone and next action
+
+- All eight sublessons are technically completed. The feature branch is ready for Git finalization and pull request preparation.
+- Lesson 3.3 remains in progress and is not integrated into `main`. Do not mark the pull request or merge as completed.
+- The next curriculum lesson must wait until Lesson 3.3 integration and post-merge verification are complete.
+
+Next action: Lesson 3.3 — Pull request and integration into main.
 
 ## Repository
 

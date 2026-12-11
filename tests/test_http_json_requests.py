@@ -113,9 +113,10 @@ def test_request_forwards_json_with_headers_and_timeout(
     [
         pytest.param("PUT", id="put"),
         pytest.param("PATCH", id="patch"),
+        pytest.param("DELETE", id="delete"),
     ],
 )
-def test_request_forwards_json_for_put_and_patch(
+def test_request_forwards_json_for_put_patch_and_delete(
     client,
     session,
     method,
