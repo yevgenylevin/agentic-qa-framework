@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4.1 — Technically completed; Git finalization pending
+Current stage: Week 1 — Lesson 3.4.1 — Completed, committed, pushed and independently verified
 
 Current branch: `feature/lesson-3.4`
 
@@ -2383,8 +2383,7 @@ Lesson 3.4 is in progress on `feature/lesson-3.4`.
 
 Date: 2026-12-11
 
-Status: Technical implementation, runtime verification and
-independent source review completed. Git finalization pending.
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.4`.
 
 ### Starting checkpoint
 
@@ -2437,8 +2436,17 @@ independent source review completed. Git finalization pending.
 - The exercise and regression tests were implemented manually.
 - No Copilot or Codex usage was required.
 
-Lesson 3.4.1 is technically completed.
-Commit, push and independent remote verification remain pending.
+### Git finalization
 
-Next sublesson after Git finalization:
+- Implementation commit: `52a40c6654a3738625fc99bfbba0d88e0f091ace`.
+- Four files changed; 366 insertions and 2 deletions.
+- Push succeeded and the remote branch was independently verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+
+Lesson 3.4.1 is completed on `feature/lesson-3.4`.
+Lesson 3.4 remains in progress and is not integrated into `main`.
+
+Next sublesson:
 3.4.2 — Reusable JSON Schema Validation Component.
