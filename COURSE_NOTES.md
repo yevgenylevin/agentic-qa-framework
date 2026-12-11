@@ -3023,3 +3023,43 @@ Current branch: `main`.
 Lesson 3.3 is completed and integrated into `main`. Pull request, merge, post-merge verification and feature branch cleanup are complete.
 
 Next curriculum lesson: pending planning. No subsequent lesson is explicitly established; do not begin a new lesson until the next curriculum step is planned.
+
+
+## Curriculum benchmarking and professional tooling — 2026-12-11
+
+Decision: supplement the Agentic QA Framework with relevant industry-standard tooling and use current Israeli QA automation curricula as coverage benchmarks. The portfolio remains the primary deliverable; the student has existing QA experience, so entry-level content is revisited only for meaningful gaps.
+
+### Published Israeli curriculum references
+
+Reviewed on 2026-12-11. These public course descriptions establish advertised coverage, not independently verified learning outcomes, course quality, or employer demand.
+
+| Provider and source | Relevant coverage signals |
+| --- | --- |
+| [HackerU — QA and automation with AI](https://www.hackeru.co.il/course/qa) | Python, browser automation, API exploration, SQL, Jira/Xray, Git, and agent tools. |
+| [The Automation College — AI-era QA syllabus](https://automation.co.il/qa-ai-syllabus/) | Requirements analysis, server diagnostics, API exploration, AI product testing, browser and issue-tracker MCP integrations. |
+| [John Bryce — Testing Automation](https://www.johnbryce.co.il/catalog/professionals-courses/testing-automation/) | A progressively integrated project rather than isolated demonstrations. |
+| [John Bryce — AI-based testing and automation](https://www.johnbryce.co.il/catalog/professionals-courses/%D7%91%D7%93%D7%99%D7%A7%D7%95%D7%AA-%D7%95%D7%90%D7%95%D7%98%D7%95%D7%9E%D7%A6%D7%99%D7%94-%D7%9E%D7%91%D7%95%D7%A1%D7%A1%D7%95%D7%AA-ai/) | Agentic browser testing, AI-assisted maintenance and analysis, synthetic data, CI and performance tools. |
+| [IPC — QA automation](https://ipc.co.il/%D7%A7%D7%95%D7%A8%D7%A1-%D7%90%D7%95%D7%98%D7%95%D7%9E%D7%A6%D7%99%D7%94-%D7%91%D7%93%D7%99%D7%A7%D7%95%D7%AA-%D7%AA%D7%95%D7%9B%D7%A0%D7%94/) | Reusable web test architecture, Pytest, API collections, SQL verification and CI integration. |
+| [Ness / Elevation — Automation Testing Bootcamp](https://www.ness-tech.co.il/automation-testing) | Networking, DOM, database testing including MongoDB, TDD, cloud browsers, mobile and CI. |
+| [SVCollege — QA automation](https://svcollege.co.il/courses/qa-automation/) | Practical testing with Python, Selenium, SQL and Postman. |
+
+### Coverage checkpoints for future lesson planning
+
+| Domain | Knowledge and tool candidates |
+| --- | --- |
+| API | HTTP, authentication, contract/schema validation, Postman, cURL, OpenAPI/Swagger, representative collection execution. |
+| UI | HTML/CSS/DOM, browser DevTools, network diagnostics, locators and waits, Page Object Model, cross-browser tests, traces. |
+| Data | SQL joins, transactions, integrity checks, database clients; NoSQL awareness if relevant. |
+| Test engineering | Risk-based and exploratory testing, boundary values, requirements traceability, fixture design, reporting, coverage and quality checks. |
+| Operations | Logs, environment isolation, containers, CI/CD, failure artifacts, and performance metrics using a selected tool. |
+| Test management | Test plans, defect reporting, execution evidence, Jira/Xray or equivalent; avoid requiring paid services. |
+| AI and agents | Synthetic data, AI-assisted test design and triage, evaluation of AI outputs and nondeterminism, permission boundaries, human review, deterministic verification and MCP. |
+| Optional breadth | Mobile, alternative UI frameworks, cloud browser services, network packet analysis and authorized security testing. |
+
+### Integration rules
+
+Use the core stack deeply; learn complementary tools through a small useful exercise; keep alternatives at familiarity level unless warranted. Prefer free/open-source tools, official documentation and bounded experiments on owned or authorized systems. Avoid duplicated regressions, unapproved dependencies, exhaustive syllabus copying and unnecessary expansion. Before each major lesson, check relevant benchmarks and the AI QA Textbook (https://ai-qa-textbook.lovable.app/en), plus relevant official OpenAI and Anthropic learning materials, selectively. Incorporate only material that advances the portfolio or fills an important professional gap.
+
+Near-term candidate: use the existing Flask service for Postman exploration and a representative collection with safe environment templates and assertions. Keep the reusable Python client and Pytest regression as the primary implementation. This is a planning candidate, not a completed or scheduled lesson.
+
+Documentation-only decision; no lesson, source code, dependency, test count or verified checkpoint is changed.
