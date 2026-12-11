@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4.1 — Completed, committed, pushed and independently verified
+Current stage: Week 1 — Lesson 3.4.2 — Technically completed; Git finalization pending
 
 Current branch: `feature/lesson-3.4`
 
@@ -2450,3 +2450,99 @@ Lesson 3.4 remains in progress and is not integrated into `main`.
 
 Next sublesson:
 3.4.2 — Reusable JSON Schema Validation Component.
+
+## Week 1 — Lesson 3.4.2: Reusable JSON Schema Validation Component
+
+Date: 2026-12-11
+
+Status: Technical implementation, runtime verification and
+independent source review completed. Git finalization pending.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `61b2805af367c638628386477cfcee17212083fa`.
+- Previous verified regression: 891/891 passed.
+- Starting checkpoint independently verified.
+
+### Architecture and implementation
+
+- Reusable JsonSchemaValidator using Draft202012Validator.
+- Frozen SchemaViolation dataclass with path, keyword and message.
+- SchemaConfigurationError derived from ValueError.
+- SchemaValidationError derived from AssertionError.
+- Immutable tuples of structured validation violations.
+- Deterministic sorting with mixed string and integer path components.
+- Schema validity verification during construction.
+- Unsupported root draft rejection.
+- Deep-copy isolation of caller-owned schemas.
+- Library-managed local reference resolution.
+- Explicit referencing.Registry without automatic remote retrieval.
+- Lazy unresolved-reference error handling.
+- Exception chaining preserved.
+- assert_valid() delegates to validate().
+- No new dependencies.
+
+### TDD and implementation correction
+
+- Initial test suite: 56 cases across 23 test functions.
+- Independent test review identified required-field path,
+  reference lifecycle, network isolation and ordering weaknesses.
+- Test corrections applied before GREEN implementation.
+- Executable RED: 53 failed, 3 passed in 0.24 seconds.
+- Zero collection errors.
+- Initial GREEN: 52 passed, 4 failed in 0.74 seconds.
+- All four failures resulted from eager reference resolution.
+- Removed unnecessary custom recursive reference traversal,
+  manual registry resource registration and payload copying.
+- Corrected GREEN: 56/56 passed in 0.38 seconds.
+- Added four targeted reference regression cases.
+
+### Additional regression coverage
+
+- Literal ref properties inside const and examples.
+- Unused unresolved references.
+- Encountered unresolved nested references.
+- Five additional non-persistent malformed schema
+  declaration checks passed.
+
+### Files created
+
+- `exercises/api_testing/json_schema_validator.py`.
+- `tests/test_json_schema_validator.py`.
+
+### Final verification
+
+- Targeted regression: 60/60 passed in 0.39 seconds.
+- Full regression: 951/951 passed in 19.07 seconds.
+- Failures: 0; errors: 0.
+- Added 60 permanent regression cases.
+- Dependency integrity and Python compilation passed.
+- Tracked-file and staged whitespace validation passed.
+- Independent implementation and test source review approved.
+- Two new files and 561 insertions before documentation.
+- Git line-ending normalization warning was non-blocking.
+- No existing production files or dependencies modified.
+
+### Accepted limitations
+
+- Reference resolution is lazy.
+- Compound-schema nested error contexts are not flattened.
+- Optional format enforcement is not enabled.
+- Diagnostic messages may contain payload values.
+  Sensitive-data redaction must be considered before
+  reporting and agent integration.
+
+### Coding-agent usage
+
+- Copilot used for initial test creation and GREEN implementation.
+- Test corrections, production correction, additional
+  regression coverage and documentation handled manually
+  with ChatGPT assistance.
+- Routine local verification performed by the student.
+
+Lesson 3.4.2 is technically completed.
+Commit, push and independent remote verification remain pending.
+
+Next sublesson after Git finalization:
+3.4.3 — Business Rules and Semantic Validation.
