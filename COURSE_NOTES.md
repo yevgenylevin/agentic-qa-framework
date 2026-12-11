@@ -1,5 +1,15 @@
 # Course Notes
 
+## Repository development workflow
+
+Adopted on December 11, 2026, effective from Lesson 3.3.2 onward. Use lightweight GitHub Flow with one `feature/lesson-X.X` branch per lesson, preserving a separate commit for each `X.X.X` sublesson. Push and independently verify completed sublessons on the active feature branch; keep `main` stable and do not commit implementation changes directly to it.
+
+Sublesson completion on a feature branch is not final integration into `main`. Once an `X.X` lesson is complete, create a pull request targeting `main`. Require full regression, dependency integrity, compilation, source review, documentation consistency and Git whitespace validation before merging, and require CI checks once CI is introduced. Use regular merge commits to preserve sublesson history and delete a feature branch only after successful merge verification.
+
+Never merge, force-push, delete branches, commit or push without explicit user authorization. Do not rewrite historical commits or retrospectively reorganize completed lessons.
+
+Historical checkpoint at workflow adoption on December 11, 2026: Lesson 3.3.1 was completed and integrated into `main`; Lesson 3.3.2 was next and had not yet been implemented.
+
 ## Week 1 — Lesson 1
 
 ### Python environment
@@ -2445,3 +2455,523 @@ Lesson 3.3.1 is completed, committed, pushed and remotely verified. Lesson 3.3 r
 ### Next lesson
 
 Week 1 — Lesson 3.3.2 — Local Flask CRUD Service.
+
+## Week 1 — Lesson 3.3.2: Local Flask CRUD Service
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+### Starting checkpoint and workflow
+
+- Starting feature branch: `feature/lesson-3.3`.
+- Starting commit: `f8dc2139983b0c8bcfd97ba033b06dfd4f3a3841`.
+- Main branch baseline: `41933812444e915259818679e866fca1680371a3`.
+- Initial full regression: 699/699 passed in 16.95 seconds.
+- Repository governance transition was completed and independently verified.
+
+### Implementation
+
+- Refactored the Flask service to expose `create_app()` while retaining the backward-compatible module-level `app` export.
+- Kept a private in-memory item dictionary, monotonically increasing server-generated IDs and a thread lock per application instance. Separate application instances do not share resource state.
+- Implemented `GET /items`, `GET /items/{id}`, `POST /items`, `PUT /items/{id}`, `PATCH /items/{id}` and `DELETE /items/{id}`.
+- POST responses include the created resource and a relative `Location` header. PUT replaces all mutable fields while preserving the ID; PATCH assigns only supplied fields.
+- JSON object validation requires all mutable fields for POST and PUT and a non-empty subset for PATCH. Unknown fields and client-supplied IDs are rejected.
+- Names and statuses must be non-blank strings and valid supplied strings are preserved. Quantity is a non-negative integer; Boolean values are rejected.
+- CRUD errors use a consistent JSON envelope. CRUD-related 404 and 405 routing errors are handled only under `/items`; the 405 `Allow` header is preserved, and unrelated legacy errors retain their existing behavior.
+- Resource reads and mutations are protected by the per-app lock; returned resource data is snapshotted under that lock.
+- PUT and PATCH validate payloads before checking whether the addressed resource exists.
+- Storage is in-memory only and does not persist across application restarts.
+- Existing legacy endpoints, the HTTP client and the HTTP method semantics experiment were preserved.
+
+### RED/GREEN checkpoints and final verification
+
+- Initial RED: 66 collected; 1 passed, 1 failed and 64 fixture setup errors in 1.64 seconds; expected exit code 1. The missing application factory was the common cause.
+- Intermediate factory checkpoint: HTTP integration 15/15 passed in 3.06 seconds; CRUD 1 passed, 65 failed and zero setup errors in 1.66 seconds; expected exit code 1. Existing endpoints and module-level app compatibility were preserved.
+- GREEN: CRUD 66/66 passed in 1.40 seconds; HTTP integration 15/15 passed in 2.73 seconds; method semantics experiment 6/6 passed. Independent implementation source review approved.
+- Final CRUD: 76/76 passed in 1.35 seconds; HTTP integration: 15/15 passed in 3.15 seconds; full regression: 775/775 passed in 17.39 seconds.
+- Final failures: 0; errors: 0. Python compilation, dependency integrity and tracked-file Git whitespace validation passed. No dependencies were added.
+- Independent test source review approved; current Pylance diagnostics are absent in the service and CRUD test module.
+
+### Test-quality improvements
+
+The final coverage pass added 10 cases, bringing the new permanent automated regression total to 76. A successful-prerequisite helper now verifies HTTP 201 and a valid resource representation before tests use its fields; raw response access remains available for negative requests. Coverage also verifies quantity zero, PATCH persistence via subsequent GET, atomic rejection of mixed valid/invalid updates, HTTP 415 for POST/PUT/PATCH without state changes, explicit raw JSON `null`, CRUD-versus-legacy routing error isolation, PUT/PATCH validation precedence, and equality between concurrent POST response resources and the persisted collection. `service.py` was not modified during this final coverage-gap pass.
+
+### Git finalization
+
+- Commit: `5b0e71b3502f75b7c596d7e2f43bb717a32688a4` on `feature/lesson-3.3`.
+- Files changed: 4; insertions: 966; deletions: 75.
+- The push succeeded; local and remote commit hashes matched.
+- The working tree was clean after the push.
+- Independent remote verification succeeded.
+- `main` remained at `41933812444e915259818679e866fca1680371a3`; Lesson 3.3.2 is not integrated into `main`.
+
+### Lesson 3.3 roadmap
+
+Original roadmap agreed on December 10, 2026:
+
+1. 3.3.1 — HTTP Method Semantics and Idempotency
+2. 3.3.2 — Local Flask CRUD Service
+3. 3.3.3 — Generic HTTP Request Architecture
+4. 3.3.4 — POST and JSON Request Bodies
+5. 3.3.5 — PUT and PATCH Operations
+6. 3.3.6 — DELETE Operations
+7. 3.3.7 — Complete CRUD Lifecycle Automation
+8. 3.3.8 — Regression and Integration Verification
+
+Next planned sublesson: 3.3.4 — POST and JSON Request Bodies.
+
+## Week 1 — Lesson 3.3.3: Generic HTTP Request Architecture
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `5b0e71b3502f75b7c596d7e2f43bb717a32688a4`.
+- Working tree was clean.
+- Initial full regression: 775/775 passed in 16.43 seconds.
+
+### Architecture
+
+- Introduced the generic `HttpClient.request(method, endpoint, *, headers=None, timeout=None)` method for GET, POST, PUT, PATCH and DELETE.
+- Method validation rejects non-string inputs with `TypeError`; rejects empty, whitespace-padded, non-ASCII and unsupported methods with `ValueError`; and validates ASCII before uppercase normalization.
+- Supported method names are case-insensitive and normalized to uppercase. The closed-client check remains the first request lifecycle check.
+- Reused existing URL, header and timeout validation and centralized transport exception handling.
+- Dispatch uses `Session.request`. Omitted headers remain distinct from an explicitly empty dictionary.
+- The original `requests.Response` is returned unchanged. Existing transport exception types, messages, ordering and exception chaining are preserved.
+- The existing public `get` interface delegates to the generic request path.
+- Migrated affected transport mocks and assertions without weakening existing regression coverage.
+
+### RED checkpoint
+
+- Generic request regression: 32 expected failures in 0.64 seconds: 31 `AttributeError` failures caused by the missing `request` method and one GET-delegation `AssertionError`; zero collection errors.
+- Existing regression excluding the new module: 775/775 passed in 17.07 seconds.
+
+### GREEN checkpoint
+
+- Generic request regression: 32/32 passed in 0.40 seconds.
+- Existing HTTP client, integration and demo-consumer regression: 281/281 passed in 9.24 seconds.
+- Combined targeted regression: 313/313 passed.
+- Independent implementation and regression source review approved.
+- Unicode source integrity was verified using Python UTF-8 decoding and ASCII representations. No corrections were necessary for the Unicode test inputs.
+
+### Final verification
+
+- Full regression: 807/807 passed in 15.38 seconds.
+- Added 32 permanent automated regression cases.
+- Dependency injection demonstration passed.
+- Python compilation passed with exit code 0; dependency integrity and tracked-file Git whitespace validation passed.
+- No dependencies were added.
+- Copilot reported no Pylance errors; unused-symbol warnings were reported and unrelated cleanup was deferred.
+
+### Git finalization
+
+- Commit: `24d2533c0917078984694e7ff40184d5f1b44c0c` — “Complete lesson 3.3.3 - Generic HTTP request architecture.”
+- Branch: `feature/lesson-3.3`.
+- Files changed: 7; insertions: 552; deletions: 71.
+- Staged whitespace validation passed.
+- Push succeeded; local and remote commit hashes matched.
+- The working tree was clean after the push.
+- Independent ChatGPT GitHub verification confirmed the commit, all seven changed file paths and the remote feature branch HEAD.
+- `main` remains unchanged at `41933812444e915259818679e866fca1680371a3`; Lesson 3.3.3 is not integrated into `main`.
+
+### Files created
+
+- `tests/test_http_request.py`.
+
+### Files modified
+
+- `exercises/api_testing/http_client.py`.
+- `exercises/api_testing/dependency_injection_demo.py`.
+- `tests/test_http_client.py`.
+- `tests/test_http_demo_consumers.py`.
+
+### Compatibility and limitations
+
+- Injected session implementations must support `Session.request`, consistent with the declared `requests.Session` interface; GET-only custom session doubles are no longer sufficient.
+- JSON request bodies and CRUD convenience methods are deferred to subsequent lessons.
+- Real HTTP CRUD lifecycle verification remains deferred.
+- An initial run used an incorrect Python interpreter and encountered a collection `SyntaxError`. Explicit use of the project virtual-environment interpreter resolved the issue; the system interpreter version was not conclusively identified.
+- Manual runtime verification was adopted to avoid repeated agent terminal execution problems.
+
+Lesson 3.3.3 is completed, committed, pushed and independently remotely verified on its feature branch. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+Next lesson: Week 1 — Lesson 3.3.4 — POST and JSON Request Bodies.
+
+## Week 1 — Lesson 3.3.4: POST and JSON Request Bodies
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `1e9f0603527629aef68f488302580d3ebdc4a281`.
+- Working tree was clean; local and remote HEAD were identical.
+- Python 3.12.1.
+- Initial full regression: 807/807 passed in 16.37 seconds.
+- Dependency integrity passed.
+
+### RED phase
+
+- Initial collection: 18 tests.
+- Initial RED: 16 failed and 2 passed in 0.70 seconds.
+- Independent review identified a false-positive invalid-headers case: it matched a `TypeError` raised for an unrelated reason. The validation tests were corrected to assert exception messages.
+- Corrected RED: 17 failed and 1 legitimate pass in 0.83 seconds; zero collection errors.
+- Existing regression: 807/807 passed in 15.17 seconds.
+
+### Implementation
+
+- Added a keyword-only `json` argument to `HttpClient.request()` and the public `HttpClient.post()` convenience method.
+- POST delegates to the generic request execution path.
+- Omitted JSON and explicit `None` represent an absent body. Non-`None` payloads are forwarded unchanged, including empty dictionaries, empty lists, `False`, zero and empty strings.
+- Requests owns JSON serialization and automatic `Content-Type` handling. Explicit caller headers remain supported.
+- Existing validation, timeout handling, transport exceptions, response identity and session lifecycle behavior were preserved.
+- No dependencies were added.
+
+### GREEN checkpoint
+
+- Initial JSON regression: 18/18 passed in 0.48 seconds.
+- Existing HTTP client and generic request regression: 292/292 passed in 10.45 seconds.
+- Intermediate full regression: 825/825 passed in 15.28 seconds.
+- Independent implementation source review approved.
+
+### Final coverage
+
+- Added 12 real Requests preparation tests using `Session.send` mocks to prevent network transmission.
+- Verified JSON serialization, decoded scalar types, `Content-Type`, `Content-Length`, omitted payloads, custom headers, explicit `Content-Type` and native serialization exceptions.
+- Independent test source review approved.
+- Final JSON regression: 30/30 passed in 0.47 seconds.
+
+### Final verification
+
+- Full regression: 837/837 passed in 15.40 seconds.
+- Failures: 0; errors: 0.
+- Added 30 permanent automated regression cases.
+- Python compilation passed with exit code 0; dependency integrity and tracked-file Git whitespace validation passed.
+- Staged whitespace validation passed.
+
+### Git finalization
+
+- Commit: `a1bbcd882dab5761fd14e1800f1056dd6341f5ea` — “Complete lesson 3.3.4 - POST and JSON request bodies.”
+- Branch: `feature/lesson-3.3`.
+- Files changed: 4; insertions: 595; deletions: 3.
+- Staged whitespace validation passed.
+- Push succeeded. Local HEAD, remote-tracking HEAD and `git ls-remote` returned identical commit hashes.
+- The working tree was clean after the push.
+- Independent ChatGPT GitHub verification confirmed the commit, all four changed file paths and the remote feature branch HEAD.
+- `main` remains unchanged at `41933812444e915259818679e866fca1680371a3`; this sublesson is not integrated into `main`.
+
+### Files created
+
+- `tests/test_http_json_requests.py`.
+
+### Files modified
+
+- `exercises/api_testing/http_client.py`.
+
+### Lesson learned and limitations
+
+- Exception-type-only assertions can produce false-positive tests when unrelated failures raise the same exception type. Verify specific exception messages when necessary.
+- Mocked transport calls verify argument forwarding; real `PreparedRequest` tests verify serialization behavior.
+- Explicit `None` does not represent literal JSON `null`.
+- Real HTTP CRUD lifecycle verification remains deferred to Lesson 3.3.7.
+- PUT, PATCH and DELETE convenience methods remain deferred.
+
+Lesson 3.3.4 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+Next lesson: Week 1 — Lesson 3.3.5 — PUT and PATCH Operations.
+
+## Week 1 — Lesson 3.3.5: PUT and PATCH Operations
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `46e7e57cc90b00bffcf616df5615c7a2a53cd9ce`; independently remotely verified.
+- Working tree was clean.
+- Previous verified full regression: 837/837 passed.
+- The previous runtime baseline was reused because the intervening commit modified documentation only.
+
+### RED phase
+
+- Eight tests collected in 0.28 seconds.
+- Eight expected `AttributeError` failures in 0.38 seconds, caused by the missing `put()` and `patch()` methods.
+- Zero collection errors; production code remained unchanged.
+
+### Implementation
+
+- Added public `HttpClient.put()` and `HttpClient.patch()` methods following the existing `post()` signature.
+- Both delegate directly to the generic `request()` method, forwarding endpoint, JSON payload, headers and timeout unchanged.
+- Response identity is preserved. Generic request execution remains unchanged.
+- No new abstractions or dependencies were added.
+
+### Regression coverage
+
+- Verified correct PUT and PATCH delegation, explicit argument forwarding, optional argument defaults, mocked session dispatch, response identity, payload and header immutability, and closed-client rejection without transport execution.
+
+### Final verification
+
+- Targeted regression: 8/8 passed in 0.43 seconds.
+- Full regression: 845/845 passed in 19.47 seconds.
+- Failures: 0; errors: 0.
+- Added 8 permanent regression cases.
+- Independent implementation and test source reviews approved.
+- Python compilation passed with exit code 0; dependency integrity and tracked-file whitespace validation passed.
+- Staged whitespace validation passed.
+
+### Git finalization
+
+- Commit: `3109450878085967e329c14c4932f03a471586f1` — “Complete lesson 3.3.5 - PUT and PATCH operations.”
+- Branch: `feature/lesson-3.3`.
+- Files changed: 4; insertions: 307; deletions: 2.
+- Staged whitespace validation passed.
+- Push succeeded. Local HEAD, remote-tracking HEAD and `git ls-remote` returned identical commit hashes.
+- The working tree was clean after the push.
+- Independent ChatGPT GitHub verification confirmed the commit, all four changed file paths and the remote feature branch HEAD.
+- `main` was independently confirmed unchanged at `41933812444e915259818679e866fca1680371a3`; this sublesson is not integrated into `main`.
+
+### Files created
+
+- `tests/test_http_update_requests.py`.
+
+### Files modified
+
+- `exercises/api_testing/http_client.py`.
+
+### Architectural lesson and limitations
+
+- A centralized request execution path lets HTTP convenience methods remain thin wrappers without duplicating transport, serialization, validation or exception handling.
+- The DELETE convenience method remains deferred.
+- Real HTTP CRUD lifecycle verification remains deferred to Lesson 3.3.7.
+
+Lesson 3.3.5 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+Next lesson: Week 1 — Lesson 3.3.6 — DELETE Operations.
+
+## Week 1 — Lesson 3.3.6: DELETE Operations
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `965178dd3dabc0ebc8e2df9d169e053c09c7602c`; independently remotely verified.
+- Working tree was clean.
+- Previous verified full regression: 845/845 passed.
+- The previous runtime baseline was reused because the intervening commit modified documentation only.
+
+### RED phase
+
+- Four tests collected in 0.38 seconds.
+- Four expected `AttributeError` failures in 0.38 seconds, all caused by the missing `delete()` method.
+- Zero collection errors; production code remained unchanged.
+
+### Implementation
+
+- Added public `HttpClient.delete()` following the existing `get()` signature and delegation pattern.
+- Delegates directly to `request()` using `DELETE`, forwarding endpoint, headers and timeout unchanged.
+- Returns the original response object.
+- Does not introduce a JSON body argument; generic `request()` remains available for APIs that explicitly require DELETE request bodies.
+- Existing transport architecture remains unchanged; no new abstractions or dependencies were added.
+
+### Regression coverage
+
+- Verified correct DELETE delegation, optional argument defaults, mocked session dispatch to the correct URL, header and timeout forwarding, absence of a JSON body, header immutability, response identity, and closed-client rejection without transport execution.
+
+### Final verification
+
+- Targeted regression: 4/4 passed in 0.38 seconds.
+- Full regression: 849/849 passed in 15.67 seconds.
+- Failures: 0; errors: 0.
+- Added 4 permanent regression cases.
+- Independent implementation and test source reviews approved.
+- Python compilation passed with exit code 0; dependency integrity and tracked-file whitespace validation passed.
+- Staged whitespace validation passed.
+
+### Files created
+
+- `tests/test_http_delete_requests.py`.
+
+### Files modified
+
+- `exercises/api_testing/http_client.py`.
+
+### Architectural milestone and limitations
+
+- All five public HTTP convenience methods are implemented and locally verified: GET, POST, PUT, PATCH and DELETE.
+- Real HTTP CRUD lifecycle verification remains deferred to Lesson 3.3.7.
+
+### Git finalization
+
+- Commit: `a3d7adfc23d89ed1b61dd9201dd0c5a8fb4d2e2c` — “Complete lesson 3.3.6 - DELETE operations.”
+- Branch: `feature/lesson-3.3`.
+- Files changed: 4; insertions: 244; deletions: 2.
+- Staged whitespace validation passed.
+- Push succeeded. Local HEAD, remote-tracking HEAD and `git ls-remote` returned identical commit hashes.
+- The working tree was clean after the push.
+- Independent ChatGPT GitHub verification confirmed the commit, all four changed file paths and the remote feature branch HEAD.
+- `main` was independently confirmed unchanged at `41933812444e915259818679e866fca1680371a3`; this sublesson is not integrated into `main`.
+
+Lesson 3.3.6 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+Next lesson: Week 1 — Lesson 3.3.7 — Complete CRUD Lifecycle Automation.
+
+## Week 1 — Lesson 3.3.7: Complete CRUD Lifecycle Automation
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `c4e98b98179b81ef3acd1383c89c6cf759e8826a`; independently remotely verified.
+- Working tree was clean.
+- Previous verified full regression: 849/849 passed.
+- Existing HTTP and Flask CRUD infrastructure was independently inspected.
+
+### Implementation
+
+- Created `tests/test_http_crud_integration.py`.
+- Reused the existing `HttpClient`, Flask `create_app()`, response processing and assertion utilities.
+- Added real HTTP integration over localhost with a function-scoped fresh Flask application and Werkzeug server, dynamic port allocation, disabled environment proxy handling, and bounded connection and read timeouts.
+- Used real Requests sessions without mocked transport; no external network access, production code changes or new dependencies.
+- No artificial RED phase was required because the production functionality already existed.
+
+### Integration coverage
+
+- Complete CRUD lifecycle, POST non-idempotency, PUT replacement idempotency, PATCH assignment idempotency, repeated DELETE, invalid creation, rejected update state preservation, missing-resource handling for GET/PUT/PATCH/DELETE, unsupported request media type, resource isolation, structured error responses and persisted state verification.
+- Added 14 permanent integration test cases.
+
+### Fixture source review and correction
+
+- Independent review identified a potential resource leak if fixture initialization failed before entering the cleanup block.
+- Corrected the fixture to protect partial initialization and guarantee server socket cleanup, close a session if `HttpClient` initialization fails, and leave session ownership with `HttpClient` after successful initialization.
+- Server shutdown is conditional on successful thread startup. Cleanup uses a bounded thread join and verifies termination.
+- All 14 functional scenarios were preserved. The corrected fixture was independently reviewed and approved; partial initialization failure paths were reviewed in source but not exercised through fault injection.
+
+### Final verification
+
+- Initial integration regression: 14/14 passed in 3.05 seconds.
+- Final CRUD integration regression: 14/14 passed in 2.98 seconds.
+- Existing HTTP integration followed by CRUD integration: 29/29 passed in 4.41 seconds.
+- Reverse execution order: 29/29 passed in 3.91 seconds.
+- Full regression: 863/863 passed in 17.18 seconds.
+- Failures: 0; errors: 0.
+- Python compilation and dependency integrity passed.
+- Tracked-file and staged whitespace validation passed.
+
+### Files created
+
+- `tests/test_http_crud_integration.py`.
+
+### Production files modified
+
+- None.
+
+### Architectural milestone
+
+- The reusable HTTP client, JSON request handling, Flask CRUD service, response processing and assertion utilities operate together through real HTTP communication.
+- Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+### Git finalization
+
+- Commit: `d1a4322a9f530f2a8e7a67b17ddf029b16a018b6` — “Complete lesson 3.3.7 - CRUD lifecycle automation.”
+- Branch: `feature/lesson-3.3`.
+- Files changed: 3; insertions: 562; deletions: 2.
+- Staged whitespace validation passed.
+- Push succeeded. Local HEAD, remote-tracking HEAD and `git ls-remote` returned identical commit hashes.
+- The working tree was clean after the push.
+- Independent ChatGPT GitHub verification confirmed the commit, all three changed file paths and the remote feature branch HEAD.
+- `main` was independently confirmed unchanged at `41933812444e915259818679e866fca1680371a3`; this sublesson is not integrated into `main`.
+
+Lesson 3.3.7 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+Next lesson: Week 1 — Lesson 3.3.8 — Regression and Integration Verification.
+
+## Week 1 — Lesson 3.3.8: Regression and Integration Verification
+
+Date: 2026-12-11
+
+Status: Technical implementation and pre-merge release-readiness verification completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Pull request creation, merge and post-merge verification remain pending. Lesson 3.3 remains in progress.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `b1e934569c4879e971a1e03d6dd97647f1fe4c08`.
+- Main baseline: `41933812444e915259818679e866fca1680371a3`.
+- Working tree was clean; the remote feature branch was independently verified.
+- Feature branch was 12 commits ahead and 0 behind `main`.
+- 14 changed files; 3,363 insertions and 141 deletions.
+- Previous verified regression: 863/863 passed.
+
+### Cumulative release-readiness review
+
+- Confirmed that the objectives of Lessons 3.3.1 through 3.3.7 are satisfied.
+- Reviewed the centralized HTTP request architecture, all five convenience methods, session ownership and lifecycle, JSON serialization, and transport exception contracts.
+- Reviewed Flask CRUD semantics, validation, structured errors, state preservation, resource isolation and idempotency.
+- Confirmed reuse of response processing and assertion utilities, no duplicated production transport logic and no unrelated scope expansion.
+- No blocking defects were identified.
+- Pylance reported zero errors and six unused-variable diagnostics.
+- Cumulative branch whitespace validation passed.
+
+### Initial final quality gates
+
+- Full regression: 863/863 passed in 17.88 seconds.
+- Python compilation passed with exit code 0.
+- Dependency integrity passed.
+
+### Targeted coverage improvement
+
+- Extended the existing generic JSON-forwarding parameterization in `tests/test_http_json_requests.py` to cover DELETE as well as PUT and PATCH.
+- Renamed the test function to reflect all three methods; existing assertions were preserved.
+- Added exactly one permanent regression case; no production code or dependencies changed.
+- Independent diff review approved.
+
+### Final verification
+
+- JSON request regression: 31/31 passed in 0.60 seconds.
+- Full regression: 864/864 passed in 16.68 seconds.
+- Failures: 0; errors: 0.
+- Python compilation and dependency integrity passed.
+- Tracked-file whitespace validation passed.
+- Staged whitespace validation and cumulative whitespace validation against `main` passed.
+
+### Accepted non-blocking limitations
+
+- The existing HTTP integration fixture uses default environment proxy behavior.
+- CRUD fixture partial-initialization failure paths were reviewed but not fault-injected.
+- Six unused-variable Pylance diagnostics were left unchanged.
+- CI gates will be introduced at the planned CI/CD stage.
+
+### Lesson 3.3 milestone and next action
+
+- All eight sublessons are technically completed and independently verified on the feature branch. The branch is ready for pull request preparation.
+- Lesson 3.3 remains in progress and is not integrated into `main`. Do not mark the pull request or merge as completed.
+- The next curriculum lesson must wait until Lesson 3.3 integration and post-merge verification are complete.
+
+### Git finalization
+
+- Commit: `1ee68bdb12e7bbeec2ef3173b11e2bbf1bf48a6f` — “Complete lesson 3.3.8 - Regression and integration verification.”
+- Branch: `feature/lesson-3.3`.
+- Files changed: 3; insertions: 131; deletions: 8.
+- Staged whitespace validation and cumulative whitespace validation against `main` passed.
+- Push succeeded. Local HEAD, remote-tracking HEAD and `git ls-remote` returned identical commit hashes.
+- The working tree was clean after the push.
+- Independent ChatGPT GitHub verification confirmed the commit, all three changed file paths and the remote feature branch HEAD.
+- `main` was independently confirmed unchanged at `41933812444e915259818679e866fca1680371a3`.
+- The feature branch is 13 commits ahead and 0 behind `main`, with 14 cumulative changed files.
+
+Lesson 3.3.8 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress and is not integrated into `main`. Pull request creation, merge, post-merge verification and feature branch cleanup remain pending.
+
+Next action: Lesson 3.3 — Pull request and integration into main.

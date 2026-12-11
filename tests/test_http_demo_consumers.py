@@ -40,7 +40,7 @@ def test_configuration_demo_reports_request_failures(
 
     session = Mock()
     session.headers = {}
-    session.get.side_effect = exception_type(exception_message)
+    session.request.side_effect = exception_type(exception_message)
     client = HttpClient(
         "https://example.test",
         session_factory=lambda: session,
@@ -85,7 +85,7 @@ def test_header_demo_reports_request_failures(
 
     session = Mock()
     session.headers = {}
-    session.get.side_effect = exception_type(exception_message)
+    session.request.side_effect = exception_type(exception_message)
     client = HttpClient(
         "https://example.test",
         session_factory=lambda: session,

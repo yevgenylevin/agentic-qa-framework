@@ -28,6 +28,9 @@ from exercises.api_testing.http_exceptions import (
 _HEADER_NAME_PATTERN = re.compile(
     r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+"
 )
+_SUPPORTED_HTTP_METHODS = frozenset(
+    {"GET", "POST", "PUT", "PATCH", "DELETE"}
+)
 
 type TimeoutValue = int | float | tuple[
     int | float,
@@ -341,9 +344,112 @@ class HttpClient:
         timeout: TimeoutValue | None = None,
     ) -> requests.Response:
 
+        return self.request(
+            "GET",
+            endpoint,
+            headers=headers,
+            timeout=timeout,
+        )
+
+    def delete(
+        self,
+        endpoint: str,
+        *,
+        headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
+    ) -> requests.Response:
+
+        return self.request(
+            "DELETE",
+            endpoint,
+            headers=headers,
+            timeout=timeout,
+        )
+
+    def post(
+        self,
+        endpoint: str,
+        *,
+        json: Any = None,
+        headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
+    ) -> requests.Response:
+
+        return self.request(
+            "POST",
+            endpoint,
+            json=json,
+            headers=headers,
+            timeout=timeout,
+        )
+
+    def put(
+        self,
+        endpoint: str,
+        *,
+        json: Any = None,
+        headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
+    ) -> requests.Response:
+
+        return self.request(
+            "PUT",
+            endpoint,
+            json=json,
+            headers=headers,
+            timeout=timeout,
+        )
+
+    def patch(
+        self,
+        endpoint: str,
+        *,
+        json: Any = None,
+        headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
+    ) -> requests.Response:
+
+        return self.request(
+            "PATCH",
+            endpoint,
+            json=json,
+            headers=headers,
+            timeout=timeout,
+        )
+
+    def request(
+        self,
+        method: str,
+        endpoint: str,
+        *,
+        headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
+        json: Any = None,
+    ) -> requests.Response:
+
         if self._closed:
             raise RuntimeError(
                 "HTTP client is closed"
+            )
+
+        if not isinstance(method, str):
+            raise TypeError("method must be a string")
+
+        if not method.isascii():
+            raise ValueError(
+                "HTTP method must contain only ASCII characters"
+            )
+
+        if not method or method != method.strip():
+            raise ValueError(
+                "HTTP method must not be empty or whitespace-padded"
+            )
+
+        normalized_method = method.upper()
+
+        if normalized_method not in _SUPPORTED_HTTP_METHODS:
+            raise ValueError(
+                f"Unsupported HTTP method: {method!r}"
             )
 
         url = self._build_url(endpoint)
@@ -355,17 +461,21 @@ class HttpClient:
             self._validate_timeout(timeout)
             effective_timeout = timeout
 
-        try:
-            if headers is None:
-                return self._session.get(
-                    url,
-                    timeout=effective_timeout,
-                )
+        request_options: dict[str, Any] = {
+            "timeout": effective_timeout,
+        }
 
-            return self._session.get(
+        if headers is not None:
+            request_options["headers"] = headers
+
+        if json is not None:
+            request_options["json"] = json
+
+        try:
+            return self._session.request(
+                normalized_method,
                 url,
-                timeout=effective_timeout,
-                headers=headers,
+                **request_options,
             )
         except requests.exceptions.ConnectTimeout as exc:
             raise HttpConnectTimeoutError(

@@ -30,7 +30,8 @@ def main() -> None:
 
     client.close()
     session_factory.assert_called_once_with()
-    mock_session.get.assert_called_once_with(
+    mock_session.request.assert_called_once_with(
+        "GET",
         "https://example.com/api/health",
         timeout=5.0,
     )
