@@ -3359,3 +3359,125 @@ Lesson 3.4 remains in progress and is not integrated into `main`.
 
 Next sublesson:
 3.4.4 — Negative Responses and Error Contracts.
+
+## Week 1 — Lesson 3.4.4: Negative Responses and Error Contracts
+
+Date: 2026-12-11
+
+Status: Technical implementation, runtime verification and
+independent source review completed. Git finalization pending.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `e756d0a109eb430082fd66b31ff9b29d8686ddeb`.
+- Previous verified regression: 1023/1023 passed.
+- Clean working tree and starting commit verified.
+
+### Learning outcomes
+
+- Negative API testing and expected application rejection.
+- Distinction between correct rejection and test failure.
+- HTTP status and machine-readable error codes.
+- Structural and semantic error contract validation.
+- Exact versus optional error message expectations.
+- Validation precedence and failure classification.
+- Resource state preservation following rejected operations.
+
+### Architecture and implementation
+
+- ErrorContractValidator with validate, assert_valid
+  and assert_response interfaces.
+- Strict Draft 2020-12 ERROR_SCHEMA.
+- Required error envelope, code and message fields.
+- Additional properties prohibited at both object levels.
+- Independent mapping of five supported application error codes:
+  - invalid_json: HTTP 400.
+  - invalid_payload: HTTP 400.
+  - not_found: HTTP 404.
+  - method_not_allowed: HTTP 405.
+  - unsupported_media_type: HTTP 415.
+- Reuses JsonSchemaValidator, SemanticViolation,
+  SemanticConfigurationError and SemanticValidationError.
+- Reuses assert_status_code, assert_content_type
+  and parse_json_response.
+- Invalid expectations rejected before response validation.
+- Strict HTTP status type validation.
+- Exact application error code comparisons.
+- Optional exact error message comparisons.
+- Deterministic semantic violation ordering.
+- Redundant diagnostics suppressed.
+- Semantic diagnostics omit raw payload values.
+- Response-level validation follows a fail-fast pipeline.
+- No new dependencies or modifications to existing components.
+
+### TDD progression
+
+- Practical API discovery: 6/6 scenarios verified.
+- Schema experiment: 10/10 expectations verified.
+- Core RED: 53 failed in 0.40 seconds.
+- Core GREEN: 53/53 passed in 0.81 seconds.
+- Extended RED: 16 failed, 53 passed in 1.09 seconds.
+- Extended GREEN: 69/69 passed in 1.67 seconds.
+- Added eight Flask integration regression cases.
+- Final targeted regression: 77/77 passed in 1.71 seconds.
+
+### Integration coverage
+
+- Invalid quantity rejection.
+- Malformed JSON rejection.
+- Missing resource rejection.
+- Unsupported HTTP method rejection.
+- Unsupported request media type rejection.
+- Empty PATCH rejection and validation precedence.
+- Rejected PATCH preserves resource identity and field values.
+- Correctly detects an incorrect expected application error code.
+- ErrorContractValidator and ItemSemanticValidator used together.
+- Flask test-client responses adapted to requests.Response
+  through a test-only helper.
+
+### Files created
+
+- `exercises/api_testing/error_contract_validator.py`.
+- `tests/test_error_contract_validator.py`.
+
+### Final verification
+
+- Full regression: 1100/1100 passed in 19.12 seconds.
+- Failures: 0; errors: 0.
+- Added 77 permanent regression cases.
+- Dependency integrity and Python compilation passed.
+- Tracked-file and staged whitespace checks passed.
+- Independent production and test source review approved.
+- Two new files and 934 insertions before documentation.
+- Production implementation: 252 lines.
+- Regression suite: 682 lines.
+- Git line-ending normalization warning was non-blocking.
+
+### Accepted limitations
+
+- Validator is specific to the five supported item API error codes.
+- Response-level validation requires application/json.
+- Response-level validation stops at the first failed layer.
+- Expectations are revalidated when assert_response delegates
+  to assert_valid; this is intentional and non-blocking.
+- Existing structural and HTTP assertion diagnostics
+  are not universally redacted.
+- JSON parsing retains the existing parser behavior.
+- Flask integration is in-process, not network-level.
+- Actual HTTP transport and HttpClient integration
+  remain deferred to Lesson 3.4.7.
+
+### Coding-agent usage
+
+- Copilot usage: zero.
+- Codex usage: zero.
+- Implementation, tests and documentation were handled
+  manually with ChatGPT assistance.
+- Runtime verification performed by the student.
+
+Lesson 3.4.4 is technically completed.
+Commit, push and independent remote verification remain pending.
+
+Next sublesson after Git finalization:
+3.4.5 — OpenAPI and Swagger.
