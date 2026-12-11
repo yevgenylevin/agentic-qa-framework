@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.3.2 — Technically completed on feature/lesson-3.3; Git commit, feature-branch push and independent remote verification pending
+Current stage: Week 1 — Lesson 3.3.3 — Technically completed on feature/lesson-3.3; Git commit, feature-branch push and independent remote verification pending
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -1699,7 +1699,7 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-3.3.2 — Local Flask CRUD Service.
+Week 1 — Lesson 3.3.4 — POST and JSON Request Bodies.
 
 Planned topics:
 
@@ -1785,7 +1785,7 @@ Lesson 3.3.1 is completed, committed, pushed and remotely verified. Lesson 3.3 r
 
 Date: 2026-12-11
 
-Status: Technically completed on `feature/lesson-3.3`. Git commit, feature-branch push and independent remote verification are pending. Lesson 3.3 remains in progress; Lesson 3.3.2 is not integrated into `main`.
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; Lesson 3.3.2 is not integrated into `main`.
 
 #### Starting checkpoint
 
@@ -1815,6 +1815,15 @@ Status: Technically completed on `feature/lesson-3.3`. Git commit, feature-branc
 - Current Pylance diagnostics: none in `service.py` or `tests/test_flask_crud_service.py`.
 - `service.py` was not modified during the final coverage-gap pass.
 
+#### Git finalization
+
+- Commit: `5b0e71b3502f75b7c596d7e2f43bb717a32688a4` on `feature/lesson-3.3`.
+- Files changed: 4; insertions: 966; deletions: 75.
+- The push succeeded; local and remote commit hashes matched.
+- The working tree was clean after the push.
+- Independent remote verification succeeded.
+- `main` remained at `41933812444e915259818679e866fca1680371a3`; Lesson 3.3.2 is not integrated into `main`.
+
 #### Lesson 3.3 roadmap
 
 Original roadmap agreed on December 10, 2026:
@@ -1828,7 +1837,76 @@ Original roadmap agreed on December 10, 2026:
 7. 3.3.7 — Complete CRUD Lifecycle Automation
 8. 3.3.8 — Regression and Integration Verification
 
-Next planned sublesson: 3.3.3 — Generic HTTP Request Architecture, pending Git finalization of Lesson 3.3.2.
+Next planned sublesson: 3.3.4 — POST and JSON Request Bodies.
+
+### Week 1 — Lesson 3.3.3: Generic HTTP Request Architecture
+
+Date: 2026-12-11
+
+Status: Technically completed on `feature/lesson-3.3`; Git commit, feature-branch push and independent remote verification are pending. Lesson 3.3 remains in progress; Lesson 3.3.3 is not integrated into `main`.
+
+#### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `5b0e71b3502f75b7c596d7e2f43bb717a32688a4`.
+- Working tree was clean.
+- Initial full regression: 775/775 passed in 16.43 seconds.
+
+#### Architecture
+
+- Introduced the generic `HttpClient.request(method, endpoint, *, headers=None, timeout=None)` method for GET, POST, PUT, PATCH and DELETE.
+- Method validation rejects non-string inputs with `TypeError`; rejects empty, whitespace-padded, non-ASCII and unsupported methods with `ValueError`; and validates ASCII before uppercase normalization.
+- Supported method names are case-insensitive and normalized to uppercase. The closed-client check remains the first request lifecycle check.
+- Reused existing URL, header and timeout validation and centralized transport exception handling.
+- Dispatch uses `Session.request`. Omitted headers remain distinct from an explicitly empty dictionary.
+- The original `requests.Response` is returned unchanged. Existing transport exception types, messages, ordering and exception chaining are preserved.
+- The existing public `get` interface delegates to the generic request path.
+- Migrated affected transport mocks and assertions without weakening existing regression coverage.
+
+#### RED checkpoint
+
+- Generic request regression: 32 expected failures in 0.64 seconds: 31 `AttributeError` failures caused by the missing `request` method and one GET-delegation `AssertionError`; zero collection errors.
+- Existing regression excluding the new module: 775/775 passed in 17.07 seconds.
+
+#### GREEN checkpoint
+
+- Generic request regression: 32/32 passed in 0.40 seconds.
+- Existing HTTP client, integration and demo-consumer regression: 281/281 passed in 9.24 seconds.
+- Combined targeted regression: 313/313 passed.
+- Independent implementation and regression source review approved.
+- Unicode source integrity was verified using Python UTF-8 decoding and ASCII representations. No corrections were necessary for the Unicode test inputs.
+
+#### Final verification
+
+- Full regression: 807/807 passed in 15.38 seconds.
+- Added 32 permanent automated regression cases.
+- Dependency injection demonstration passed.
+- Python compilation passed with exit code 0; dependency integrity and tracked-file Git whitespace validation passed.
+- No dependencies were added.
+- Copilot reported no Pylance errors; unused-symbol warnings were reported and unrelated cleanup was deferred.
+
+#### Files created
+
+- `tests/test_http_request.py`.
+
+#### Files modified
+
+- `exercises/api_testing/http_client.py`.
+- `exercises/api_testing/dependency_injection_demo.py`.
+- `tests/test_http_client.py`.
+- `tests/test_http_demo_consumers.py`.
+
+#### Compatibility and limitations
+
+- Injected session implementations must support `Session.request`, consistent with the declared `requests.Session` interface; GET-only custom session doubles are no longer sufficient.
+- JSON request bodies and CRUD convenience methods are deferred to subsequent lessons.
+- Real HTTP CRUD lifecycle verification remains deferred.
+- An initial run used an incorrect Python interpreter and encountered a collection `SyntaxError`. Explicit use of the project virtual-environment interpreter resolved the issue; the system interpreter version was not conclusively identified.
+- Manual runtime verification was adopted to avoid repeated agent terminal execution problems.
+
+Lesson 3.3.3 is technically completed on its feature branch, pending Git commit, feature-branch push and independent remote verification. Lesson 3.3 remains in progress; Lesson 3.3.3 is not integrated into `main`.
+
+Next planned sublesson: 3.3.4 — POST and JSON Request Bodies.
 
 ## Repository
 

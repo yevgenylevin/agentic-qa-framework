@@ -88,7 +88,8 @@ def test_get_url_normalization(
     with HttpClient(base_url) as client:
         client.get(endpoint)
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         expected_url,
         timeout=5.0,
     )
@@ -99,7 +100,8 @@ def test_get_uses_default_timeout(mock_session):
     with HttpClient("http://localhost:5000") as client:
         client.get("/health")
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "http://localhost:5000/health",
         timeout=5.0,
     )
@@ -114,7 +116,8 @@ def test_get_uses_custom_timeout(mock_session):
 
         client.get("/health")
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "http://localhost:5000/health",
         timeout=12.5,
     )
@@ -129,7 +132,8 @@ def test_tuple_timeout_is_forwarded(mock_session):
 
         client.get("/health")
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "http://example.com/health",
         timeout=(2, 10),
     )
@@ -144,7 +148,8 @@ def test_fractional_tuple_timeout_is_forwarded(mock_session):
 
         client.get("/health")
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "http://example.com/health",
         timeout=(0.5, 2.5),
     )
@@ -169,12 +174,13 @@ def test_mixed_tuple_timeout_components_are_forwarded(
 
         client.get("/health")
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "http://example.com/health",
         timeout=timeout,
     )
     assert (
-        mock_session.return_value.get.call_args.kwargs["timeout"]
+        mock_session.return_value.request.call_args.kwargs["timeout"]
         is timeout
     )
 
@@ -188,7 +194,8 @@ def test_per_request_scalar_timeout_override(mock_session):
 
         client.get("/health", timeout=1.5)
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "http://example.com/health",
         timeout=1.5,
     )
@@ -203,7 +210,8 @@ def test_per_request_tuple_timeout_override(mock_session):
 
         client.get("/health", timeout=(1, 3))
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "http://example.com/health",
         timeout=(1, 3),
     )
@@ -222,16 +230,19 @@ def test_timeout_override_does_not_modify_default(
         client.get("/health")
         client.get("/health", timeout=None)
 
-    assert mock_session.return_value.get.call_args_list == [
+    assert mock_session.return_value.request.call_args_list == [
         call(
+            "GET",
             "http://example.com/health",
             timeout=1.5,
         ),
         call(
+            "GET",
             "http://example.com/health",
             timeout=5,
         ),
         call(
+            "GET",
             "http://example.com/health",
             timeout=5,
         ),
@@ -397,7 +408,7 @@ def test_invalid_per_request_scalar_timeout_is_rejected_before_get(
         with pytest.raises(error_type, match=message):
             client.get("/health", timeout=timeout)
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -447,7 +458,7 @@ def test_invalid_per_request_tuple_timeout_is_rejected_before_get(
         with pytest.raises(error_type, match=message):
             client.get("/health", timeout=timeout)
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -486,8 +497,9 @@ def test_default_timeout_is_preserved_after_rejected_override(
 
         client.get("/health")
 
-    assert mock_session.return_value.get.call_args_list == [
+    assert mock_session.return_value.request.call_args_list == [
         call(
+            "GET",
             "http://example.com/health",
             timeout=(2, 10),
         ),
@@ -513,7 +525,8 @@ def test_timeout_override_with_tuple_default(
 
         client.get("/health", timeout=timeout)
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "http://example.com/health",
         timeout=timeout,
     )
@@ -540,7 +553,8 @@ def test_per_request_headers_and_timeout_are_forwarded_together(
             timeout=timeout,
         )
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "http://example.com/health",
         timeout=timeout,
         headers=headers,
@@ -549,7 +563,7 @@ def test_per_request_headers_and_timeout_are_forwarded_together(
 
 def test_closed_client_rejects_timeout_override(mock_session):
 
-    mock_session.return_value.get.side_effect = (
+    mock_session.return_value.request.side_effect = (
         requests.exceptions.ConnectTimeout(
             "simulated transport failure"
         )
@@ -563,7 +577,7 @@ def test_closed_client_rejects_timeout_override(mock_session):
     ):
         client.get("/health", timeout=(1, 3))
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -578,7 +592,7 @@ def test_get_returns_original_response(
     expected_response = requests.Response()
     expected_response.status_code = status_code
 
-    mock_session.return_value.get.return_value = (
+    mock_session.return_value.request.return_value = (
         expected_response
     )
 
@@ -588,7 +602,11 @@ def test_get_returns_original_response(
     assert actual_response is expected_response
     assert actual_response.status_code == status_code
 
-    mock_session.return_value.get.assert_called_once()
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
+        "http://localhost:5000/health",
+        timeout=5.0,
+    )
 
 def test_multiple_requests_reuse_single_session(
     mock_session,
@@ -602,16 +620,19 @@ def test_multiple_requests_reuse_single_session(
 
     mock_session.assert_called_once_with()
 
-    assert mock_session.return_value.get.call_args_list == [
+    assert mock_session.return_value.request.call_args_list == [
         call(
+            "GET",
             "http://localhost:5000/health",
             timeout=5.0,
         ),
         call(
+            "GET",
             "http://localhost:5000/users/1",
             timeout=5.0,
         ),
         call(
+            "GET",
             "http://localhost:5000/nonexistent",
             timeout=5.0,
         ),
@@ -651,7 +672,7 @@ def test_get_after_close_is_rejected(mock_session):
     ):
         client.get("/health")
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 def test_closed_client_cannot_reenter_context(
@@ -722,7 +743,8 @@ def test_get_preserves_api_prefix(
     with HttpClient(base_url) as client:
         client.get(endpoint)
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         expected_url,
         timeout=5.0,
     )
@@ -744,7 +766,7 @@ def test_invalid_endpoint_is_rejected(
     mock_session,
     endpoint,
 ):
-    mock_session.return_value.get.side_effect = (
+    mock_session.return_value.request.side_effect = (
         requests.exceptions.ConnectTimeout(
             "simulated transport failure"
         )
@@ -755,7 +777,7 @@ def test_invalid_endpoint_is_rejected(
         with pytest.raises(ValueError):
             client.get(endpoint)
 
-        mock_session.return_value.get.assert_not_called()
+        mock_session.return_value.request.assert_not_called()
 
 @pytest.mark.parametrize(
     "base_url",
@@ -826,7 +848,7 @@ def test_endpoint_edge_cases(
         with pytest.raises(ValueError):
             client.get(endpoint)
 
-        mock_session.return_value.get.assert_not_called()
+        mock_session.return_value.request.assert_not_called()
 
 @pytest.mark.parametrize(
     "endpoint, expected_url",
@@ -862,7 +884,8 @@ def test_valid_endpoint_edge_cases(
     with HttpClient("https://example.com/api/v1") as client:
         client.get(endpoint)
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         expected_url,
         timeout=5.0,
     )
@@ -905,7 +928,8 @@ def test_configuration_preserves_api_base_url_prefix(
 
         client.get("/users")
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "https://example.com/api/v1/users",
         timeout=12,
     )
@@ -922,7 +946,8 @@ def test_configuration_sets_timeout_in_seconds(
 
         client.get("/health")
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "https://example.com/api/v1/health",
         timeout=12,
     )
@@ -1139,7 +1164,8 @@ def test_initializes_from_unified_configuration_loader(
         "timeout": 10,
         "verify_ssl": True,
     }
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "https://staging.example.com/health",
         timeout=10,
     )
@@ -1170,7 +1196,8 @@ def test_runtime_configuration_overrides_reach_http_client(
 
         client.get("/health")
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "https://runtime.example.com/api/v2/health",
         timeout=17,
     )
@@ -1444,7 +1471,7 @@ def test_invalid_request_header_value_rejected(
                 headers={"X-Test": header_value},
             )
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 def test_native_header_validation_error_is_converted(
@@ -1668,7 +1695,8 @@ def test_empty_default_and_request_headers_are_supported(
 
         client.get("/health", headers={})
 
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "https://example.com/health",
         timeout=5.0,
         headers={},
@@ -1745,7 +1773,7 @@ def test_invalid_request_header_containers_are_rejected(
         with pytest.raises(TypeError):
             client.get("/health", headers=headers)
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -1818,7 +1846,7 @@ def test_invalid_request_header_name_types_are_rejected(
                 headers={header_name: "value"},
             )
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -1843,7 +1871,7 @@ def test_invalid_request_header_names_are_rejected_before_get(
                 headers={header_name: "value"},
             )
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -1895,7 +1923,7 @@ def test_prohibited_request_header_controls_are_rejected_before_get(
                 headers={"X-Test": header_value},
             )
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 def test_invalid_request_header_encoding_is_rejected_before_get(
@@ -1910,7 +1938,7 @@ def test_invalid_request_header_encoding_is_rejected_before_get(
                 headers={"X-Test": "unsupported-\u2603"},
             )
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 def test_duplicate_request_headers_are_rejected_before_get(
@@ -1928,7 +1956,7 @@ def test_duplicate_request_headers_are_rejected_before_get(
                 },
             )
 
-    mock_session.return_value.get.assert_not_called()
+    mock_session.return_value.request.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -1976,7 +2004,7 @@ def test_transport_exception_is_translated(
         "https://user:simulated-password@example.test/path"
         "?access_token=simulated-secret-token"
     )
-    mock_session.return_value.get.side_effect = original_error
+    mock_session.return_value.request.side_effect = original_error
 
     with HttpClient("https://example.com") as client:
         with pytest.raises(framework_exception) as exc_info:
@@ -1985,7 +2013,7 @@ def test_transport_exception_is_translated(
     assert type(exc_info.value) is framework_exception
     assert str(exc_info.value) == expected_message
     assert exc_info.value.__cause__ is original_error
-    mock_session.return_value.get.assert_called_once()
+    mock_session.return_value.request.assert_called_once()
 
 
 @pytest.mark.parametrize(
@@ -2018,14 +2046,14 @@ def test_unsupported_request_exception_is_not_translated(
     native_exception,
 ):
     original_error = native_exception("simulated unsupported diagnostic")
-    mock_session.return_value.get.side_effect = original_error
+    mock_session.return_value.request.side_effect = original_error
 
     with HttpClient("https://example.com") as client:
         with pytest.raises(native_exception) as exc_info:
             client.get("/health")
 
     assert exc_info.value is original_error
-    mock_session.return_value.get.assert_called_once()
+    mock_session.return_value.request.assert_called_once()
 
 
 @pytest.mark.parametrize(
@@ -2131,7 +2159,7 @@ def test_transport_exception_is_translated_with_request_options(
         "https://user:simulated-password@example.test/path"
         "?access_token=simulated-secret-token"
     )
-    mock_session.return_value.get.side_effect = original_error
+    mock_session.return_value.request.side_effect = original_error
 
     with HttpClient("https://example.com") as client:
         with pytest.raises(framework_exception) as exc_info:
@@ -2140,7 +2168,8 @@ def test_transport_exception_is_translated_with_request_options(
     assert type(exc_info.value) is framework_exception
     assert str(exc_info.value) == expected_message
     assert exc_info.value.__cause__ is original_error
-    mock_session.return_value.get.assert_called_once_with(
+    mock_session.return_value.request.assert_called_once_with(
+        "GET",
         "https://example.com/health",
         **expected_kwargs,
     )
@@ -2189,7 +2218,7 @@ def test_client_recovers_after_transport_failure_without_retry_or_early_close(
 ):
     original_error = native_exception("simulated transport failure")
     expected_response = requests.Response()
-    mock_session.return_value.get.side_effect = [
+    mock_session.return_value.request.side_effect = [
         original_error,
         expected_response,
     ]
@@ -2201,12 +2230,12 @@ def test_client_recovers_after_transport_failure_without_retry_or_early_close(
         assert type(exc_info.value) is framework_exception
         assert str(exc_info.value) == expected_message
         assert exc_info.value.__cause__ is original_error
-        mock_session.return_value.get.assert_called_once()
+        mock_session.return_value.request.assert_called_once()
         mock_session.return_value.close.assert_not_called()
 
         response = client.get("/health")
         assert response is expected_response
-        assert mock_session.return_value.get.call_count == 2
+        assert mock_session.return_value.request.call_count == 2
 
     mock_session.return_value.close.assert_called_once_with()
 
@@ -2217,7 +2246,7 @@ def test_context_manager_closes_after_translated_exception_escapes(
     original_error = requests.exceptions.ReadTimeout(
         "simulated transport failure"
     )
-    mock_session.return_value.get.side_effect = original_error
+    mock_session.return_value.request.side_effect = original_error
 
     with pytest.raises(HttpReadTimeoutError) as exc_info:
         with HttpClient("https://example.com") as client:
@@ -2226,7 +2255,7 @@ def test_context_manager_closes_after_translated_exception_escapes(
     assert type(exc_info.value) is HttpReadTimeoutError
     assert str(exc_info.value) == "HTTP read timed out"
     assert exc_info.value.__cause__ is original_error
-    mock_session.return_value.get.assert_called_once()
+    mock_session.return_value.request.assert_called_once()
     mock_session.return_value.close.assert_called_once_with()
 
 
@@ -2242,14 +2271,14 @@ def test_unexpected_non_requests_exception_propagates_unchanged(
     native_exception,
 ):
     original_error = native_exception("simulated unexpected failure")
-    mock_session.return_value.get.side_effect = original_error
+    mock_session.return_value.request.side_effect = original_error
 
     with HttpClient("https://example.com") as client:
         with pytest.raises(native_exception) as exc_info:
             client.get("/health")
 
     assert exc_info.value is original_error
-    mock_session.return_value.get.assert_called_once()
+    mock_session.return_value.request.assert_called_once()
 
 
 def test_default_session_factory_is_resolved_at_construction(
@@ -2431,7 +2460,8 @@ def test_injected_session_receives_request_options():
             timeout=(1, 2),
         )
 
-    session.get.assert_called_once_with(
+    session.request.assert_called_once_with(
+        "GET",
         "https://example.com/api/health",
         timeout=(1, 2),
         headers={"X-Request-ID": "injected"},
@@ -2445,7 +2475,7 @@ def test_injected_session_transport_exception_is_translated():
     original_error = requests.exceptions.ReadTimeout(
         "simulated read timeout"
     )
-    session.get.side_effect = original_error
+    session.request.side_effect = original_error
 
     with HttpClient(
         "https://example.com",
