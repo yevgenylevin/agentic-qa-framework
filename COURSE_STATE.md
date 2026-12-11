@@ -6,11 +6,13 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.3.8 — Completed, committed, pushed and independently remotely verified; pull request and integration pending
+Current stage: Week 1 — Lesson 3.3 — Completed, committed, pushed, merged into `main` and independently verified
+
+Current branch: `main`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
-Lesson 3.3 — In progress
+Lesson 3.3 — Completed and integrated into `main`
 
 Lesson 3 — REST API Testing — In progress
 
@@ -1699,7 +1701,7 @@ Additional verification (not included in the 239-test total):
 
 ## Next action
 
-Lesson 3.3 — Pull request and integration into main.
+Curriculum continuation: pending planning. No subsequent lesson is explicitly established; do not begin a new lesson until the next curriculum step is planned.
 
 Curriculum decision agreed on 2026-12-08: avoid repeating verified material or significantly expanding foundational lessons. Prioritize reusable portfolio components and progress toward real REST API and UI automation, professional framework architecture, SQL, Docker/CI/CD, and controlled agentic execution with MCP. Introduce advanced Python topics when needed for practical work. Maintain regression, documentation and Git verification discipline.
 
@@ -2217,7 +2219,7 @@ Next lesson: Week 1 — Lesson 3.3.8 — Regression and Integration Verification
 
 Date: 2026-12-11
 
-Status: Technical implementation and pre-merge release-readiness verification completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Pull request creation, merge and post-merge verification remain pending. Lesson 3.3 remains in progress.
+Historical pre-merge status (before PR #2): Technical implementation and pre-merge release-readiness verification were completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`; pull request creation, merge and post-merge verification were pending at that checkpoint. Integration was subsequently completed; see the consolidated record below.
 
 #### Starting checkpoint
 
@@ -2268,11 +2270,11 @@ Status: Technical implementation and pre-merge release-readiness verification co
 - Six unused-variable Pylance diagnostics were left unchanged.
 - CI gates will be introduced at the planned CI/CD stage.
 
-#### Lesson 3.3 milestone and next action
+#### Historical pre-merge milestone
 
 - All eight sublessons are technically completed, committed, pushed and independently remotely verified. The feature branch is ready for pull request preparation.
-- Lesson 3.3 remains in progress and is not integrated into `main`. Do not mark the pull request or merge as completed.
-- The next curriculum lesson must wait until Lesson 3.3 integration and post-merge verification are complete.
+- At this checkpoint, Lesson 3.3 remained in progress and was not integrated into `main`; the pull request and merge had not yet been completed.
+- The next curriculum lesson was held until Lesson 3.3 integration and post-merge verification.
 
 #### Git finalization
 
@@ -2286,9 +2288,51 @@ Status: Technical implementation and pre-merge release-readiness verification co
 - `main` was independently confirmed unchanged at `41933812444e915259818679e866fca1680371a3`.
 - The feature branch is 13 commits ahead and 0 behind `main`, with 14 cumulative changed files.
 
-Lesson 3.3.8 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress and is not integrated into `main`. Pull request creation, merge, post-merge verification and feature branch cleanup remain pending.
+Historical checkpoint note: The preceding Lesson 3.3 sublesson records describe their status at the time, before Lesson 3.3 was integrated into `main`. Any pending-integration language in those records is historical; the consolidated integration status below is current.
 
-Next action: Lesson 3.3 — Pull request and integration into main.
+## Lesson 3.3 — Integration Record
+
+Date: 2026-12-11
+
+Status: Lesson 3.3 is fully completed, committed, pushed, merged into `main` and independently verified. All eight sublessons are completed.
+
+### Pull request and merge
+
+- Pull request: [yevgenylevin/agentic-qa-framework#2](https://github.com/yevgenylevin/agentic-qa-framework/pull/2) — “Complete Lesson 3.3 - REST API CRUD Automation.”
+- Previous `main` baseline: `41933812444e915259818679e866fca1680371a3`.
+- Final feature branch commit: `f5fe1b035037cb2451f74454aaf2ce8c5474d539`.
+- Merge commit: `58f7229c04803a94e50dbb26602bd907886c15d3`.
+- Merge strategy: regular merge commit. Both merge parents were independently confirmed, and all 14 feature branch commits were preserved.
+- The merged change contains 14 files, 3,519 insertions and 146 deletions. No content differences remained between the final feature branch and merged `main`.
+- The pull request was reviewed and approved by ChatGPT within the course workflow; the user performed the GitHub merge.
+- Independent remote merge verification passed.
+
+### Post-merge verification
+
+- Local `main` was synchronized using `git pull --ff-only`.
+- Local HEAD, remote-tracking HEAD and `git ls-remote` returned the same merge commit hash.
+- Full regression: 864/864 passed in 17.75 seconds; failures: 0; errors: 0.
+- Python compilation, dependency integrity and whitespace validation passed.
+- The working tree was clean after post-merge verification.
+
+### Feature branch cleanup
+
+- The feature branch was confirmed merged into `main`, then safely deleted locally with `git branch -d` and deleted remotely.
+- Remote-tracking references were pruned.
+- Independent GitHub verification confirmed that only `main` remains; `main` HEAD was unchanged after cleanup.
+- The complete feature commit history was preserved.
+
+### Lesson summary and accepted limitations
+
+- All eight sublessons are completed.
+- This was the first complete lightweight GitHub Flow integration in the course.
+- The regression baseline increased from 699 to 864 tests during feature branch development: 165 new permanent regression cases.
+- No known blocking defects remain.
+- Previously accepted non-blocking limitations remain: the existing HTTP integration fixture uses default environment proxy behavior; CRUD fixture partial-initialization failure paths were reviewed but not fault-injected; six unused-variable Pylance diagnostics were left unchanged; CI gates are planned for the CI/CD stage.
+
+Lesson 3.3 is completed and integrated into `main`. Pull request, merge, post-merge verification and feature branch cleanup are complete.
+
+Next curriculum lesson: pending planning. No subsequent lesson is explicitly established; do not begin a new lesson until the next curriculum step is planned.
 
 ## Repository
 
