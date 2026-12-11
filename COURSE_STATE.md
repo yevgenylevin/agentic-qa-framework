@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4.3 — Technically completed; Git finalization pending
+Current stage: Week 1 — Lesson 3.4.3 — Completed, committed, pushed and independently verified
 
 Current branch: `feature/lesson-3.4`
 
@@ -2560,8 +2560,7 @@ Next sublesson:
 
 Date: 2026-12-11
 
-Status: Technical implementation, runtime verification and
-independent source review completed. Git finalization pending.
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.4`.
 
 ### Starting checkpoint
 
@@ -2645,8 +2644,18 @@ independent source review completed. Git finalization pending.
   manually with ChatGPT assistance.
 - Runtime verification performed by the student.
 
-Lesson 3.4.3 is technically completed.
-Commit, push and independent remote verification remain pending.
+### Git finalization
 
-Next sublesson after Git finalization:
+- Implementation commit: `85ea4ecda1bd50651b787a69eab5e8bc4f558730`.
+- Four files changed; 807 insertions and 1 deletion.
+- Push succeeded and the remote branch was independently verified.
+- Commit parent, changed files and statistics verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+
+Lesson 3.4.3 is completed on `feature/lesson-3.4`.
+Lesson 3.4 remains in progress and is not integrated into `main`.
+
+Next sublesson:
 3.4.4 — Negative Responses and Error Contracts.
