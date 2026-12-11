@@ -2690,7 +2690,7 @@ Next lesson: Week 1 — Lesson 3.3.5 — PUT and PATCH Operations.
 
 Date: 2026-12-11
 
-Status: Technical implementation, runtime verification and independent source review completed on `feature/lesson-3.3`. Git commit, push and remote verification are pending. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
 
 ### Starting checkpoint
 
@@ -2725,7 +2725,18 @@ Status: Technical implementation, runtime verification and independent source re
 - Added 8 permanent regression cases.
 - Independent implementation and test source reviews approved.
 - Python compilation passed with exit code 0; dependency integrity and tracked-file whitespace validation passed.
-- Staged whitespace validation remains pending.
+- Staged whitespace validation passed.
+
+### Git finalization
+
+- Commit: `3109450878085967e329c14c4932f03a471586f1` — “Complete lesson 3.3.5 - PUT and PATCH operations.”
+- Branch: `feature/lesson-3.3`.
+- Files changed: 4; insertions: 307; deletions: 2.
+- Staged whitespace validation passed.
+- Push succeeded. Local HEAD, remote-tracking HEAD and `git ls-remote` returned identical commit hashes.
+- The working tree was clean after the push.
+- Independent ChatGPT GitHub verification confirmed the commit, all four changed file paths and the remote feature branch HEAD.
+- `main` was independently confirmed unchanged at `41933812444e915259818679e866fca1680371a3`; this sublesson is not integrated into `main`.
 
 ### Files created
 
@@ -2741,6 +2752,6 @@ Status: Technical implementation, runtime verification and independent source re
 - The DELETE convenience method remains deferred.
 - Real HTTP CRUD lifecycle verification remains deferred to Lesson 3.3.7.
 
-Lesson 3.3.5 is technically completed, pending Git commit, push and remote verification. Lesson 3.3 remains in progress and has not been integrated into `main`.
+Lesson 3.3.5 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
 
 Next lesson: Week 1 — Lesson 3.3.6 — DELETE Operations.
