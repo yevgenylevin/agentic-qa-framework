@@ -351,6 +351,21 @@ class HttpClient:
             timeout=timeout,
         )
 
+    def delete(
+        self,
+        endpoint: str,
+        *,
+        headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
+    ) -> requests.Response:
+
+        return self.request(
+            "DELETE",
+            endpoint,
+            headers=headers,
+            timeout=timeout,
+        )
+
     def post(
         self,
         endpoint: str,

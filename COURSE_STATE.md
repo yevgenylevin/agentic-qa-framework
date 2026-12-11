@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.3.5 — Completed, committed, pushed and independently remotely verified on feature/lesson-3.3
+Current stage: Week 1 — Lesson 3.3.6 — Technical implementation, runtime verification and independent source review complete; Git finalization pending on `feature/lesson-3.3`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -1699,7 +1699,7 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.3.6 — DELETE Operations.
+Week 1 — Lesson 3.3.7 — Complete CRUD Lifecycle Automation.
 
 Planned topics:
 
@@ -2073,6 +2073,65 @@ Status: Completed, committed, pushed and independently remotely verified on `fea
 Lesson 3.3.5 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; Lesson 3.3.5 is not integrated into `main`.
 
 Next lesson: Week 1 — Lesson 3.3.6 — DELETE Operations.
+
+### Week 1 — Lesson 3.3.6: DELETE Operations
+
+Date: 2026-12-11
+
+Status: Technical implementation, runtime verification and independent source review completed. Git commit, push and remote verification remain pending on `feature/lesson-3.3`. Lesson 3.3 remains in progress.
+
+#### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `965178dd3dabc0ebc8e2df9d169e053c09c7602c`; independently remotely verified.
+- Working tree was clean.
+- Previous verified full regression: 845/845 passed.
+- The previous runtime baseline was reused because the intervening commit modified documentation only.
+
+#### RED phase
+
+- Four tests collected in 0.38 seconds.
+- Four expected `AttributeError` failures in 0.38 seconds, all caused by the missing `delete()` method.
+- Zero collection errors; production code remained unchanged.
+
+#### Implementation
+
+- Added public `HttpClient.delete()` following the existing `get()` signature and delegation pattern.
+- Delegates directly to `request()` using `DELETE`, forwarding endpoint, headers and timeout unchanged.
+- Returns the original response object.
+- Does not introduce a JSON body argument; generic `request()` remains available for APIs that explicitly require DELETE request bodies.
+- Existing transport architecture remains unchanged; no new abstractions or dependencies were added.
+
+#### Regression coverage
+
+- Verified correct DELETE delegation, optional argument defaults, mocked session dispatch to the correct URL, header and timeout forwarding, absence of a JSON body, header immutability, response identity, and closed-client rejection without transport execution.
+
+#### Final verification
+
+- Targeted regression: 4/4 passed in 0.38 seconds.
+- Full regression: 849/849 passed in 15.67 seconds.
+- Failures: 0; errors: 0.
+- Added 4 permanent regression cases.
+- Independent implementation and test source reviews approved.
+- Python compilation passed with exit code 0; dependency integrity and tracked-file whitespace validation passed.
+- Staged whitespace validation remains pending.
+
+#### Files created
+
+- `tests/test_http_delete_requests.py`.
+
+#### Files modified
+
+- `exercises/api_testing/http_client.py`.
+
+#### Architectural milestone and limitations
+
+- All five public HTTP convenience methods are implemented and locally verified: GET, POST, PUT, PATCH and DELETE.
+- Real HTTP CRUD lifecycle verification remains deferred to Lesson 3.3.7.
+
+Lesson 3.3.6 implementation and runtime verification are complete; commit, push and independent remote verification are pending. Lesson 3.3 remains in progress, and Lesson 3.3.6 is not integrated into `main`.
+
+Next lesson: Week 1 — Lesson 3.3.7 — Complete CRUD Lifecycle Automation.
 
 ## Repository
 
