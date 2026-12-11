@@ -2355,3 +2355,11 @@ Agreed planning refinement: retain the existing portfolio objectives and lesson 
 - Benchmark sources and rationale: see the dated curriculum review in `COURSE_NOTES.md`. These are candidates, not newly mandatory lessons or installed dependencies.
 
 Lesson 3.3 remains completed and integrated. The next lesson remains pending planning. No lesson completion status, test baseline, or implementation is changed by this decision.
+
+## Coding agent usage and allowance strategy (2026-12-11)
+
+The user approved the usage policy in `AGENTS.md`: continue using the included Copilot allowance until exhausted, then use Codex selectively to maximize useful progress until the next allowance reset.
+
+ChatGPT handles research, planning, scoped prompts, routine documentation, remote review and authorized GitHub administration; the student performs routine local commands and remains involved in technical decisions. Coding agents focus on implementation and difficult local debugging. Use concise, relevant context, appropriately sized tasks and reasoning effort, and avoid duplicated work. Check actual allowance/reset information when needed; additional purchases require explicit user approval.
+
+Existing regression, documentation, review and Git governance remain mandatory. This decision changes no implementation, dependencies, curriculum checkpoint or verified test baseline. Lesson 3.3 remains completed; the next lesson remains pending planning.
