@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.3.1 — Completed, committed, pushed and remotely verified
+Current stage: Week 1 — Lesson 3.3.2 — Technically completed on feature/lesson-3.3; Git commit, feature-branch push and independent remote verification pending
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -1780,6 +1780,55 @@ The following are considerations for the experimental implementation and the upc
 - Staged whitespace validation passed.
 
 Lesson 3.3.1 is completed, committed, pushed and remotely verified. Lesson 3.3 remains in progress. Next lesson: Week 1 — Lesson 3.3.2 — Local Flask CRUD Service.
+
+### Week 1 — Lesson 3.3.2: Local Flask CRUD Service
+
+Date: 2026-12-11
+
+Status: Technically completed on `feature/lesson-3.3`. Git commit, feature-branch push and independent remote verification are pending. Lesson 3.3 remains in progress; Lesson 3.3.2 is not integrated into `main`.
+
+#### Starting checkpoint
+
+- Feature branch: `feature/lesson-3.3`.
+- Starting commit: `f8dc2139983b0c8bcfd97ba033b06dfd4f3a3841`.
+- Main branch baseline: `41933812444e915259818679e866fca1680371a3`.
+- Initial full regression: 699/699 passed in 16.95 seconds.
+- Repository governance transition was completed and independently verified.
+
+#### RED, application-factory and GREEN checkpoints
+
+- Initial RED: 66 tests collected; 1 passed, 1 failed and 64 fixture setup errors in 1.64 seconds; expected exit code 1. The missing `service.create_app()` was the common cause.
+- Intermediate application-factory checkpoint: existing HTTP integration 15/15 passed in 3.06 seconds; CRUD regression 1 passed and 65 failed with zero setup errors in 1.66 seconds; expected RED exit code 1.
+- The factory checkpoint preserved existing endpoint definitions and the module-level `app` compatibility export.
+- GREEN: CRUD regression 66/66 passed in 1.40 seconds; HTTP integration 15/15 passed in 2.73 seconds; standalone HTTP method semantics experiment 6/6 passed.
+- Independent implementation source review approved.
+
+#### Final verification
+
+- Final CRUD regression: 76/76 passed in 1.35 seconds.
+- HTTP integration: 15/15 passed in 3.15 seconds.
+- Full regression: 775/775 passed in 17.39 seconds.
+- Failures: 0; errors: 0.
+- Python compilation, dependency integrity and tracked-file Git whitespace validation passed.
+- No new dependencies were introduced.
+- Independent test source review approved.
+- Current Pylance diagnostics: none in `service.py` or `tests/test_flask_crud_service.py`.
+- `service.py` was not modified during the final coverage-gap pass.
+
+#### Lesson 3.3 roadmap
+
+Original roadmap agreed on December 10, 2026:
+
+1. 3.3.1 — HTTP Method Semantics and Idempotency
+2. 3.3.2 — Local Flask CRUD Service
+3. 3.3.3 — Generic HTTP Request Architecture
+4. 3.3.4 — POST and JSON Request Bodies
+5. 3.3.5 — PUT and PATCH Operations
+6. 3.3.6 — DELETE Operations
+7. 3.3.7 — Complete CRUD Lifecycle Automation
+8. 3.3.8 — Regression and Integration Verification
+
+Next planned sublesson: 3.3.3 — Generic HTTP Request Architecture, pending Git finalization of Lesson 3.3.2.
 
 ## Repository
 

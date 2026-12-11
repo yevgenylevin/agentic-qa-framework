@@ -2455,3 +2455,59 @@ Lesson 3.3.1 is completed, committed, pushed and remotely verified. Lesson 3.3 r
 ### Next lesson
 
 Week 1 — Lesson 3.3.2 — Local Flask CRUD Service.
+
+## Week 1 — Lesson 3.3.2: Local Flask CRUD Service
+
+Date: 2026-12-11
+
+Status: Technically completed on `feature/lesson-3.3`. Git commit, feature-branch push and independent remote verification are pending. Lesson 3.3 remains in progress; this sublesson is not integrated into `main`.
+
+### Starting checkpoint and workflow
+
+- Starting feature branch: `feature/lesson-3.3`.
+- Starting commit: `f8dc2139983b0c8bcfd97ba033b06dfd4f3a3841`.
+- Main branch baseline: `41933812444e915259818679e866fca1680371a3`.
+- Initial full regression: 699/699 passed in 16.95 seconds.
+- Repository governance transition was completed and independently verified.
+
+### Implementation
+
+- Refactored the Flask service to expose `create_app()` while retaining the backward-compatible module-level `app` export.
+- Kept a private in-memory item dictionary, monotonically increasing server-generated IDs and a thread lock per application instance. Separate application instances do not share resource state.
+- Implemented `GET /items`, `GET /items/{id}`, `POST /items`, `PUT /items/{id}`, `PATCH /items/{id}` and `DELETE /items/{id}`.
+- POST responses include the created resource and a relative `Location` header. PUT replaces all mutable fields while preserving the ID; PATCH assigns only supplied fields.
+- JSON object validation requires all mutable fields for POST and PUT and a non-empty subset for PATCH. Unknown fields and client-supplied IDs are rejected.
+- Names and statuses must be non-blank strings and valid supplied strings are preserved. Quantity is a non-negative integer; Boolean values are rejected.
+- CRUD errors use a consistent JSON envelope. CRUD-related 404 and 405 routing errors are handled only under `/items`; the 405 `Allow` header is preserved, and unrelated legacy errors retain their existing behavior.
+- Resource reads and mutations are protected by the per-app lock; returned resource data is snapshotted under that lock.
+- PUT and PATCH validate payloads before checking whether the addressed resource exists.
+- Storage is in-memory only and does not persist across application restarts.
+- Existing legacy endpoints, the HTTP client and the HTTP method semantics experiment were preserved.
+
+### RED/GREEN checkpoints and final verification
+
+- Initial RED: 66 collected; 1 passed, 1 failed and 64 fixture setup errors in 1.64 seconds; expected exit code 1. The missing application factory was the common cause.
+- Intermediate factory checkpoint: HTTP integration 15/15 passed in 3.06 seconds; CRUD 1 passed, 65 failed and zero setup errors in 1.66 seconds; expected exit code 1. Existing endpoints and module-level app compatibility were preserved.
+- GREEN: CRUD 66/66 passed in 1.40 seconds; HTTP integration 15/15 passed in 2.73 seconds; method semantics experiment 6/6 passed. Independent implementation source review approved.
+- Final CRUD: 76/76 passed in 1.35 seconds; HTTP integration: 15/15 passed in 3.15 seconds; full regression: 775/775 passed in 17.39 seconds.
+- Final failures: 0; errors: 0. Python compilation, dependency integrity and tracked-file Git whitespace validation passed. No dependencies were added.
+- Independent test source review approved; current Pylance diagnostics are absent in the service and CRUD test module.
+
+### Test-quality improvements
+
+The final coverage pass added 10 cases, bringing the new permanent automated regression total to 76. A successful-prerequisite helper now verifies HTTP 201 and a valid resource representation before tests use its fields; raw response access remains available for negative requests. Coverage also verifies quantity zero, PATCH persistence via subsequent GET, atomic rejection of mixed valid/invalid updates, HTTP 415 for POST/PUT/PATCH without state changes, explicit raw JSON `null`, CRUD-versus-legacy routing error isolation, PUT/PATCH validation precedence, and equality between concurrent POST response resources and the persisted collection. `service.py` was not modified during this final coverage-gap pass.
+
+### Lesson 3.3 roadmap
+
+Original roadmap agreed on December 10, 2026:
+
+1. 3.3.1 — HTTP Method Semantics and Idempotency
+2. 3.3.2 — Local Flask CRUD Service
+3. 3.3.3 — Generic HTTP Request Architecture
+4. 3.3.4 — POST and JSON Request Bodies
+5. 3.3.5 — PUT and PATCH Operations
+6. 3.3.6 — DELETE Operations
+7. 3.3.7 — Complete CRUD Lifecycle Automation
+8. 3.3.8 — Regression and Integration Verification
+
+Next planned sublesson: 3.3.3 — Generic HTTP Request Architecture, pending Git finalization of Lesson 3.3.2.

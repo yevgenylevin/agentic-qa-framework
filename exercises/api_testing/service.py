@@ -1,81 +1,332 @@
+from threading import Lock
+
 from flask import Flask, Response, jsonify, request
+from werkzeug.exceptions import BadRequest, HTTPException
 
-app = Flask(__name__)
+
+_ITEM_FIELDS = frozenset({"name", "quantity", "status"})
 
 
-@app.get("/health")
-def health():
+class _CrudError(Exception):
+    def __init__(self, status_code: int, code: str, message: str) -> None:
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+
+
+def _error_response(
+    status_code: int,
+    code: str,
+    message: str,
+) -> tuple[Response, int]:
     return jsonify({
-        "status": "healthy",
-        "service": "qa-training-api"
-    }), 200
+        "error": {
+            "code": code,
+            "message": message,
+        },
+    }), status_code
 
 
-@app.get("/users/1")
-def get_user():
-    return jsonify({
-        "id": 1,
-        "username": "qa_user",
-        "active": True,
-        "roles": ["tester", "viewer"]
-    }), 200
+def _read_json_object() -> dict[str, object]:
+    if not request.is_json:
+        raise _CrudError(
+            415,
+            "unsupported_media_type",
+            "Request content must be JSON.",
+        )
+
+    try:
+        payload = request.get_json()
+    except BadRequest:
+        raise _CrudError(
+            400,
+            "invalid_json",
+            "Request body must contain valid JSON.",
+        ) from None
+
+    if not isinstance(payload, dict):
+        raise _CrudError(
+            400,
+            "invalid_payload",
+            "Request body must be a JSON object.",
+        )
+
+    return payload
 
 
-@app.get("/headers")
-def get_headers():
-    allowed_headers = (
-        "Accept",
-        "User-Agent",
-        "X-Environment",
-        "X-Request-ID",
-    )
-    received_headers = {}
+def _validate_item_payload(
+    payload: dict[str, object],
+    *,
+    require_all: bool,
+) -> dict[str, object]:
+    if "id" in payload:
+        raise _CrudError(
+            400,
+            "invalid_payload",
+            "The id field is managed by the server.",
+        )
 
-    for name in allowed_headers:
-        value = request.headers.get(name)
+    unknown_fields = payload.keys() - _ITEM_FIELDS
+    if unknown_fields:
+        raise _CrudError(
+            400,
+            "invalid_payload",
+            "Request contains unsupported fields.",
+        )
 
-        if value is not None:
-            received_headers[name] = value
+    supplied_fields = payload.keys()
+    if require_all and supplied_fields != _ITEM_FIELDS:
+        raise _CrudError(
+            400,
+            "invalid_payload",
+            "name, quantity, and status are required.",
+        )
 
-    return jsonify(received_headers), 200
+    if not require_all and not supplied_fields:
+        raise _CrudError(
+            400,
+            "invalid_payload",
+            "PATCH requires at least one mutable field.",
+        )
+
+    for field in ("name", "status"):
+        if field in payload:
+            value = payload[field]
+            if not isinstance(value, str) or not value.strip():
+                raise _CrudError(
+                    400,
+                    "invalid_payload",
+                    f"{field} must be a non-blank string.",
+                )
+
+    if "quantity" in payload:
+        quantity = payload["quantity"]
+        if type(quantity) is not int or quantity < 0:
+            raise _CrudError(
+                400,
+                "invalid_payload",
+                "quantity must be a non-negative integer.",
+            )
+
+    return payload
 
 
-@app.get("/invalid-json")
-def invalid_json():
-    return Response(
-        '{"id": 1, "username": }',
-        status=200,
-        mimetype="application/json"
-    )
+def create_app() -> Flask:
+    app = Flask(__name__)
+    items: dict[int, dict[str, object]] = {}
+    next_item_id = 1
+    items_lock = Lock()
+
+    @app.errorhandler(_CrudError)
+    def handle_crud_error(error: _CrudError):
+        return _error_response(
+            error.status_code,
+            error.code,
+            error.message,
+        )
+
+    @app.errorhandler(HTTPException)
+    def handle_http_error(error: HTTPException):
+        if not (
+            request.path == "/items"
+            or request.path.startswith("/items/")
+        ):
+            return error
+
+        if error.code == 404:
+            return _error_response(
+                404,
+                "not_found",
+                "Item resource was not found.",
+            )
+
+        if error.code == 405:
+            response, _ = _error_response(
+                405,
+                "method_not_allowed",
+                "Method is not allowed for this item resource.",
+            )
+            response.status_code = 405
+            allow_header = error.get_response().headers.get("Allow")
+            if allow_header is not None:
+                response.headers["Allow"] = allow_header
+            return response
+
+        return error
+
+    @app.get("/health")
+    def health():
+        return jsonify({
+            "status": "healthy",
+            "service": "qa-training-api"
+        }), 200
+
+    @app.get("/users/1")
+    def get_user():
+        return jsonify({
+            "id": 1,
+            "username": "qa_user",
+            "active": True,
+            "roles": ["tester", "viewer"]
+        }), 200
+
+    @app.get("/headers")
+    def get_headers():
+        allowed_headers = (
+            "Accept",
+            "User-Agent",
+            "X-Environment",
+            "X-Request-ID",
+        )
+        received_headers = {}
+
+        for name in allowed_headers:
+            value = request.headers.get(name)
+
+            if value is not None:
+                received_headers[name] = value
+
+        return jsonify(received_headers), 200
+
+    @app.get("/invalid-json")
+    def invalid_json():
+        return Response(
+            '{"id": 1, "username": }',
+            status=200,
+            mimetype="application/json"
+        )
+
+    @app.get("/plain-text")
+    def plain_text():
+        return Response(
+            "Service is available",
+            status=200,
+            mimetype="text/plain"
+        )
+
+    @app.get("/empty")
+    def empty_response():
+        return "", 204
+
+    @app.get("/mislabelled-json")
+    def mislabelled_json():
+        return Response(
+            '{"status": "healthy"}',
+            status=200,
+            mimetype="text/plain"
+        )
+
+    @app.get("/problem")
+    def problem():
+        return Response(
+            '{"title": "Bad Request", "status": 400}',
+            status=400,
+            mimetype="application/problem+json"
+        )
+
+    @app.get("/items")
+    def list_items():
+        with items_lock:
+            snapshot = [
+                items[item_id].copy()
+                for item_id in sorted(items)
+            ]
+        return jsonify(snapshot), 200
+
+    @app.get("/items/<int:item_id>")
+    def get_item(item_id: int):
+        with items_lock:
+            item = items.get(item_id)
+            snapshot = None if item is None else item.copy()
+
+        if snapshot is None:
+            raise _CrudError(
+                404,
+                "not_found",
+                "Item resource was not found.",
+            )
+
+        return jsonify(snapshot), 200
+
+    @app.post("/items")
+    def create_item():
+        nonlocal next_item_id
+        payload = _validate_item_payload(
+            _read_json_object(),
+            require_all=True,
+        )
+
+        with items_lock:
+            while next_item_id in items:
+                next_item_id += 1
+
+            item_id = next_item_id
+            next_item_id += 1
+            item = {"id": item_id, **payload}
+            items[item_id] = item
+            snapshot = item.copy()
+
+        return jsonify(snapshot), 201, {
+            "Location": f"/items/{item_id}",
+        }
+
+    @app.put("/items/<int:item_id>")
+    def replace_item(item_id: int):
+        payload = _validate_item_payload(
+            _read_json_object(),
+            require_all=True,
+        )
+
+        with items_lock:
+            if item_id not in items:
+                raise _CrudError(
+                    404,
+                    "not_found",
+                    "Item resource was not found.",
+                )
+
+            item = {"id": item_id, **payload}
+            items[item_id] = item
+            snapshot = item.copy()
+
+        return jsonify(snapshot), 200
+
+    @app.patch("/items/<int:item_id>")
+    def update_item(item_id: int):
+        payload = _validate_item_payload(
+            _read_json_object(),
+            require_all=False,
+        )
+
+        with items_lock:
+            current_item = items.get(item_id)
+            if current_item is None:
+                raise _CrudError(
+                    404,
+                    "not_found",
+                    "Item resource was not found.",
+                )
+
+            item = {**current_item, **payload}
+            items[item_id] = item
+            snapshot = item.copy()
+
+        return jsonify(snapshot), 200
+
+    @app.delete("/items/<int:item_id>")
+    def delete_item(item_id: int):
+        with items_lock:
+            if item_id not in items:
+                raise _CrudError(
+                    404,
+                    "not_found",
+                    "Item resource was not found.",
+                )
+            del items[item_id]
+
+        return "", 204
+
+    return app
 
 
-@app.get("/plain-text")
-def plain_text():
-    return Response(
-        "Service is available",
-        status=200,
-        mimetype="text/plain"
-    )
-
-
-@app.get("/empty")
-def empty_response():
-    return "", 204
-
-
-@app.get("/mislabelled-json")
-def mislabelled_json():
-    return Response(
-        '{"status": "healthy"}',
-        status=200,
-        mimetype="text/plain"
-    )
-
-
-@app.get("/problem")
-def problem():
-    return Response(
-        '{"title": "Bad Request", "status": 400}',
-        status=400,
-        mimetype="application/problem+json"
-    )
+app = create_app()
