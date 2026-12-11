@@ -1,5 +1,15 @@
 # Course Notes
 
+## Repository development workflow
+
+Adopted on December 11, 2026, effective from Lesson 3.3.2 onward. Use lightweight GitHub Flow with one `feature/lesson-X.X` branch per lesson, preserving a separate commit for each `X.X.X` sublesson. Push and independently verify completed sublessons on the active feature branch; keep `main` stable and do not commit implementation changes directly to it.
+
+Sublesson completion on a feature branch is not final integration into `main`. Once an `X.X` lesson is complete, create a pull request targeting `main`. Require full regression, dependency integrity, compilation, source review, documentation consistency and Git whitespace validation before merging, and require CI checks once CI is introduced. Use regular merge commits to preserve sublesson history and delete a feature branch only after successful merge verification.
+
+Never merge, force-push, delete branches, commit or push without explicit user authorization. Do not rewrite historical commits or retrospectively reorganize completed lessons.
+
+Historical checkpoint at workflow adoption on December 11, 2026: Lesson 3.3.1 was completed and integrated into `main`; Lesson 3.3.2 was next and had not yet been implemented.
+
 ## Week 1 — Lesson 1
 
 ### Python environment

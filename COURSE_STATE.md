@@ -16,6 +16,16 @@ Lesson 3 — REST API Testing — In progress
 
 Lesson 2.8 — File Handling and Configuration — Completed
 
+## Repository development workflow
+
+Adopted on December 11, 2026, effective from Lesson 3.3.2 onward. The repository follows lightweight GitHub Flow: keep `main` as the stable integration branch; use one `feature/lesson-X.X` branch per lesson; preserve individual `X.X.X` sublesson commits; and push and independently verify completed sublessons on the active feature branch. Do not commit implementation directly to `main`.
+
+Sublesson completion on a feature branch is distinct from final lesson integration into `main`. At completion of an `X.X` lesson, create a pull request targeting `main`. Before merge, require full regression, dependency integrity, compilation, source review, documentation consistency and Git whitespace validation; require CI checks once CI is introduced. Use regular merge commits to preserve sublesson history, then delete the feature branch after successful merge verification.
+
+Merging, force-pushing, deleting branches, committing and pushing all require explicit user authorization. Historical commits and completed lessons are not to be rewritten or retrospectively reorganized.
+
+Historical checkpoint at workflow adoption on December 11, 2026: Lesson 3.3.1 was completed and integrated into `main`; Lesson 3.3.2 was next and had not yet been implemented.
+
 ## Completed lessons
 
 ### Week 1 — Lesson 1: Environment Setup
