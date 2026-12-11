@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.3.3 — Completed, committed, pushed and independently remotely verified on feature/lesson-3.3
+Current stage: Week 1 — Lesson 3.3.4 — Technically completed on feature/lesson-3.3; Git commit, push and remote verification pending
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -1699,7 +1699,7 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.3.4 — POST and JSON Request Bodies.
+Week 1 — Lesson 3.3.5 — PUT and PATCH Operations.
 
 Planned topics:
 
@@ -1918,6 +1918,80 @@ Status: Completed, committed, pushed and independently remotely verified on `fea
 Lesson 3.3.3 is completed, committed, pushed and independently remotely verified on its feature branch. Lesson 3.3 remains in progress; Lesson 3.3.3 is not integrated into `main`.
 
 Next lesson: Week 1 — Lesson 3.3.4 — POST and JSON Request Bodies.
+
+### Week 1 — Lesson 3.3.4: POST and JSON Request Bodies
+
+Date: 2026-12-11
+
+Status: Technical implementation, runtime verification and independent source review completed on `feature/lesson-3.3`. Git commit, push and remote verification are pending. Lesson 3.3 remains in progress; Lesson 3.3.4 is not integrated into `main`.
+
+#### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `1e9f0603527629aef68f488302580d3ebdc4a281`.
+- Working tree was clean; local and remote HEAD were identical.
+- Python 3.12.1.
+- Initial full regression: 807/807 passed in 16.37 seconds.
+- Dependency integrity passed.
+
+#### RED phase
+
+- Initial collection: 18 tests.
+- Initial RED: 16 failed and 2 passed in 0.70 seconds.
+- Independent review identified a false-positive invalid-headers case: it matched a `TypeError` raised for an unrelated reason. The validation tests were corrected to assert exception messages.
+- Corrected RED: 17 failed and 1 legitimate pass in 0.83 seconds; zero collection errors.
+- Existing regression: 807/807 passed in 15.17 seconds.
+
+#### Implementation
+
+- Added a keyword-only `json` argument to `HttpClient.request()` and the public `HttpClient.post()` convenience method.
+- POST delegates to the generic request execution path.
+- Omitted JSON and explicit `None` represent an absent body. Non-`None` payloads are forwarded unchanged, including empty dictionaries, empty lists, `False`, zero and empty strings.
+- Requests owns JSON serialization and automatic `Content-Type` handling. Explicit caller headers remain supported.
+- Existing validation, timeout handling, transport exceptions, response identity and session lifecycle behavior were preserved.
+- No dependencies were added.
+
+#### GREEN checkpoint
+
+- Initial JSON regression: 18/18 passed in 0.48 seconds.
+- Existing HTTP client and generic request regression: 292/292 passed in 10.45 seconds.
+- Intermediate full regression: 825/825 passed in 15.28 seconds.
+- Independent implementation source review approved.
+
+#### Final coverage
+
+- Added 12 real Requests preparation tests using `Session.send` mocks to prevent network transmission.
+- Verified JSON serialization, decoded scalar types, `Content-Type`, `Content-Length`, omitted payloads, custom headers, explicit `Content-Type` and native serialization exceptions.
+- Independent test source review approved.
+- Final JSON regression: 30/30 passed in 0.47 seconds.
+
+#### Final verification
+
+- Full regression: 837/837 passed in 15.40 seconds.
+- Failures: 0; errors: 0.
+- Added 30 permanent automated regression cases.
+- Python compilation passed with exit code 0; dependency integrity and tracked-file Git whitespace validation passed.
+- Staged whitespace validation remains pending.
+
+#### Files created
+
+- `tests/test_http_json_requests.py`.
+
+#### Files modified
+
+- `exercises/api_testing/http_client.py`.
+
+#### Lesson learned and limitations
+
+- Exception-type-only assertions can produce false-positive tests when unrelated failures raise the same exception type. Verify specific exception messages when necessary.
+- Mocked transport calls verify argument forwarding; real `PreparedRequest` tests verify serialization behavior.
+- Explicit `None` does not represent literal JSON `null`.
+- Real HTTP CRUD lifecycle verification remains deferred to Lesson 3.3.7.
+- PUT, PATCH and DELETE convenience methods remain deferred.
+
+Lesson 3.3.4 is technically completed, pending Git commit, push and remote verification. Lesson 3.3 remains in progress and has not been integrated into `main`.
+
+Next lesson: Week 1 — Lesson 3.3.5 — PUT and PATCH Operations.
 
 ## Repository
 

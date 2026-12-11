@@ -351,6 +351,23 @@ class HttpClient:
             timeout=timeout,
         )
 
+    def post(
+        self,
+        endpoint: str,
+        *,
+        json: Any = None,
+        headers: dict[str, str] | None = None,
+        timeout: TimeoutValue | None = None,
+    ) -> requests.Response:
+
+        return self.request(
+            "POST",
+            endpoint,
+            json=json,
+            headers=headers,
+            timeout=timeout,
+        )
+
     def request(
         self,
         method: str,
@@ -358,6 +375,7 @@ class HttpClient:
         *,
         headers: dict[str, str] | None = None,
         timeout: TimeoutValue | None = None,
+        json: Any = None,
     ) -> requests.Response:
 
         if self._closed:
@@ -394,10 +412,15 @@ class HttpClient:
             self._validate_timeout(timeout)
             effective_timeout = timeout
 
-        request_options = {"timeout": effective_timeout}
+        request_options: dict[str, Any] = {
+            "timeout": effective_timeout,
+        }
 
         if headers is not None:
             request_options["headers"] = headers
+
+        if json is not None:
+            request_options["json"] = json
 
         try:
             return self._session.request(
