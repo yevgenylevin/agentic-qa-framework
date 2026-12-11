@@ -3063,3 +3063,82 @@ Use the core stack deeply; learn complementary tools through a small useful exer
 Near-term candidate: use the existing Flask service for Postman exploration and a representative collection with safe environment templates and assertions. Keep the reusable Python client and Pytest regression as the primary implementation. This is a planning candidate, not a completed or scheduled lesson.
 
 Documentation-only decision; no lesson, source code, dependency, test count or verified checkpoint is changed.
+
+## Lesson 3.4 — API Response and Contract Validation
+
+Planned on 2026-12-11.
+
+- 3.4.1 — API Response Contracts and JSON Schema Fundamentals.
+- 3.4.2 — Reusable JSON Schema Validation Component.
+- 3.4.3 — Business Rules and Semantic Validation.
+- 3.4.4 — Negative Responses and Error Contracts.
+- 3.4.5 — OpenAPI and Swagger.
+- 3.4.6 — Practical API Testing with Postman and cURL.
+- 3.4.7 — Contract Integration and Regression Verification.
+
+This plan supersedes earlier pending-planning statements.
+Lesson 3.4 is in progress on `feature/lesson-3.4`.
+
+## Week 1 — Lesson 3.4.1: API Response Contracts and JSON Schema Fundamentals
+
+Date: 2026-12-11
+
+Status: Technical implementation, runtime verification and
+independent source review completed. Git finalization pending.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+- Starting regression: 864/864 passed in 20.21 seconds.
+- Existing dependency: jsonschema 4.26.0.
+
+### Implementation and learning outcomes
+
+- JSON Schema Draft 2020-12.
+- Schema definition and schema validity verification.
+- Required properties, field types and numeric boundaries.
+- String length and additional property constraints.
+- Collection of multiple validation errors.
+- Validation error paths and diagnostic messages.
+- Structural versus semantic validation.
+- Boolean rejection for integer fields.
+- Acceptance of mathematically integral floating-point values.
+- Acceptance of whitespace-only strings under minLength.
+- Unrestricted status values consistent with the current API.
+- Positive, negative, boundary and invalid-root testing.
+
+### Files created
+
+- `exercises/api_testing/json_schema_experiment.py`.
+- `tests/test_json_schema_experiment.py`.
+
+### Verification
+
+- Initial experiment: 6/6 scenarios verified.
+- Boundary experiment: 8/8 scenarios verified.
+- Targeted regression: 27/27 passed in 0.24 seconds.
+- Full regression: 891/891 passed in 17.11 seconds.
+- Failures: 0; errors: 0.
+- Dependency integrity and Python compilation passed.
+- Tracked-file and staged whitespace validation passed.
+- Independent source review approved.
+- Two new files and 206 insertions before documentation updates.
+- No existing production code or dependencies modified.
+
+### Limitations and architectural decisions
+
+- The experiment schema does not enforce all application semantics.
+- Strict application-specific integer and non-blank string
+  validation are deferred to Lesson 3.4.3.
+- Status enumeration is not imposed because the service
+  does not currently define one.
+- Reusable validation infrastructure is deferred to Lesson 3.4.2.
+- The exercise and regression tests were implemented manually.
+- No Copilot or Codex usage was required.
+
+Lesson 3.4.1 is technically completed.
+Commit, push and independent remote verification remain pending.
+
+Next sublesson after Git finalization:
+3.4.2 — Reusable JSON Schema Validation Component.
