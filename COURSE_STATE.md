@@ -2341,3 +2341,17 @@ https://github.com/yevgenylevin/agentic-qa-framework
 ## Course scope
 
 Python, Pytest, Playwright, REST API, SQL, agentic AI, MCP, Docker, CI/CD and GitHub.
+
+
+## Curriculum benchmark and tooling strategy (2026-12-11)
+
+Agreed planning refinement: retain the existing portfolio objectives and lesson checkpoint while checking relevant Israeli QA automation syllabi and supplementary learning resources before each major lesson. Introduce appropriate professional tools through bounded, practical exercises rather than parallel courses.
+
+- Core direction (unchanged): Python, Pytest, Requests/REST API, Playwright, SQL, Git/GitHub, Docker, CI/CD, agentic AI and MCP.
+- Complementary practical candidates: Postman, cURL, Swagger/OpenAPI, browser DevTools, a database client (e.g. DBeaver), coverage and reporting (e.g. pytest-cov and Allure), and one performance tool (e.g. k6 or JMeter).
+- Selective familiarity or optional exercises: Newman/Postman CLI, Jira/Xray or TestRail, Wireshark, OWASP ZAP, Selenium, Appium, NoSQL, cloud browser platforms, and static analysis tools. Choose depth based on project and role relevance.
+- Knowledge checkpoints: requirements traceability and test design, HTTP/authentication/contracts, DOM and browser/network debugging, fixtures and Page Object Model, database integrity, reporting and diagnostics, performance metrics, AI product evaluation, and controlled agentic execution.
+- For the current API stage, consider a small Postman collection against the existing Flask service, environment templates without secrets, and representative assertions. Do not replicate the Python regression suite. Consider OpenAPI and CLI exploration when relevant.
+- Benchmark sources and rationale: see the dated curriculum review in `COURSE_NOTES.md`. These are candidates, not newly mandatory lessons or installed dependencies.
+
+Lesson 3.3 remains completed and integrated. The next lesson remains pending planning. No lesson completion status, test baseline, or implementation is changed by this decision.
