@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4.2 — Completed, committed, pushed and independently verified
+Current stage: Week 1 — Lesson 3.4.3 — Technically completed; Git finalization pending
 
 Current branch: `feature/lesson-3.4`
 
@@ -2555,3 +2555,98 @@ Lesson 3.4 remains in progress and is not integrated into `main`.
 
 Next sublesson:
 3.4.3 — Business Rules and Semantic Validation.
+
+## Week 1 — Lesson 3.4.3: Business Rules and Semantic Validation
+
+Date: 2026-12-11
+
+Status: Technical implementation, runtime verification and
+independent source review completed. Git finalization pending.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `29197563cb45cb7b44fbe00026ed683a0668065b`.
+- Previous verified regression: 951/951 passed.
+- Clean working tree and starting commit verified.
+
+### Learning outcomes
+
+- Structural versus semantic validation.
+- Intrinsic business rules versus contextual expectations.
+- Resource identity and exact field comparisons.
+- Cross-response consistency and PATCH preservation rules.
+- Separation of application failures and invalid test configuration.
+- Diagnostic ordering and redundant violation suppression.
+
+### Architecture and implementation
+
+- ItemSemanticValidator reuses JsonSchemaValidator and ITEM_SCHEMA.
+- Frozen SemanticViolation with path, code and message.
+- SemanticConfigurationError derives from ValueError.
+- SemanticValidationError derives from AssertionError.
+- Structural validation is a prerequisite for semantic checks.
+- Test expectations are validated before payload validation.
+- Strict integer representation for ID and quantity.
+- Non-blank name and status validation.
+- Optional expected_id and expected_fields parameters.
+- Supported contextual fields: name, quantity and status.
+- Exact comparisons without normalization or coercion.
+- Deterministic violation ordering.
+- Suppression of redundant contextual violations.
+- Semantic diagnostic messages omit raw values.
+- No unsupported status enumeration introduced.
+- No new dependencies or generic rule engine.
+
+### TDD progression
+
+- Initial experiment: 10/10 expectations verified.
+- Initial RED: 34 failed, 2 passed in 0.26 seconds.
+- Initial GREEN: 36/36 passed in 0.33 seconds.
+- Contextual RED: 26 failed, 36 passed in 1.03 seconds.
+- Contextual GREEN: 62/62 passed in 0.66 seconds.
+- Added 10 synthetic cross-response regression cases.
+- Cross-response scenarios cover successful updates,
+  idempotent updates, stale responses, unintended field
+  changes, resource identity changes and normalization.
+
+### Files created
+
+- `exercises/api_testing/semantic_validator.py`.
+- `tests/test_semantic_validator.py`.
+
+### Final verification
+
+- Targeted regression: 72/72 passed in 0.92 seconds.
+- Full regression: 1023/1023 passed in 18.74 seconds.
+- Failures: 0; errors: 0.
+- Added 72 permanent regression cases.
+- Dependency integrity and Python compilation passed.
+- Tracked-file and staged whitespace checks passed.
+- Independent production and test source review approved.
+- Two new files and 616 insertions before documentation.
+- Git line-ending normalization warning was non-blocking.
+- No existing production files or dependencies modified.
+
+### Accepted limitations
+
+- ITEM_SCHEMA remains in the experiment module.
+  Relocation may be considered during contract integration.
+- Structural diagnostics may contain raw payload values.
+- Cross-response tests use synthetic payloads.
+  Live HTTP integration remains deferred to Lesson 3.4.7.
+- Previously accepted JSON Schema limitations remain unchanged.
+
+### Coding-agent usage
+
+- Copilot usage: zero.
+- Codex usage: zero.
+- All implementation, tests and documentation were handled
+  manually with ChatGPT assistance.
+- Runtime verification performed by the student.
+
+Lesson 3.4.3 is technically completed.
+Commit, push and independent remote verification remain pending.
+
+Next sublesson after Git finalization:
+3.4.4 — Negative Responses and Error Contracts.
