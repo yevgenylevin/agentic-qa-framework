@@ -3155,8 +3155,7 @@ Next sublesson:
 
 Date: 2026-12-11
 
-Status: Technical implementation, runtime verification and
-independent source review completed. Git finalization pending.
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.4`.
 
 ### Starting checkpoint
 
@@ -3241,8 +3240,18 @@ independent source review completed. Git finalization pending.
   with ChatGPT assistance.
 - Routine local verification performed by the student.
 
-Lesson 3.4.2 is technically completed.
-Commit, push and independent remote verification remain pending.
+### Git finalization
 
-Next sublesson after Git finalization:
+- Implementation commit: `a4bba5b2a9348cfa633a5cccf53a47f2bd637f5f`.
+- Four files changed; 754 insertions and 1 deletion.
+- Push succeeded and the remote branch was independently verified.
+- Commit parent, changed files and statistics verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+
+Lesson 3.4.2 is completed on `feature/lesson-3.4`.
+Lesson 3.4 remains in progress and is not integrated into `main`.
+
+Next sublesson:
 3.4.3 — Business Rules and Semantic Validation.
