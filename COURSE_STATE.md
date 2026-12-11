@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.3.6 — Completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`
+Current stage: Week 1 — Lesson 3.3.7 — Technical implementation, runtime verification and independent source review complete; Git finalization pending on `feature/lesson-3.3`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -1699,7 +1699,7 @@ Additional verification (not included in the 239-test total):
 
 ## Next lesson
 
-Week 1 — Lesson 3.3.7 — Complete CRUD Lifecycle Automation.
+Week 1 — Lesson 3.3.8 — Regression and Integration Verification.
 
 Planned topics:
 
@@ -2143,6 +2143,66 @@ Status: Completed, committed, pushed and independently remotely verified on `fea
 Lesson 3.3.6 is completed, committed, pushed and independently remotely verified on `feature/lesson-3.3`. Lesson 3.3 remains in progress; Lesson 3.3.6 is not integrated into `main`.
 
 Next lesson: Week 1 — Lesson 3.3.7 — Complete CRUD Lifecycle Automation.
+
+### Week 1 — Lesson 3.3.7: Complete CRUD Lifecycle Automation
+
+Date: 2026-12-11
+
+Status: Technical implementation, runtime verification and independent source review completed. Git commit, push and remote verification remain pending on `feature/lesson-3.3`. Lesson 3.3 remains in progress.
+
+#### Starting checkpoint
+
+- Branch: `feature/lesson-3.3`.
+- Starting commit: `c4e98b98179b81ef3acd1383c89c6cf759e8826a`; independently remotely verified.
+- Working tree was clean.
+- Previous verified full regression: 849/849 passed.
+- Existing HTTP and Flask CRUD infrastructure was independently inspected.
+
+#### Implementation
+
+- Created `tests/test_http_crud_integration.py`.
+- Reused the existing `HttpClient`, Flask `create_app()`, response processing and assertion utilities.
+- Added real HTTP integration over localhost with a function-scoped fresh Flask application and Werkzeug server, dynamic port allocation, disabled environment proxy handling, and bounded connection and read timeouts.
+- Used real Requests sessions without mocked transport; no external network access, production code changes or new dependencies.
+- No artificial RED phase was required because the production functionality already existed.
+
+#### Integration coverage
+
+- Complete CRUD lifecycle, POST non-idempotency, PUT replacement idempotency, PATCH assignment idempotency, repeated DELETE, invalid creation, rejected update state preservation, missing-resource handling for GET/PUT/PATCH/DELETE, unsupported request media type, resource isolation, structured error responses and persisted state verification.
+- Added 14 permanent integration test cases.
+
+#### Fixture source review and correction
+
+- Independent review identified a potential resource leak if fixture initialization failed before entering the cleanup block.
+- Corrected the fixture to protect partial initialization and guarantee server socket cleanup, close a session if `HttpClient` initialization fails, and leave session ownership with `HttpClient` after successful initialization.
+- Server shutdown is conditional on successful thread startup. Cleanup uses a bounded thread join and verifies termination.
+- All 14 functional scenarios were preserved. The corrected fixture was independently reviewed and approved; partial initialization failure paths were reviewed in source but not exercised through fault injection.
+
+#### Final verification
+
+- Initial integration regression: 14/14 passed in 3.05 seconds.
+- Final CRUD integration regression: 14/14 passed in 2.98 seconds.
+- Existing HTTP integration followed by CRUD integration: 29/29 passed in 4.41 seconds.
+- Reverse execution order: 29/29 passed in 3.91 seconds.
+- Full regression: 863/863 passed in 17.18 seconds.
+- Failures: 0; errors: 0.
+- Python compilation and dependency integrity passed.
+- Tracked-file whitespace validation passed; staged whitespace validation remains pending.
+
+#### Files created
+
+- `tests/test_http_crud_integration.py`.
+
+#### Production files modified
+
+- None.
+
+#### Architectural milestone
+
+- The reusable HTTP client, JSON request handling, Flask CRUD service, response processing and assertion utilities operate together through real HTTP communication.
+- Lesson 3.3 remains in progress; Lesson 3.3.7 is not committed, pushed, remotely verified or integrated into `main`.
+
+Next lesson: Week 1 — Lesson 3.3.8 — Regression and Integration Verification.
 
 ## Repository
 
