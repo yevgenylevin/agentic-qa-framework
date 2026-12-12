@@ -4331,3 +4331,80 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.5.3 - Authenticated Local API.
+
+## Lesson 3.5.3 - Authenticated Local API
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: 4b693d392f08a0f47043aff808b0587b4f66c73d.
+- Regression baseline: 1292 tests.
+
+### Completed implementation
+
+- Separate server-side authentication verification module.
+- Immutable synthetic viewer and admin identities.
+- Distinct synthetic Basic, API key and Bearer credentials.
+- Constant-time secret comparison using hmac.compare_digest.
+- Protected endpoints:
+  GET /auth/basic/me
+  GET /auth/api-key/me
+  GET /auth/bearer/me
+- Consistent identity representation.
+- HTTP 401 error contract and mechanism-specific challenges.
+- Request-scoped authentication and mechanism isolation.
+- Existing public endpoints and CRUD contracts preserved.
+- Shared dynamic-port loopback server and client factory.
+- Environment proxy and netrc isolation.
+- Real HTTP verification of all three client strategies.
+
+### Findings and corrections
+
+- SRV-AUTH-01: Suspected permissive Basic Auth parsing.
+  Not reproduced with installed Werkzeug 3.1.9.
+  All five investigation scenarios passed.
+  Three malformed Base64 regression cases retained.
+- SRV-AUTH-02: Client factory could leave a session unclosed
+  on construction failure. Corrected and tested.
+- SRV-AUTH-03: Expected challenge constants imported from
+  production implementation. Replaced with independent
+  contract expectations.
+- Added live HTTP authentication isolation coverage.
+
+### Verification
+
+- Initial targeted regression: 432 passed in 18.38 seconds.
+- Controlled parsing investigation: 5/5 passed.
+- Final full regression: 1333/1333 passed in 28.89 seconds.
+- New permanent tests: 41.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent source and corrective review completed.
+- Staged whitespace validation passed.
+- Five implementation and test files changed.
+- Implementation diff: 745 insertions and 28 deletions.
+
+### Engineering impact
+
+- No new dependencies.
+- Existing public CRUD behavior preserved.
+- No OpenAPI changes.
+- Copilot used for initial implementation.
+- Corrective changes performed manually with ChatGPT assistance.
+- Codex usage: zero.
+
+### Accepted limitations
+
+- Credentials are deliberately synthetic and local-only.
+- Bearer tokens are static.
+- JWT lifecycle deferred to Lesson 3.5.4.
+- Role-based authorization deferred to Lesson 3.5.5.
+- Credential security verification continues in Lesson 3.5.6.
+- OpenAPI authentication integration deferred to Lesson 3.5.7.
+
+Next sublesson:
+3.5.4 - Token Lifecycle.

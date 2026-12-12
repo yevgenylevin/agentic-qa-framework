@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from contextlib import ExitStack
 from threading import Thread
 
 import pytest
@@ -7,10 +8,11 @@ from werkzeug.serving import make_server
 
 from exercises.api_testing.http_client import HttpClient
 from exercises.api_testing.service import create_app
+from exercises.api_testing.authentication import AuthenticationStrategy
 
 
 @pytest.fixture
-def crud_client() -> Iterator[HttpClient]:
+def local_api_server() -> Iterator[str]:
     app = create_app()
     server = make_server(
         "127.0.0.1",
@@ -19,42 +21,56 @@ def crud_client() -> Iterator[HttpClient]:
     )
     server_thread: Thread | None = None
     thread_started = False
-    session: requests.Session | None = None
-    client: HttpClient | None = None
     try:
-        session = requests.Session()
-        session.trust_env = False
-        client = HttpClient(
-            f"http://127.0.0.1:{server.server_port}",
-            timeout=(1, 3),
-            session_factory=lambda: session,
-        )
         server_thread = Thread(
             target=server.serve_forever,
             daemon=True,
         )
         server_thread.start()
         thread_started = True
-        yield client
+        yield f"http://127.0.0.1:{server.server_port}"
     finally:
         try:
-            if client is not None:
-                client.close()
-            elif session is not None:
-                session.close()
+            if thread_started:
+                server.shutdown()
         finally:
             try:
-                if thread_started:
-                    server.shutdown()
+                if thread_started and server_thread is not None:
+                    try:
+                        server_thread.join(timeout=5)
+                    finally:
+                        if server_thread.is_alive():
+                            raise RuntimeError(
+                                "HTTP server thread failed to terminate"
+                            )
             finally:
-                try:
-                    if thread_started and server_thread is not None:
-                        try:
-                            server_thread.join(timeout=5)
-                        finally:
-                            if server_thread.is_alive():
-                                raise RuntimeError(
-                                    "HTTP server thread failed to terminate"
-                                )
-                finally:
-                    server.server_close()
+                server.server_close()
+
+
+@pytest.fixture
+def api_client_factory(local_api_server):
+    with ExitStack() as cleanup:
+        def create_client(
+            authentication_strategy: AuthenticationStrategy | None = None,
+        ) -> HttpClient:
+            session = requests.Session()
+            session.trust_env = False
+            try:
+                client = HttpClient(
+                    local_api_server,
+                    timeout=(1, 3),
+                    session_factory=lambda: session,
+                    authentication_strategy=authentication_strategy,
+                )
+            except BaseException:
+                session.close()
+                raise
+            cleanup.callback(client.close)
+            return client
+
+        yield create_client
+
+
+@pytest.fixture
+def crud_client(api_client_factory) -> Iterator[HttpClient]:
+    yield api_client_factory()

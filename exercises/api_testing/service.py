@@ -3,8 +3,21 @@ from threading import Lock
 from flask import Flask, Response, jsonify, request
 from werkzeug.exceptions import BadRequest, HTTPException
 
+from exercises.api_testing.server_authentication import (
+    API_KEY_CHALLENGE,
+    BASIC_CHALLENGE,
+    BEARER_CHALLENGE,
+    authenticate_api_key,
+    authenticate_basic,
+    authenticate_bearer,
+    identity_payload,
+)
+
 
 _ITEM_FIELDS = frozenset({"name", "quantity", "status"})
+_UNAUTHORIZED_MESSAGE = (
+    "Authentication required or invalid credentials."
+)
 
 
 class _CrudError(Exception):
@@ -25,6 +38,18 @@ def _error_response(
             "message": message,
         },
     }), status_code
+
+
+def _authentication_error_response(
+    challenge: str,
+) -> tuple[Response, int]:
+    response, status_code = _error_response(
+        401,
+        "unauthorized",
+        _UNAUTHORIZED_MESSAGE,
+    )
+    response.headers["WWW-Authenticate"] = challenge
+    return response, status_code
 
 
 def _read_json_object() -> dict[str, object]:
@@ -169,6 +194,38 @@ def create_app() -> Flask:
             "active": True,
             "roles": ["tester", "viewer"]
         }), 200
+
+    @app.get("/auth/basic/me")
+    def get_basic_identity():
+        identity = authenticate_basic(
+            request.authorization,
+            api_key_present="X-API-Key" in request.headers,
+        )
+        if identity is None:
+            return _authentication_error_response(BASIC_CHALLENGE)
+        return jsonify(identity_payload(identity)), 200
+
+    @app.get("/auth/api-key/me")
+    def get_api_key_identity():
+        identity = authenticate_api_key(
+            request.headers.get("X-API-Key"),
+            authorization_header_present=(
+                "Authorization" in request.headers
+            ),
+        )
+        if identity is None:
+            return _authentication_error_response(API_KEY_CHALLENGE)
+        return jsonify(identity_payload(identity)), 200
+
+    @app.get("/auth/bearer/me")
+    def get_bearer_identity():
+        identity = authenticate_bearer(
+            request.authorization,
+            api_key_present="X-API-Key" in request.headers,
+        )
+        if identity is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        return jsonify(identity_payload(identity)), 200
 
     @app.get("/headers")
     def get_headers():
