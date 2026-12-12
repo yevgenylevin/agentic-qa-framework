@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4.6 — Completed, committed, pushed and independently verified
+Current stage: Week 1 — Lesson 3.4.7 — Technically completed; Git finalization pending
 
 Current branch: `feature/lesson-3.4`
 
@@ -3122,3 +3122,160 @@ Lesson 3.4.6 is completed on `feature/lesson-3.4`.
 
 Next sublesson:
 3.4.7 — Contract Integration and Regression Verification.
+
+## Week 1 — Lesson 3.4.7 — Contract Integration and Regression Verification
+
+Date: 2026-12-12
+
+Status: Technically completed. Git commit, push and independent
+remote verification pending.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `d0a43d957457ead3f0aab661d6fa850d70a93383`.
+- Previous permanent regression baseline: 1192 tests.
+- Lesson 3.4.6 completed and independently remotely verified.
+
+### Shared HTTP integration infrastructure
+
+- Relocated the existing crud_client fixture into tests/conftest.py.
+- Preserved function-scoped application isolation.
+- Preserved dynamic loopback port allocation.
+- Preserved session ownership, proxy isolation and timeout settings.
+- Preserved server shutdown and thread cleanup.
+- Existing CRUD integration test logic remains unchanged.
+
+### Reusable OpenAPI response validator
+
+- Explicit documented operation and path-template selection.
+- Exact expected HTTP status validation.
+- Local response component reference resolution.
+- Nested JSON Schema reference preservation.
+- Remote reference retrieval prevention.
+- Required response header presence validation.
+- Documented response media type validation.
+- JSON parsing and structural schema validation.
+- Empty response body validation.
+- Separate contract configuration and response validation errors.
+- Reuse of existing response helpers and JsonSchemaValidator.
+
+### Live contract integration
+
+- Successful CRUD lifecycle covering all six documented operations.
+- Eight HTTP exchanges in the successful lifecycle.
+- OpenAPI structural and item semantic validation.
+- Dynamic resource identity verification.
+- Exact Location header verification.
+- Persisted application state verification.
+- Nine rejected-write scenarios across POST, PUT and PATCH.
+- Four missing-resource scenarios.
+- Separate unsupported-method HTTP 405 verification.
+- Error code and exact message verification.
+- Rejected requests preserve persisted application state.
+
+### Controlled response violation detection
+
+- Incorrect quantity data type.
+- Floating-point representation of an integral quantity.
+- Incorrect resource identity.
+- Schema-valid but contextually incorrect error code.
+- All four injected violations detected by the expected layers.
+- Original responses preserved.
+- Application implementation remains unchanged.
+
+### Findings and corrective actions
+
+- OAR-01: Explicit null response references were not rejected.
+- Corrected reference presence and type handling.
+- OAR-02: Invalid referenced component schemas could bypass
+  initial schema-definition checks.
+- Added early component schema validation.
+- Added three corrective regression cases.
+- Manual correction initially introduced an indentation error.
+- Constructor reconstructed and duplicate code removed.
+- Module import and targeted regression subsequently passed.
+- EOF whitespace defect corrected before final source review.
+- Coding-agent interpreter mismatch resolved using Python 3.12.
+
+### Permanent regression inventory
+
+- OpenAPI response validator: 23 new tests.
+- Successful live contract integration: 1 new test.
+- Negative live contract integration: 14 new tests.
+- Controlled response violation detection: 4 new tests.
+- Total new permanent tests: 42.
+- Combined targeted regression: 56 tests.
+- Final full regression: 1234/1234 passed in 28.17 seconds.
+
+### Files created
+
+- `exercises/api_testing/openapi_response_validator.py`.
+- `tests/conftest.py`.
+- `tests/test_api_contract_integration.py`.
+- `tests/test_openapi_response_validator.py`.
+
+### Files modified
+
+- `tests/test_http_crud_integration.py`.
+
+### Final technical verification
+
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Full Python regression passed: 1234/1234.
+- Staged whitespace validation passed.
+- Independent staged source review completed.
+- All four new Python files reconstructed from the staged diff.
+- All four reconstructed Git blob hashes matched.
+- Independent syntax verification passed.
+- Five implementation files changed.
+- Implementation diff: 1580 insertions and 56 deletions.
+- No new dependencies.
+- No changes to Flask service or OpenAPI specification.
+- No outstanding blocking source review findings.
+
+### Accepted limitations
+
+- Runtime validator supports the project's required OpenAPI subset.
+- Generic response header validation checks presence rather
+  than complete header-value schemas.
+- Location header value is verified by integration testing.
+- Reference resolution is not exhaustive across unused schema branches.
+- Runtime request-schema validation is outside scope.
+- Empty JSON bodies exercise invalid_json in the reusable client.
+- Raw malformed JSON was covered by previous practical exercises.
+- Controlled response fault injection is not full mutation testing.
+
+### Coding-agent usage
+
+- Copilot used for initial validator and fixture infrastructure.
+- Corrective changes and live integration implemented manually
+  with ChatGPT assistance.
+- Codex usage: zero.
+- Runtime verification performed by the student.
+- Independent staged source review performed by ChatGPT.
+
+### Lesson 3.4 technical completion summary
+
+- Starting permanent regression baseline: 864 tests.
+- Final permanent regression baseline: 1234 tests.
+- Total permanent tests added during Lesson 3.4: 370.
+- Regression suite growth: approximately 42.8 percent.
+- Postman test definitions: 54.
+- Successful Postman Runner test executions: 270.
+- cURL practical scenarios: 19.
+- Swagger browser acceptance scenarios: 6.
+- All planned Lesson 3.4 technical work completed.
+
+### Git finalization
+
+- Implementation commit pending.
+- Push and independent remote verification pending.
+- Lesson 3.4 pull request pending.
+- Main integration and feature branch cleanup pending.
+
+Lesson 3.4.7 is technically completed.
+
+Next action: Git finalization of Lesson 3.4.7, followed by
+pull request and integration of Lesson 3.4 into main.
