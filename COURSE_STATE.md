@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4.6 — Technically completed; Git finalization pending
+Current stage: Week 1 — Lesson 3.4.6 — Completed, committed, pushed and independently verified
 
 Current branch: `feature/lesson-3.4`
 
@@ -2989,9 +2989,7 @@ Next sublesson:
 
 Date: 2026-12-12
 
-Status: Implementation, runtime verification and source review
-completed; Git commit, push and independent remote verification
-pending.
+Status: Completed, committed, pushed and independently verified.
 
 ### Starting checkpoint
 
@@ -3109,11 +3107,18 @@ pending.
 
 ### Git finalization
 
-- Implementation commit pending.
-- Push and independent remote verification pending.
+- Implementation commit: `60a42d4ed58dab4f1b437d3122dde6706b046e98`.
+- Seven files changed; 1323 insertions and 1 deletion.
+- Push succeeded and remote branch independently verified.
+- Previous checkpoint and single-commit progression verified.
+- Changed files and statistics independently verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+- Lesson 3.4 remains in progress.
 - No integration into main performed.
 
-Lesson 3.4 remains in progress.
+Lesson 3.4.6 is completed on `feature/lesson-3.4`.
 
-Next sublesson after Git finalization:
-3.4.7 - Contract Integration and Regression Verification.
+Next sublesson:
+3.4.7 — Contract Integration and Regression Verification.
