@@ -84,7 +84,7 @@ def test_expected_paths(specification):
             "/items",
             "post",
             "createItem",
-            {"201", "400", "415"},
+            {"201", "400", "409", "415", "503"},
         ),
         (
             "/items/paginated",
@@ -267,6 +267,39 @@ def test_creation_location_header(specification):
 
     assert location["required"] is True
     assert location["schema"]["type"] == "string"
+
+
+def test_creation_documents_optional_idempotency_header(specification):
+    header, = specification["paths"]["/items"]["post"]["parameters"]
+    assert header["name"] == "Idempotency-Key"
+    assert header["in"] == "header"
+    assert header["required"] is False
+
+    schema = create_schema_validator(specification, header["schema"])
+    for valid in ("A", "Ab9_.-", "z" * 128):
+        assert schema.is_valid(valid)
+    for invalid in ("", "z" * 129, "two keys", "a,b", "bad\n", "caf\u00e9"):
+        assert not schema.is_valid(invalid)
+
+
+@pytest.mark.parametrize(
+    ("status", "allowed_codes"),
+    [
+        ("400", {"invalid_json", "invalid_payload", "invalid_idempotency_key"}),
+        ("409", {"idempotency_conflict"}),
+        ("503", {"idempotency_capacity_exceeded"}),
+    ],
+)
+def test_creation_idempotency_errors_are_status_specific(specification, status, allowed_codes):
+    media = get_response_media(specification, "/items", "post", status)
+    schema = create_schema_validator(specification, media["schema"])
+    for code in (
+        "invalid_json", "invalid_payload", "invalid_idempotency_key", "idempotency_conflict",
+        "idempotency_capacity_exceeded", "unexpected_error",
+    ):
+        assert schema.is_valid({"error": {"code": code, "message": "Example."}}) == (code in allowed_codes)
+    for code in allowed_codes:
+        assert not schema.is_valid({"error": {"code": code, "message": ""}})
 
 
 def test_delete_response_has_no_content(specification):
@@ -685,8 +718,10 @@ def test_specialized_error_preserves_base_constraints(
 @pytest.mark.parametrize(
     "path, method, status, response_name",
     [
-        ("/items", "post", "400", "BadRequest"),
+        ("/items", "post", "400", "ItemCreationBadRequest"),
+        ("/items", "post", "409", "IdempotencyConflict"),
         ("/items", "post", "415", "UnsupportedMediaType"),
+        ("/items", "post", "503", "IdempotencyCapacityExceeded"),
         ("/items/{item_id}", "get", "404", "NotFound"),
         ("/items/{item_id}", "put", "400", "BadRequest"),
         ("/items/{item_id}", "put", "404", "NotFound"),

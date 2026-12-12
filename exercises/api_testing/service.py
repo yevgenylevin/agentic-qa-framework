@@ -1,7 +1,9 @@
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from operator import itemgetter
 from threading import Lock
+from types import MappingProxyType
 from typing import cast
 
 from flask import Flask, Response, jsonify, request
@@ -36,6 +38,8 @@ _ITEM_PAGE_QUERY_FIELDS = frozenset({
     "page", "limit", "status", "name", "min_quantity", "max_quantity", "sort", "order",
 })
 _QUANTITY_FILTER_MAXIMUM = 1_000_000_000
+_IDEMPOTENCY_KEY_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,128}")
+_IDEMPOTENCY_CAPACITY = 1024
 _UNAUTHORIZED_MESSAGE = (
     "Authentication required or invalid credentials."
 )
@@ -46,6 +50,13 @@ class _ProtectedResource:
     id: int
     owner_id: int
     name: str
+
+
+@dataclass(frozen=True, slots=True)
+class _IdempotencyRecord:
+    payload: Mapping[str, object]
+    response: Mapping[str, object]
+    location: str
 
 
 class _CrudError(Exception):
@@ -225,6 +236,7 @@ def create_app(
     app = Flask(__name__)
     app.extensions["token_manager"] = manager
     items: dict[int, dict[str, object]] = {}
+    idempotency_records: dict[str, _IdempotencyRecord] = {}
     next_item_id = 1
     items_lock = Lock()
     resources = {
@@ -521,24 +533,45 @@ def create_app(
     @app.post("/items")
     def create_item():
         nonlocal next_item_id
+        key = request.headers.get("Idempotency-Key")
+        if key is not None and not _IDEMPOTENCY_KEY_PATTERN.fullmatch(key):
+            raise _CrudError(400, "invalid_idempotency_key", "Idempotency-Key is invalid.")
+
         payload = _validate_item_payload(
             _read_json_object(),
             require_all=True,
         )
 
+        snapshot: Mapping[str, object]
         with items_lock:
-            while next_item_id in items:
+            existing = idempotency_records.get(key) if key is not None else None
+            if existing is not None:
+                if payload != existing.payload:
+                    raise _CrudError(
+                        409, "idempotency_conflict",
+                        "Idempotency-Key was used with a different payload.",
+                    )
+                snapshot, location = existing.response, existing.location
+            else:
+                if key is not None and len(idempotency_records) >= _IDEMPOTENCY_CAPACITY:
+                    raise _CrudError(
+                        503, "idempotency_capacity_exceeded",
+                        "Idempotency record capacity has been reached.",
+                    )
+                while next_item_id in items:
+                    next_item_id += 1
+                item_id = next_item_id
                 next_item_id += 1
+                item = {"id": item_id, **payload}
+                items[item_id] = item
+                snapshot = item.copy()
+                location = f"/items/{item_id}"
+                if key is not None:
+                    idempotency_records[key] = _IdempotencyRecord(
+                        MappingProxyType(payload.copy()), MappingProxyType(snapshot), location,
+                    )
 
-            item_id = next_item_id
-            next_item_id += 1
-            item = {"id": item_id, **payload}
-            items[item_id] = item
-            snapshot = item.copy()
-
-        return jsonify(snapshot), 201, {
-            "Location": f"/items/{item_id}",
-        }
+        return jsonify(dict(snapshot)), 201, {"Location": location}
 
     @app.put("/items/<int:item_id>")
     def replace_item(item_id: int):

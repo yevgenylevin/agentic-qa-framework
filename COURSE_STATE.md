@@ -4496,3 +4496,79 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.6.6 - Advanced Idempotency and Concurrency.
+
+## Lesson 3.6.6 - Advanced Idempotency and Concurrency
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: ef5d1d80fd7fb83db62cf378833388b9f505dfba.
+- Regression baseline: 1732 tests.
+
+### Completed implementation
+
+- Optional Idempotency-Key support for POST /items.
+- Strict ASCII key validation and case-sensitive identity.
+- Validated payload equivalence.
+- Immutable request and response snapshots.
+- Original HTTP 201 body and Location replay.
+- Replay preservation after resource update and deletion.
+- HTTP 409 conflicting payload rejection.
+- Atomic key lookup, ID allocation and record insertion.
+- Existing item synchronization lock reused.
+- Application-instance-local idempotency storage.
+- Capacity enforcement at 1024 successful keys.
+- HTTP 503 rejection for new keys at capacity.
+- Existing replay and conflict behavior preserved at capacity.
+- Ordinary unkeyed creation preserved.
+- Invalid and rejected requests consume no resource IDs.
+- Extended OpenAPI header and error response contracts.
+- Explicit caller-controlled replay.
+- Automatic POST retry exclusion preserved.
+- Threaded loopback concurrency verification.
+- Server-side barrier synchronization.
+- Independent HTTP sessions for concurrent workers.
+- Worker exception propagation and fixture-managed cleanup.
+
+### Verification
+
+- Targeted regression: 468 passed in 44.90 seconds.
+- Full regression: 1758/1758 passed in 51.30 seconds.
+- New permanent tests: 26.
+- Concurrent integration scenarios: 4/4 passed.
+- Actual 1024-key capacity boundary verified.
+- Formal OpenAPI validation passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, concurrency, test and README reviews completed.
+- Git whitespace validation passed.
+- Seven implementation, test and documentation files changed.
+- Implementation diff: 508 insertions and 16 deletions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- Existing HTTP client and retry eligibility preserved.
+- Backend reliability and concurrent state verification established.
+
+### Accepted limitations
+
+- Idempotency records are local to one application instance.
+- Records do not survive application restarts.
+- Capacity bounds record count, not total memory consumption.
+- No expiration, eviction or distributed synchronization.
+- Duplicate-header detection depends on WSGI normalization.
+- Concurrent tests cover exercised interleavings only.
+- Declarative workflows do not expose idempotency headers.
+- Automatic POST retries remain disabled.
+
+Next sublesson:
+3.6.7 - Mocking and Service Virtualization.

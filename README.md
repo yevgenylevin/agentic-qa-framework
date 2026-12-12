@@ -196,6 +196,45 @@ api:
   contract.
 
 
+### Idempotent item creation
+
+Supply an optional `Idempotency-Key` on `POST /items` when the caller needs
+to replay a creation explicitly. Keys are case-sensitive and accept 1–128
+ASCII letters, digits, underscores, hyphens, and periods.
+
+```python
+from exercises.api_testing.http_client import HttpClient
+
+headers = {"Idempotency-Key": "notebook-create-01"}
+item = {"name": "Notebook", "quantity": 3, "status": "draft"}
+
+with HttpClient("http://127.0.0.1:5050") as client:
+    created = client.post("/items", json=item, headers=headers)
+    replayed = client.post("/items", json=item, headers=headers)
+    conflict = client.post("/items", json={**item, "quantity": 4}, headers=headers)
+
+assert created.status_code == replayed.status_code == 201
+assert created.json() == replayed.json()
+assert created.headers["Location"] == replayed.headers["Location"]
+assert conflict.status_code == 409
+assert conflict.json()["error"]["code"] == "idempotency_conflict"
+```
+
+The item lock covers key lookup, payload comparison, ID allocation, and
+recording the original response. Equivalent validated JSON replays the same
+body and `Location`, even after the item changes or is deleted. Invalid
+requests reserve no key and consume no ID. Duplicate-header
+detection is limited to the value visible after WSGI normalization.
+
+Each running application instance keeps up to 1024 successful distinct
+keys in memory. At capacity, new valid keyed requests return `503`.
+Existing replays, conflicts, and unkeyed creation continue to work. Records
+are lost on restart and are local to one instance. Replay remains a caller
+decision, and `HttpClient` still excludes POST from automatic retries.
+Concurrent tests exercise race-condition risks under overlapping requests,
+but cannot prove that every possible interleaving is safe.
+
+
 ### Practical API testing tools
 
 The repository includes reusable assets for independent API

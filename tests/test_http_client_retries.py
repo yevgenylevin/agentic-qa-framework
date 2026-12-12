@@ -197,6 +197,24 @@ def test_state_changing_methods_and_get_with_json_are_not_retried(transport, met
     first.close.assert_not_called()
 
 
+def test_idempotency_key_does_not_enable_automatic_post_retry(transport):
+    first = transport.request.return_value = _response(503)
+    sleep = Mock()
+    headers = {"Idempotency-Key": "training-create-1"}
+    body = {"name": "Notebook", "quantity": 3, "status": "draft"}
+    with HttpClient(
+        "https://example.test", session_factory=lambda: transport,
+        retry_policy=RetryPolicy(max_retries=2, sleep=sleep),
+    ) as client:
+        assert client.post("/items", json=body, headers=headers) is first
+
+    transport.request.assert_called_once_with(
+        "POST", "https://example.test/items", timeout=5.0, headers=headers, json=body
+    )
+    sleep.assert_not_called()
+    first.close.assert_not_called()
+
+
 def test_retry_preserves_timeout_and_snapshots_query_and_headers(transport):
     failed, success = _response(503), _response(200)
     params = [("status", ["draft", "active"]), ("page", 2)]
