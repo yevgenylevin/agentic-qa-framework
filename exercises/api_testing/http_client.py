@@ -1,6 +1,7 @@
 import math
 import re
 from collections.abc import Callable, Mapping
+from copy import deepcopy
 from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
@@ -9,12 +10,15 @@ from urllib.parse import unquote, urlsplit
 import requests
 from requests.exceptions import InvalidHeader
 from requests.utils import check_header_validity
+from urllib3.util.retry import Retry
 
 from exercises.api_testing.authentication import (
     AuthenticationStrategy,
     create_authentication_strategy,
 )
+from exercises.api_testing.retry_policy import RetryPolicy
 from exercises.file_handling.yaml_configuration_validator import (
+    build_api_retry_policy,
     require_fields,
     require_integer,
     require_type,
@@ -43,6 +47,8 @@ _HEADER_NAME_PATTERN = re.compile(
 _SUPPORTED_HTTP_METHODS = frozenset(
     {"GET", "POST", "PUT", "PATCH", "DELETE"}
 )
+_RETRYABLE_STATUSES = frozenset({429, 502, 503, 504})
+_QUERY_SCALAR_TYPES = (str, bytes, int, float, bool, type(None))
 _TRANSPORT_ERRORS: tuple[
     tuple[type[requests.exceptions.RequestException], type[HttpTransportError], str], ...
 ] = (
@@ -84,6 +90,7 @@ class HttpClient:
         session_factory: Callable[[], requests.Session] | None = None,
         authentication_strategy: AuthenticationStrategy | None = None,
         allow_insecure_loopback: bool = False,
+        retry_policy: RetryPolicy | None = None,
     ) -> None:
 
         if not isinstance(base_url, str):
@@ -97,6 +104,9 @@ class HttpClient:
             raise TypeError("verify_ssl must be a Boolean")
         if type(allow_insecure_loopback) is not bool:
             raise TypeError("allow_insecure_loopback must be a Boolean")
+        if retry_policy is not None and not isinstance(retry_policy, RetryPolicy):
+            raise TypeError("retry_policy must be a RetryPolicy")
+        self._retry_policy = retry_policy if retry_policy is not None else RetryPolicy()
 
         self._validate_headers(default_headers)
 
@@ -134,12 +144,14 @@ class HttpClient:
             else session_factory
         )
         session = factory()
-        if authentication_strategy is not None:
-            try:
+        try:
+            if self._retry_policy.max_retries:
+                self._validate_unstacked_retries(session)
+            if authentication_strategy is not None:
                 self._secure_authenticated_session(session, authentication_strategy)
-            except (TypeError, ValueError):
-                session.close()
-                raise
+        except (TypeError, ValueError):
+            session.close()
+            raise
 
         self._session = session
         self._session.verify = verify_ssl
@@ -214,7 +226,7 @@ class HttpClient:
             api_configuration,
             {"base_url", "timeout", "verify_ssl"},
             "api",
-            optional_fields={"authentication", "allow_insecure_loopback"},
+            optional_fields={"authentication", "allow_insecure_loopback", "retry_policy"},
         )
         require_type(
             api_configuration["base_url"],
@@ -238,6 +250,9 @@ class HttpClient:
                 raise ConfigurationError("api.authentication must be a mapping")
             validate_api_authentication_configuration(authentication_configuration)
         validate_configured_api_transport(api_configuration)
+        retry_options = {}
+        if "retry_policy" in api_configuration:
+            retry_options["retry_policy"] = build_api_retry_policy(api_configuration["retry_policy"])
 
         authentication_strategy = create_authentication_strategy(
             authentication_configuration,
@@ -252,7 +267,41 @@ class HttpClient:
             session_factory=session_factory,
             authentication_strategy=authentication_strategy,
             allow_insecure_loopback=api_configuration.get("allow_insecure_loopback", False),
+            **retry_options,
         )
+
+    @staticmethod
+    def _validate_unstacked_retries(session: requests.Session) -> None:
+        adapters = getattr(session, "adapters", None)
+        if not isinstance(adapters, Mapping):
+            # Session doubles can replace the transport and expose no mounted adapters.
+            return
+        for adapter in adapters.values():
+            retries = getattr(adapter, "max_retries", None)
+            if not isinstance(retries, Retry) or retries.total != 0:
+                raise ValueError("HttpClient retries require mounted adapters with retries disabled")
+
+    @staticmethod
+    def _query_params_are_replayable(params: Any) -> bool:
+        if type(params) in (str, bytes, type(None)):
+            return True
+        if type(params) is dict:
+            pairs = params.items()
+        elif type(params) in (list, tuple):
+            pairs = params
+        else:
+            return False
+
+        for pair in pairs:
+            if type(pair) not in (list, tuple) or len(pair) != 2:
+                return False
+            key, value = pair
+            if type(key) not in _QUERY_SCALAR_TYPES:
+                return False
+            values = value if type(value) in (list, tuple) else (value,)
+            if any(type(entry) not in _QUERY_SCALAR_TYPES for entry in values):
+                return False
+        return True
 
     @staticmethod
     def _secure_authenticated_session(
@@ -598,19 +647,27 @@ class HttpClient:
         if json is not None:
             request_options["json"] = json
 
+        max_retries = 0
+        if (
+            self._retry_policy.max_retries
+            and normalized_method == "GET"
+            and json is None
+            and self._query_params_are_replayable(params)
+        ):
+            max_retries = self._retry_policy.max_retries
+            if params is not None:
+                request_options["params"] = deepcopy(params)
+            if headers is not None:
+                request_options["headers"] = headers.copy()
+
         strategy = self._authentication_strategy
         if strategy is not None:
-            self._secure_authenticated_session(self._session, strategy)
             request_options["auth"] = strategy
             request_options["allow_redirects"] = False
             request_options["verify"] = True
 
         try:
-            response = self._session.request(
-                normalized_method,
-                url,
-                **request_options,
-            )
+            return self._send_with_retries(normalized_method, url, request_options, max_retries)
         except requests.exceptions.RequestException as exc:
             for native_type, error_type, message in _TRANSPORT_ERRORS:
                 if isinstance(exc, native_type):
@@ -622,14 +679,42 @@ class HttpClient:
 
             if strategy is None:
                 raise error_type(message) from exc
-        else:
-            if strategy is not None and response.next is not None:
-                for name in strategy.protected_header_names:
-                    response.next.headers.pop(name, None)
-            return response
-
         # Raise after handling the native error to omit it from the chain.
         raise error_type(message) from None
+
+    def _send_with_retries(
+        self, method: str, url: str, options: dict[str, Any], max_retries: int
+    ) -> requests.Response:
+        policy = self._retry_policy
+        strategy = self._authentication_strategy
+        retry_index = 0
+        while True:
+            if policy.max_retries:
+                self._validate_unstacked_retries(self._session)
+            if strategy is not None:
+                self._secure_authenticated_session(self._session, strategy)
+
+            try:
+                response = self._session.request(method, url, **options)
+            except (requests.exceptions.ConnectTimeout, requests.exceptions.ReadTimeout):
+                if retry_index == max_retries:
+                    raise
+                delay = policy.delay_for(retry_index)
+            else:
+                if strategy is not None and response.next is not None:
+                    for name in strategy.protected_header_names:
+                        response.next.headers.pop(name, None)
+                if retry_index == max_retries or response.status_code not in _RETRYABLE_STATUSES:
+                    return response
+
+                delay = policy.delay_for(retry_index, response.headers.get("Retry-After"))
+                if delay is None:
+                    return response
+                response.close()
+
+            if delay:
+                policy.sleep(delay)
+            retry_index += 1
 
     def close(self) -> None:
 

@@ -5064,3 +5064,83 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.6.5 - API Reliability.
+
+## Lesson 3.6.5 - API Reliability
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: b546ef591df6ab6e0063358c89841249ee788468.
+- Regression baseline: 1654 tests.
+
+### Completed implementation
+
+- Immutable opt-in HTTP retry policy.
+- Bounded retry and attempt counts.
+- Conservative GET-only automatic retries.
+- Retryable HTTP status classification.
+- Connect and read timeout recovery.
+- Bounded exponential backoff.
+- Configurable full jitter.
+- Injectable sleep, randomness and UTC clock.
+- Retry-After delta-seconds and HTTP-date handling.
+- Server-requested delay cap enforcement.
+- Intermediate response cleanup.
+- Final response and exception contract preservation.
+- Replayable query parameter and header snapshots.
+- One-shot parameter replay prevention.
+- Stacked transport retry prevention.
+- Authenticated-session security checks before each attempt.
+- Independent API retry configuration.
+- Unified configuration validation and merging.
+- Deterministic mocked retry verification.
+- Live loopback transient failure recovery.
+
+### Independent review correction
+
+- Identified overly permissive HTTP-date weekday validation.
+- Malformed weekday names could incorrectly influence retry delays.
+- Corrected abbreviated and full weekday validation.
+- Added three permanent malformed-date regression cases.
+- Correction implemented without another coding-agent invocation.
+
+### Verification
+
+- Corrective targeted regression: 78/78 passed in 2.00 seconds.
+- Full regression: 1732/1732 passed in 51.45 seconds.
+- New permanent tests: 78.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, test and README reviews completed.
+- Git whitespace validation passed.
+- Six implementation, test and documentation files changed.
+- Original Codex targeted regression summary not supplied.
+
+### Engineering impact
+
+- One initial coding-agent implementation invocation.
+- One defect identified during independent review.
+- One focused manual correction.
+- No additional coding-agent invocations.
+- No new dependencies installed.
+- No Flask service or OpenAPI changes.
+- Existing authentication and transport contracts preserved.
+- Automatic retries remain disabled by default.
+
+### Accepted limitations
+
+- Automatic retries restricted to eligible GET requests.
+- GET requests with JSON bodies are not retried.
+- Non-replayable parameters receive one client attempt.
+- Generic connection and TLS failures are not retried.
+- HTTP timeouts apply independently to each attempt.
+- No total-request deadline.
+- Custom injected transports must honor the single-attempt contract.
+- State-changing request retries deferred.
+
+Next sublesson:
+3.6.6 - Advanced Idempotency and Concurrency.

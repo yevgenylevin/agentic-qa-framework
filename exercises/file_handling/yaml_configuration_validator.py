@@ -4,6 +4,7 @@ from ipaddress import ip_address
 from typing import Any
 from urllib.parse import urlsplit
 
+from exercises.api_testing.retry_policy import RetryPolicy
 from exercises.file_handling.yaml_strict_parser import (
     ConfigurationError
 )
@@ -264,6 +265,17 @@ def validate_configured_api_transport(api: dict[str, Any]) -> None:
             raise ConfigurationError(f"api: {error}") from None
 
 
+def build_api_retry_policy(configuration: Any) -> RetryPolicy:
+    require_fields(
+        configuration, set(), "api.retry_policy",
+        optional_fields={"max_retries", "base_delay", "max_delay", "jitter"},
+    )
+    try:
+        return RetryPolicy(**configuration)
+    except (TypeError, ValueError) as error:
+        raise ConfigurationError(f"api.retry_policy: {error}") from None
+
+
 def validate_configuration(configuration: dict) -> None:
 
     require_fields(
@@ -327,7 +339,7 @@ def validate_configuration(configuration: dict) -> None:
         api,
         {"base_url", "timeout", "verify_ssl"},
         "api",
-        optional_fields={"authentication", "allow_insecure_loopback"},
+        optional_fields={"authentication", "allow_insecure_loopback", "retry_policy"},
     )
 
     require_url(api["base_url"], "api.base_url")
@@ -338,6 +350,8 @@ def validate_configuration(configuration: dict) -> None:
             api["authentication"],
         )
     validate_configured_api_transport(api)
+    if "retry_policy" in api:
+        build_api_retry_policy(api["retry_policy"])
 
     execution = configuration["execution"]
 

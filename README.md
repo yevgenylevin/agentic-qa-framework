@@ -145,6 +145,57 @@ python -m pytest -q tests/test_api_workflow_integration.py
 ```
 
 
+### HTTP retries
+
+`HttpClient` makes one attempt by default. To opt in to bounded retries,
+pass a `RetryPolicy` when constructing the client.
+
+```python
+from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.retry_policy import RetryPolicy
+
+policy = RetryPolicy(max_retries=2, base_delay=0.5, max_delay=5, jitter=True)
+with HttpClient("http://127.0.0.1:5050", timeout=(1, 3), retry_policy=policy) as client:
+    response = client.get("/items/paginated", params={"page": 1})
+```
+
+The same settings are optional under `api.retry_policy` in unified YAML
+configuration. They apply independently of `execution.retries`.
+
+```yaml
+api:
+  base_url: http://127.0.0.1:5050
+  timeout: 3
+  verify_ssl: true
+  retry_policy:
+    max_retries: 2
+    base_delay: 0.5
+    max_delay: 5
+    jitter: true
+```
+
+- Body-free GET requests can retry `429`, `502`, `503`, and `504`
+  responses or native Requests connect and read timeouts. The maximum is
+  `max_retries + 1` attempts. TLS and other transport failures surface
+  immediately. Automatic retries exclude writes because a timed-out write
+  may already have taken effect.
+- Exponential delays start at `base_delay` and cap at `max_delay`. Full
+  jitter samples from zero through the capped delay. A valid `Retry-After`
+  delta or HTTP-date sets a minimum wait. If it exceeds the cap, the client
+  returns that response. Tests can inject sleep, randomness, and a
+  timezone-aware UTC clock through `RetryPolicy`.
+- The client closes discarded responses before retrying and returns the
+  final response to the caller. Timeouts apply independently to each
+  attempt. Backoff and multiple attempts can extend the total duration.
+- Retried requests use a snapshot of headers and replayable parameters.
+  Supported parameters include strings, bytes, built-in dictionaries,
+  and lists or tuples of query pairs containing scalar values or scalar
+  lists or tuples. One-shot iterables and other parameter objects get one
+  attempt. Inject a fresh session whose mounted adapters have urllib3
+  retries disabled. Custom transports must honor the same single-attempt
+  contract.
+
+
 ### Practical API testing tools
 
 The repository includes reusable assets for independent API
