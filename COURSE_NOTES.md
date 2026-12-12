@@ -3827,8 +3827,7 @@ Next sublesson:
 
 Date: 2026-12-12
 
-Status: Technically completed. Git commit, push and independent
-remote verification pending.
+Status: Completed, committed, pushed and independently verified.
 
 ### Starting checkpoint
 
@@ -3970,12 +3969,18 @@ remote verification pending.
 
 ### Git finalization
 
-- Implementation commit pending.
-- Push and independent remote verification pending.
-- Lesson 3.4 pull request pending.
-- Main integration and feature branch cleanup pending.
+- Implementation commit: `3986689693a0d485ab02cdca2720d6e0c872f400`.
+- Seven files changed; 1895 insertions and 57 deletions.
+- Push succeeded and remote branch independently verified.
+- Previous checkpoint and single-commit progression verified.
+- Changed files and statistics independently verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+- All Lesson 3.4 technical work is completed.
+- Lesson 3.4 pull request and main integration remain pending.
 
-Lesson 3.4.7 is technically completed.
+Lesson 3.4.7 is completed on `feature/lesson-3.4`.
 
-Next action: Git finalization of Lesson 3.4.7, followed by
-pull request and integration of Lesson 3.4 into main.
+Next action: Lesson 3.4 pull request, merge into main,
+post-merge verification and feature branch cleanup.
