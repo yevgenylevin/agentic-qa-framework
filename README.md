@@ -71,6 +71,40 @@ requests can shift the results and cause omissions or duplicates during
 traversal. Cursor-based pagination instead uses a position from the previous
 response to continue through the ordered collection.
 
+### Data-driven API tests
+
+Add a case to the `cases` list in the [pagination dataset](tests/data/paginated_item_cases.yaml).
+Use a unique ID and write the expected result against the fixed seed data
+in the [pytest integration test](tests/test_api_dataset_integration.py).
+
+```yaml
+- id: active-second-page
+  description: The second page contains the final two active items.
+  request:
+    method: GET
+    path: /items/paginated
+    params: {status: active, page: 2, limit: 2}
+  expected: {status: 200, item_ids: [3, 5], total: 4}
+```
+
+Pytest loads and validates the entire YAML or JSON dataset during
+collection. Cases in this lesson support only `GET /items/paginated`,
+with optional query parameters as a mapping or an ordered list of pairs.
+For a repeated key, use `params: [[page, 1], [page, 2]]`. Values can be
+strings, integers, finite floats, or booleans. Use `""` for an empty value.
+Dataset validation checks this structure and leaves filter and pagination
+rules to the API. Use `expected: {status: 400, error_code: invalid_query}`
+for a request the API should reject.
+
+Each test seeds a fresh loopback API instance, sends the request through
+`HttpClient`, checks the response against OpenAPI, then compares the
+ordered IDs and total or the error code with the declared expectations.
+
+```powershell
+python -m pytest --collect-only -q tests/test_api_dataset_integration.py
+python -m pytest -q tests/test_api_dataset_integration.py
+```
+
 
 ### Practical API testing tools
 

@@ -1,0 +1,72 @@
+cases:
+  - id: default-order-second-page
+    description: The second two-item page follows ascending ID order.
+    request:
+      method: GET
+      path: /items/paginated
+      params: {page: 2, limit: 2}
+    expected: {status: 200, item_ids: [3, 4], total: 5}
+
+  - id: filtered-quantity-tie-second-page
+    description: Desk records sort by descending quantity with ascending IDs on ties.
+    request:
+      method: GET
+      path: /items/paginated
+      params:
+        status: active
+        name: DESK
+        sort: quantity
+        order: desc
+        page: 2
+        limit: 1
+    expected: {status: 200, item_ids: [5], total: 3}
+
+  - id: inclusive-quantity-window
+    description: Both endpoints of the quantity window are included and sorted by name.
+    request:
+      method: GET
+      path: /items/paginated
+      params: {min_quantity: 0, max_quantity: 5, sort: name, order: desc}
+    expected: {status: 200, item_ids: [4, 1], total: 2}
+
+  - id: name-has-no-matches
+    description: An unmatched name yields no items and a zero total.
+    request:
+      method: GET
+      path: /items/paginated
+      params: {name: keyboard}
+    expected: {status: 200, item_ids: [], total: 0}
+
+  - id: duplicate-page-parameter
+    description: Two page parameters are sent in the same request.
+    request:
+      method: GET
+      path: /items/paginated
+      params:
+        - [page, 1]
+        - [page, 2]
+    expected: {status: 400, error_code: invalid_query}
+
+  - id: inverted-quantity-bounds
+    description: The lower quantity bound exceeds the upper bound.
+    request:
+      method: GET
+      path: /items/paginated
+      params: {min_quantity: 9, max_quantity: 1}
+    expected: {status: 400, error_code: invalid_query}
+
+  - id: blank-name-filter
+    description: An explicitly empty name differs from omitting the filter.
+    request:
+      method: GET
+      path: /items/paginated
+      params: {name: ""}
+    expected: {status: 400, error_code: invalid_query}
+
+  - id: unsupported-sort-field
+    description: Selecting a field outside the sort options fails validation.
+    request:
+      method: GET
+      path: /items/paginated
+      params: {sort: priority}
+    expected: {status: 400, error_code: invalid_query}

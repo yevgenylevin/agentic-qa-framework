@@ -4923,3 +4923,71 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.6.3 - Data-Driven API Testing.
+
+## Lesson 3.6.3 - Data-Driven API Testing
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: 0cd960229ee656432dbca2106a1a3001d6269492.
+- Regression baseline: 1562 tests.
+
+### Completed implementation
+
+- Reusable declarative API dataset architecture.
+- Shared YAML and JSON scenario representation.
+- Existing strict parsers and field validators reused.
+- Immutable scenarios and nested query parameters.
+- Complete dataset validation before execution.
+- Duplicate scenario and mapping key rejection.
+- Restricted HTTP method and endpoint execution.
+- Preservation of deliberately invalid query parameters.
+- Independent expected result definitions.
+- Pytest parametrization with declared scenario IDs.
+- Eight external YAML API scenarios.
+- Fresh application state for each scenario.
+- Existing HTTP client and OpenAPI validator integration.
+- Working-directory-independent dataset discovery.
+- Scenario-specific assertion diagnostics.
+- README execution and dataset documentation.
+
+### Verification
+
+- Targeted regression: 270 passed in 11.16 seconds.
+- Full regression: 1611/1611 passed in 44.25 seconds.
+- New permanent tests: 49.
+- External YAML scenarios: 8/8 passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, test and README reviews completed.
+- Git whitespace validation passed.
+- Five implementation, test and documentation files changed.
+- Implementation diff: 564 insertions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- No Flask service, HTTP client or OpenAPI changes.
+- Initial controlled declarative execution foundation
+  for future agentic test planning.
+
+### Accepted limitations
+
+- Restricted to single-request GET /items/paginated scenarios.
+- Supported expected HTTP statuses: 200 and 400.
+- Successful assertions restricted to ordered IDs and totals.
+- Dataset resource consumption is not explicitly bounded.
+- Diagnostic redaction is limited to tested surfaces.
+- Execution restrictions do not constitute a security sandbox.
+- CSV implementation intentionally not duplicated.
+
+Next sublesson:
+3.6.4 - Multi-Step Workflows.
