@@ -4059,7 +4059,7 @@ Do not begin implementation until the next lesson is established.
 
 Planned and approved: 2026-12-12.
 
-Status: PLANNED - NOT STARTED.
+Status: IN PROGRESS.
 
 ### Starting checkpoint
 
@@ -4218,3 +4218,50 @@ Next session:
 
 Do not restart completed lessons or reconstruct this plan
 from conversation history.
+
+## Lesson 3.5.1 - Authentication Fundamentals
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Main commit: 61f69acfcb9d24b3411d53e25a8aa7a658444b6d.
+- Local and remote starting commits matched.
+- Python 3.12.1.
+- Regression: 1234/1234 passed in 37.73 seconds.
+- Feature branch created and verified.
+
+### Completed scope
+
+- Authentication versus authorization.
+- Basic Authentication and Base64 encoding.
+- API key and Bearer token mechanisms.
+- JWT structure, claims and validation concepts.
+- OAuth 2.0 and OpenID Connect distinctions.
+- Authentication-related HTTP status codes.
+
+### Practical verification
+
+- Prepared Basic Auth, API key and Bearer requests.
+- Verified synthetic credential encoding and header isolation.
+- Decoded synthetic JWT header and payload.
+- Demonstrated that decoding does not establish token validity.
+- All practical assertions passed.
+- No real credentials or external network requests used.
+- Reviewed ten authentication and authorization scenarios.
+- Explained expected HTTP statuses and their distinctions.
+- Practical reinforcement planned in subsequent sublessons.
+
+### Engineering impact
+
+- No permanent Python source or test changes.
+- No new dependencies.
+- Regression baseline remains 1234 tests.
+- Copilot usage: zero.
+- Codex usage: zero.
+- Additional regression not required for documentation-only changes.
+
+Next sublesson:
+3.5.2 - Reusable Authentication Architecture.
