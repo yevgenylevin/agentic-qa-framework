@@ -129,6 +129,61 @@ def test_jwt_token_lifecycle_over_loopback_http(api_client_factory):
     )
 
 
+def _resource_client(api_client_factory, username, password):
+    basic = api_client_factory(
+        BasicAuthStrategy(SecretValue(username), SecretValue(password))
+    )
+    issued = basic.post("/auth/token")
+    assert issued.status_code == 200
+    return api_client_factory(
+        BearerTokenAuthStrategy(SecretValue(issued.json()["access_token"]))
+    )
+
+
+def test_viewer_ownership_and_delete_permission_over_loopback_http(
+    api_client_factory,
+):
+    viewer = _resource_client(
+        api_client_factory,
+        "synthetic-viewer-2-basic-user",
+        "synthetic-viewer-2-basic-password",
+    )
+    url = "/auth/resources/2"
+
+    readable = viewer.get(url)
+    assert readable.status_code == 200
+    assert readable.json() == {"id": 2, "owner_id": 303, "name": "Second viewer resource"}
+
+    for denied in (viewer.get("/auth/resources/1"), viewer.delete(url)):
+        assert denied.status_code == 403
+        assert denied.json() == {
+            "error": {"code": "forbidden", "message": "Insufficient permissions."},
+        }
+        assert "WWW-Authenticate" not in denied.headers
+
+
+def test_admin_deletes_foreign_resource_over_loopback_http(api_client_factory):
+    admin = _resource_client(
+        api_client_factory,
+        "synthetic-admin-basic-user",
+        "synthetic-admin-basic-password",
+    )
+    url = "/auth/resources/1"
+
+    deleted = admin.delete(url)
+
+    assert deleted.status_code == 204
+    assert deleted.content == b""
+    missing = admin.get(url)
+    assert missing.status_code == 404
+    assert missing.json() == {
+        "error": {
+            "code": "not_found",
+            "message": "Protected resource was not found.",
+        },
+    }
+
+
 def test_client_factory_closes_session_on_construction_failure(
     api_client_factory,
     monkeypatch,

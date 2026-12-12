@@ -49,6 +49,17 @@ _PRINCIPALS = (
         api_key="synthetic-admin-api-key",
         bearer_token="synthetic-admin-bearer-token",
     ),
+    _SyntheticPrincipal(
+        identity=SyntheticIdentity(
+            id=303,
+            username="synthetic_viewer_2",
+            roles=("viewer",),
+        ),
+        basic_username="synthetic-viewer-2-basic-user",
+        basic_password="synthetic-viewer-2-basic-password",
+        api_key="synthetic-viewer-2-api-key",
+        bearer_token="synthetic-viewer-2-bearer-token",
+    ),
 )
 
 BASIC_CHALLENGE = 'Basic realm="qa-training-api"'

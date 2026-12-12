@@ -1,9 +1,12 @@
 import base64
 
+import jwt
 import pytest
 from flask import Flask
 
+from exercises.api_testing.server_authentication import SyntheticIdentity
 from exercises.api_testing.service import create_app
+from exercises.api_testing.token_manager import TokenManager
 
 
 BASIC_CHALLENGE = 'Basic realm="qa-training-api"'
@@ -35,6 +38,17 @@ IDENTITIES = {
         ),
         "api_key": "synthetic-admin-api-key",
         "bearer": "synthetic-admin-bearer-token",
+    },
+    "viewer_2": {
+        "id": 303,
+        "username": "synthetic_viewer_2",
+        "roles": ["viewer"],
+        "basic": (
+            "synthetic-viewer-2-basic-user",
+            "synthetic-viewer-2-basic-password",
+        ),
+        "api_key": "synthetic-viewer-2-api-key",
+        "bearer": "synthetic-viewer-2-bearer-token",
     },
 }
 
@@ -117,7 +131,7 @@ def _assert_no_credentials(response) -> None:
         for identity_name in IDENTITIES
     ],
 )
-def test_each_mechanism_authenticates_both_synthetic_identities(
+def test_each_mechanism_authenticates_all_synthetic_identities(
     client,
     mechanism,
     identity_name,
@@ -616,3 +630,210 @@ def test_revocation_state_isolated_between_app_instances():
             )
 
     assert response.status_code == 200
+
+
+RESOURCE_PATH = "/auth/resources"
+EXPECTED_RESOURCES = {
+    1: {"id": 1, "owner_id": 101, "name": "Viewer resource"},
+    2: {"id": 2, "owner_id": 303, "name": "Second viewer resource"},
+    3: {"id": 3, "owner_id": 202, "name": "Administrator resource"},
+}
+
+
+def _bearer_headers(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _assert_forbidden(response):
+    assert response.status_code == 403
+    assert response.get_json() == {
+        "error": {"code": "forbidden", "message": "Insufficient permissions."},
+    }
+    assert "WWW-Authenticate" not in response.headers
+
+
+def _assert_resource_not_found(response):
+    assert response.status_code == 404
+    assert response.get_json() == {
+        "error": {
+            "code": "not_found",
+            "message": "Protected resource was not found.",
+        },
+    }
+    assert "WWW-Authenticate" not in response.headers
+
+
+@pytest.mark.parametrize(
+    ("identity", "resource_id"),
+    [("viewer", 1), ("viewer_2", 2), ("admin", 1), ("admin", 2), ("admin", 3)],
+)
+def test_authorized_read_returns_exact_resource(client, identity, resource_id):
+    headers = _bearer_headers(_issue_access_token(client, identity))
+
+    response = client.get(f"{RESOURCE_PATH}/{resource_id}", headers=headers)
+
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload == EXPECTED_RESOURCES[resource_id]
+    assert type(payload["id"]) is int
+    assert type(payload["owner_id"]) is int
+
+
+@pytest.mark.parametrize(
+    ("identity", "foreign_id"), [("viewer", 2), ("viewer_2", 1), ("viewer", 3)]
+)
+def test_viewer_get_distinguishes_foreign_and_missing_resources(
+    client, identity, foreign_id
+):
+    headers = _bearer_headers(_issue_access_token(client, identity))
+
+    _assert_forbidden(client.get(f"{RESOURCE_PATH}/{foreign_id}", headers=headers))
+    _assert_resource_not_found(client.get(f"{RESOURCE_PATH}/999", headers=headers))
+
+
+@pytest.mark.parametrize("resource_id", [1, 2, 3])
+def test_viewer_delete_is_forbidden_and_preserves_resource(client, resource_id):
+    url = f"{RESOURCE_PATH}/{resource_id}"
+    viewer = _bearer_headers(_issue_access_token(client, "viewer"))
+    admin = _bearer_headers(_issue_access_token(client, "admin"))
+
+    _assert_forbidden(client.delete(url, headers=viewer))
+
+    after = client.get(url, headers=admin)
+    assert after.status_code == 200
+    assert after.get_json() == EXPECTED_RESOURCES[resource_id]
+
+
+@pytest.mark.parametrize("resource_id", [1, 2, 3])
+def test_admin_can_delete_any_resource_once(client, resource_id):
+    url = f"{RESOURCE_PATH}/{resource_id}"
+    headers = _bearer_headers(_issue_access_token(client, "admin"))
+
+    deleted = client.delete(url, headers=headers)
+
+    assert deleted.status_code == 204
+    assert deleted.get_data() == b""
+    _assert_resource_not_found(client.get(url, headers=headers))
+    _assert_resource_not_found(client.delete(url, headers=headers))
+
+
+def test_delete_checks_role_before_lookup(client):
+    url = f"{RESOURCE_PATH}/999"
+    viewer = _bearer_headers(_issue_access_token(client, "viewer"))
+    admin = _bearer_headers(_issue_access_token(client, "admin"))
+
+    _assert_forbidden(client.delete(url, headers=viewer))
+    _assert_resource_not_found(client.delete(url, headers=admin))
+
+
+@pytest.mark.parametrize("method", ["GET", "DELETE"])
+@pytest.mark.parametrize(
+    "credential",
+    [
+        "missing", "invalid", "expired", "revoked", "basic", "api_key",
+        "bearer", "jwt_with_api_key", "duplicate_authorization",
+    ],
+)
+def test_resources_reject_non_jwt_inactive_and_ambiguous_credentials(
+    token_context, method, credential
+):
+    client, clock = token_context
+    admin = IDENTITIES["admin"]
+    if credential == "missing":
+        headers = {}
+    elif credential == "invalid":
+        headers = _bearer_headers("synthetic-invalid-jwt")
+    elif credential in AUTHENTICATION_CASES:
+        headers = _headers_for(credential, admin)
+    else:
+        headers = _bearer_headers(_issue_access_token(client, "admin"))
+        if credential == "expired":
+            clock.value += 300
+        elif credential == "revoked":
+            revoked = client.post("/auth/token/revoke", headers=headers)
+            assert revoked.status_code == 204
+        elif credential == "jwt_with_api_key":
+            headers["X-API-Key"] = ""
+        elif credential == "duplicate_authorization":
+            headers = [*headers.items(), *headers.items()]
+
+    for resource_id in (1, 999):
+        response = client.open(
+            f"{RESOURCE_PATH}/{resource_id}", method=method, headers=headers
+        )
+        _assert_unauthorized(response, BEARER_CHALLENGE)
+
+    fresh = _bearer_headers(_issue_access_token(client, "admin"))
+    after = client.get(f"{RESOURCE_PATH}/1", headers=fresh)
+    assert after.status_code == 200
+    assert after.get_json() == EXPECTED_RESOURCES[1]
+
+
+@pytest.mark.parametrize("method", ["GET", "DELETE"])
+@pytest.mark.parametrize("spoof_source", ["header", "query", "body", "jwt"])
+def test_client_supplied_identity_and_roles_grant_no_permissions(
+    token_context, method, spoof_source
+):
+    client, _ = token_context
+    token = _issue_access_token(client, "viewer")
+    url = f"{RESOURCE_PATH}/2"
+    options = {}
+    headers = _bearer_headers(token)
+    if spoof_source == "header":
+        headers.update({"X-Role": "admin", "X-User-ID": "303"})
+    elif spoof_source == "query":
+        options["query_string"] = {"role": "admin", "owner_id": "303"}
+    elif spoof_source == "body":
+        options["json"] = {"role": "admin", "owner_id": 303}
+    else:
+        claims = jwt.decode(
+            token, TOKEN_SIGNING_KEY, algorithms=["HS256"],
+            options={"verify_exp": False, "verify_aud": False},
+        )
+        claims.update(role="admin", roles=["admin"], owner_id=303)
+        signed_token = jwt.encode(claims, TOKEN_SIGNING_KEY, algorithm="HS256")
+        headers = _bearer_headers(signed_token)
+
+    rejected = client.open(url, method=method, headers=headers, **options)
+
+    _assert_forbidden(rejected)
+    own_resource = client.get(f"{RESOURCE_PATH}/1", headers=headers, **options)
+    assert own_resource.status_code == 200
+    assert own_resource.get_json() == EXPECTED_RESOURCES[1]
+    admin = _bearer_headers(_issue_access_token(client, "admin"))
+    assert client.get(url, headers=admin).get_json() == EXPECTED_RESOURCES[2]
+
+
+def test_authenticated_unknown_role_cannot_access_protected_resources():
+    identity = SyntheticIdentity(101, "unknown_role_user", ("tester",))
+    manager = TokenManager([identity])
+    client = create_app(token_manager=manager).test_client()
+    headers = _bearer_headers(manager.issue_token(101).access_token.reveal())
+
+    assert client.get("/auth/jwt/me", headers=headers).status_code == 200
+    for resource_id in (1, 999):
+        url = f"{RESOURCE_PATH}/{resource_id}"
+        _assert_forbidden(client.get(url, headers=headers))
+        _assert_forbidden(client.delete(url, headers=headers))
+
+
+def test_protected_resource_state_is_separate_from_other_apps_and_public_items():
+    first = create_app().test_client()
+    second = create_app().test_client()
+    first_admin = _bearer_headers(_issue_access_token(first, "admin"))
+    second_admin = _bearer_headers(_issue_access_token(second, "admin"))
+    url = f"{RESOURCE_PATH}/1"
+    item = {"name": "Public item", "quantity": 1, "status": "active"}
+    created = first.post("/items", json=item)
+    assert created.status_code == 201
+    assert created.get_json() == {"id": 1, **item}
+
+    assert first.delete(url, headers=first_admin).status_code == 204
+
+    _assert_resource_not_found(first.get(url, headers=first_admin))
+    separate_resource = second.get(url, headers=second_admin)
+    assert separate_resource.status_code == 200
+    assert separate_resource.get_json() == EXPECTED_RESOURCES[1]
+    public_item = first.get("/items/1")
+    assert public_item.status_code == 200
+    assert public_item.get_json() == {"id": 1, **item}

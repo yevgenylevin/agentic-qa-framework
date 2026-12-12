@@ -3796,3 +3796,70 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.5.5 - Authorization Testing.
+
+## Lesson 3.5.5 - Authorization Testing
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: 05aac27ccb26f45be99d158cbae354e2c6bf0a9a.
+- Regression baseline: 1395 tests.
+
+### Completed implementation
+
+- Dedicated role-based authorization policy.
+- Additional synthetic viewer identity with ID 303.
+- Application-instance-local protected resources.
+- JWT-only protected resource authentication.
+- Role and resource-ownership permission enforcement.
+- Vertical and horizontal privilege escalation prevention.
+- Authentication before resource lookup.
+- DELETE permission validation before resource lookup.
+- Consistent 401, 403 and 404 response contracts.
+- Duplicate Authorization header rejection.
+- Role spoofing resistance across headers, query parameters,
+  request bodies and additional signed JWT claims.
+- Rejected-request state preservation.
+- Thread-safe resource retrieval and deletion.
+- Live HTTP authorization verification.
+- Existing public CRUD and authentication contracts preserved.
+- README documentation of authorization behavior.
+
+### Verification
+
+- Initial targeted regression: 507 passed in 12.57 seconds.
+- Final full regression: 1449/1449 passed in 36.85 seconds.
+- New permanent tests: 54.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production and test reviews completed.
+- Staged whitespace validation passed.
+- Seven implementation, documentation and test files changed.
+- Implementation diff: 433 insertions and 8 deletions.
+
+### Engineering impact
+
+- First implementation sublesson using Codex.
+- One implementation round.
+- No confirmed blocking defects during review.
+- No manual corrective changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- No OpenAPI changes.
+
+### Accepted limitations
+
+- Protected resource state is intentionally in-memory.
+- Existing foreign resources return 403 for viewers.
+- Missing resources return 404 for authorized lookups.
+- This resource-existence disclosure is a documented
+  training contract, not a universal production policy.
+- Credential security verification continues in Lesson 3.5.6.
+- OpenAPI authentication integration deferred to Lesson 3.5.7.
+
+Next sublesson:
+3.5.6 - Credential Security and Negative Testing.

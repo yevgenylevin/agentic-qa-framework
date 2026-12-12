@@ -1,13 +1,20 @@
 from collections.abc import Callable
+from dataclasses import asdict, dataclass
 from threading import Lock
 
 from flask import Flask, Response, jsonify, request
 from werkzeug.exceptions import BadRequest, HTTPException
 
+from exercises.api_testing.authorization_policy import (
+    can_access_resources,
+    can_delete_resource,
+    can_read_resource,
+)
 from exercises.api_testing.server_authentication import (
     API_KEY_CHALLENGE,
     BASIC_CHALLENGE,
     BEARER_CHALLENGE,
+    SyntheticIdentity,
     authenticate_api_key,
     authenticate_basic,
     authenticate_bearer,
@@ -25,6 +32,13 @@ _ITEM_FIELDS = frozenset({"name", "quantity", "status"})
 _UNAUTHORIZED_MESSAGE = (
     "Authentication required or invalid credentials."
 )
+
+
+@dataclass(frozen=True, slots=True)
+class _ProtectedResource:
+    id: int
+    owner_id: int
+    name: str
 
 
 class _CrudError(Exception):
@@ -57,6 +71,14 @@ def _authentication_error_response(
     )
     response.headers["WWW-Authenticate"] = challenge
     return response, status_code
+
+
+def _forbidden_response() -> tuple[Response, int]:
+    return _error_response(403, "forbidden", "Insufficient permissions.")
+
+
+def _protected_resource_not_found() -> tuple[Response, int]:
+    return _error_response(404, "not_found", "Protected resource was not found.")
 
 
 def _read_json_object() -> dict[str, object]:
@@ -169,6 +191,12 @@ def create_app(
     items: dict[int, dict[str, object]] = {}
     next_item_id = 1
     items_lock = Lock()
+    resources = {
+        1: _ProtectedResource(1, 101, "Viewer resource"),
+        2: _ProtectedResource(2, 303, "Second viewer resource"),
+        3: _ProtectedResource(3, 202, "Administrator resource"),
+    }
+    resources_lock = Lock()
 
     @app.errorhandler(_CrudError)
     def handle_crud_error(error: _CrudError):
@@ -276,15 +304,42 @@ def create_app(
 
     @app.get("/auth/jwt/me")
     def get_jwt_identity():
-        token = _jwt_bearer_token()
-        if token is None:
-            return _authentication_error_response(BEARER_CHALLENGE)
-
-        try:
-            identity = manager.validate_token(token)
-        except TokenValidationError:
+        identity = _authenticate_jwt(manager)
+        if identity is None:
             return _authentication_error_response(BEARER_CHALLENGE)
         return jsonify(identity_payload(identity)), 200
+
+    @app.get("/auth/resources/<int:resource_id>")
+    def get_protected_resource(resource_id: int):
+        identity = _authenticate_jwt(manager)
+        if identity is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        if not can_access_resources(identity):
+            return _forbidden_response()
+
+        with resources_lock:
+            resource = resources.get(resource_id)
+
+        if resource is None:
+            return _protected_resource_not_found()
+        if not can_read_resource(identity, resource.owner_id):
+            return _forbidden_response()
+        return jsonify(asdict(resource)), 200
+
+    @app.delete("/auth/resources/<int:resource_id>")
+    def delete_protected_resource(resource_id: int):
+        identity = _authenticate_jwt(manager)
+        if identity is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        if not can_delete_resource(identity):
+            return _forbidden_response()
+
+        with resources_lock:
+            resource = resources.pop(resource_id, None)
+
+        if resource is None:
+            return _protected_resource_not_found()
+        return Response(status=204)
 
     @app.post("/auth/token/revoke")
     def revoke_access_token():
@@ -457,8 +512,20 @@ def create_app(
     return app
 
 
+def _authenticate_jwt(manager: TokenManager) -> SyntheticIdentity | None:
+    token = _jwt_bearer_token()
+    if token is None:
+        return None
+
+    try:
+        return manager.validate_token(token)
+    except TokenValidationError:
+        return None
+
+
 def _jwt_bearer_token() -> str | None:
-    if "X-API-Key" in request.headers:
+    raw_authorization = request.headers.get("Authorization", "")
+    if "X-API-Key" in request.headers or "," in raw_authorization:
         return None
 
     authorization = request.authorization

@@ -56,6 +56,31 @@ These tools complement the primary Python regression suite
 without introducing additional framework dependencies.
 
 
+### Local API authorization
+
+`POST /auth/token` authenticates synthetic users with Basic credentials
+and issues a JWT. The protected resource endpoints use that JWT as a
+Bearer token and resolve the caller's identity and roles on the server.
+The resources start with owners 101, 303 and 202 for IDs 1, 2 and 3,
+respectively. Each Flask app instance has its own set of resources.
+
+- `GET /auth/resources/<id>` returns `200` with `id`, `owner_id` and
+  `name`. Viewers can read their own resources and administrators can
+  read any resource.
+- `DELETE /auth/resources/<id>` returns `204` with an empty body after
+  an administrator deletes a resource.
+- Missing, invalid or ambiguous authentication returns `401` with a
+  Bearer challenge before the app looks up the resource.
+- A caller without permission receives `403` with the `forbidden` JSON
+  error envelope and no authentication challenge. The app checks the
+  delete permission before looking up the resource.
+
+The deliberate training contract exposes the difference between a
+foreign resource and a missing one on reads by viewers. An existing
+resource owned by someone else returns `403`. A missing resource returns
+`404` with the `not_found` JSON error envelope. An administrator also
+receives `404` when trying to delete a missing resource.
+
 
 ## Project status
 
