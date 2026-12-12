@@ -11,8 +11,11 @@ from exercises.api_testing.authentication import (
 from exercises.file_handling.secret_value import SecretValue
 
 
+PROTECTED_RESOURCE_PATH = "/auth/resources/{resource_id}"
+
+
 @pytest.mark.parametrize(
-    ("endpoint", "strategy", "expected_identity"),
+    ("endpoint", "strategy", "expected_identity", "challenge"),
     [
         (
             "/auth/basic/me",
@@ -25,6 +28,7 @@ from exercises.file_handling.secret_value import SecretValue
                 "username": "synthetic_viewer",
                 "roles": ["viewer"],
             },
+            'Basic realm="qa-training-api"',
         ),
         (
             "/auth/api-key/me",
@@ -36,6 +40,7 @@ from exercises.file_handling.secret_value import SecretValue
                 "username": "synthetic_admin",
                 "roles": ["admin"],
             },
+            'ApiKey realm="qa-training-api", header="X-API-Key"',
         ),
         (
             "/auth/bearer/me",
@@ -47,21 +52,37 @@ from exercises.file_handling.secret_value import SecretValue
                 "username": "synthetic_viewer",
                 "roles": ["viewer"],
             },
+            'Bearer realm="qa-training-api"',
         ),
     ],
 )
 def test_client_authentication_strategies_over_loopback_http(
     api_client_factory,
+    openapi_validator,
     endpoint,
     strategy,
     expected_identity,
+    challenge,
 ):
     client = api_client_factory(strategy)
 
     response = client.get(endpoint)
 
-    assert response.status_code == 200
-    assert response.json() == expected_identity
+    assert openapi_validator.assert_response(
+        response, path=endpoint, method="get", expected_status=200
+    ) == expected_identity
+
+    rejected = api_client_factory().get(endpoint)
+    assert openapi_validator.assert_response(
+        rejected, path=endpoint, method="get", expected_status=401
+    ) == {
+        "error": {
+            "code": "unauthorized",
+            "message": "Authentication required or invalid credentials.",
+        },
+    }
+    assert rejected.headers["WWW-Authenticate"] == challenge
+
 
 def test_live_http_authentication_isolation(api_client_factory):
     endpoint = "/auth/bearer/me"
@@ -91,7 +112,7 @@ def test_live_http_authentication_isolation(api_client_factory):
     assert authenticated.get(endpoint).status_code == 200
 
 
-def test_jwt_token_lifecycle_over_loopback_http(api_client_factory):
+def test_jwt_token_lifecycle_over_loopback_http(api_client_factory, openapi_validator):
     basic_client = api_client_factory(
         BasicAuthStrategy(
             SecretValue("synthetic-viewer-basic-user"),
@@ -101,21 +122,24 @@ def test_jwt_token_lifecycle_over_loopback_http(api_client_factory):
 
     issued = basic_client.post("/auth/token")
 
-    assert issued.status_code == 200
-    assert issued.json()["token_type"] == "Bearer"
-    assert issued.json()["expires_in"] == 300
+    issued_payload = openapi_validator.assert_response(
+        issued, path="/auth/token", method="post", expected_status=200
+    )
+    assert issued_payload["token_type"] == "Bearer"
+    assert issued_payload["expires_in"] == 300
     assert issued.headers["Cache-Control"] == "no-store"
     assert issued.headers["Pragma"] == "no-cache"
 
     bearer_client = api_client_factory(
         BearerTokenAuthStrategy(
-            SecretValue(issued.json()["access_token"])
+            SecretValue(issued_payload["access_token"])
         )
     )
     identity = bearer_client.get("/auth/jwt/me")
 
-    assert identity.status_code == 200
-    assert identity.json() == {
+    assert openapi_validator.assert_response(
+        identity, path="/auth/jwt/me", method="get", expected_status=200
+    ) == {
         "id": 101,
         "username": "synthetic_viewer",
         "roles": ["viewer"],
@@ -123,10 +147,13 @@ def test_jwt_token_lifecycle_over_loopback_http(api_client_factory):
 
     revoked = bearer_client.post("/auth/token/revoke")
 
-    assert revoked.status_code == 204
-    assert revoked.content == b""
+    assert openapi_validator.assert_response(
+        revoked, path="/auth/token/revoke", method="post", expected_status=204
+    ) is None
     rejected = bearer_client.get("/auth/jwt/me")
-    assert rejected.status_code == 401
+    openapi_validator.assert_response(
+        rejected, path="/auth/jwt/me", method="get", expected_status=401
+    )
     assert rejected.headers["WWW-Authenticate"] == (
         'Bearer realm="qa-training-api"'
     )
@@ -144,7 +171,7 @@ def _resource_client(api_client_factory, username, password):
 
 
 def test_viewer_ownership_and_delete_permission_over_loopback_http(
-    api_client_factory,
+    api_client_factory, openapi_validator,
 ):
     viewer = _resource_client(
         api_client_factory,
@@ -154,18 +181,20 @@ def test_viewer_ownership_and_delete_permission_over_loopback_http(
     url = "/auth/resources/2"
 
     readable = viewer.get(url)
-    assert readable.status_code == 200
-    assert readable.json() == {"id": 2, "owner_id": 303, "name": "Second viewer resource"}
+    assert openapi_validator.assert_response(
+        readable, path=PROTECTED_RESOURCE_PATH, method="get", expected_status=200
+    ) == {"id": 2, "owner_id": 303, "name": "Second viewer resource"}
 
-    for denied in (viewer.get("/auth/resources/1"), viewer.delete(url)):
-        assert denied.status_code == 403
-        assert denied.json() == {
+    for method, denied in (("get", viewer.get("/auth/resources/1")), ("delete", viewer.delete(url))):
+        assert openapi_validator.assert_response(
+            denied, path=PROTECTED_RESOURCE_PATH, method=method, expected_status=403
+        ) == {
             "error": {"code": "forbidden", "message": "Insufficient permissions."},
         }
         assert "WWW-Authenticate" not in denied.headers
 
 
-def test_admin_deletes_foreign_resource_over_loopback_http(api_client_factory):
+def test_admin_deletes_foreign_resource_over_loopback_http(api_client_factory, openapi_validator):
     admin = _resource_client(
         api_client_factory,
         "synthetic-admin-basic-user",
@@ -175,11 +204,13 @@ def test_admin_deletes_foreign_resource_over_loopback_http(api_client_factory):
 
     deleted = admin.delete(url)
 
-    assert deleted.status_code == 204
-    assert deleted.content == b""
+    assert openapi_validator.assert_response(
+        deleted, path=PROTECTED_RESOURCE_PATH, method="delete", expected_status=204
+    ) is None
     missing = admin.get(url)
-    assert missing.status_code == 404
-    assert missing.json() == {
+    assert openapi_validator.assert_response(
+        missing, path=PROTECTED_RESOURCE_PATH, method="get", expected_status=404
+    ) == {
         "error": {
             "code": "not_found",
             "message": "Protected resource was not found.",

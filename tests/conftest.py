@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from contextlib import ExitStack
+from pathlib import Path
 from threading import Thread
 
 import pytest
@@ -7,8 +8,19 @@ import requests
 from werkzeug.serving import make_server
 
 from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.openapi_response_validator import OpenApiResponseValidator
 from exercises.api_testing.service import create_app
 from exercises.api_testing.authentication import AuthenticationStrategy
+from exercises.file_handling.yaml_strict_parser import parse_configuration
+
+
+@pytest.fixture(scope="module")
+def openapi_validator() -> OpenApiResponseValidator:
+    specification_path = (
+        Path(__file__).resolve().parents[1] / "exercises" / "api_testing" / "openapi.yaml"
+    )
+    specification = parse_configuration(specification_path.read_text(encoding="utf-8"))
+    return OpenApiResponseValidator(specification)
 
 
 @pytest.fixture

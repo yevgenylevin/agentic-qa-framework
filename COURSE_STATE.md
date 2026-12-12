@@ -3929,3 +3929,84 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.5.7 - Contract and Practical Tool Integration.
+
+## Lesson 3.5.7 - Contract and Practical Tool Integration
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: 5e42835c7ae2be689383373de47c6de4b3d0ff97.
+- Regression baseline: 1481 tests.
+
+### Completed implementation
+
+- Four OpenAPI authentication security schemes.
+- Eight documented authentication and authorization operations.
+- Six existing public CRUD operation contracts preserved.
+- Reusable identity, token, resource and error schemas.
+- Required authentication challenge and cache headers.
+- Shared OpenAPI response validator fixture.
+- Existing response validator reused without production changes.
+- Live HTTP authentication contract verification.
+- Swagger UI authentication documentation.
+- Separate Postman authentication collection.
+- Ten Postman requests and 23 named tests.
+- Empty credential environment placeholders.
+- Run-local JWT capture and cleanup.
+- Existing CRUD Postman collection preserved.
+- Authenticated cURL workflow documentation.
+- Conceptual OAuth 2.0, PKCE and OpenID Connect coverage.
+
+### Findings and corrections
+
+- CONTRACT-AUTH-01: JWT response schema accepted a trailing newline.
+- Permanent regression reproduced the defect.
+- Corrected the pattern to require the actual end of the string.
+- Corrective regression: three tests passed.
+- Formal OpenAPI validation passed following correction.
+
+### Verification
+
+- Initial targeted regression: 563 passed in 15.51 seconds.
+- Full regression: 1506/1506 passed in 39.86 seconds.
+- New permanent tests: 25.
+- Postman initial execution: 23/23 passed.
+- Postman three consecutive iterations: 69/69 passed.
+- Combined Postman assertion executions: 92/92.
+- Zero Postman failures, skipped tests or execution errors.
+- Swagger negative static authentication: three confirmed 401 responses.
+- Swagger positive static authentication and JWT lifecycle:
+  user-reported expected status results.
+- cURL authentication lifecycle: Codex-reported successful execution.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent specification, test and practical asset reviews completed.
+- Staged whitespace validation passed.
+- Twelve implementation, test and documentation files changed.
+- Implementation diff: 1273 insertions and 60 deletions.
+
+### Engineering impact
+
+- Codex implementation completed in one round.
+- One confirmed minor contract defect corrected manually.
+- No additional coding-agent invocations.
+- No new Python or npm dependencies.
+- No Flask service changes.
+- No response validator production changes.
+
+### Accepted limitations
+
+- OAuth remains conceptual rather than implemented.
+- OpenAPI security declarations describe but do not enforce authorization.
+- Generic response validation checks required header presence;
+  exact header values are verified separately.
+- Swagger and Postman can expose credentials in local diagnostics.
+- cURL execution was agent-reported, not independently repeated.
+- Practical tool assertions are counted separately from pytest.
+
+Next sublesson:
+3.5.8 - Regression and Integration Verification.

@@ -45,11 +45,11 @@ regression tests do not require npm dependencies.
 The repository includes reusable assets for independent API
 exploration and integration testing:
 
-- [Postman API testing](tools/postman/README.md) - portable
-  collection and local environment, containing 12 requests
-  and 54 automated test definitions.
+- The Postman CRUD workflow contains 12 requests and 54 test definitions.
+  The separate authentication workflow contains 10 requests and 23 test
+  definitions. [Postman setup and execution](tools/postman/README.md)
 - [cURL API testing](tools/curl/README.md) - command-line
-  HTTP inspection, CRUD operations, negative testing and
+  HTTP inspection, CRUD, authentication, negative testing and
   exit-code diagnostics.
 
 These tools complement the primary Python regression suite
@@ -106,6 +106,29 @@ contain a JWT. Keep credentials out of URLs because server access logs can
 record them. Debugger inspection, traceback locals, custom hooks and
 low-level wire logs can still expose sensitive data.
 
+
+### OAuth 2.0 and OpenID Connect
+
+Authentication establishes who the caller is. Authorization determines
+which actions that caller can perform. In OAuth 2.0, the resource owner
+can grant access to a resource, the client requests that access, the
+authorization server issues access tokens, and the resource server
+validates tokens and enforces access. Scopes describe the access granted
+to a client, such as read access to a class of resources.
+
+- **Authorization Code with PKCE** supports user-delegated access. The
+  client sends a challenge derived from a verifier with the authorization
+  request, then presents the verifier when exchanging the code for tokens.
+- **Client Credentials** lets a confidential client act on its own behalf
+  without a user authorization step.
+- **OpenID Connect** adds an identity layer to OAuth 2.0. The client
+  receives an ID token for sign-in, while the API uses an access token
+  to authorize requests. A JWT is a token format that either protocol
+  may use.
+
+The local `POST /auth/token` endpoint directly checks synthetic Basic
+credentials and issues a short-lived JWT for this Flask app. It has no
+OAuth authorization endpoint, client registrations, grants, or scopes.
 
 ## Project status
 

@@ -60,6 +60,13 @@ def test_expected_paths(specification):
     assert set(specification["paths"]) == {
         "/items",
         "/items/{item_id}",
+        "/auth/basic/me",
+        "/auth/api-key/me",
+        "/auth/bearer/me",
+        "/auth/token",
+        "/auth/jwt/me",
+        "/auth/token/revoke",
+        "/auth/resources/{resource_id}",
     }
 
 
@@ -115,6 +122,65 @@ def test_operation_contract(
 
     assert operation["operationId"] == operation_id
     assert set(operation["responses"]) == statuses
+    assert "security" not in specification
+    assert operation.get("security", []) == []
+
+
+def test_authentication_security_scheme_definitions(specification):
+    schemes = specification["components"]["securitySchemes"]
+    expected = {
+        "BasicAuth": {"type": "http", "scheme": "basic"},
+        "ApiKeyAuth": {"type": "apiKey", "in": "header", "name": "X-API-Key"},
+        "StaticBearerAuth": {"type": "http", "scheme": "bearer"},
+        "JwtBearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+    }
+    assert {
+        name: {key: value for key, value in fields.items() if key != "description"}
+        for name, fields in schemes.items()
+    } == expected
+
+
+@pytest.mark.parametrize(
+    ("path", "method", "scheme", "statuses"),
+    [
+        ("/auth/basic/me", "get", "BasicAuth", {"200", "401"}),
+        ("/auth/api-key/me", "get", "ApiKeyAuth", {"200", "401"}),
+        ("/auth/bearer/me", "get", "StaticBearerAuth", {"200", "401"}),
+        ("/auth/token", "post", "BasicAuth", {"200", "401"}),
+        ("/auth/jwt/me", "get", "JwtBearerAuth", {"200", "401"}),
+        ("/auth/token/revoke", "post", "JwtBearerAuth", {"204", "401"}),
+        ("/auth/resources/{resource_id}", "get", "JwtBearerAuth", {"200", "401", "403", "404"}),
+        ("/auth/resources/{resource_id}", "delete", "JwtBearerAuth", {"204", "401", "403", "404"}),
+    ],
+)
+def test_authentication_operation_security(specification, path, method, scheme, statuses):
+    operation = specification["paths"][path][method]
+
+    assert operation["security"] == [{scheme: []}]
+    assert set(operation["responses"]) == statuses
+
+
+@pytest.mark.parametrize(
+    ("path", "method", "status", "headers"),
+    [
+        ("/auth/basic/me", "get", "401", {"WWW-Authenticate": 'Basic realm="qa-training-api"'}),
+        (
+            "/auth/api-key/me", "get", "401",
+            {"WWW-Authenticate": 'ApiKey realm="qa-training-api", header="X-API-Key"'},
+        ),
+        ("/auth/jwt/me", "get", "401", {"WWW-Authenticate": 'Bearer realm="qa-training-api"'}),
+        ("/auth/token", "post", "200", {"Cache-Control": "no-store", "Pragma": "no-cache"}),
+    ],
+)
+def test_authentication_response_documents_exact_header_values(
+    specification, path, method, status, headers
+):
+    response = resolve_component(specification, specification["paths"][path][method]["responses"][status])
+
+    assert set(response["headers"]) == set(headers)
+    for name, value in headers.items():
+        assert response["headers"][name]["required"] is True
+        assert response["headers"][name]["schema"] == {"type": "string", "const": value}
 
 
 def test_operation_ids_are_unique(specification):
@@ -127,8 +193,7 @@ def test_operation_ids_are_unique(specification):
         if method in methods
     ]
 
-    assert len(operation_ids) == 6
-    assert len(set(operation_ids)) == 6
+    assert len(operation_ids) == len(set(operation_ids)) == 14
 
 
 @pytest.mark.parametrize(
