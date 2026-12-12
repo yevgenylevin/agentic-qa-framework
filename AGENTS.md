@@ -41,3 +41,37 @@ Agreed 2026-12-11. Conserve included coding-agent allowances across sessions whi
 - If the available allowance is exhausted, continue useful manual work, planning, research, and review where practical, or pause implementation at a verified checkpoint. Do not reduce essential test coverage, source review, or engineering quality to conserve usage.
 
 The same approach is intended for the future Agentic Software Verification course when that course begins; it does not authorize changes to that separate repository.
+
+## Workflow efficiency and knowledge retention
+
+Agreed on 2026-12-12, effective from Lesson 3.5 onward.
+
+Maintain the current technical pace and engineering quality
+while reducing unnecessary administrative overhead.
+
+- Prefer one combined implementation and documentation commit
+  per sublesson.
+- Do not require a separate documentation commit solely to
+  record successful remote verification.
+- Perform one independent remote verification after each push.
+- Consolidate final integration evidence at lesson completion.
+- Keep course records concise, factual and sufficient for
+  exact continuation in another conversation.
+- Avoid repeating identical detailed records unnecessarily.
+- Use targeted tests during development and retain mandatory
+  full regression gates.
+- Avoid duplicate regression execution without a technical reason.
+- Repeat source review only when corrections or new changes
+  require it.
+- Prefer risk-based coverage over arbitrary test-count growth.
+- Include a short independent knowledge assessment after each
+  major lesson, emphasizing explanation, troubleshooting and
+  interview readiness.
+- Avoid unnecessary curriculum expansion.
+- Preserve all existing security, dependency, compilation,
+  source review, Git governance and integration requirements.
+- Preserve explicit authorization requirements for Git mutations.
+- Optimize administrative effort, not engineering rigor.
+
+This refinement does not change the approved curriculum,
+completed lessons or verified regression baseline.
