@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4 — Completed and integrated into main
+Current stage: Week 1 — Lesson 3.5 — Planned; not started
 
 Current branch: `main`
 
@@ -3356,3 +3356,167 @@ branch cleanup are complete.
 
 Next curriculum lesson: pending explicit planning.
 Do not begin implementation until the next lesson is established.
+
+## Lesson 3.5 — API Authentication and Authorization
+
+Planned and approved: 2026-12-12.
+
+Status: PLANNED - NOT STARTED.
+
+### Starting checkpoint
+
+- Lesson 3.4 fully completed and integrated into main.
+- Previous verified commit: `121a03ad73cb9c36588e50df745f851e3c83baa2`.
+- Permanent regression baseline: 1234 passing tests.
+- Current branch: main.
+- Future implementation branch: feature/lesson-3.5.
+- No implementation or dependency changes authorized at this checkpoint.
+
+### Objective
+
+Extend the existing QA framework with reusable authentication
+and authorization testing capabilities.
+
+Reuse the existing HTTP client, credential management,
+configuration infrastructure, Flask service, response validators,
+OpenAPI contracts and integration fixtures wherever appropriate.
+
+### Approved sublesson sequence
+
+#### 3.5.1 - Authentication Fundamentals
+
+- Authentication versus authorization.
+- HTTP Basic Authentication.
+- API keys.
+- Bearer tokens.
+- JWT structure and validation concepts.
+- OAuth 2.0 concepts and testing principles.
+- Authentication-related HTTP status codes.
+
+#### 3.5.2 - Reusable Authentication Architecture
+
+- Authentication strategy abstraction.
+- Integration with the existing HTTP client.
+- Basic Auth, API key and Bearer token strategies.
+- Reuse existing credential management.
+- Configuration-driven authentication.
+- Dependency injection and isolated unit testing.
+- Credential isolation between requests and clients.
+
+#### 3.5.3 - Authenticated Local API
+
+- Controlled Flask authentication endpoints.
+- Synthetic test identities and roles.
+- Protected resources.
+- Credential verification.
+- Deterministic application state.
+- Preserve existing public CRUD contracts and regression tests.
+
+#### 3.5.4 - Token Lifecycle
+
+- Token issuance and validation.
+- Valid, invalid, expired and revoked tokens.
+- Malformed tokens and invalid signatures.
+- Bounded JWT practical implementation.
+- Deterministic expiration testing.
+- No custom cryptographic algorithms.
+
+#### 3.5.5 - Authorization Testing
+
+- Role-based access control.
+- Resource ownership.
+- Horizontal and vertical access isolation.
+- Authorized and unauthorized operations.
+- HTTP 401 versus HTTP 403.
+- Object-level authorization.
+- Rejected operations preserve application state.
+
+#### 3.5.6 - Credential Security and Negative Testing
+
+- Missing and malformed credentials.
+- Secret redaction.
+- Credential leakage prevention.
+- Diagnostic and exception safety.
+- Cross-host redirect credential isolation.
+- Selected defensive OWASP API Security scenarios.
+- Testing restricted to the controlled local application.
+
+#### 3.5.7 - Contract and Practical Tool Integration
+
+- OpenAPI authentication security schemes.
+- Authenticated response and error contracts.
+- Swagger UI authentication.
+- Representative authenticated Postman requests.
+- Representative authenticated cURL requests.
+- No duplication of the permanent Python regression suite.
+- No committed credentials or runtime tokens.
+
+#### 3.5.8 - Regression and Integration Verification
+
+- Complete authenticated API lifecycle.
+- Positive and negative integration scenarios.
+- Authentication and authorization isolation.
+- Full regression verification.
+- Dependency integrity and compilation.
+- Independent source and documentation review.
+- Git whitespace validation.
+- Feature branch pull request and regular merge.
+- Post-merge verification and branch cleanup.
+
+### Technology and scope decisions
+
+- Python, Pytest, Requests and Flask remain the core stack.
+- JWT receives bounded practical implementation.
+- OAuth 2.0 remains conceptual at this stage.
+- OpenAPI security schemes receive practical implementation.
+- Postman, Swagger and cURL remain complementary tools.
+- Reuse existing validated infrastructure.
+- No production identity provider implementation.
+- No custom cryptography.
+- No paid external services.
+- No unrelated security testing curriculum expansion.
+- Any new dependency requires justification and verification.
+- All security exercises use owned local test infrastructure.
+- Existing regression tests must remain passing.
+
+### Proposed subsequent curriculum direction
+
+The following stages are directional rather than finalized
+sublesson plans:
+
+- Advanced API behavior and reliability.
+- Database and SQL testing.
+- Playwright UI automation.
+- Integrated framework architecture.
+- Reporting and diagnostics.
+- Docker and CI/CD.
+- Agentic AI and MCP.
+- Final portfolio integration.
+
+### Development governance
+
+- Follow AGENTS.md.
+- Preserve the existing coding-agent allowance policy.
+- Use one feature branch for Lesson 3.5.
+- Preserve separate sublesson commits and verification gates.
+- Do not repeat previously verified material unnecessarily.
+- Keep the portfolio framework as the primary deliverable.
+
+### Session stopping checkpoint
+
+- Lesson 3.5 planning completed.
+- Lesson 3.5 implementation not started.
+- No feature branch created.
+- No source code or dependencies changed.
+- Regression baseline remains 1234 tests.
+- No coding-agent execution required for planning.
+
+Next session:
+1. Read AGENTS.md, COURSE_STATE.md and COURSE_NOTES.md.
+2. Verify the local and remote repository checkpoint.
+3. Confirm the existing regression baseline.
+4. Create feature/lesson-3.5.
+5. Begin Lesson 3.5.1 - Authentication Fundamentals.
+
+Do not restart completed lessons or reconstruct this plan
+from conversation history.
