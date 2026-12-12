@@ -1,0 +1,10 @@
+
+{
+  "name": "agentic-qa-swagger-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional Swagger UI tooling for the Agentic QA Framework",
+  "dependencies": {
+    "swagger-ui-dist": "5.36.0"
+  }
+}

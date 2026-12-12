@@ -3490,3 +3490,190 @@ Lesson 3.4 remains in progress and is not integrated into `main`.
 
 Next sublesson:
 3.4.5 — OpenAPI and Swagger.
+
+
+## Week 1 — Lesson 3.4.5: OpenAPI and Swagger
+
+Date: 2026-12-12
+
+Status: Technically completed. Git commit, push and
+independent remote verification pending.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `26b21c3c0b2d97520ebfaf4bc36ee0f14f2b4368`.
+- Previous verified regression: 1100/1100 passed.
+
+### Learning outcomes
+
+- OpenAPI 3.1 specification structure.
+- Paths, operations and operation identifiers.
+- Request bodies and response contracts.
+- Reusable schemas, parameters, responses and examples.
+- Component references and schema composition.
+- Status-specific error contracts using allOf, enum and const.
+- Formal specification validation versus semantic validation.
+- Interactive API exploration using Swagger UI.
+- Specification-driven regression testing.
+- Optional tooling and dependency isolation.
+- Reproducible dependency installation using lockfiles.
+
+### Architecture and implementation
+
+- OpenAPI 3.1 specification covering all six item CRUD operations.
+- Seven reusable schemas.
+- Explicit request, success and error response examples.
+- Relative server URL supporting configurable local ports.
+- Operation-level references to a reusable item_id parameter.
+- Strict YAML parsing reused from Lesson 2.8.
+- Draft 2020-12 schema validation.
+- Flask-based Swagger UI launcher.
+- Local assets without external CDN requirements.
+- External Swagger validation disabled.
+- Localhost-only server binding with debug disabled.
+- Configurable port and assets directory.
+- Meaningful missing-dependency diagnostics.
+- Existing Flask service implementation unchanged.
+- Optional Node.js tooling isolated under tools/swagger.
+
+### Dependency management
+
+- Added openapi-spec-validator 0.9.0.
+- Added 12 pinned Python packages, including transitive dependencies.
+- Existing Python package versions preserved.
+- Total Python dependency count: 43.
+- Swagger UI pinned to 5.36.0.
+- npm package manifest and lockfile prepared for commit.
+- Generated node_modules directory excluded from Git.
+- npm installation scripts disabled using --ignore-scripts.
+- Lockfile installation verified successfully.
+- npm audit reported zero vulnerabilities.
+
+### Exploratory testing findings
+
+OAS-01 — Poor automatically generated examples.
+
+- Added realistic explicit request and success response examples.
+- Automated example validation passed.
+- Final browser presentation verified successfully.
+
+OAS-02 — Overly broad error contracts and incorrect examples.
+
+- Introduced response-specific error schemas for HTTP 400, 404 and 415.
+- Preserved common structural restrictions through allOf.
+- Added correct error examples.
+- Complete error code acceptance and rejection matrix passed.
+- Final browser presentation verified successfully.
+
+OAS-03 — Incorrect Swagger path parameter rendering.
+
+- DELETE initially displayed an unexpected any parameter.
+- Corrected using operation-level parameter references.
+- Retained a single reusable parameter definition.
+- Correct DELETE URL substitution verified.
+- Successful POST 201 and DELETE 204 verified.
+- Subsequent collection GET returned an empty list.
+- Structural regression coverage added for all four
+  parameterized operations.
+
+### Regression coverage
+
+OpenAPI specification: 76 permanent tests.
+
+- Specification structure: 19.
+- Request and success response validation: 18.
+- Error examples: 3.
+- Error code matrix: 18.
+- Inherited structural restrictions: 8.
+- Operation error response mappings: 10.
+
+Swagger launcher: 16 permanent tests.
+
+- Asset discovery and serving.
+- Documentation and specification delivery.
+- Missing assets and specification handling.
+- Unknown asset and path traversal rejection.
+- Existing API functionality preservation.
+- Application instance isolation.
+
+### Dependency isolation verification
+
+- Temporarily renamed the installed node_modules directory.
+- All 92 new regression tests passed without npm assets
+  in 4.15 seconds.
+- Launcher reported missing assets with installation instructions.
+- Launcher exited with code 1 without a traceback.
+- npm assets successfully restored.
+- Pinned Swagger UI version verified.
+
+### Files created
+
+- `exercises/api_testing/openapi.yaml`.
+- `exercises/api_testing/swagger_ui_demo.py`.
+- `tests/test_openapi_specification.py`.
+- `tests/test_swagger_ui_demo.py`.
+- `tools/swagger/README.md`.
+- `tools/swagger/package.json`.
+- `tools/swagger/package-lock.json`.
+
+### Files modified
+
+- `.gitignore`.
+- `README.md`.
+- `requirements.txt`.
+
+### Final technical verification
+
+- Final Swagger browser acceptance: 6/6 passed.
+- Exploratory findings OAS-01, OAS-02 and OAS-03 closed.
+
+- Formal OpenAPI validation passed.
+- Full regression: 1192/1192 passed in 27.26 seconds.
+- Failures: 0; errors: 0.
+- Added 92 permanent regression cases.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent implementation and test source review completed.
+- File-ending formatting defects corrected.
+- Staged whitespace validation passed after correction.
+- Post-correction targeted regression: 92/92 passed in 3.84 seconds.
+- Ten implementation files staged before course documentation.
+- Implementation diff: 1574 insertions and 1 deletion.
+- No generated npm dependencies staged.
+
+### Accepted limitations
+
+- JSON Schema integer validation does not guarantee strict
+  integer representation.
+- Application-specific semantic validation remains necessary.
+- The OpenAPI document covers the item CRUD API rather than
+  every experimental Flask endpoint.
+- The specification documents application/json request bodies;
+  Flask also accepts application/*+json.
+- Method-not-allowed behavior remains covered by the existing
+  error contract validator.
+- Launcher regression tests use simulated static assets and
+  do not execute browser JavaScript.
+- Full runtime OpenAPI contract integration remains deferred
+  to Lesson 3.4.7.
+- Swagger UI is optional local development tooling,
+  not a production deployment.
+
+### Coding-agent usage
+
+- Copilot usage: zero.
+- Codex usage: zero.
+- Implementation, tests and documentation handled manually
+  with ChatGPT assistance.
+- Runtime verification performed by the student.
+
+### Git finalization
+
+- Implementation and course documentation commit pending.
+- Push and independent remote verification pending.
+- Lesson 3.4 remains in progress.
+- No integration into main performed.
+
+Next planned sublesson:
+3.4.6 — Practical API Testing with Postman and cURL.
