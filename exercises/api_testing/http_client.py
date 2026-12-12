@@ -1,6 +1,7 @@
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 from urllib.parse import unquote, urlsplit
@@ -9,10 +10,17 @@ import requests
 from requests.exceptions import InvalidHeader
 from requests.utils import check_header_validity
 
+from exercises.api_testing.authentication import (
+    AuthenticationStrategy,
+    create_authentication_strategy,
+)
 from exercises.file_handling.yaml_configuration_validator import (
     require_fields,
     require_integer,
     require_type,
+)
+from exercises.file_handling.unified_configuration_loader import (
+    DEFAULT_ENV_PATH,
 )
 from exercises.file_handling.yaml_strict_parser import (
     ConfigurationError,
@@ -53,6 +61,7 @@ class HttpClient:
         verify_ssl: bool = True,
         default_headers: dict[str, str] | None = None,
         session_factory: Callable[[], requests.Session] | None = None,
+        authentication_strategy: AuthenticationStrategy | None = None,
     ) -> None:
 
         if not isinstance(base_url, str):
@@ -68,6 +77,23 @@ class HttpClient:
         self._validate_headers(default_headers)
 
         if (
+            authentication_strategy is not None
+            and not isinstance(
+                authentication_strategy,
+                AuthenticationStrategy,
+            )
+        ):
+            raise TypeError(
+                "authentication_strategy must implement "
+                "AuthenticationStrategy"
+            )
+
+        self._validate_authentication_header_collisions(
+            authentication_strategy,
+            default_headers,
+        )
+
+        if (
             session_factory is not None
             and not callable(session_factory)
         ):
@@ -79,12 +105,24 @@ class HttpClient:
             if session_factory is None
             else session_factory
         )
-        self._session = factory()
+        session = factory()
+        if authentication_strategy is not None:
+            try:
+                self._validate_authentication_header_collisions(
+                    authentication_strategy,
+                    session.headers,
+                )
+            except (TypeError, ValueError):
+                session.close()
+                raise
+
+        self._session = session
         self._session.verify = verify_ssl
 
         if default_headers is not None:
             self._session.headers.update(default_headers)
 
+        self._authentication_strategy = authentication_strategy
         self._closed = False
 
     @staticmethod
@@ -130,6 +168,8 @@ class HttpClient:
         configuration: dict[str, Any],
         *,
         session_factory: Callable[[], requests.Session] | None = None,
+        env_path: Path = DEFAULT_ENV_PATH,
+        process_environment: Mapping[str, str] | None = None,
     ) -> Self:
 
         require_type(
@@ -144,6 +184,17 @@ class HttpClient:
             )
 
         api_configuration = configuration["api"]
+
+        authentication_configuration = None
+        if isinstance(api_configuration, dict):
+            authentication_configuration = (
+                api_configuration.get("authentication")
+            )
+            api_configuration = {
+                key: value
+                for key, value in api_configuration.items()
+                if key != "authentication"
+            }
 
         require_fields(
             api_configuration,
@@ -166,12 +217,55 @@ class HttpClient:
             "api.verify_ssl",
         )
 
+        if (
+            "authentication" in configuration["api"]
+            and not isinstance(
+                configuration["api"]["authentication"],
+                dict,
+            )
+        ):
+            raise ConfigurationError(
+                "api.authentication must be a mapping"
+            )
+
+        authentication_strategy = create_authentication_strategy(
+            authentication_configuration,
+            env_path=env_path,
+            process_environment=process_environment,
+        )
+
         return cls(
             api_configuration["base_url"],
             timeout=api_configuration["timeout"],
             verify_ssl=api_configuration["verify_ssl"],
             session_factory=session_factory,
+            authentication_strategy=authentication_strategy,
         )
+
+    @staticmethod
+    def _validate_authentication_header_collisions(
+        authentication_strategy: AuthenticationStrategy | None,
+        headers: Mapping[str, str] | None,
+    ) -> None:
+        if authentication_strategy is None or headers is None:
+            return
+
+        if not isinstance(headers, Mapping):
+            raise TypeError(
+                "HTTP session headers must be a mapping"
+            )
+
+        protected_names = (
+            authentication_strategy.protected_header_names
+        )
+        for name in headers:
+            if (
+                isinstance(name, str)
+                and name.lower() in protected_names
+            ):
+                raise ValueError(
+                    "HTTP header conflicts with configured authentication"
+                )
 
     @staticmethod
     def _validate_headers(
@@ -454,6 +548,10 @@ class HttpClient:
 
         url = self._build_url(endpoint)
         self._validate_headers(headers)
+        self._validate_authentication_header_collisions(
+            self._authentication_strategy,
+            headers,
+        )
 
         effective_timeout = self._timeout
 
@@ -470,6 +568,10 @@ class HttpClient:
 
         if json is not None:
             request_options["json"] = json
+
+        if self._authentication_strategy is not None:
+            request_options["auth"] = self._authentication_strategy
+            request_options["allow_redirects"] = False
 
         try:
             return self._session.request(

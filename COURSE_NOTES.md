@@ -4265,3 +4265,69 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.5.2 - Reusable Authentication Architecture.
+
+## Lesson 3.5.2 - Reusable Authentication Architecture
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: a5c40d816975a61612b5fbbd8da5e71932c1d743.
+- Regression baseline: 1234 tests.
+
+### Completed implementation
+
+- Requests-compatible AuthenticationStrategy abstraction.
+- BasicAuthStrategy, ApiKeyAuthStrategy and BearerTokenAuthStrategy.
+- Existing SecretValue and credential loader integration.
+- Configuration-driven authentication using credential references.
+- Unified configuration validation extended.
+- Per-request authentication and credential isolation.
+- Case-insensitive authentication header collision detection.
+- Ambient authentication override protection.
+- Automatic redirects disabled for strategy-authenticated requests.
+- Existing unauthenticated client behavior preserved.
+
+### Findings and corrections
+
+- AUTH-01: Reserved protocol headers accepted as API key headers.
+  Corrected with case-insensitive reserved-header validation.
+- AUTH-02: Public API key header name was mutable.
+  Corrected with a read-only property.
+- AUTH-03: An intermediate test attempted external DNS resolution
+  because of a missing mock. Fixture corrected and module-level
+  HTTP transport and netrc isolation added.
+- Trailing blank line at EOF corrected.
+
+### Verification
+
+- Initial targeted regression: 435 passed in 8.09 seconds.
+- Corrective authentication regression: 50 passed in 0.53 seconds.
+- Final full regression: 1292/1292 passed in 26.69 seconds.
+- New permanent tests: 58.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent source review and corrective review completed.
+
+### Engineering impact
+
+- Six implementation and test files changed.
+- No new dependencies.
+- No Flask service or OpenAPI contract changes.
+- Copilot used for initial implementation.
+- Corrective changes performed manually with ChatGPT assistance.
+- Codex usage: zero.
+
+### Accepted limitations
+
+- Automatic redirects disabled for configured authentication.
+- Broader transport security and diagnostic leakage testing
+  deferred to Lesson 3.5.6.
+- JWT validation and token lifecycle deferred to Lesson 3.5.4.
+- OAuth 2.0 remains conceptual at this stage.
+
+Next sublesson:
+3.5.3 - Authenticated Local API.

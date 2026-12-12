@@ -50,6 +50,62 @@ def test_valid_configuration(valid_configuration):
 
 
 @pytest.mark.parametrize(
+    "authentication",
+    [
+        {"mode": "none"},
+        {
+            "mode": "basic",
+            "username_credential_name": "QA_USERNAME",
+            "password_credential_name": "QA_PASSWORD",
+        },
+        {
+            "mode": "api_key",
+            "credential_name": "QA_API_KEY",
+        },
+        {
+            "mode": "api_key",
+            "credential_name": "QA_API_KEY",
+            "header_name": "X-API-Key",
+        },
+        {
+            "mode": "bearer",
+            "credential_name": "QA_BEARER_TOKEN",
+        },
+    ],
+)
+def test_valid_api_authentication_configuration(
+    valid_configuration,
+    authentication,
+):
+    valid_configuration["api"]["authentication"] = authentication
+
+    validate_configuration(valid_configuration)
+
+
+@pytest.mark.parametrize(
+    "authentication",
+    [
+        {"mode": "oauth"},
+        {"mode": "bearer", "token": "synthetic-plaintext-token"},
+        {
+            "mode": "api_key",
+            "credential_name": "not a credential name",
+        },
+    ],
+)
+def test_invalid_api_authentication_configuration_is_rejected(
+    valid_configuration,
+    authentication,
+):
+    valid_configuration["api"]["authentication"] = authentication
+
+    with pytest.raises(ConfigurationError) as exc_info:
+        validate_configuration(valid_configuration)
+
+    assert "synthetic-plaintext-token" not in str(exc_info.value)
+
+
+@pytest.mark.parametrize(
     "path,value,expected_error",
     [
         ("project.name", "", "must not be empty"),

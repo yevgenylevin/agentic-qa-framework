@@ -1,4 +1,5 @@
 
+import re
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -13,10 +14,23 @@ from exercises.file_handling.configuration_constraints import (
     MAX_RETRIES,
 )
 
+_CREDENTIAL_NAME_PATTERN = re.compile(
+    r"[A-Za-z_][A-Za-z0-9_]*"
+)
+_AUTHENTICATION_MODES = {
+    "none",
+    "basic",
+    "api_key",
+    "bearer",
+}
+
+
 def require_fields(
     value: Any,
     expected_fields: set[str],
-    path: str
+    path: str,
+    *,
+    optional_fields: set[str] | None = None,
 ) -> None:
 
     if not isinstance(value, dict):
@@ -25,9 +39,10 @@ def require_fields(
         )
 
     actual_fields = set(value)
+    optional_fields = optional_fields or set()
 
     missing = expected_fields - actual_fields
-    unexpected = actual_fields - expected_fields
+    unexpected = actual_fields - expected_fields - optional_fields
 
     if missing:
         raise ConfigurationError(
@@ -62,6 +77,78 @@ def require_text(value: Any, path: str) -> None:
         raise ConfigurationError(
             f"{path} must not be empty"
         )
+
+
+def validate_api_authentication_configuration(
+    configuration: Any,
+) -> None:
+    require_type(
+        configuration,
+        dict,
+        "api.authentication",
+    )
+    if "mode" not in configuration:
+        raise ConfigurationError(
+            "api.authentication is missing the mode field"
+        )
+
+    mode = configuration["mode"]
+    if not isinstance(mode, str):
+        raise ConfigurationError(
+            "api.authentication.mode must be a string"
+        )
+    if mode not in _AUTHENTICATION_MODES:
+        raise ConfigurationError(
+            "api.authentication.mode is unsupported"
+        )
+
+    credential_fields: tuple[str, ...]
+    if mode == "basic":
+        required_fields = {
+            "mode",
+            "username_credential_name",
+            "password_credential_name",
+        }
+        credential_fields = (
+            "username_credential_name",
+            "password_credential_name",
+        )
+    elif mode == "api_key":
+        required_fields = {"mode", "credential_name"}
+        credential_fields = ("credential_name",)
+        require_fields(
+            configuration,
+            required_fields,
+            "api.authentication",
+            optional_fields={"header_name"},
+        )
+        if "header_name" in configuration:
+            require_text(
+                configuration["header_name"],
+                "api.authentication.header_name",
+            )
+    elif mode == "bearer":
+        required_fields = {"mode", "credential_name"}
+        credential_fields = ("credential_name",)
+    else:
+        required_fields = {"mode"}
+        credential_fields = ()
+
+    if mode != "api_key":
+        require_fields(
+            configuration,
+            required_fields,
+            "api.authentication",
+        )
+
+    for field in credential_fields:
+        path = f"api.authentication.{field}"
+        value = configuration[field]
+        require_text(value, path)
+        if not _CREDENTIAL_NAME_PATTERN.fullmatch(value):
+            raise ConfigurationError(
+                f"{path} must be an environment credential name"
+            )
 
 
 def require_choice(
@@ -190,12 +277,17 @@ def validate_configuration(configuration: dict) -> None:
     require_fields(
         api,
         {"base_url", "timeout", "verify_ssl"},
-        "api"
+        "api",
+        optional_fields={"authentication"},
     )
 
     require_url(api["base_url"], "api.base_url")
     require_integer(api["timeout"], 1, "api.timeout")
     require_type(api["verify_ssl"], bool, "api.verify_ssl")
+    if "authentication" in api:
+        validate_api_authentication_configuration(
+            api["authentication"],
+        )
 
     execution = configuration["execution"]
 
