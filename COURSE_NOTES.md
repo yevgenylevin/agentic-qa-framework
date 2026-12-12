@@ -5364,3 +5364,34 @@ Next actions:
 
 Next curriculum lesson:
 Lesson 4 - Database and SQL Testing.
+
+## Lesson 3.6 - Final Integration Checkpoint
+
+Date: 2026-12-12
+
+Status: Technically completed, merged and independently verified.
+
+- Pull request: #7.
+- Final feature commit: 51128bef68843681f131596758f0a35fb2bd27df.
+- Merge commit: b8ad691c9f0a988f8122b694b56d2765de6ae271.
+- Regular merge preserving all eight sublesson commits.
+- 29 changed files, 5247 insertions and 43 deletions.
+- Independent remote merge verification passed.
+- Local and remote tree comparisons confirmed identical content.
+- Post-merge regression: 1796/1796 passed in 54.93 seconds.
+- Dependency integrity passed.
+- Local and remote feature branches deleted.
+- Active branch: main.
+- Working tree clean.
+
+Lesson 3 - REST API Testing:
+
+- All planned technical implementation completed.
+- Lesson 3.6 knowledge assessment explicitly deferred.
+- Assessment remains pending and must not be recorded as passed.
+
+Next curriculum lesson:
+Lesson 4 - Database and SQL Testing.
+
+Resume with curriculum planning and Lesson 4.1.
+Do not repeat completed REST API implementation.
