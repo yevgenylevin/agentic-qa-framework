@@ -4572,3 +4572,79 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.6.7 - Mocking and Service Virtualization.
+
+## Lesson 3.6.7 - Mocking and Service Virtualization
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: 112d2861a4fad1c5df69e825aaae34369307bb89.
+- Regression baseline: 1758 tests.
+
+### Completed implementation
+
+- Reusable local HTTP service virtualization.
+- Immutable interaction and scripted response definitions.
+- Ordered method, path, query, header and JSON matching.
+- Repeated query value ordering.
+- Type-sensitive JSON comparison and strict parser reuse.
+- Explicit JSON null versus omitted body expectations.
+- JSON, raw text, empty and malformed responses.
+- Atomic matching, sequence advancement and history recording.
+- Unexpected request rejection without sequence consumption.
+- Explicit missing and unexpected interaction verification.
+- Immutable request history and independent instance state.
+- Sanitized verification diagnostics.
+- Suppressed Werkzeug access logging.
+- Fixture-compatible loopback server lifecycle.
+- Dynamic port allocation and bounded thread termination.
+
+### Integration verification
+
+Five live HTTP scenarios:
+
+- Successful dependency request transmission.
+- Transient recovery through HTTP 503, 429 and 200.
+- Exact retry delays of 0.5 and 3 seconds without real waiting.
+- Permanent HTTP 422 failure without retry.
+- Malformed JSON response rejection.
+- Unexpected interaction detection and diagnostic redaction.
+
+### Acceptance evidence
+
+- Targeted regression: 236/236 passed in 2.20 seconds.
+- Full regression: 1792/1792 passed in 51.91 seconds.
+- New permanent tests: 34.
+- Live virtualization scenarios: 5/5 passed.
+- Independent implementation, test and README reviews passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Git whitespace validation passed.
+- Four implementation, test and documentation files changed.
+- Implementation diff: 679 insertions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- Production Flask service, HttpClient and OpenAPI unchanged.
+
+### Accepted limitations
+
+- Local, finite, ordered, in-memory interaction scripts.
+- Single-threaded HTTP server, not intended for load testing.
+- No upstream forwarding or recording proxy.
+- No low-level network fault injection.
+- Unbounded request history.
+- Explicit verify() invocation required.
+- Direct history access exposes captured test data.
+- Synthetic request and response data must be used.
+
+Next sublesson:
+3.6.8 - Final API Integration.

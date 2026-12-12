@@ -235,6 +235,60 @@ Concurrent tests exercise race-condition risks under overlapping requests,
 but cannot prove that every possible interleaving is safe.
 
 
+### Mocking and HTTP service virtualization
+
+A mock can replace `Session.request` to test client behavior in isolation.
+The virtual service runs a scripted Flask dependency on loopback so a test
+can verify real HTTP encoding, transport, and response processing without
+contacting the actual dependency.
+
+```python
+import requests
+
+from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.virtual_service import Interaction, ScriptedResponse, VirtualService
+
+
+def local_session():
+    session = requests.Session()
+    session.trust_env = False
+    return session
+
+
+service = VirtualService([
+    Interaction("GET", "/reports", ScriptedResponse(503)),
+    Interaction("GET", "/reports", ScriptedResponse(200, json_body={"status": "ready"})),
+])
+with service.serve() as url, HttpClient(url, timeout=(1, 3), session_factory=local_session) as client:
+    assert client.get("/reports").status_code == 503
+    assert client.get("/reports").json() == {"status": "ready"}
+service.verify()
+```
+
+An instance matches each request against its next interaction using the
+method, exact Flask-decoded path, and complete query. Distinct query keys
+may arrive in any order. Repeated values under the same key must keep their
+order. Selected header names are case-insensitive and their values match
+exactly. A supplied `json_body` matches by JSON type and value, preserving
+array order and ignoring object key order. Omit `json_body` to skip body
+matching, or pass `None` to require a valid JSON `null`.
+
+Unexpected requests return `409`, leave the next interaction pending, and
+cause `verify()` to fail even if a later request matches. Verification also
+fails if interactions remain unused. To script malformed JSON, use
+`raw_text` with an `application/json` response header. Fixtures can create
+a fresh instance and use `serve()` for startup and teardown, including
+when a test fails.
+
+Verification messages show mismatch categories and request positions.
+The server suppresses Werkzeug access logs. History records only the
+presence of selected headers, while its path, query, and parsed JSON
+properties expose captured test data. Use synthetic values for scripts
+and requests. The virtual service supports finite, in-memory HTTP scripts
+for local tests. It has no recording proxy, upstream forwarding, or
+network fault injection.
+
+
 ### Practical API testing tools
 
 The repository includes reusable assets for independent API
