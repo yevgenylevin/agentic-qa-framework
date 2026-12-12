@@ -277,3 +277,100 @@ def test_client_factory_closes_session_on_construction_failure(
         api_client_factory(object())
 
     close.assert_called_once()
+
+
+def test_integrated_authentication_and_authorization_lifecycle(
+    api_client_factory, openapi_validator
+):
+    viewer_a = _resource_client(
+        api_client_factory,
+        "synthetic-viewer-basic-user",
+        "synthetic-viewer-basic-password",
+    )
+    viewer_b = _resource_client(
+        api_client_factory,
+        "synthetic-viewer-basic-user",
+        "synthetic-viewer-basic-password",
+    )
+    admin = _resource_client(
+        api_client_factory,
+        "synthetic-admin-basic-user",
+        "synthetic-admin-basic-password",
+    )
+    public = api_client_factory()
+
+    url = "/auth/resources/1"
+    expected = {
+        "id": 1,
+        "owner_id": 101,
+        "name": "Viewer resource",
+    }
+
+    item = {
+        "name": "Integration item",
+        "quantity": 1,
+        "status": "active",
+    }
+    created = public.post("/items", json=item)
+    assert created.status_code == 201
+    item_id = created.json()["id"]
+
+    def check(response, method, status):
+        return openapi_validator.assert_response(
+            response,
+            path=PROTECTED_RESOURCE_PATH,
+            method=method,
+            expected_status=status,
+        )
+
+    assert check(viewer_a.get(url), "get", 200) == expected
+    assert check(viewer_b.get(url), "get", 200) == expected
+    assert check(admin.get(url), "get", 200) == expected
+
+    denied = viewer_a.delete(url)
+    check(denied, "delete", 403)
+    assert "WWW-Authenticate" not in denied.headers
+    assert check(admin.get(url), "get", 200) == expected
+
+    revoked = viewer_a.post("/auth/token/revoke")
+    assert openapi_validator.assert_response(
+        revoked,
+        path="/auth/token/revoke",
+        method="post",
+        expected_status=204,
+    ) is None
+
+    rejected = viewer_a.get(url)
+    check(rejected, "get", 401)
+    assert rejected.headers["WWW-Authenticate"] == (
+        'Bearer realm="qa-training-api"'
+    )
+
+    assert check(viewer_b.get(url), "get", 200) == expected
+    assert check(admin.get(url), "get", 200) == expected
+
+    check(viewer_a.delete(url), "delete", 401)
+    assert check(admin.get(url), "get", 200) == expected
+
+    assert check(admin.delete(url), "delete", 204) is None
+    check(viewer_b.get(url), "get", 404)
+    check(viewer_a.get(url), "get", 401)
+
+    identity = viewer_b.get("/auth/jwt/me")
+    assert openapi_validator.assert_response(
+        identity,
+        path="/auth/jwt/me",
+        method="get",
+        expected_status=200,
+    ) == {
+        "id": 101,
+        "username": "synthetic_viewer",
+        "roles": ["viewer"],
+    }
+
+    preserved = public.get(f"/items/{item_id}")
+    assert preserved.status_code == 200
+    assert preserved.json() == {"id": item_id, **item}
+
+    assert public.delete(f"/items/{item_id}").status_code == 204
+    assert public.get("/items").json() == []

@@ -4708,3 +4708,91 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.5.8 - Regression and Integration Verification.
+
+## Lesson 3.5.8 - Regression and Integration Verification
+
+Date: 2026-12-12
+
+Status: Technical and knowledge acceptance completed.
+Feature branch finalization and merge pending.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: be3f9c2243c670ac004e8ad1041a6abb6270efe3.
+- Regression baseline: 1506 tests.
+
+### Final integration
+
+- Added one consolidated live HTTP lifecycle regression.
+- Independent JWT sessions for the same viewer.
+- Token-specific revocation and session isolation.
+- Administrator and viewer permission enforcement.
+- Authentication before protected resource lookup.
+- Protected resource deletion and public CRUD isolation.
+- OpenAPI response contract validation.
+- Existing production architecture reused without changes.
+
+### Final verification
+
+- Integrated lifecycle regression: 1 passed in 0.47 seconds.
+- Full regression: 1507/1507 passed in 38.11 seconds.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Staged whitespace validation passed.
+- One test file changed, 97 insertions.
+- No new dependencies or production changes.
+- No coding-agent invocation.
+
+### Knowledge assessment
+
+- Initial assessment: 4.5/8 (56.25 percent).
+- Reinforcement: Base64 versus TLS, privilege escalation,
+  redirect security and OAuth versus JWT.
+- Focused reassessment: 4/4 correct.
+- Knowledge acceptance completed following reinforcement.
+
+## Lesson 3.5 - Consolidated Acceptance
+
+All eight sublessons technically completed.
+
+- 3.5.1 - Authentication Fundamentals.
+- 3.5.2 - Reusable Authentication Architecture.
+- 3.5.3 - Authenticated Local API.
+- 3.5.4 - Token Lifecycle.
+- 3.5.5 - Authorization Testing.
+- 3.5.6 - Credential Security and Negative Testing.
+- 3.5.7 - Contract and Practical Tool Integration.
+- 3.5.8 - Regression and Integration Verification.
+
+### Final engineering results
+
+- Starting regression baseline: 1234 tests.
+- Final regression baseline: 1507 tests.
+- New permanent regression cases: 273.
+- Regression test count increase: 22.1 percent.
+- Four OpenAPI security schemes.
+- Eight authenticated API operations.
+- Six public CRUD operation contracts preserved.
+- Postman authentication collection: 10 requests, 23 named tests.
+- Postman authentication execution: 92/92 across four iterations.
+- Swagger authentication workflow: user-reported successful.
+- cURL authentication workflow: agent-reported successful.
+- One new Python dependency: PyJWT 2.15.1.
+- No new npm dependencies.
+- No outstanding confirmed blocking defects.
+
+### Scope and limitations
+
+- Synthetic local authentication and authorization service.
+- Not a production identity provider or OAuth server.
+- OAuth 2.0 and OpenID Connect covered conceptually.
+- In-memory signing keys, revocation and resource state.
+- Explicit loopback exception for controlled local testing.
+- Security guarantees bounded to documented training scope.
+
+### Finalization
+
+Technical and knowledge acceptance completed.
+Final commit, push, independent remote verification,
+pull request, regular merge and post-merge verification pending.
