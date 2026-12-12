@@ -66,9 +66,36 @@ Validate it with:
 openapi-spec-validator exercises/api_testing/openapi.yaml
 ```
 
-The specification describes all six item CRUD operations,
-request schemas, response schemas, path parameters,
-response headers and error contracts.
+The specification describes six public item CRUD operations and eight
+authentication and authorization operations, including their request and
+response schemas, path parameters, response headers and error contracts.
+
+## Authorize requests
+
+Open **Authorize** in the local Swagger UI and enter synthetic local
+credentials for the scheme used by the operation.
+
+| Scheme | Input and operation |
+|---|---|
+| `BasicAuth` | Username and password for `GET /auth/basic/me` or `POST /auth/token`. |
+| `ApiKeyAuth` | Raw API key for `GET /auth/api-key/me`. Swagger sends it as `X-API-Key`. |
+| `StaticBearerAuth` | Raw static token for `GET /auth/bearer/me`. Swagger adds the `Bearer` prefix. |
+| `JwtBearerAuth` | Raw JWT for identity, protected resources and revocation. Swagger adds the `Bearer` prefix. |
+
+1. Authorize `BasicAuth`, then use **Try it out** and **Execute** on
+   `POST /auth/token`. Copy the `access_token` from the `200` response.
+2. Authorize `JwtBearerAuth` with that token. Execute `GET /auth/jwt/me`
+   and, with viewer `101`, `GET /auth/resources/1`. `DELETE` on that same
+   resource should return `403` for the viewer.
+3. Execute `POST /auth/token/revoke` with the JWT. A subsequent
+   `GET /auth/jwt/me` should return `401`. Use **Logout** in **Authorize**
+   to clear each configured scheme.
+
+The pinned Swagger UI has authorization persistence disabled by default,
+and the launcher uses that default. Enter credentials only in the local
+session. Swagger displays successful token responses and can display
+generated requests containing credentials. Keep them out of screenshots,
+logs and shared clipboard tools. Clear the clipboard after use.
 
 ## Architecture
 

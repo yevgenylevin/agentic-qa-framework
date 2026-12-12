@@ -1,0 +1,506 @@
+{
+  "info": {
+    "_postman_id": "49bde2be-2f98-4fb7-831a-6578018f98d1",
+    "name": "QA Training API Authentication",
+    "description": "Local-only workflow for synthetic viewer 101. Run the requests in order in Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Basic identity",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Server returns the expected viewer identity\", function () {",
+              "    pm.expect(pm.response.json()).to.eql({ id: 101, username: \"synthetic_viewer\", roles: [\"viewer\"] });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{auth_basic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{auth_basic_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/basic/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "basic",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - API key identity",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Server returns the expected viewer identity\", function () {",
+              "    pm.expect(pm.response.json()).to.eql({ id: 101, username: \"synthetic_viewer\", roles: [\"viewer\"] });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "apikey",
+          "apikey": [
+            {
+              "key": "key",
+              "value": "X-API-Key",
+              "type": "string"
+            },
+            {
+              "key": "value",
+              "value": "{{auth_api_key}}",
+              "type": "string"
+            },
+            {
+              "key": "in",
+              "value": "header",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/api-key/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "api-key",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Static Bearer identity",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Server returns the expected viewer identity\", function () {",
+              "    pm.expect(pm.response.json()).to.eql({ id: 101, username: \"synthetic_viewer\", roles: [\"viewer\"] });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{auth_static_bearer}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/bearer/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "bearer",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Issue JWT",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.unset(\"training_access_token\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const body = pm.response.json();",
+              "const isCompactJwt = typeof body.access_token === \"string\" &&",
+              "    /^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+){2}$/.test(body.access_token);",
+              "pm.test(\"Token metadata matches the contract\", function () {",
+              "    pm.expect(body.token_type).to.eql(\"Bearer\");",
+              "    pm.expect(body.expires_in).to.eql(300);",
+              "});",
+              "pm.test(\"Response contains a compact JWT\", function () {",
+              "    pm.expect(isCompactJwt).to.eql(true);",
+              "});",
+              "pm.test(\"Token response disables caching\", function () {",
+              "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\");",
+              "    pm.expect(pm.response.headers.get(\"Pragma\")).to.eql(\"no-cache\");",
+              "});",
+              "if (pm.response.code === 200 && isCompactJwt) { pm.variables.set(\"training_access_token\", body.access_token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{auth_basic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{auth_basic_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/token",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "token"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - JWT identity",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Server returns the expected viewer identity\", function () {",
+              "    pm.expect(pm.response.json()).to.eql({ id: 101, username: \"synthetic_viewer\", roles: [\"viewer\"] });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{training_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/jwt/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "jwt",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Read owned resource",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Resource belongs to the viewer\", function () {",
+              "    pm.expect(pm.response.json()).to.eql({ id: 1, owner_id: 101, name: \"Viewer resource\" });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{training_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/resources/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "resources",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Reject foreign resource read",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 403\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              "pm.test(\"Forbidden envelope has no challenge\", function () {",
+              "    pm.expect(pm.response.json()).to.eql({ error: { code: \"forbidden\", message: \"Insufficient permissions.\" } });",
+              "    pm.expect(pm.response.headers.has(\"WWW-Authenticate\")).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{training_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/resources/2",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "resources",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Reject viewer deletion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 403\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              "pm.test(\"Forbidden envelope has no challenge\", function () {",
+              "    pm.expect(pm.response.json()).to.eql({ error: { code: \"forbidden\", message: \"Insufficient permissions.\" } });",
+              "    pm.expect(pm.response.headers.has(\"WWW-Authenticate\")).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{training_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/resources/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "resources",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Revoke JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Revocation response is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{training_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/token/revoke",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "token",
+            "revoke"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Reject revoked JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "pm.test(\"Bearer challenge is present\", function () {",
+              "    pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.eql('Bearer realm=\"qa-training-api\"');",
+              "});",
+              "pm.test(\"Unauthorized envelope matches the contract\", function () {",
+              "    pm.expect(pm.response.json()).to.eql({ error: { code: \"unauthorized\", message: \"Authentication required or invalid credentials.\" } });",
+              "});",
+              "pm.variables.unset(\"training_access_token\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{training_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/jwt/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "jwt",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

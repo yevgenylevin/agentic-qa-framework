@@ -154,3 +154,61 @@ Expected on an isolated, cleaned test instance: an empty JSON array.
 
 cURL complements the automated Python regression suite and
 requires no additional Python dependencies.
+
+## Authentication and authorization on loopback
+
+Run this PowerShell sequence against your dedicated API on
+`127.0.0.1:5050`, using the synthetic credentials for viewer `101`.
+The commands disable cURL startup configuration and bypass proxies for
+this loopback run. The access token is captured in memory.
+
+```powershell
+$baseUrl = 'http://127.0.0.1:5050'
+$curlOptions = @('-q', '--noproxy', '*', '-sS')
+try {
+    $basicUser = Read-Host 'Viewer Basic username'
+    $basicPassword = [System.Net.NetworkCredential]::new(
+        '', (Read-Host 'Viewer Basic password' -AsSecureString)
+    ).Password
+    $apiKey = [System.Net.NetworkCredential]::new(
+        '', (Read-Host 'Viewer API key' -AsSecureString)
+    ).Password
+    $staticBearer = [System.Net.NetworkCredential]::new(
+        '', (Read-Host 'Viewer static Bearer token' -AsSecureString)
+    ).Password
+    $basicPair = "${basicUser}:$basicPassword"
+
+    curl.exe @curlOptions -i --basic --user $basicPair "$baseUrl/auth/basic/me"
+    curl.exe @curlOptions -i -H "X-API-Key: $apiKey" "$baseUrl/auth/api-key/me"
+    curl.exe @curlOptions -i -H "Authorization: Bearer $staticBearer" "$baseUrl/auth/bearer/me"
+
+    $issued = curl.exe @curlOptions --fail -X POST --basic --user $basicPair "$baseUrl/auth/token" |
+        ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or -not $issued.access_token) {
+        throw 'Token issuance failed.'
+    }
+    $jwtHeader = "Authorization: Bearer $($issued.access_token)"
+
+    curl.exe @curlOptions -i -H $jwtHeader "$baseUrl/auth/jwt/me"
+    curl.exe @curlOptions -i -H $jwtHeader "$baseUrl/auth/resources/1"
+    curl.exe @curlOptions -i -H $jwtHeader "$baseUrl/auth/resources/2"
+    curl.exe @curlOptions -i -X DELETE -H $jwtHeader "$baseUrl/auth/resources/1"
+    curl.exe @curlOptions -i -X POST -H $jwtHeader "$baseUrl/auth/token/revoke"
+    curl.exe @curlOptions -i -H $jwtHeader "$baseUrl/auth/jwt/me"
+} finally {
+    Remove-Variable -Name basicUser,basicPassword,basicPair,apiKey,staticBearer,issued,jwtHeader `
+        -ErrorAction SilentlyContinue
+}
+```
+
+Expect `200` for the three static identity calls, JWT identity and the
+owned resource. The foreign read and viewer deletion return `403`. Revocation
+returns an empty `204`, and the final identity request returns `401` with
+a Bearer challenge. If the sequence is interrupted before revocation,
+restart the local API or let the token expire after 300 seconds.
+
+Enter credential values at prompts to keep literal values out of ordinary
+command history. PowerShell expands variables into native process arguments,
+which process monitors and diagnostic tools can inspect. Avoid `--verbose`,
+`--trace`, transcripts and printing the captured issuance response. Variable
+cleanup reduces accidental reuse and leaves no guarantee of memory erasure.

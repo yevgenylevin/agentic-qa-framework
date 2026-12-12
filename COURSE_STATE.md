@@ -6,9 +6,9 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.5 — Planned; not started
+Current stage: Week 1 — Lesson 3.5 — In progress
 
-Current branch: `main`
+Current branch: `feature/lesson-3.5`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -3361,7 +3361,7 @@ Do not begin implementation until the next lesson is established.
 
 Planned and approved: 2026-12-12.
 
-Status: PLANNED - NOT STARTED.
+Status: IN PROGRESS.
 
 ### Starting checkpoint
 
@@ -3520,3 +3520,581 @@ Next session:
 
 Do not restart completed lessons or reconstruct this plan
 from conversation history.
+
+## Lesson 3.5.1 - Authentication Fundamentals
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Main commit: 61f69acfcb9d24b3411d53e25a8aa7a658444b6d.
+- Local and remote starting commits matched.
+- Python 3.12.1.
+- Regression: 1234/1234 passed in 37.73 seconds.
+- Feature branch created and verified.
+
+### Completed scope
+
+- Authentication versus authorization.
+- Basic Authentication and Base64 encoding.
+- API key and Bearer token mechanisms.
+- JWT structure, claims and validation concepts.
+- OAuth 2.0 and OpenID Connect distinctions.
+- Authentication-related HTTP status codes.
+
+### Practical verification
+
+- Prepared Basic Auth, API key and Bearer requests.
+- Verified synthetic credential encoding and header isolation.
+- Decoded synthetic JWT header and payload.
+- Demonstrated that decoding does not establish token validity.
+- All practical assertions passed.
+- No real credentials or external network requests used.
+- Reviewed ten authentication and authorization scenarios.
+- Explained expected HTTP statuses and their distinctions.
+- Practical reinforcement planned in subsequent sublessons.
+
+### Engineering impact
+
+- No permanent Python source or test changes.
+- No new dependencies.
+- Regression baseline remains 1234 tests.
+- Copilot usage: zero.
+- Codex usage: zero.
+- Additional regression not required for documentation-only changes.
+
+Next sublesson:
+3.5.2 - Reusable Authentication Architecture.
+
+## Lesson 3.5.2 - Reusable Authentication Architecture
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: a5c40d816975a61612b5fbbd8da5e71932c1d743.
+- Regression baseline: 1234 tests.
+
+### Completed implementation
+
+- Requests-compatible AuthenticationStrategy abstraction.
+- BasicAuthStrategy, ApiKeyAuthStrategy and BearerTokenAuthStrategy.
+- Existing SecretValue and credential loader integration.
+- Configuration-driven authentication using credential references.
+- Unified configuration validation extended.
+- Per-request authentication and credential isolation.
+- Case-insensitive authentication header collision detection.
+- Ambient authentication override protection.
+- Automatic redirects disabled for strategy-authenticated requests.
+- Existing unauthenticated client behavior preserved.
+
+### Findings and corrections
+
+- AUTH-01: Reserved protocol headers accepted as API key headers.
+  Corrected with case-insensitive reserved-header validation.
+- AUTH-02: Public API key header name was mutable.
+  Corrected with a read-only property.
+- AUTH-03: An intermediate test attempted external DNS resolution
+  because of a missing mock. Fixture corrected and module-level
+  HTTP transport and netrc isolation added.
+- Trailing blank line at EOF corrected.
+
+### Verification
+
+- Initial targeted regression: 435 passed in 8.09 seconds.
+- Corrective authentication regression: 50 passed in 0.53 seconds.
+- Final full regression: 1292/1292 passed in 26.69 seconds.
+- New permanent tests: 58.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent source review and corrective review completed.
+
+### Engineering impact
+
+- Six implementation and test files changed.
+- No new dependencies.
+- No Flask service or OpenAPI contract changes.
+- Copilot used for initial implementation.
+- Corrective changes performed manually with ChatGPT assistance.
+- Codex usage: zero.
+
+### Accepted limitations
+
+- Automatic redirects disabled for configured authentication.
+- Broader transport security and diagnostic leakage testing
+  deferred to Lesson 3.5.6.
+- JWT validation and token lifecycle deferred to Lesson 3.5.4.
+- OAuth 2.0 remains conceptual at this stage.
+
+Next sublesson:
+3.5.3 - Authenticated Local API.
+
+## Lesson 3.5.3 - Authenticated Local API
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: 4b693d392f08a0f47043aff808b0587b4f66c73d.
+- Regression baseline: 1292 tests.
+
+### Completed implementation
+
+- Separate server-side authentication verification module.
+- Immutable synthetic viewer and admin identities.
+- Distinct synthetic Basic, API key and Bearer credentials.
+- Constant-time secret comparison using hmac.compare_digest.
+- Protected endpoints:
+  GET /auth/basic/me
+  GET /auth/api-key/me
+  GET /auth/bearer/me
+- Consistent identity representation.
+- HTTP 401 error contract and mechanism-specific challenges.
+- Request-scoped authentication and mechanism isolation.
+- Existing public endpoints and CRUD contracts preserved.
+- Shared dynamic-port loopback server and client factory.
+- Environment proxy and netrc isolation.
+- Real HTTP verification of all three client strategies.
+
+### Findings and corrections
+
+- SRV-AUTH-01: Suspected permissive Basic Auth parsing.
+  Not reproduced with installed Werkzeug 3.1.9.
+  All five investigation scenarios passed.
+  Three malformed Base64 regression cases retained.
+- SRV-AUTH-02: Client factory could leave a session unclosed
+  on construction failure. Corrected and tested.
+- SRV-AUTH-03: Expected challenge constants imported from
+  production implementation. Replaced with independent
+  contract expectations.
+- Added live HTTP authentication isolation coverage.
+
+### Verification
+
+- Initial targeted regression: 432 passed in 18.38 seconds.
+- Controlled parsing investigation: 5/5 passed.
+- Final full regression: 1333/1333 passed in 28.89 seconds.
+- New permanent tests: 41.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent source and corrective review completed.
+- Staged whitespace validation passed.
+- Five implementation and test files changed.
+- Implementation diff: 745 insertions and 28 deletions.
+
+### Engineering impact
+
+- No new dependencies.
+- Existing public CRUD behavior preserved.
+- No OpenAPI changes.
+- Copilot used for initial implementation.
+- Corrective changes performed manually with ChatGPT assistance.
+- Codex usage: zero.
+
+### Accepted limitations
+
+- Credentials are deliberately synthetic and local-only.
+- Bearer tokens are static.
+- JWT lifecycle deferred to Lesson 3.5.4.
+- Role-based authorization deferred to Lesson 3.5.5.
+- Credential security verification continues in Lesson 3.5.6.
+- OpenAPI authentication integration deferred to Lesson 3.5.7.
+
+Next sublesson:
+3.5.4 - Token Lifecycle.
+
+## Lesson 3.5.4 - Token Lifecycle
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: 63f513b70eecf1edd54001d0d6567b9fd59bacb8.
+- Regression baseline: 1333 tests.
+
+### Completed implementation
+
+- Dedicated TokenManager architecture.
+- PyJWT 2.15.1 pinned in requirements.txt.
+- HS256 signing with application-instance-specific keys.
+- Required claims and fixed algorithm allowlist.
+- Signature, issuer and audience verification.
+- Strict claim types and temporal validation.
+- Injectable clock for deterministic lifecycle testing.
+- Fixed 300-second access-token lifetime.
+- Unique token identifiers and server-side identity resolution.
+- Thread-safe token-specific revocation.
+- Lazy cleanup of expired revocation entries.
+- Secret representation redaction.
+- Protected token issuance response cache headers.
+- New endpoints:
+  POST /auth/token
+  GET /auth/jwt/me
+  POST /auth/token/revoke
+- Real HTTP token lifecycle verification.
+- Existing static authentication and public contracts preserved.
+
+### Findings and corrections
+
+- JWT-01: Temporal validation and revocation lookup occurred
+  in separate critical sections, permitting incorrect acceptance
+  during concurrent expiration and revocation cleanup.
+- Deterministic regression reproduced the defect.
+- Corrected by performing clock sampling, temporal validation,
+  cleanup, revocation lookup and registration under one lock.
+- Cryptographic verification remains outside the lock.
+- Regression passed following correction.
+- Independent issuer, audience and lifetime expectations added.
+- Positive expiration and not-before boundary tests added.
+- Final newline in service.py restored.
+
+### Verification
+
+- Dependency installation and HS256 smoke test passed.
+- Initial targeted regression: 496 passed in 16.45 seconds.
+- JWT-01 reproduction: one expected failure.
+- Corrected token-manager regression: 39 passed in 0.20 seconds.
+- Final full regression: 1395/1395 passed in 30.49 seconds.
+- New permanent tests: 62.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, test and corrective reviews completed.
+- Staged whitespace validation passed.
+- Seven implementation, dependency and test files changed.
+- Implementation diff: 990 insertions and 2 deletions.
+
+### Engineering impact
+
+- One approved dependency added: PyJWT 2.15.1.
+- No unrelated dependency changes.
+- No OpenAPI changes.
+- Copilot used for initial implementation.
+- All review corrections performed manually with ChatGPT assistance.
+- Codex usage: zero.
+
+### Accepted limitations
+
+- Local synthetic training service, not a production identity provider.
+- Signing keys and revocation state are nonpersistent.
+- Expired revocation entries are removed lazily.
+- Revocation does not cancel already authenticated requests.
+- No refresh-token mechanism or OAuth server.
+- Role-based authorization deferred to Lesson 3.5.5.
+- Credential security verification continues in Lesson 3.5.6.
+- OpenAPI authentication integration deferred to Lesson 3.5.7.
+
+Next sublesson:
+3.5.5 - Authorization Testing.
+
+## Lesson 3.5.5 - Authorization Testing
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: 05aac27ccb26f45be99d158cbae354e2c6bf0a9a.
+- Regression baseline: 1395 tests.
+
+### Completed implementation
+
+- Dedicated role-based authorization policy.
+- Additional synthetic viewer identity with ID 303.
+- Application-instance-local protected resources.
+- JWT-only protected resource authentication.
+- Role and resource-ownership permission enforcement.
+- Vertical and horizontal privilege escalation prevention.
+- Authentication before resource lookup.
+- DELETE permission validation before resource lookup.
+- Consistent 401, 403 and 404 response contracts.
+- Duplicate Authorization header rejection.
+- Role spoofing resistance across headers, query parameters,
+  request bodies and additional signed JWT claims.
+- Rejected-request state preservation.
+- Thread-safe resource retrieval and deletion.
+- Live HTTP authorization verification.
+- Existing public CRUD and authentication contracts preserved.
+- README documentation of authorization behavior.
+
+### Verification
+
+- Initial targeted regression: 507 passed in 12.57 seconds.
+- Final full regression: 1449/1449 passed in 36.85 seconds.
+- New permanent tests: 54.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production and test reviews completed.
+- Staged whitespace validation passed.
+- Seven implementation, documentation and test files changed.
+- Implementation diff: 433 insertions and 8 deletions.
+
+### Engineering impact
+
+- First implementation sublesson using Codex.
+- One implementation round.
+- No confirmed blocking defects during review.
+- No manual corrective changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- No OpenAPI changes.
+
+### Accepted limitations
+
+- Protected resource state is intentionally in-memory.
+- Existing foreign resources return 403 for viewers.
+- Missing resources return 404 for authorized lookups.
+- This resource-existence disclosure is a documented
+  training contract, not a universal production policy.
+- Credential security verification continues in Lesson 3.5.6.
+- OpenAPI authentication integration deferred to Lesson 3.5.7.
+
+Next sublesson:
+3.5.6 - Credential Security and Negative Testing.
+
+## Lesson 3.5.6 - Credential Security and Negative Testing
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: fc84b7b074e36eb3433f01a2d5d918df7749f67d.
+- Regression baseline: 1449 tests.
+
+### Completed implementation
+
+- Mandatory HTTPS for strategy-authenticated HTTP clients.
+- Mandatory TLS certificate verification.
+- Explicit literal-IP loopback HTTP testing exception.
+- Constructor and YAML configuration integration.
+- Environment proxy, CA bundle and netrc isolation.
+- Explicit session proxy rejection.
+- Session security checks before each authenticated request.
+- Expanded authentication and routing header collision protection.
+- Automatic authenticated redirects remain disabled.
+- Strategy credentials removed from prepared redirect requests.
+- Specialized transport exceptions with sanitized diagnostics.
+- Native authenticated transport exception chains removed.
+- Strict compact JWT format validation.
+- Negative transport and credential security regression coverage.
+- Live HTTP credential leakage and resource preservation tests.
+- Legacy unauthenticated client behavior preserved.
+- README security policy and limitation documentation.
+
+### Verification
+
+- Targeted regression: 781 passed in 15.94 seconds.
+- Full regression: 1481/1481 passed in 32.18 seconds.
+- New permanent tests: 32.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production and negative test reviews completed.
+- Staged whitespace validation passed.
+- Nine implementation, documentation and test files changed.
+- Implementation diff: 453 insertions and 55 deletions.
+
+### Engineering impact
+
+- Codex implementation completed in one round.
+- No confirmed blocking defects during independent review.
+- No manual corrective changes required.
+- No additional coding-agent invocations.
+- No new dependencies or OpenAPI changes.
+
+### Accepted limitations
+
+- Transport guarantees apply to configured authentication strategies.
+- Legacy manually supplied credential headers remain outside this policy.
+- Prepared requests and successful token responses contain secrets.
+- Debuggers, traceback locals, custom hooks and wire logs may expose data.
+- Credentials must not be placed in URLs.
+- Plaintext loopback HTTP is permitted only for explicit local testing.
+- Security verification is bounded to the training service and tested
+  diagnostic surfaces, not a comprehensive production security audit.
+
+Next sublesson:
+3.5.7 - Contract and Practical Tool Integration.
+
+## Lesson 3.5.7 - Contract and Practical Tool Integration
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: 5e42835c7ae2be689383373de47c6de4b3d0ff97.
+- Regression baseline: 1481 tests.
+
+### Completed implementation
+
+- Four OpenAPI authentication security schemes.
+- Eight documented authentication and authorization operations.
+- Six existing public CRUD operation contracts preserved.
+- Reusable identity, token, resource and error schemas.
+- Required authentication challenge and cache headers.
+- Shared OpenAPI response validator fixture.
+- Existing response validator reused without production changes.
+- Live HTTP authentication contract verification.
+- Swagger UI authentication documentation.
+- Separate Postman authentication collection.
+- Ten Postman requests and 23 named tests.
+- Empty credential environment placeholders.
+- Run-local JWT capture and cleanup.
+- Existing CRUD Postman collection preserved.
+- Authenticated cURL workflow documentation.
+- Conceptual OAuth 2.0, PKCE and OpenID Connect coverage.
+
+### Findings and corrections
+
+- CONTRACT-AUTH-01: JWT response schema accepted a trailing newline.
+- Permanent regression reproduced the defect.
+- Corrected the pattern to require the actual end of the string.
+- Corrective regression: three tests passed.
+- Formal OpenAPI validation passed following correction.
+
+### Verification
+
+- Initial targeted regression: 563 passed in 15.51 seconds.
+- Full regression: 1506/1506 passed in 39.86 seconds.
+- New permanent tests: 25.
+- Postman initial execution: 23/23 passed.
+- Postman three consecutive iterations: 69/69 passed.
+- Combined Postman assertion executions: 92/92.
+- Zero Postman failures, skipped tests or execution errors.
+- Swagger negative static authentication: three confirmed 401 responses.
+- Swagger positive static authentication and JWT lifecycle:
+  user-reported expected status results.
+- cURL authentication lifecycle: Codex-reported successful execution.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent specification, test and practical asset reviews completed.
+- Staged whitespace validation passed.
+- Twelve implementation, test and documentation files changed.
+- Implementation diff: 1273 insertions and 60 deletions.
+
+### Engineering impact
+
+- Codex implementation completed in one round.
+- One confirmed minor contract defect corrected manually.
+- No additional coding-agent invocations.
+- No new Python or npm dependencies.
+- No Flask service changes.
+- No response validator production changes.
+
+### Accepted limitations
+
+- OAuth remains conceptual rather than implemented.
+- OpenAPI security declarations describe but do not enforce authorization.
+- Generic response validation checks required header presence;
+  exact header values are verified separately.
+- Swagger and Postman can expose credentials in local diagnostics.
+- cURL execution was agent-reported, not independently repeated.
+- Practical tool assertions are counted separately from pytest.
+
+Next sublesson:
+3.5.8 - Regression and Integration Verification.
+
+## Lesson 3.5.8 - Regression and Integration Verification
+
+Date: 2026-12-12
+
+Status: Technical and knowledge acceptance completed.
+Feature branch finalization and merge pending.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: be3f9c2243c670ac004e8ad1041a6abb6270efe3.
+- Regression baseline: 1506 tests.
+
+### Final integration
+
+- Added one consolidated live HTTP lifecycle regression.
+- Independent JWT sessions for the same viewer.
+- Token-specific revocation and session isolation.
+- Administrator and viewer permission enforcement.
+- Authentication before protected resource lookup.
+- Protected resource deletion and public CRUD isolation.
+- OpenAPI response contract validation.
+- Existing production architecture reused without changes.
+
+### Final verification
+
+- Integrated lifecycle regression: 1 passed in 0.47 seconds.
+- Full regression: 1507/1507 passed in 38.11 seconds.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Staged whitespace validation passed.
+- One test file changed, 97 insertions.
+- No new dependencies or production changes.
+- No coding-agent invocation.
+
+### Knowledge assessment
+
+- Initial assessment: 4.5/8 (56.25 percent).
+- Reinforcement: Base64 versus TLS, privilege escalation,
+  redirect security and OAuth versus JWT.
+- Focused reassessment: 4/4 correct.
+- Knowledge acceptance completed following reinforcement.
+
+## Lesson 3.5 - Consolidated Acceptance
+
+All eight sublessons technically completed.
+
+- 3.5.1 - Authentication Fundamentals.
+- 3.5.2 - Reusable Authentication Architecture.
+- 3.5.3 - Authenticated Local API.
+- 3.5.4 - Token Lifecycle.
+- 3.5.5 - Authorization Testing.
+- 3.5.6 - Credential Security and Negative Testing.
+- 3.5.7 - Contract and Practical Tool Integration.
+- 3.5.8 - Regression and Integration Verification.
+
+### Final engineering results
+
+- Starting regression baseline: 1234 tests.
+- Final regression baseline: 1507 tests.
+- New permanent regression cases: 273.
+- Regression test count increase: 22.1 percent.
+- Four OpenAPI security schemes.
+- Eight authenticated API operations.
+- Six public CRUD operation contracts preserved.
+- Postman authentication collection: 10 requests, 23 named tests.
+- Postman authentication execution: 92/92 across four iterations.
+- Swagger authentication workflow: user-reported successful.
+- cURL authentication workflow: agent-reported successful.
+- One new Python dependency: PyJWT 2.15.1.
+- No new npm dependencies.
+- No outstanding confirmed blocking defects.
+
+### Scope and limitations
+
+- Synthetic local authentication and authorization service.
+- Not a production identity provider or OAuth server.
+- OAuth 2.0 and OpenID Connect covered conceptually.
+- In-memory signing keys, revocation and resource state.
+- Explicit loopback exception for controlled local testing.
+- Security guarantees bounded to documented training scope.
+
+### Finalization
+
+Technical and knowledge acceptance completed.
+Final commit, push, independent remote verification,
+pull request, regular merge and post-merge verification pending.

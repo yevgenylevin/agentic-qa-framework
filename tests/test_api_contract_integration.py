@@ -1,6 +1,5 @@
 import copy
 import json
-from pathlib import Path
 
 import pytest
 import requests
@@ -19,28 +18,9 @@ from exercises.api_testing.semantic_validator import (
     ItemSemanticValidator,
     SemanticValidationError,
 )
-from exercises.file_handling.yaml_strict_parser import (
-    parse_configuration,
-)
-
-
-SPECIFICATION_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "exercises"
-    / "api_testing"
-    / "openapi.yaml"
-)
 
 COLLECTION_PATH = "/items"
 RESOURCE_PATH = "/items/{item_id}"
-
-
-@pytest.fixture
-def openapi_validator() -> OpenApiResponseValidator:
-    specification = parse_configuration(
-        SPECIFICATION_PATH.read_text(encoding="utf-8")
-    )
-    return OpenApiResponseValidator(specification)
 
 
 @pytest.fixture

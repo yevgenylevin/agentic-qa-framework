@@ -1,10 +1,44 @@
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
 from threading import Lock
 
 from flask import Flask, Response, jsonify, request
 from werkzeug.exceptions import BadRequest, HTTPException
 
+from exercises.api_testing.authorization_policy import (
+    can_access_resources,
+    can_delete_resource,
+    can_read_resource,
+)
+from exercises.api_testing.server_authentication import (
+    API_KEY_CHALLENGE,
+    BASIC_CHALLENGE,
+    BEARER_CHALLENGE,
+    SyntheticIdentity,
+    authenticate_api_key,
+    authenticate_basic,
+    authenticate_bearer,
+    identity_payload,
+    synthetic_identities,
+)
+from exercises.api_testing.token_manager import (
+    Clock,
+    TokenManager,
+    TokenValidationError,
+)
+
 
 _ITEM_FIELDS = frozenset({"name", "quantity", "status"})
+_UNAUTHORIZED_MESSAGE = (
+    "Authentication required or invalid credentials."
+)
+
+
+@dataclass(frozen=True, slots=True)
+class _ProtectedResource:
+    id: int
+    owner_id: int
+    name: str
 
 
 class _CrudError(Exception):
@@ -25,6 +59,26 @@ def _error_response(
             "message": message,
         },
     }), status_code
+
+
+def _authentication_error_response(
+    challenge: str,
+) -> tuple[Response, int]:
+    response, status_code = _error_response(
+        401,
+        "unauthorized",
+        _UNAUTHORIZED_MESSAGE,
+    )
+    response.headers["WWW-Authenticate"] = challenge
+    return response, status_code
+
+
+def _forbidden_response() -> tuple[Response, int]:
+    return _error_response(403, "forbidden", "Insufficient permissions.")
+
+
+def _protected_resource_not_found() -> tuple[Response, int]:
+    return _error_response(404, "not_found", "Protected resource was not found.")
 
 
 def _read_json_object() -> dict[str, object]:
@@ -111,11 +165,38 @@ def _validate_item_payload(
     return payload
 
 
-def create_app() -> Flask:
+def create_app(
+    *,
+    token_manager: TokenManager | None = None,
+    signing_key: bytes | None = None,
+    clock: Clock | None = None,
+) -> Flask:
+    if token_manager is not None and (
+        signing_key is not None or clock is not None
+    ):
+        raise ValueError(
+            "Inject either a token manager or its individual dependencies."
+        )
+
+    manager = token_manager
+    if manager is None:
+        manager = TokenManager(
+            synthetic_identities(),
+            signing_key=signing_key,
+            clock=clock,
+        )
+
     app = Flask(__name__)
+    app.extensions["token_manager"] = manager
     items: dict[int, dict[str, object]] = {}
     next_item_id = 1
     items_lock = Lock()
+    resources = {
+        1: _ProtectedResource(1, 101, "Viewer resource"),
+        2: _ProtectedResource(2, 303, "Second viewer resource"),
+        3: _ProtectedResource(3, 202, "Administrator resource"),
+    }
+    resources_lock = Lock()
 
     @app.errorhandler(_CrudError)
     def handle_crud_error(error: _CrudError):
@@ -169,6 +250,108 @@ def create_app() -> Flask:
             "active": True,
             "roles": ["tester", "viewer"]
         }), 200
+
+    @app.get("/auth/basic/me")
+    def get_basic_identity():
+        identity = authenticate_basic(
+            request.authorization,
+            api_key_present="X-API-Key" in request.headers,
+        )
+        if identity is None:
+            return _authentication_error_response(BASIC_CHALLENGE)
+        return jsonify(identity_payload(identity)), 200
+
+    @app.get("/auth/api-key/me")
+    def get_api_key_identity():
+        identity = authenticate_api_key(
+            request.headers.get("X-API-Key"),
+            authorization_header_present=(
+                "Authorization" in request.headers
+            ),
+        )
+        if identity is None:
+            return _authentication_error_response(API_KEY_CHALLENGE)
+        return jsonify(identity_payload(identity)), 200
+
+    @app.get("/auth/bearer/me")
+    def get_bearer_identity():
+        identity = authenticate_bearer(
+            request.authorization,
+            api_key_present="X-API-Key" in request.headers,
+        )
+        if identity is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        return jsonify(identity_payload(identity)), 200
+
+    @app.post("/auth/token")
+    def issue_access_token():
+        identity = authenticate_basic(
+            request.authorization,
+            api_key_present="X-API-Key" in request.headers,
+        )
+        if identity is None:
+            return _authentication_error_response(BASIC_CHALLENGE)
+
+        issued_token = manager.issue_token(identity.id)
+        response = jsonify({
+            "access_token": issued_token.access_token.reveal(),
+            "token_type": "Bearer",
+            "expires_in": issued_token.expires_in,
+        })
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+        return response, 200
+
+    @app.get("/auth/jwt/me")
+    def get_jwt_identity():
+        identity = _authenticate_jwt(manager)
+        if identity is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        return jsonify(identity_payload(identity)), 200
+
+    @app.get("/auth/resources/<int:resource_id>")
+    def get_protected_resource(resource_id: int):
+        identity = _authenticate_jwt(manager)
+        if identity is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        if not can_access_resources(identity):
+            return _forbidden_response()
+
+        with resources_lock:
+            resource = resources.get(resource_id)
+
+        if resource is None:
+            return _protected_resource_not_found()
+        if not can_read_resource(identity, resource.owner_id):
+            return _forbidden_response()
+        return jsonify(asdict(resource)), 200
+
+    @app.delete("/auth/resources/<int:resource_id>")
+    def delete_protected_resource(resource_id: int):
+        identity = _authenticate_jwt(manager)
+        if identity is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        if not can_delete_resource(identity):
+            return _forbidden_response()
+
+        with resources_lock:
+            resource = resources.pop(resource_id, None)
+
+        if resource is None:
+            return _protected_resource_not_found()
+        return Response(status=204)
+
+    @app.post("/auth/token/revoke")
+    def revoke_access_token():
+        token = _jwt_bearer_token()
+        if token is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+
+        try:
+            manager.revoke_token(token)
+        except TokenValidationError:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        return Response(status=204)
 
     @app.get("/headers")
     def get_headers():
@@ -327,6 +510,32 @@ def create_app() -> Flask:
         return "", 204
 
     return app
+
+
+def _authenticate_jwt(manager: TokenManager) -> SyntheticIdentity | None:
+    token = _jwt_bearer_token()
+    if token is None:
+        return None
+
+    try:
+        return manager.validate_token(token)
+    except TokenValidationError:
+        return None
+
+
+def _jwt_bearer_token() -> str | None:
+    raw_authorization = request.headers.get("Authorization", "")
+    if "X-API-Key" in request.headers or "," in raw_authorization:
+        return None
+
+    authorization = request.authorization
+    if (
+        authorization is None
+        or authorization.type.lower() != "bearer"
+        or not isinstance(authorization.token, str)
+    ):
+        return None
+    return authorization.token
 
 
 app = create_app()

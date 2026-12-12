@@ -13,6 +13,10 @@ servers:
 tags:
   - name: Items
     description: Item management operations
+  - name: Authentication
+    description: Synthetic identities and the local token lifecycle
+  - name: Protected resources
+    description: JWT authentication with role and ownership checks
 
 paths:
   /items:
@@ -130,7 +134,148 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /auth/basic/me:
+    get:
+      tags: [Authentication]
+      summary: Retrieve the identity authenticated with Basic credentials
+      operationId: getBasicIdentity
+      security:
+        - BasicAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SyntheticIdentity'
+        '401':
+          $ref: '#/components/responses/BasicUnauthorized'
+
+  /auth/api-key/me:
+    get:
+      tags: [Authentication]
+      summary: Retrieve the identity authenticated with an API key
+      operationId: getApiKeyIdentity
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SyntheticIdentity'
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorized'
+
+  /auth/bearer/me:
+    get:
+      tags: [Authentication]
+      summary: Retrieve the identity authenticated with a static Bearer token
+      operationId: getStaticBearerIdentity
+      security:
+        - StaticBearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SyntheticIdentity'
+        '401':
+          $ref: '#/components/responses/BearerUnauthorized'
+
+  /auth/token:
+    post:
+      tags: [Authentication]
+      summary: Issue a local JWT using Basic credentials
+      description: A successful request issues a Bearer token valid for 300 seconds.
+      operationId: issueAccessToken
+      security:
+        - BasicAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/TokenIssued'
+        '401':
+          $ref: '#/components/responses/BasicUnauthorized'
+
+  /auth/jwt/me:
+    get:
+      tags: [Authentication]
+      summary: Retrieve the server-side identity of a JWT subject
+      operationId: getJwtIdentity
+      security:
+        - JwtBearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SyntheticIdentity'
+        '401':
+          $ref: '#/components/responses/BearerUnauthorized'
+
+  /auth/token/revoke:
+    post:
+      tags: [Authentication]
+      summary: Revoke the presented JWT
+      description: Revocation applies to the single active token supplied in the request.
+      operationId: revokeAccessToken
+      security:
+        - JwtBearerAuth: []
+      responses:
+        '204':
+          $ref: '#/components/responses/TokenRevoked'
+        '401':
+          $ref: '#/components/responses/BearerUnauthorized'
+
+  /auth/resources/{resource_id}:
+    parameters:
+      - $ref: '#/components/parameters/ProtectedResourceId'
+    get:
+      tags: [Protected resources]
+      summary: Retrieve a protected resource
+      description: |
+        Authentication and supported-role checks occur before resource lookup.
+        Administrators may read any resource. Viewers may read only their own.
+        The training contract deliberately discloses existence to an authenticated
+        viewer through 403 for an existing foreign resource and 404 for a missing one.
+      operationId: getProtectedResource
+      security:
+        - JwtBearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/ProtectedResource'
+        '401':
+          $ref: '#/components/responses/BearerUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ProtectedResourceNotFound'
+    delete:
+      tags: [Protected resources]
+      summary: Delete a protected resource as an administrator
+      description: |
+        The API authenticates the request and checks the administrator role
+        before looking up the resource. Viewers receive 403 even when the
+        resource is absent. An administrator receives 404 for a missing resource.
+      operationId: deleteProtectedResource
+      security:
+        - JwtBearerAuth: []
+      responses:
+        '204':
+          $ref: '#/components/responses/ProtectedResourceDeleted'
+        '401':
+          $ref: '#/components/responses/BearerUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ProtectedResourceNotFound'
+
 components:
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    StaticBearerAuth:
+      type: http
+      scheme: bearer
+      description: Synthetic static token for the static Bearer identity endpoint.
+    JwtBearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token issued by the local token endpoint.
+
   parameters:
     ItemId:
       name: item_id
@@ -140,6 +285,15 @@ components:
       schema:
         type: integer
         minimum: 1
+
+    ProtectedResourceId:
+      name: resource_id
+      in: path
+      required: true
+      description: Protected resource identifier
+      schema:
+        type: integer
+        minimum: 0
 
   schemas:
     Item:
@@ -260,6 +414,105 @@ components:
                 code:
                   const: unsupported_media_type
 
+    SyntheticIdentity:
+      type: object
+      required: [id, username, roles]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        username:
+          type: string
+          minLength: 1
+        roles:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [viewer, admin]
+
+    IssuedToken:
+      type: object
+      required: [access_token, token_type, expires_in]
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+          description: Sensitive JWT used as a Bearer token.
+          pattern: '^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2}(?![\s\S])'
+        token_type:
+          type: string
+          const: Bearer
+        expires_in:
+          type: integer
+          const: 300
+          description: Token lifetime in seconds.
+
+    ProtectedResource:
+      type: object
+      required: [id, owner_id, name]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        owner_id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+
+    AuthError:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+
+    UnauthorizedError:
+      allOf:
+        - $ref: '#/components/schemas/AuthError'
+        - properties:
+            error:
+              properties:
+                code:
+                  const: unauthorized
+                message:
+                  const: Authentication required or invalid credentials.
+
+    ForbiddenError:
+      allOf:
+        - $ref: '#/components/schemas/AuthError'
+        - properties:
+            error:
+              properties:
+                code:
+                  const: forbidden
+                message:
+                  const: Insufficient permissions.
+
+    ProtectedResourceNotFoundError:
+      allOf:
+        - $ref: '#/components/schemas/AuthError'
+        - properties:
+            error:
+              properties:
+                code:
+                  const: not_found
+                message:
+                  const: Protected resource was not found.
+
   examples:
     ItemExample:
       summary: Example inventory item
@@ -342,3 +595,94 @@ components:
             error:
               code: unsupported_media_type
               message: Request content must be JSON.
+
+    SyntheticIdentity:
+      description: Synthetic identity resolved on the server
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SyntheticIdentity'
+
+    TokenIssued:
+      description: Local JWT issued successfully
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            const: no-store
+        Pragma:
+          required: true
+          schema:
+            type: string
+            const: no-cache
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/IssuedToken'
+
+    ProtectedResource:
+      description: Protected resource returned successfully
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProtectedResource'
+
+    BasicUnauthorized:
+      description: Missing, invalid or ambiguous Basic authentication
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            const: 'Basic realm="qa-training-api"'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnauthorizedError'
+
+    ApiKeyUnauthorized:
+      description: Missing, invalid or ambiguous API key authentication
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            const: 'ApiKey realm="qa-training-api", header="X-API-Key"'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnauthorizedError'
+
+    BearerUnauthorized:
+      description: Missing, invalid or ambiguous Bearer authentication, including expired or revoked JWTs where applicable
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            const: 'Bearer realm="qa-training-api"'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnauthorizedError'
+
+    Forbidden:
+      description: Authenticated caller lacks permission. No authentication challenge is sent.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ForbiddenError'
+
+    ProtectedResourceNotFound:
+      description: Protected resource was not found after the applicable permission checks
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProtectedResourceNotFoundError'
+
+    TokenRevoked:
+      description: Presented JWT was revoked successfully. The response body is empty.
+
+    ProtectedResourceDeleted:
+      description: Protected resource was deleted successfully. The response body is empty.

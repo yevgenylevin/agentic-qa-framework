@@ -1,13 +1,15 @@
 
 # Postman API Testing
 
-This directory contains a portable Postman collection for the local
+This directory contains two portable Postman collections for the local
 QA Training API.
 
 ## Assets
 
-- `qa-training-api.postman_collection.json`: Postman Collection v2.1.
-- `local.postman_environment.json`: Local development configuration.
+- `qa-training-api.postman_collection.json` and
+  `local.postman_environment.json` contain the CRUD workflow.
+- `qa-training-auth.postman_collection.json` and
+  `local-auth.postman_environment.json` contain the authentication workflow.
 
 ## Prerequisites
 
@@ -23,9 +25,9 @@ python -m flask --app exercises.api_testing.service run --host 127.0.0.1 --port 
 
 Use a dedicated, initially empty local API instance.
 
-## Import and execution
+## CRUD import and execution
 
-1. Import both JSON files into Postman.
+1. Import the CRUD collection and its environment into Postman.
 2. Select the Local Development environment.
 3. Verify that base_url resolves to http://127.0.0.1:5050.
 4. Open the QA Training API collection in Collection Runner.
@@ -76,7 +78,45 @@ restart the dedicated local API before retrying.
 - Three consecutive iterations: 162/162 tests passed.
 - Fresh import: 54/54 tests passed.
 
-The exported files contain no credentials or persisted resource IDs.
+## Authentication import and execution
+
+1. Import `qa-training-auth.postman_collection.json` and
+   `local-auth.postman_environment.json` in Postman Desktop. Select
+   **Local Authentication Training** and confirm the URL is
+   `http://127.0.0.1:5050` on your owned local service.
+2. Fill the local environment values `auth_basic_username`,
+   `auth_basic_password`, `auth_api_key` and `auth_static_bearer` with the
+   corresponding synthetic credentials for viewer `101`. The exported
+   placeholders are empty. Keep their populated values local and clear
+   them before sharing or exporting the environment.
+3. Run all 10 requests in order using Collection Runner. Expect 23 named
+   tests per successful iteration. The workflow checks Basic, API key
+   and static Bearer, issues a JWT, reads the JWT identity and owned
+   resource, rejects a foreign read and viewer deletion, revokes the JWT,
+   and verifies that the revoked token returns `401`.
+
+The collection keeps the JWT in `pm.variables` for the current collection
+run. The issuance request clears it before issuing a new token, and the
+last request clears it after checking rejection. Leave the name
+`training_access_token` absent from persistent scopes such as environment
+and collection variables. Use Runner for the complete sequence so that the
+run-local value is available across requests.
+
+After an interrupted run, close the run and start a fresh iteration. If
+revocation did not execute, restart the local API to invalidate the token
+immediately or wait for its 300-second lifetime to expire. Remove any
+credentials or tokens you saved manually, and clear relevant request history,
+Runner results and Console output. The Postman client can display sent
+headers and issuance response bodies even when collection scripts log
+nothing.
+
+### Verified authentication execution
+
+- Initial iteration: 23/23 tests passed.
+- Three consecutive iterations: 69/69 tests passed.
+- Combined execution: 92 passed tests across four iterations.
+- No failed or skipped tests or execution errors.
+- Verified on 2026-12-12 using Postman Desktop.
 
 Postman is an optional exploratory and integration testing tool.
 The Python pytest suite remains the primary regression suite.

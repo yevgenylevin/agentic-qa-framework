@@ -1,6 +1,7 @@
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 from urllib.parse import unquote, urlsplit
@@ -9,10 +10,20 @@ import requests
 from requests.exceptions import InvalidHeader
 from requests.utils import check_header_validity
 
+from exercises.api_testing.authentication import (
+    AuthenticationStrategy,
+    create_authentication_strategy,
+)
 from exercises.file_handling.yaml_configuration_validator import (
     require_fields,
     require_integer,
     require_type,
+    validate_api_authentication_configuration,
+    validate_authenticated_api_transport,
+    validate_configured_api_transport,
+)
+from exercises.file_handling.unified_configuration_loader import (
+    DEFAULT_ENV_PATH,
 )
 from exercises.file_handling.yaml_strict_parser import (
     ConfigurationError,
@@ -23,6 +34,7 @@ from exercises.api_testing.http_exceptions import (
     HttpConnectTimeoutError,
     HttpReadTimeoutError,
     HttpSSLError,
+    HttpTransportError,
 )
 
 _HEADER_NAME_PATTERN = re.compile(
@@ -30,6 +42,23 @@ _HEADER_NAME_PATTERN = re.compile(
 )
 _SUPPORTED_HTTP_METHODS = frozenset(
     {"GET", "POST", "PUT", "PATCH", "DELETE"}
+)
+_TRANSPORT_ERRORS: tuple[
+    tuple[type[requests.exceptions.RequestException], type[HttpTransportError], str], ...
+] = (
+    (
+        requests.exceptions.ConnectTimeout,
+        HttpConnectTimeoutError,
+        "HTTP connection timed out",
+    ),
+    (requests.exceptions.ReadTimeout, HttpReadTimeoutError, "HTTP read timed out"),
+    (requests.exceptions.SSLError, HttpSSLError, "HTTP SSL/TLS failure"),
+    (
+        requests.exceptions.ConnectionError,
+        HttpConnectionError,
+        "HTTP connection failed",
+    ),
+    (requests.exceptions.Timeout, HttpTimeoutError, "HTTP request timed out"),
 )
 
 type TimeoutValue = int | float | tuple[
@@ -53,6 +82,8 @@ class HttpClient:
         verify_ssl: bool = True,
         default_headers: dict[str, str] | None = None,
         session_factory: Callable[[], requests.Session] | None = None,
+        authentication_strategy: AuthenticationStrategy | None = None,
+        allow_insecure_loopback: bool = False,
     ) -> None:
 
         if not isinstance(base_url, str):
@@ -64,8 +95,31 @@ class HttpClient:
 
         if type(verify_ssl) is not bool:
             raise TypeError("verify_ssl must be a Boolean")
+        if type(allow_insecure_loopback) is not bool:
+            raise TypeError("allow_insecure_loopback must be a Boolean")
 
         self._validate_headers(default_headers)
+
+        if (
+            authentication_strategy is not None
+            and not isinstance(
+                authentication_strategy,
+                AuthenticationStrategy,
+            )
+        ):
+            raise TypeError(
+                "authentication_strategy must implement "
+                "AuthenticationStrategy"
+            )
+
+        self._validate_authentication_header_collisions(
+            authentication_strategy,
+            default_headers,
+        )
+        if authentication_strategy is not None:
+            validate_authenticated_api_transport(
+                self._base_url, verify_ssl, allow_insecure_loopback
+            )
 
         if (
             session_factory is not None
@@ -79,12 +133,21 @@ class HttpClient:
             if session_factory is None
             else session_factory
         )
-        self._session = factory()
+        session = factory()
+        if authentication_strategy is not None:
+            try:
+                self._secure_authenticated_session(session, authentication_strategy)
+            except (TypeError, ValueError):
+                session.close()
+                raise
+
+        self._session = session
         self._session.verify = verify_ssl
 
         if default_headers is not None:
             self._session.headers.update(default_headers)
 
+        self._authentication_strategy = authentication_strategy
         self._closed = False
 
     @staticmethod
@@ -130,6 +193,8 @@ class HttpClient:
         configuration: dict[str, Any],
         *,
         session_factory: Callable[[], requests.Session] | None = None,
+        env_path: Path = DEFAULT_ENV_PATH,
+        process_environment: Mapping[str, str] | None = None,
     ) -> Self:
 
         require_type(
@@ -149,6 +214,7 @@ class HttpClient:
             api_configuration,
             {"base_url", "timeout", "verify_ssl"},
             "api",
+            optional_fields={"authentication", "allow_insecure_loopback"},
         )
         require_type(
             api_configuration["base_url"],
@@ -166,12 +232,62 @@ class HttpClient:
             "api.verify_ssl",
         )
 
+        authentication_configuration = api_configuration.get("authentication")
+        if "authentication" in api_configuration:
+            if not isinstance(authentication_configuration, dict):
+                raise ConfigurationError("api.authentication must be a mapping")
+            validate_api_authentication_configuration(authentication_configuration)
+        validate_configured_api_transport(api_configuration)
+
+        authentication_strategy = create_authentication_strategy(
+            authentication_configuration,
+            env_path=env_path,
+            process_environment=process_environment,
+        )
+
         return cls(
             api_configuration["base_url"],
             timeout=api_configuration["timeout"],
             verify_ssl=api_configuration["verify_ssl"],
             session_factory=session_factory,
+            authentication_strategy=authentication_strategy,
+            allow_insecure_loopback=api_configuration.get("allow_insecure_loopback", False),
         )
+
+    @staticmethod
+    def _secure_authenticated_session(
+        session: requests.Session,
+        strategy: AuthenticationStrategy,
+    ) -> None:
+        if session.proxies:
+            raise ValueError("Strategy authentication does not allow session proxies")
+        HttpClient._validate_authentication_header_collisions(strategy, session.headers)
+        session.trust_env = False
+
+    @staticmethod
+    def _validate_authentication_header_collisions(
+        authentication_strategy: AuthenticationStrategy | None,
+        headers: Mapping[str, str] | None,
+    ) -> None:
+        if authentication_strategy is None or headers is None:
+            return
+
+        if not isinstance(headers, Mapping):
+            raise TypeError(
+                "HTTP session headers must be a mapping"
+            )
+
+        protected_names = (
+            authentication_strategy.protected_header_names
+        )
+        for name in headers:
+            if (
+                isinstance(name, str)
+                and name.lower() in protected_names
+            ):
+                raise ValueError(
+                    "HTTP header conflicts with configured authentication"
+                )
 
     @staticmethod
     def _validate_headers(
@@ -454,6 +570,10 @@ class HttpClient:
 
         url = self._build_url(endpoint)
         self._validate_headers(headers)
+        self._validate_authentication_header_collisions(
+            self._authentication_strategy,
+            headers,
+        )
 
         effective_timeout = self._timeout
 
@@ -471,32 +591,38 @@ class HttpClient:
         if json is not None:
             request_options["json"] = json
 
+        strategy = self._authentication_strategy
+        if strategy is not None:
+            self._secure_authenticated_session(self._session, strategy)
+            request_options["auth"] = strategy
+            request_options["allow_redirects"] = False
+            request_options["verify"] = True
+
         try:
-            return self._session.request(
+            response = self._session.request(
                 normalized_method,
                 url,
                 **request_options,
             )
-        except requests.exceptions.ConnectTimeout as exc:
-            raise HttpConnectTimeoutError(
-                "HTTP connection timed out"
-            ) from exc
-        except requests.exceptions.ReadTimeout as exc:
-            raise HttpReadTimeoutError(
-                "HTTP read timed out"
-            ) from exc
-        except requests.exceptions.SSLError as exc:
-            raise HttpSSLError(
-                "HTTP SSL/TLS failure"
-            ) from exc
-        except requests.exceptions.ConnectionError as exc:
-            raise HttpConnectionError(
-                "HTTP connection failed"
-            ) from exc
-        except requests.exceptions.Timeout as exc:
-            raise HttpTimeoutError(
-                "HTTP request timed out"
-            ) from exc
+        except requests.exceptions.RequestException as exc:
+            for native_type, error_type, message in _TRANSPORT_ERRORS:
+                if isinstance(exc, native_type):
+                    break
+            else:
+                if strategy is None:
+                    raise
+                error_type, message = HttpTransportError, "HTTP request failed"
+
+            if strategy is None:
+                raise error_type(message) from exc
+        else:
+            if strategy is not None and response.next is not None:
+                for name in strategy.protected_header_names:
+                    response.next.headers.pop(name, None)
+            return response
+
+        # Raise after handling the native error to omit it from the chain.
+        raise error_type(message) from None
 
     def close(self) -> None:
 
