@@ -39,6 +39,278 @@ Swagger UI dependencies are isolated from the core
 Python framework. The automated OpenAPI and launcher
 regression tests do not require npm dependencies.
 
+### Item pagination
+
+With the local API running, request a page ordered by ascending item ID.
+
+```powershell
+curl.exe -sS 'http://127.0.0.1:5050/items/paginated?page=2&limit=5'
+```
+
+`page` defaults to `1` and accepts `1`–`1000000`. `limit` defaults to `10`
+and accepts `1`–`100`. Invalid, duplicate or unknown query parameters
+return `400`. A page beyond the end returns `200` with an empty `items`
+array. `has_previous` indicates that the requested page is greater than
+`1`. Use `has_next` to decide whether to request another page.
+
+Combine filters with `status` (exact and case-sensitive), `name`
+(case-insensitive substring), and inclusive `min_quantity` and
+`max_quantity` bounds. The API applies all supplied filters, sorts the
+matches, then takes the requested page. Totals count matching items.
+
+```powershell
+curl.exe -sS 'http://127.0.0.1:5050/items/paginated?status=active&name=desk&min_quantity=0&max_quantity=30&sort=quantity&order=desc&limit=5'
+```
+
+Sort by `id`, `name`, `quantity`, or `status` in `asc` or `desc` order.
+The default is ascending ID. Text sorts are case-sensitive, and ties
+always use ascending ID.
+
+Each page uses its own snapshot. Inserts or deletes between offset-based
+requests can shift the results and cause omissions or duplicates during
+traversal. Cursor-based pagination instead uses a position from the previous
+response to continue through the ordered collection.
+
+### Data-driven API tests
+
+Add a case to the `cases` list in the [pagination dataset](tests/data/paginated_item_cases.yaml).
+Use a unique ID and write the expected result against the fixed seed data
+in the [pytest integration test](tests/test_api_dataset_integration.py).
+
+```yaml
+- id: active-second-page
+  description: The second page contains the final two active items.
+  request:
+    method: GET
+    path: /items/paginated
+    params: {status: active, page: 2, limit: 2}
+  expected: {status: 200, item_ids: [3, 5], total: 4}
+```
+
+Pytest loads and validates the entire YAML or JSON dataset during
+collection. Cases in this lesson support only `GET /items/paginated`,
+with optional query parameters as a mapping or an ordered list of pairs.
+For a repeated key, use `params: [[page, 1], [page, 2]]`. Values can be
+strings, integers, finite floats, or booleans. Use `""` for an empty value.
+Dataset validation checks this structure and leaves filter and pagination
+rules to the API. Use `expected: {status: 400, error_code: invalid_query}`
+for a request the API should reject.
+
+Each test seeds a fresh loopback API instance, sends the request through
+`HttpClient`, checks the response against OpenAPI, then compares the
+ordered IDs and total or the error code with the declared expectations.
+
+```powershell
+python -m pytest --collect-only -q tests/test_api_dataset_integration.py
+python -m pytest -q tests/test_api_dataset_integration.py
+```
+
+### Multi-step API workflows
+
+Add an ordered workflow to `workflows` in the
+[item workflow dataset](tests/data/item_workflows.yaml). A successful create
+step can capture its response `id` for later requests.
+
+```yaml
+- id: create-and-read-note
+  description: Verify that a newly created note can be retrieved.
+  steps:
+    - id: create
+      request: {method: POST, path: /items, json: {name: Note, quantity: 1, status: draft}}
+      expected: {status: 201, fields: {name: Note}}
+      capture: {item_id: id}
+    - id: read
+      request: {method: GET, path: "/items/{item_id}"}
+      expected: {status: 200, fields: {name: Note, quantity: 1, status: draft}}
+```
+
+Pytest validates the complete YAML or JSON dataset during collection.
+Each invocation starts with an empty capture context. The executor checks
+the response status and OpenAPI contract, then checks the declared
+`fields` or `error_code`. It saves a positive integer ID only after those
+checks pass. A failed step stops execution. The fixture tears down its API
+instance and client, including after a failure.
+
+Workflows support `POST /items` and `GET`, `PUT`, `PATCH`, and `DELETE`
+on `/items/{item_id}`. Request JSON is supported for write operations.
+Omit `json` to send no body. The HTTP client treats top-level null as an
+omitted body, so the dataset rejects explicit top-level null. Field assertions
+compare exact JSON values. Substitution is limited to `{item_id}` in the
+resource path. Workflows have no expressions, custom headers, dynamic hosts,
+branching, or retries.
+
+```powershell
+python -m pytest --collect-only -q tests/test_api_workflow_integration.py
+python -m pytest -q tests/test_api_workflow_integration.py
+```
+
+
+### HTTP retries
+
+`HttpClient` makes one attempt by default. To opt in to bounded retries,
+pass a `RetryPolicy` when constructing the client.
+
+```python
+from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.retry_policy import RetryPolicy
+
+policy = RetryPolicy(max_retries=2, base_delay=0.5, max_delay=5, jitter=True)
+with HttpClient("http://127.0.0.1:5050", timeout=(1, 3), retry_policy=policy) as client:
+    response = client.get("/items/paginated", params={"page": 1})
+```
+
+The same settings are optional under `api.retry_policy` in unified YAML
+configuration. They apply independently of `execution.retries`.
+
+```yaml
+api:
+  base_url: http://127.0.0.1:5050
+  timeout: 3
+  verify_ssl: true
+  retry_policy:
+    max_retries: 2
+    base_delay: 0.5
+    max_delay: 5
+    jitter: true
+```
+
+- Body-free GET requests can retry `429`, `502`, `503`, and `504`
+  responses or native Requests connect and read timeouts. The maximum is
+  `max_retries + 1` attempts. TLS and other transport failures surface
+  immediately. Automatic retries exclude writes because a timed-out write
+  may already have taken effect.
+- Exponential delays start at `base_delay` and cap at `max_delay`. Full
+  jitter samples from zero through the capped delay. A valid `Retry-After`
+  delta or HTTP-date sets a minimum wait. If it exceeds the cap, the client
+  returns that response. Tests can inject sleep, randomness, and a
+  timezone-aware UTC clock through `RetryPolicy`.
+- The client closes discarded responses before retrying and returns the
+  final response to the caller. Timeouts apply independently to each
+  attempt. Backoff and multiple attempts can extend the total duration.
+- Retried requests use a snapshot of headers and replayable parameters.
+  Supported parameters include strings, bytes, built-in dictionaries,
+  and lists or tuples of query pairs containing scalar values or scalar
+  lists or tuples. One-shot iterables and other parameter objects get one
+  attempt. Inject a fresh session whose mounted adapters have urllib3
+  retries disabled. Custom transports must honor the same single-attempt
+  contract.
+
+
+### Idempotent item creation
+
+Supply an optional `Idempotency-Key` on `POST /items` when the caller needs
+to replay a creation explicitly. Keys are case-sensitive and accept 1–128
+ASCII letters, digits, underscores, hyphens, and periods.
+
+```python
+from exercises.api_testing.http_client import HttpClient
+
+headers = {"Idempotency-Key": "notebook-create-01"}
+item = {"name": "Notebook", "quantity": 3, "status": "draft"}
+
+with HttpClient("http://127.0.0.1:5050") as client:
+    created = client.post("/items", json=item, headers=headers)
+    replayed = client.post("/items", json=item, headers=headers)
+    conflict = client.post("/items", json={**item, "quantity": 4}, headers=headers)
+
+assert created.status_code == replayed.status_code == 201
+assert created.json() == replayed.json()
+assert created.headers["Location"] == replayed.headers["Location"]
+assert conflict.status_code == 409
+assert conflict.json()["error"]["code"] == "idempotency_conflict"
+```
+
+The item lock covers key lookup, payload comparison, ID allocation, and
+recording the original response. Equivalent validated JSON replays the same
+body and `Location`, even after the item changes or is deleted. Invalid
+requests reserve no key and consume no ID. Duplicate-header
+detection is limited to the value visible after WSGI normalization.
+
+Each running application instance keeps up to 1024 successful distinct
+keys in memory. At capacity, new valid keyed requests return `503`.
+Existing replays, conflicts, and unkeyed creation continue to work. Records
+are lost on restart and are local to one instance. Replay remains a caller
+decision, and `HttpClient` still excludes POST from automatic retries.
+Concurrent tests exercise race-condition risks under overlapping requests,
+but cannot prove that every possible interleaving is safe.
+
+
+### Mocking and HTTP service virtualization
+
+A mock can replace `Session.request` to test client behavior in isolation.
+The virtual service runs a scripted Flask dependency on loopback so a test
+can verify real HTTP encoding, transport, and response processing without
+contacting the actual dependency.
+
+```python
+import requests
+
+from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.virtual_service import Interaction, ScriptedResponse, VirtualService
+
+
+def local_session():
+    session = requests.Session()
+    session.trust_env = False
+    return session
+
+
+service = VirtualService([
+    Interaction("GET", "/reports", ScriptedResponse(503)),
+    Interaction("GET", "/reports", ScriptedResponse(200, json_body={"status": "ready"})),
+])
+with service.serve() as url, HttpClient(url, timeout=(1, 3), session_factory=local_session) as client:
+    assert client.get("/reports").status_code == 503
+    assert client.get("/reports").json() == {"status": "ready"}
+service.verify()
+```
+
+An instance matches each request against its next interaction using the
+method, exact Flask-decoded path, and complete query. Distinct query keys
+may arrive in any order. Repeated values under the same key must keep their
+order. Selected header names are case-insensitive and their values match
+exactly. A supplied `json_body` matches by JSON type and value, preserving
+array order and ignoring object key order. Omit `json_body` to skip body
+matching, or pass `None` to require a valid JSON `null`.
+
+Unexpected requests return `409`, leave the next interaction pending, and
+cause `verify()` to fail even if a later request matches. Verification also
+fails if interactions remain unused. To script malformed JSON, use
+`raw_text` with an `application/json` response header. Fixtures can create
+a fresh instance and use `serve()` for startup and teardown, including
+when a test fails.
+
+Verification messages show mismatch categories and request positions.
+The server suppresses Werkzeug access logs. History records only the
+presence of selected headers, while its path, query, and parsed JSON
+properties expose captured test data. Use synthetic values for scripts
+and requests. The virtual service supports finite, in-memory HTTP scripts
+for local tests. It has no recording proxy, upstream forwarding, or
+network fault injection.
+
+
+### REST API integration verification
+
+The [final integration tests](tests/test_final_api_integration.py) use real
+loopback HTTP. They connect item writes and idempotent replay to
+OpenAPI-validated filtered pages, and use the existing data-driven cases
+to check inventory prepared by a declarative workflow on the same API
+instance. A separate virtual dependency checks that a strategy configured
+through unified configuration authenticates each retry. Another scenario
+checks that the client returns the final HTTP failure when retries run out
+and that the existing JSON parser can read its problem response.
+
+```powershell
+python -m pytest -q tests/test_final_api_integration.py
+```
+
+These scenarios use disposable in-memory state and synthetic credentials.
+Mocked transport tests cover detailed retry timing and exception paths.
+In-process tests cover parser validation and the virtual service's matching
+rules. The loopback tests cover how the components behave together within
+one application instance. Idempotency records disappear on restart, and
+automatic retries remain limited to eligible GET requests.
+
 
 ### Practical API testing tools
 

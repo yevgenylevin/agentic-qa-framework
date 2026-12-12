@@ -1,6 +1,10 @@
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
+from operator import itemgetter
 from threading import Lock
+from types import MappingProxyType
+from typing import cast
 
 from flask import Flask, Response, jsonify, request
 from werkzeug.exceptions import BadRequest, HTTPException
@@ -29,6 +33,13 @@ from exercises.api_testing.token_manager import (
 
 
 _ITEM_FIELDS = frozenset({"name", "quantity", "status"})
+_ITEM_SORT_FIELDS = frozenset({"id", "name", "quantity", "status"})
+_ITEM_PAGE_QUERY_FIELDS = frozenset({
+    "page", "limit", "status", "name", "min_quantity", "max_quantity", "sort", "order",
+})
+_QUANTITY_FILTER_MAXIMUM = 1_000_000_000
+_IDEMPOTENCY_KEY_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,128}")
+_IDEMPOTENCY_CAPACITY = 1024
 _UNAUTHORIZED_MESSAGE = (
     "Authentication required or invalid credentials."
 )
@@ -39,6 +50,13 @@ class _ProtectedResource:
     id: int
     owner_id: int
     name: str
+
+
+@dataclass(frozen=True, slots=True)
+class _IdempotencyRecord:
+    payload: Mapping[str, object]
+    response: Mapping[str, object]
+    location: str
 
 
 class _CrudError(Exception):
@@ -79,6 +97,35 @@ def _forbidden_response() -> tuple[Response, int]:
 
 def _protected_resource_not_found() -> tuple[Response, int]:
     return _error_response(404, "not_found", "Protected resource was not found.")
+
+
+def _read_query_integer(name: str, *, minimum: int, maximum: int) -> int | None:
+    values = request.args.getlist(name)
+    if not values:
+        return None
+
+    if len(values) == 1 and values[0].isascii() and values[0].isdecimal():
+        # Strip leading zeros and bound the significant digits before int conversion.
+        digits = values[0].lstrip("0")
+        if len(digits) <= len(str(maximum)):
+            number = int(digits or "0")
+            if minimum <= number <= maximum:
+                return number
+
+    raise _CrudError(
+        400,
+        "invalid_query",
+        f"{name} must be a single integer from {minimum} to {maximum}.",
+    )
+
+
+def _read_query_text(name: str) -> str | None:
+    values = request.args.getlist(name)
+    if not values:
+        return None
+    if len(values) == 1 and values[0].strip():
+        return values[0]
+    raise _CrudError(400, "invalid_query", f"{name} must be a single non-blank value.")
 
 
 def _read_json_object() -> dict[str, object]:
@@ -189,6 +236,7 @@ def create_app(
     app = Flask(__name__)
     app.extensions["token_manager"] = manager
     items: dict[int, dict[str, object]] = {}
+    idempotency_records: dict[str, _IdempotencyRecord] = {}
     next_item_id = 1
     items_lock = Lock()
     resources = {
@@ -407,14 +455,65 @@ def create_app(
             mimetype="application/problem+json"
         )
 
-    @app.get("/items")
-    def list_items():
+    def snapshot_items() -> list[dict[str, object]]:
         with items_lock:
-            snapshot = [
+            return [
                 items[item_id].copy()
                 for item_id in sorted(items)
             ]
-        return jsonify(snapshot), 200
+
+    @app.get("/items")
+    def list_items():
+        return jsonify(snapshot_items()), 200
+
+    @app.get("/items/paginated")
+    def list_paginated_items():
+        if request.args.keys() - _ITEM_PAGE_QUERY_FIELDS:
+            raise _CrudError(400, "invalid_query", "Query contains an unsupported parameter.")
+
+        page = _read_query_integer("page", minimum=1, maximum=1_000_000) or 1
+        limit = _read_query_integer("limit", minimum=1, maximum=100) or 10
+        status = _read_query_text("status")
+        name = _read_query_text("name")
+        min_quantity = _read_query_integer(
+            "min_quantity", minimum=0, maximum=_QUANTITY_FILTER_MAXIMUM
+        )
+        max_quantity = _read_query_integer(
+            "max_quantity", minimum=0, maximum=_QUANTITY_FILTER_MAXIMUM
+        )
+        if min_quantity is not None and max_quantity is not None and min_quantity > max_quantity:
+            raise _CrudError(400, "invalid_query", "min_quantity must not exceed max_quantity.")
+
+        sort_field = _read_query_text("sort") or "id"
+        order = _read_query_text("order") or "asc"
+        if sort_field not in _ITEM_SORT_FIELDS:
+            raise _CrudError(400, "invalid_query", "sort must be id, name, quantity or status.")
+        if order not in {"asc", "desc"}:
+            raise _CrudError(400, "invalid_query", "order must be asc or desc.")
+
+        name_substring = name.casefold() if name is not None else None
+        filtered_items = [
+            item for item in snapshot_items()
+            if (status is None or item["status"] == status)
+            and (name_substring is None or name_substring in cast(str, item["name"]).casefold())
+            and (min_quantity is None or cast(int, item["quantity"]) >= min_quantity)
+            and (max_quantity is None or cast(int, item["quantity"]) <= max_quantity)
+        ]
+        # The snapshot is ID-ordered and stable sorting preserves ties in either direction.
+        filtered_items.sort(key=itemgetter(sort_field), reverse=order == "desc")
+        total = len(filtered_items)
+        total_pages = (total + limit - 1) // limit
+        offset = (page - 1) * limit
+
+        return jsonify({
+            "items": filtered_items[offset:offset + limit],
+            "page": page,
+            "limit": limit,
+            "total": total,
+            "total_pages": total_pages,
+            "has_next": page < total_pages,
+            "has_previous": page > 1,
+        }), 200
 
     @app.get("/items/<int:item_id>")
     def get_item(item_id: int):
@@ -434,24 +533,45 @@ def create_app(
     @app.post("/items")
     def create_item():
         nonlocal next_item_id
+        key = request.headers.get("Idempotency-Key")
+        if key is not None and not _IDEMPOTENCY_KEY_PATTERN.fullmatch(key):
+            raise _CrudError(400, "invalid_idempotency_key", "Idempotency-Key is invalid.")
+
         payload = _validate_item_payload(
             _read_json_object(),
             require_all=True,
         )
 
+        snapshot: Mapping[str, object]
         with items_lock:
-            while next_item_id in items:
+            existing = idempotency_records.get(key) if key is not None else None
+            if existing is not None:
+                if payload != existing.payload:
+                    raise _CrudError(
+                        409, "idempotency_conflict",
+                        "Idempotency-Key was used with a different payload.",
+                    )
+                snapshot, location = existing.response, existing.location
+            else:
+                if key is not None and len(idempotency_records) >= _IDEMPOTENCY_CAPACITY:
+                    raise _CrudError(
+                        503, "idempotency_capacity_exceeded",
+                        "Idempotency record capacity has been reached.",
+                    )
+                while next_item_id in items:
+                    next_item_id += 1
+                item_id = next_item_id
                 next_item_id += 1
+                item = {"id": item_id, **payload}
+                items[item_id] = item
+                snapshot = item.copy()
+                location = f"/items/{item_id}"
+                if key is not None:
+                    idempotency_records[key] = _IdempotencyRecord(
+                        MappingProxyType(payload.copy()), MappingProxyType(snapshot), location,
+                    )
 
-            item_id = next_item_id
-            next_item_id += 1
-            item = {"id": item_id, **payload}
-            items[item_id] = item
-            snapshot = item.copy()
-
-        return jsonify(snapshot), 201, {
-            "Location": f"/items/{item_id}",
-        }
+        return jsonify(dict(snapshot)), 201, {"Location": location}
 
     @app.put("/items/<int:item_id>")
     def replace_item(item_id: int):

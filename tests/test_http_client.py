@@ -107,6 +107,42 @@ def test_get_uses_default_timeout(mock_session):
     )
 
 
+def test_request_forwards_query_parameters_with_other_options(mock_session):
+    params = {"category": ["draft", "active"], "limit": 10}
+    original = deepcopy(params)
+    headers = {"X-Request-ID": "pagination-test"}
+
+    with HttpClient("https://example.test") as client:
+        client.request("GET", "/items", params=params, headers=headers, timeout=(1, 3))
+
+    mock_session.return_value.request.assert_called_once_with(
+        "GET", "https://example.test/items", params=params, headers=headers, timeout=(1, 3)
+    )
+    assert params == original
+
+
+@pytest.mark.parametrize("params", [None, {}], ids=["none", "empty-mapping"])
+def test_query_transport_option_is_omitted_only_for_none(mock_session, params):
+    with HttpClient("https://example.test") as client:
+        client.get("/items", params=params)
+
+    options = mock_session.return_value.request.call_args.kwargs
+    assert ("params" in options) == (params is not None)
+
+
+def test_get_uses_requests_encoding_and_retains_ordered_query_values(mock_session_send):
+    params = [("tag", "a b&c"), ("tag", "caf\u00e9"), ("page", 2)]
+    original = params.copy()
+
+    with HttpClient("https://example.test") as client:
+        client.get("/items?existing=1", params=params)
+
+    request = mock_session_send.call_args.args[1]
+    assert request.url == "https://example.test/items?existing=1&tag=a+b%26c&tag=caf%C3%A9&page=2"
+    assert params == original
+    mock_session_send.assert_called_once()
+
+
 def test_get_uses_custom_timeout(mock_session):
 
     with HttpClient(

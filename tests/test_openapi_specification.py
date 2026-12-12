@@ -59,6 +59,7 @@ paths:
 def test_expected_paths(specification):
     assert set(specification["paths"]) == {
         "/items",
+        "/items/paginated",
         "/items/{item_id}",
         "/auth/basic/me",
         "/auth/api-key/me",
@@ -83,7 +84,13 @@ def test_expected_paths(specification):
             "/items",
             "post",
             "createItem",
-            {"201", "400", "415"},
+            {"201", "400", "409", "415", "503"},
+        ),
+        (
+            "/items/paginated",
+            "get",
+            "listPaginatedItems",
+            {"200", "400"},
         ),
         (
             "/items/{item_id}",
@@ -193,7 +200,33 @@ def test_operation_ids_are_unique(specification):
         if method in methods
     ]
 
-    assert len(operation_ids) == len(set(operation_ids)) == 14
+    assert len(operation_ids) == len(set(operation_ids)) == 15
+
+
+def test_item_pagination_documents_query_parameters(specification):
+    operation = specification["paths"]["/items/paginated"]["get"]
+    parameters = operation["parameters"]
+
+    assert len(parameters) == 8
+    assert all(parameter["in"] == "query" for parameter in parameters)
+    assert all(parameter.get("required", False) is False for parameter in parameters)
+    assert {parameter["name"]: parameter["schema"] for parameter in parameters} == {
+        "page": {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 1},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+        "status": {"type": "string", "pattern": r"\S"},
+        "name": {"type": "string", "pattern": r"\S"},
+        "min_quantity": {"type": "integer", "minimum": 0, "maximum": 1_000_000_000},
+        "max_quantity": {"type": "integer", "minimum": 0, "maximum": 1_000_000_000},
+        "sort": {"type": "string", "enum": ["id", "name", "quantity", "status"], "default": "id"},
+        "order": {"type": "string", "enum": ["asc", "desc"], "default": "asc"},
+    }
+
+
+def test_item_page_schema_reuses_existing_item_schema(specification):
+    response_schema = get_response_media(specification, "/items/paginated", "get", "200")["schema"]
+    page_schema = resolve_component(specification, response_schema)
+
+    assert page_schema["properties"]["items"]["items"] == {"$ref": "#/components/schemas/Item"}
 
 
 @pytest.mark.parametrize(
@@ -234,6 +267,39 @@ def test_creation_location_header(specification):
 
     assert location["required"] is True
     assert location["schema"]["type"] == "string"
+
+
+def test_creation_documents_optional_idempotency_header(specification):
+    header, = specification["paths"]["/items"]["post"]["parameters"]
+    assert header["name"] == "Idempotency-Key"
+    assert header["in"] == "header"
+    assert header["required"] is False
+
+    schema = create_schema_validator(specification, header["schema"])
+    for valid in ("A", "Ab9_.-", "z" * 128):
+        assert schema.is_valid(valid)
+    for invalid in ("", "z" * 129, "two keys", "a,b", "bad\n", "caf\u00e9"):
+        assert not schema.is_valid(invalid)
+
+
+@pytest.mark.parametrize(
+    ("status", "allowed_codes"),
+    [
+        ("400", {"invalid_json", "invalid_payload", "invalid_idempotency_key"}),
+        ("409", {"idempotency_conflict"}),
+        ("503", {"idempotency_capacity_exceeded"}),
+    ],
+)
+def test_creation_idempotency_errors_are_status_specific(specification, status, allowed_codes):
+    media = get_response_media(specification, "/items", "post", status)
+    schema = create_schema_validator(specification, media["schema"])
+    for code in (
+        "invalid_json", "invalid_payload", "invalid_idempotency_key", "idempotency_conflict",
+        "idempotency_capacity_exceeded", "unexpected_error",
+    ):
+        assert schema.is_valid({"error": {"code": code, "message": "Example."}}) == (code in allowed_codes)
+    for code in allowed_codes:
+        assert not schema.is_valid({"error": {"code": code, "message": ""}})
 
 
 def test_delete_response_has_no_content(specification):
@@ -652,8 +718,10 @@ def test_specialized_error_preserves_base_constraints(
 @pytest.mark.parametrize(
     "path, method, status, response_name",
     [
-        ("/items", "post", "400", "BadRequest"),
+        ("/items", "post", "400", "ItemCreationBadRequest"),
+        ("/items", "post", "409", "IdempotencyConflict"),
         ("/items", "post", "415", "UnsupportedMediaType"),
+        ("/items", "post", "503", "IdempotencyCapacityExceeded"),
         ("/items/{item_id}", "get", "404", "NotFound"),
         ("/items/{item_id}", "put", "400", "BadRequest"),
         ("/items/{item_id}", "put", "404", "NotFound"),

@@ -44,12 +44,33 @@ paths:
       tags:
         - Items
       summary: Create an item
+      description: |
+        With an Idempotency-Key, a successful creation records its validated payload and
+        original 201 body and Location. A replay with an equivalent payload returns that
+        result even after the item changes or is deleted. A different valid payload using
+        the same key returns 409. Invalid requests never reserve keys.
+        Records are local to one application instance and are lost on restart. At 1024
+        distinct successful keys, new valid keyed requests return 503. Existing replays,
+        conflicts and ordinary unkeyed creation still work.
       operationId: createItem
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: |
+            Case-sensitive ASCII key. Letters, digits, underscores, hyphens and periods are
+            accepted. Supply one value. Comma-joined values are rejected. Duplicate header
+            detection is limited to values visible after WSGI normalization.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9_.-]+(?![\s\S])'
       requestBody:
         $ref: '#/components/requestBodies/ItemWrite'
       responses:
         '201':
-          description: Item created successfully
+          description: Item created successfully or original successful response replayed
           headers:
             Location:
               required: true
@@ -65,9 +86,98 @@ paths:
                 item:
                   $ref: '#/components/examples/ItemExample'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/ItemCreationBadRequest'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/IdempotencyCapacityExceeded'
+
+  /items/paginated:
+    get:
+      tags:
+        - Items
+      summary: List a page of filtered and sorted items
+      description: |
+        Each response reflects a collection snapshot. The API combines supplied filters
+        with AND, then sorts the matching items before slicing the requested page.
+        Items with equal primary sort values always use ascending ID order.
+        Totals and navigation flags are calculated from the filtered collection.
+        No matches and pages beyond the end return an empty items array.
+        Only the documented parameters are supported, and each may appear at most once.
+        Changes between requests can affect traversal across pages.
+      operationId: listPaginatedItems
+      parameters:
+        - name: page
+          in: query
+          description: One-based page number written with ASCII decimal digits.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+            default: 1
+        - name: limit
+          in: query
+          description: Maximum number of items per page, written with ASCII decimal digits.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+        - name: status
+          in: query
+          description: Exact case-sensitive match against any non-blank status.
+          schema:
+            type: string
+            pattern: '\S'
+        - name: name
+          in: query
+          description: Non-blank substring matched case-insensitively using Unicode case folding.
+          schema:
+            type: string
+            pattern: '\S'
+        - name: min_quantity
+          in: query
+          description: Inclusive lower quantity bound written with ASCII decimal digits.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+        - name: max_quantity
+          in: query
+          description: Inclusive upper quantity bound written with ASCII decimal digits. Must be at least min_quantity when both are supplied.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+        - name: sort
+          in: query
+          description: Primary sort field. ID and quantity use numeric ordering. Name and status use case-sensitive Python string ordering.
+          schema:
+            type: string
+            enum: [id, name, quantity, status]
+            default: id
+        - name: order
+          in: query
+          description: Primary sort direction. Equal primary values retain ascending ID order.
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        '200':
+          description: Item page and pagination metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemPage'
+        '400':
+          description: Query contains an invalid, out-of-range, duplicate or unknown parameter, or an inverted quantity range.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginationQueryError'
 
   /items/{item_id}:
     get:
@@ -321,6 +431,56 @@ components:
           minLength: 1
           description: Non-blank item status
 
+    ItemPage:
+      type: object
+      required: [items, page, limit, total, total_pages, has_next, has_previous]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/Item'
+        page:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+          description: Number of records in the collection snapshot.
+        total_pages:
+          type: integer
+          minimum: 0
+          description: Total divided by limit and rounded up. Zero records yield zero pages.
+        has_next:
+          type: boolean
+          description: True when page is less than total_pages.
+        has_previous:
+          type: boolean
+          description: True when page is greater than 1, even when the preceding page is empty.
+
+    PaginationQueryError:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              const: invalid_query
+            message:
+              type: string
+              minLength: 1
+
     ItemWrite:
       type: object
       required:
@@ -391,6 +551,23 @@ components:
                   enum:
                     - invalid_json
                     - invalid_payload
+
+    IdempotencyError:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum: [invalid_idempotency_key, idempotency_conflict, idempotency_capacity_exceeded]
+            message:
+              type: string
+              minLength: 1
 
     NotFoundError:
       allOf:
@@ -573,6 +750,47 @@ components:
                 error:
                   code: invalid_payload
                   message: quantity must be a non-negative integer.
+
+    ItemCreationBadRequest:
+      description: Invalid JSON, request payload or Idempotency-Key
+      content:
+        application/json:
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/BadRequestError'
+              - allOf:
+                  - $ref: '#/components/schemas/IdempotencyError'
+                  - properties:
+                      error:
+                        properties:
+                          code:
+                            const: invalid_idempotency_key
+
+    IdempotencyConflict:
+      description: Idempotency-Key was already used with a different validated payload
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/IdempotencyError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        const: idempotency_conflict
+
+    IdempotencyCapacityExceeded:
+      description: No more successful keys can be recorded in this application instance
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/IdempotencyError'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        const: idempotency_capacity_exceeded
 
     NotFound:
       description: Item resource was not found

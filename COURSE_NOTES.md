@@ -4804,3 +4804,563 @@ Pull request #6 merged into main using a regular merge commit.
 
 Lesson 3.5 is completed and integrated into main.
 Next curriculum lesson: pending explicit planning and approval.
+
+## Lesson 3.6.1 - Pagination
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: 19a119e0be3826b9dbfe79ec81d5ac94d1ed10f0.
+- Regression baseline: 1507 tests.
+
+### Completed implementation
+
+- Page-based pagination through GET /items/paginated.
+- Shared locked collection snapshot.
+- Existing GET /items contract preserved.
+- Deterministic ascending ID ordering.
+- Strict query parameter validation.
+- Safe bounded integer conversion.
+- Pagination metadata and navigation flags.
+- Empty and out-of-range page handling.
+- Reusable HttpClient query parameter support.
+- Requests-based query encoding.
+- OpenAPI request and response contracts.
+- Independent complete collection traversal tests.
+- Authentication and transport security preserved.
+- README pagination documentation.
+
+### Verification
+
+- Targeted regression: 756 passed in 25.23 seconds.
+- Full regression: 1536/1536 passed in 40.60 seconds.
+- New permanent tests: 29.
+- Formal OpenAPI validation passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production and test reviews completed.
+- Git whitespace validation passed.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+
+### Accepted limitations
+
+- Each request copies and sorts the collection.
+- Changes between requests may affect traversal consistency.
+- Maximum page size tested against an empty collection.
+- Cross-field metadata relationships verified through tests.
+- Offset-based and cursor-based pagination covered conceptually.
+
+Next sublesson:
+3.6.2 - Filtering and Sorting.
+
+## Lesson 3.6.2 - Filtering and Sorting
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: 4cfe0fc14411e55be6083a7a91227720f2032370.
+- Regression baseline: 1536 tests.
+
+### Completed implementation
+
+- Extended existing paginated collection endpoint.
+- Exact case-sensitive status filtering.
+- Unicode case-folded name substring matching.
+- Inclusive quantity boundaries and combined filters.
+- Safe bounded query integer parsing.
+- Inverted quantity range rejection.
+- Numeric and case-sensitive string sorting.
+- Stable ascending ID tie-breaking in both directions.
+- Filter, sort and paginate processing pipeline.
+- Filtered collection metadata.
+- Extended OpenAPI query parameter contracts.
+- Independent expected record and ordering assertions.
+- Complete filtered collection traversal.
+- Existing CRUD and pagination defaults preserved.
+
+### Verification
+
+- Targeted regression: 429 passed in 19.59 seconds.
+- Full regression: 1562/1562 passed in 45.40 seconds.
+- New permanent tests: 26.
+- Formal OpenAPI validation passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production and test reviews completed.
+- Git whitespace validation passed.
+- Five implementation, test and README files changed.
+- Implementation diff: 248 insertions and 20 deletions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies or HTTP client changes.
+
+### Accepted limitations
+
+- In-memory collection filtering and sorting.
+- No Unicode normalization or locale-specific collation.
+- Quantity filter bounds differ from CRUD storage bounds.
+- Concurrent writes may affect traversal between pages.
+
+Next sublesson:
+3.6.3 - Data-Driven API Testing.
+
+## Lesson 3.6.3 - Data-Driven API Testing
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: 0cd960229ee656432dbca2106a1a3001d6269492.
+- Regression baseline: 1562 tests.
+
+### Completed implementation
+
+- Reusable declarative API dataset architecture.
+- Shared YAML and JSON scenario representation.
+- Existing strict parsers and field validators reused.
+- Immutable scenarios and nested query parameters.
+- Complete dataset validation before execution.
+- Duplicate scenario and mapping key rejection.
+- Restricted HTTP method and endpoint execution.
+- Preservation of deliberately invalid query parameters.
+- Independent expected result definitions.
+- Pytest parametrization with declared scenario IDs.
+- Eight external YAML API scenarios.
+- Fresh application state for each scenario.
+- Existing HTTP client and OpenAPI validator integration.
+- Working-directory-independent dataset discovery.
+- Scenario-specific assertion diagnostics.
+- README execution and dataset documentation.
+
+### Verification
+
+- Targeted regression: 270 passed in 11.16 seconds.
+- Full regression: 1611/1611 passed in 44.25 seconds.
+- New permanent tests: 49.
+- External YAML scenarios: 8/8 passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, test and README reviews completed.
+- Git whitespace validation passed.
+- Five implementation, test and documentation files changed.
+- Implementation diff: 564 insertions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- No Flask service, HTTP client or OpenAPI changes.
+- Initial controlled declarative execution foundation
+  for future agentic test planning.
+
+### Accepted limitations
+
+- Restricted to single-request GET /items/paginated scenarios.
+- Supported expected HTTP statuses: 200 and 400.
+- Successful assertions restricted to ordered IDs and totals.
+- Dataset resource consumption is not explicitly bounded.
+- Diagnostic redaction is limited to tested surfaces.
+- Execution restrictions do not constitute a security sandbox.
+- CSV implementation intentionally not duplicated.
+
+Next sublesson:
+3.6.4 - Multi-Step Workflows.
+
+## Lesson 3.6.4 - Multi-Step Workflows
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: d7e25aae4be8c7a422de635daba2642a68865a83.
+- Regression baseline: 1611 tests.
+
+### Completed implementation
+
+- Reusable declarative multi-step API workflow architecture.
+- YAML and JSON workflow definitions.
+- Existing strict parsers and field validators reused.
+- Immutable nested request and expectation definitions.
+- Complete dataset validation before execution.
+- Restricted CRUD method and path combinations.
+- Forward reference and variable redefinition prevention.
+- Validated response ID extraction and capture.
+- Fresh workflow-local execution context.
+- Restricted resource ID substitution.
+- Sequential request execution.
+- Type-sensitive JSON response assertions.
+- OpenAPI path-template validation.
+- Fail-fast behavior and sanitized transport diagnostics.
+- Caller-managed client lifecycle.
+- Fixture-managed application cleanup.
+- Two external declarative workflow scenarios.
+- Complete CRUD lifecycle verification.
+- Rejected replacement state preservation.
+- Existing single-request dataset architecture preserved.
+
+### Verification
+
+- Targeted regression: 422 passed in 16.93 seconds.
+- Full regression: 1654/1654 passed in 42.50 seconds.
+- New permanent tests: 43.
+- External YAML workflows: 2/2 passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, test and README reviews completed.
+- Git whitespace validation passed.
+- Five implementation, test and documentation files changed.
+- Implementation diff: 681 insertions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- No Flask service, HTTP client or OpenAPI changes.
+- Stateful declarative execution foundation established
+  for future agentic test planning.
+
+### Accepted limitations
+
+- One captured resource variable per workflow.
+- Explicit top-level JSON null unsupported.
+- No branching, loops, retries or parallel execution.
+- Cleanup relies on isolated application fixtures.
+- Dataset size and workflow length are not explicitly bounded.
+- Execution restrictions assume validated definitions and
+  trusted client infrastructure.
+- Execution restrictions do not constitute a security sandbox.
+
+Next sublesson:
+3.6.5 - API Reliability.
+
+## Lesson 3.6.5 - API Reliability
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: b546ef591df6ab6e0063358c89841249ee788468.
+- Regression baseline: 1654 tests.
+
+### Completed implementation
+
+- Immutable opt-in HTTP retry policy.
+- Bounded retry and attempt counts.
+- Conservative GET-only automatic retries.
+- Retryable HTTP status classification.
+- Connect and read timeout recovery.
+- Bounded exponential backoff.
+- Configurable full jitter.
+- Injectable sleep, randomness and UTC clock.
+- Retry-After delta-seconds and HTTP-date handling.
+- Server-requested delay cap enforcement.
+- Intermediate response cleanup.
+- Final response and exception contract preservation.
+- Replayable query parameter and header snapshots.
+- One-shot parameter replay prevention.
+- Stacked transport retry prevention.
+- Authenticated-session security checks before each attempt.
+- Independent API retry configuration.
+- Unified configuration validation and merging.
+- Deterministic mocked retry verification.
+- Live loopback transient failure recovery.
+
+### Independent review correction
+
+- Identified overly permissive HTTP-date weekday validation.
+- Malformed weekday names could incorrectly influence retry delays.
+- Corrected abbreviated and full weekday validation.
+- Added three permanent malformed-date regression cases.
+- Correction implemented without another coding-agent invocation.
+
+### Verification
+
+- Corrective targeted regression: 78/78 passed in 2.00 seconds.
+- Full regression: 1732/1732 passed in 51.45 seconds.
+- New permanent tests: 78.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, test and README reviews completed.
+- Git whitespace validation passed.
+- Six implementation, test and documentation files changed.
+- Original Codex targeted regression summary not supplied.
+
+### Engineering impact
+
+- One initial coding-agent implementation invocation.
+- One defect identified during independent review.
+- One focused manual correction.
+- No additional coding-agent invocations.
+- No new dependencies installed.
+- No Flask service or OpenAPI changes.
+- Existing authentication and transport contracts preserved.
+- Automatic retries remain disabled by default.
+
+### Accepted limitations
+
+- Automatic retries restricted to eligible GET requests.
+- GET requests with JSON bodies are not retried.
+- Non-replayable parameters receive one client attempt.
+- Generic connection and TLS failures are not retried.
+- HTTP timeouts apply independently to each attempt.
+- No total-request deadline.
+- Custom injected transports must honor the single-attempt contract.
+- State-changing request retries deferred.
+
+Next sublesson:
+3.6.6 - Advanced Idempotency and Concurrency.
+
+## Lesson 3.6.6 - Advanced Idempotency and Concurrency
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: ef5d1d80fd7fb83db62cf378833388b9f505dfba.
+- Regression baseline: 1732 tests.
+
+### Completed implementation
+
+- Optional Idempotency-Key support for POST /items.
+- Strict ASCII key validation and case-sensitive identity.
+- Validated payload equivalence.
+- Immutable request and response snapshots.
+- Original HTTP 201 body and Location replay.
+- Replay preservation after resource update and deletion.
+- HTTP 409 conflicting payload rejection.
+- Atomic key lookup, ID allocation and record insertion.
+- Existing item synchronization lock reused.
+- Application-instance-local idempotency storage.
+- Capacity enforcement at 1024 successful keys.
+- HTTP 503 rejection for new keys at capacity.
+- Existing replay and conflict behavior preserved at capacity.
+- Ordinary unkeyed creation preserved.
+- Invalid and rejected requests consume no resource IDs.
+- Extended OpenAPI header and error response contracts.
+- Explicit caller-controlled replay.
+- Automatic POST retry exclusion preserved.
+- Threaded loopback concurrency verification.
+- Server-side barrier synchronization.
+- Independent HTTP sessions for concurrent workers.
+- Worker exception propagation and fixture-managed cleanup.
+
+### Verification
+
+- Targeted regression: 468 passed in 44.90 seconds.
+- Full regression: 1758/1758 passed in 51.30 seconds.
+- New permanent tests: 26.
+- Concurrent integration scenarios: 4/4 passed.
+- Actual 1024-key capacity boundary verified.
+- Formal OpenAPI validation passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, concurrency, test and README reviews completed.
+- Git whitespace validation passed.
+- Seven implementation, test and documentation files changed.
+- Implementation diff: 508 insertions and 16 deletions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- Existing HTTP client and retry eligibility preserved.
+- Backend reliability and concurrent state verification established.
+
+### Accepted limitations
+
+- Idempotency records are local to one application instance.
+- Records do not survive application restarts.
+- Capacity bounds record count, not total memory consumption.
+- No expiration, eviction or distributed synchronization.
+- Duplicate-header detection depends on WSGI normalization.
+- Concurrent tests cover exercised interleavings only.
+- Declarative workflows do not expose idempotency headers.
+- Automatic POST retries remain disabled.
+
+Next sublesson:
+3.6.7 - Mocking and Service Virtualization.
+
+## Lesson 3.6.7 - Mocking and Service Virtualization
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: 112d2861a4fad1c5df69e825aaae34369307bb89.
+- Regression baseline: 1758 tests.
+
+### Completed implementation
+
+- Reusable local HTTP service virtualization.
+- Immutable interaction and scripted response definitions.
+- Ordered method, path, query, header and JSON matching.
+- Repeated query value ordering.
+- Type-sensitive JSON comparison and strict parser reuse.
+- Explicit JSON null versus omitted body expectations.
+- JSON, raw text, empty and malformed responses.
+- Atomic matching, sequence advancement and history recording.
+- Unexpected request rejection without sequence consumption.
+- Explicit missing and unexpected interaction verification.
+- Immutable request history and independent instance state.
+- Sanitized verification diagnostics.
+- Suppressed Werkzeug access logging.
+- Fixture-compatible loopback server lifecycle.
+- Dynamic port allocation and bounded thread termination.
+
+### Integration verification
+
+Five live HTTP scenarios:
+
+- Successful dependency request transmission.
+- Transient recovery through HTTP 503, 429 and 200.
+- Exact retry delays of 0.5 and 3 seconds without real waiting.
+- Permanent HTTP 422 failure without retry.
+- Malformed JSON response rejection.
+- Unexpected interaction detection and diagnostic redaction.
+
+### Acceptance evidence
+
+- Targeted regression: 236/236 passed in 2.20 seconds.
+- Full regression: 1792/1792 passed in 51.91 seconds.
+- New permanent tests: 34.
+- Live virtualization scenarios: 5/5 passed.
+- Independent implementation, test and README reviews passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Git whitespace validation passed.
+- Four implementation, test and documentation files changed.
+- Implementation diff: 679 insertions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- Production Flask service, HttpClient and OpenAPI unchanged.
+
+### Accepted limitations
+
+- Local, finite, ordered, in-memory interaction scripts.
+- Single-threaded HTTP server, not intended for load testing.
+- No upstream forwarding or recording proxy.
+- No low-level network fault injection.
+- Unbounded request history.
+- Explicit verify() invocation required.
+- Direct history access exposes captured test data.
+- Synthetic request and response data must be used.
+
+Next sublesson:
+3.6.8 - Final API Integration.
+
+## Lesson 3.6.8 - Final API Integration
+
+Date: 2026-12-12
+
+Status: Technically completed.
+
+- Starting commit: 87537f235de75af333a72cadd26efd5d79047c74.
+- Starting regression: 1792 tests.
+- Four cross-component loopback integration scenarios completed.
+- Inventory lifecycle, idempotency and pagination verified.
+- Declarative workflow and dataset interoperability verified.
+- Configured authentication and dependency recovery verified.
+- Retry exhaustion and problem JSON processing verified.
+- Targeted regression: 561/561 passed in 45.41 seconds.
+- Independent source and test reviews passed.
+- Formal OpenAPI validation passed.
+- No production changes or new dependencies.
+- No corrective implementation required.
+
+## Lesson 3.6 - Consolidated Technical Acceptance
+
+Date: 2026-12-12
+
+All eight technical sublessons completed.
+
+| Sublesson | Passing regression | Added tests |
+|---|---:|---:|
+| Starting baseline | 1507 | 0 |
+| 3.6.1 Pagination | 1536 | 29 |
+| 3.6.2 Filtering and Sorting | 1562 | 26 |
+| 3.6.3 Data-Driven API Testing | 1611 | 49 |
+| 3.6.4 Multi-Step Workflows | 1654 | 43 |
+| 3.6.5 API Reliability | 1732 | 78 |
+| 3.6.6 Advanced Idempotency and Concurrency | 1758 | 26 |
+| 3.6.7 Mocking and Service Virtualization | 1792 | 34 |
+| 3.6.8 Final API Integration | 1796 | 4 |
+
+Final acceptance evidence:
+
+- Full regression: 1796/1796 passed in 61.65 seconds.
+- Permanent tests added: 289.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Git whitespace validation passed.
+- Independent implementation and test reviews completed.
+- Eight Codex implementation invocations.
+- Zero additional corrective agent invocations.
+- One independently identified defect corrected in Lesson 3.6.5.
+- No new dependencies.
+- No outstanding blocking implementation defects.
+
+Knowledge assessment:
+
+- Deferred explicitly by the student on 2026-12-12.
+- Assessment remains pending and has not been waived.
+- Technical integration may proceed.
+- Complete the deferred assessment in a future session.
+
+Next actions:
+
+- Final combined commit and push.
+- Independent remote verification.
+- Pull request and regular merge into main.
+- Post-merge verification and feature branch cleanup.
+
+Next curriculum lesson:
+Lesson 4 - Database and SQL Testing.
