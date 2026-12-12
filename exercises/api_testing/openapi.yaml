@@ -1,0 +1,344 @@
+
+openapi: 3.1.0
+
+info:
+  title: QA Training API
+  version: 1.0.0
+  description: REST API for QA automation and contract testing.
+
+servers:
+  - url: /
+    description: Current API server
+
+tags:
+  - name: Items
+    description: Item management operations
+
+paths:
+  /items:
+    get:
+      tags:
+        - Items
+      summary: List all items
+      operationId: listItems
+      responses:
+        '200':
+          description: Items retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+              example:
+                - id: 1
+                  name: Keyboard
+                  quantity: 5
+                  status: active
+
+    post:
+      tags:
+        - Items
+      summary: Create an item
+      operationId: createItem
+      requestBody:
+        $ref: '#/components/requestBodies/ItemWrite'
+      responses:
+        '201':
+          description: Item created successfully
+          headers:
+            Location:
+              required: true
+              description: Relative URI of the created item
+              schema:
+                type: string
+              example: /items/1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+              examples:
+                item:
+                  $ref: '#/components/examples/ItemExample'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+
+  /items/{item_id}:
+    get:
+      tags:
+        - Items
+      summary: Retrieve an item
+      operationId: getItem
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '200':
+          $ref: '#/components/responses/ItemSuccess'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Items
+      summary: Replace an item
+      operationId: replaceItem
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        $ref: '#/components/requestBodies/ItemWrite'
+      responses:
+        '200':
+          $ref: '#/components/responses/ItemSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+
+    patch:
+      tags:
+        - Items
+      summary: Partially update an item
+      operationId: updateItem
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        $ref: '#/components/requestBodies/ItemPatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/ItemSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+
+    delete:
+      tags:
+        - Items
+      summary: Delete an item
+      operationId: deleteItem
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '204':
+          description: Item deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  parameters:
+    ItemId:
+      name: item_id
+      in: path
+      required: true
+      description: Unique item identifier
+      schema:
+        type: integer
+        minimum: 1
+
+  schemas:
+    Item:
+      type: object
+      required:
+        - id
+        - name
+        - quantity
+        - status
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          description: Non-blank item name
+        quantity:
+          type: integer
+          minimum: 0
+          description: Non-negative integer without a fractional representation
+        status:
+          type: string
+          minLength: 1
+          description: Non-blank item status
+
+    ItemWrite:
+      type: object
+      required:
+        - name
+        - quantity
+        - status
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: '\S'
+        quantity:
+          type: integer
+          minimum: 0
+          description: Must use an integer representation
+        status:
+          type: string
+          minLength: 1
+          pattern: '\S'
+
+    ItemPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name:
+          $ref: '#/components/schemas/ItemWrite/properties/name'
+        quantity:
+          $ref: '#/components/schemas/ItemWrite/properties/quantity'
+        status:
+          $ref: '#/components/schemas/ItemWrite/properties/status'
+
+    Error:
+      type: object
+      required:
+        - error
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+                - invalid_json
+                - invalid_payload
+                - not_found
+                - method_not_allowed
+                - unsupported_media_type
+            message:
+              type: string
+              minLength: 1
+
+    BadRequestError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          properties:
+            error:
+              type: object
+              properties:
+                code:
+                  enum:
+                    - invalid_json
+                    - invalid_payload
+
+    NotFoundError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          properties:
+            error:
+              type: object
+              properties:
+                code:
+                  const: not_found
+
+    UnsupportedMediaTypeError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          properties:
+            error:
+              type: object
+              properties:
+                code:
+                  const: unsupported_media_type
+
+  examples:
+    ItemExample:
+      summary: Example inventory item
+      value:
+        id: 1
+        name: Keyboard
+        quantity: 5
+        status: active
+
+  requestBodies:
+    ItemWrite:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ItemWrite'
+          example:
+            name: Keyboard
+            quantity: 5
+            status: active
+
+    ItemPatch:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ItemPatch'
+          example:
+            quantity: 10
+
+  responses:
+    ItemSuccess:
+      description: Item returned successfully
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Item'
+          examples:
+            item:
+              $ref: '#/components/examples/ItemExample'
+
+    BadRequest:
+      description: Invalid JSON or invalid request payload
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BadRequestError'
+          examples:
+            invalidJson:
+              summary: Malformed JSON
+              value:
+                error:
+                  code: invalid_json
+                  message: Request body must contain valid JSON.
+            invalidPayload:
+              summary: Invalid quantity
+              value:
+                error:
+                  code: invalid_payload
+                  message: quantity must be a non-negative integer.
+
+    NotFound:
+      description: Item resource was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NotFoundError'
+          example:
+            error:
+              code: not_found
+              message: Item resource was not found.
+
+    UnsupportedMediaType:
+      description: Request content must be JSON
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnsupportedMediaTypeError'
+          example:
+            error:
+              code: unsupported_media_type
+              message: Request content must be JSON.

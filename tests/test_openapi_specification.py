@@ -1,0 +1,615 @@
+
+from pathlib import Path
+
+import pytest
+from openapi_spec_validator import validate
+
+from exercises.file_handling.yaml_strict_parser import (
+    ConfigurationError,
+    parse_configuration,
+)
+
+from jsonschema import Draft202012Validator
+
+
+SPECIFICATION_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "exercises"
+    / "api_testing"
+    / "openapi.yaml"
+)
+
+
+@pytest.fixture
+def specification():
+    return parse_configuration(
+        SPECIFICATION_PATH.read_text(encoding="utf-8")
+    )
+
+
+def test_openapi_specification_is_valid(specification):
+    validate(specification)
+
+
+def test_openapi_version(specification):
+    assert specification["openapi"] == "3.1.0"
+
+
+def test_relative_server_url(specification):
+    assert specification["servers"][0]["url"] == "/"
+
+
+def test_duplicate_operation_keys_are_rejected():
+    content = """
+paths:
+  /items/{item_id}:
+    delete:
+      operationId: deleteItem
+    delete:
+      operationId: duplicateDeleteItem
+"""
+
+    with pytest.raises(
+        ConfigurationError,
+        match="Duplicate configuration key",
+    ):
+        parse_configuration(content)
+
+
+def test_expected_paths(specification):
+    assert set(specification["paths"]) == {
+        "/items",
+        "/items/{item_id}",
+    }
+
+
+@pytest.mark.parametrize(
+    "path, method, operation_id, statuses",
+    [
+        (
+            "/items",
+            "get",
+            "listItems",
+            {"200"},
+        ),
+        (
+            "/items",
+            "post",
+            "createItem",
+            {"201", "400", "415"},
+        ),
+        (
+            "/items/{item_id}",
+            "get",
+            "getItem",
+            {"200", "404"},
+        ),
+        (
+            "/items/{item_id}",
+            "put",
+            "replaceItem",
+            {"200", "400", "404", "415"},
+        ),
+        (
+            "/items/{item_id}",
+            "patch",
+            "updateItem",
+            {"200", "400", "404", "415"},
+        ),
+        (
+            "/items/{item_id}",
+            "delete",
+            "deleteItem",
+            {"204", "404"},
+        ),
+    ],
+)
+def test_operation_contract(
+    specification,
+    path,
+    method,
+    operation_id,
+    statuses,
+):
+    operation = specification["paths"][path][method]
+
+    assert operation["operationId"] == operation_id
+    assert set(operation["responses"]) == statuses
+
+
+def test_operation_ids_are_unique(specification):
+    methods = {"get", "post", "put", "patch", "delete"}
+
+    operation_ids = [
+        operation["operationId"]
+        for path in specification["paths"].values()
+        for method, operation in path.items()
+        if method in methods
+    ]
+
+    assert len(operation_ids) == 6
+    assert len(set(operation_ids)) == 6
+
+
+@pytest.mark.parametrize(
+    "method",
+    ["get", "put", "patch", "delete"],
+)
+def test_item_id_parameter_reference(
+    specification,
+    method,
+):
+    path = specification["paths"]["/items/{item_id}"]
+
+    assert "parameters" not in path
+
+    assert path[method]["parameters"] == [
+        {
+            "$ref": "#/components/parameters/ItemId",
+        }
+    ]
+
+
+def test_item_id_parameter_definition(specification):
+    parameter = specification["components"]["parameters"]["ItemId"]
+
+    assert parameter["name"] == "item_id"
+    assert parameter["in"] == "path"
+    assert parameter["required"] is True
+    assert parameter["schema"]["type"] == "integer"
+    assert parameter["schema"]["minimum"] == 1
+
+
+def test_creation_location_header(specification):
+    response = specification["paths"]["/items"]["post"][
+        "responses"
+    ]["201"]
+
+    location = response["headers"]["Location"]
+
+    assert location["required"] is True
+    assert location["schema"]["type"] == "string"
+
+
+def test_delete_response_has_no_content(specification):
+    response = specification["paths"]["/items/{item_id}"][
+        "delete"
+    ]["responses"]["204"]
+
+    assert "content" not in response
+
+
+def resolve_component(specification, value):
+    if "$ref" not in value:
+        return value
+
+    reference = value["$ref"]
+
+    assert reference.startswith("#/components/")
+
+    target = specification
+
+    for part in reference[2:].split("/"):
+        target = target[part]
+
+    return target
+
+
+def create_schema_validator(specification, schema):
+    return Draft202012Validator({
+        "$schema": (
+            "https://json-schema.org/draft/2020-12/schema"
+        ),
+        "components": specification["components"],
+        "allOf": [schema],
+    })
+
+
+def get_request_media(specification, path, method):
+    operation = specification["paths"][path][method]
+
+    request_body = resolve_component(
+        specification,
+        operation["requestBody"],
+    )
+
+    return request_body["content"]["application/json"]
+
+
+def get_response_media(
+    specification,
+    path,
+    method,
+    status,
+):
+    operation = specification["paths"][path][method]
+
+    response = resolve_component(
+        specification,
+        operation["responses"][status],
+    )
+
+    return response["content"]["application/json"]
+
+
+@pytest.mark.parametrize(
+    "path, method, expected_example",
+    [
+        (
+            "/items",
+            "post",
+            {
+                "name": "Keyboard",
+                "quantity": 5,
+                "status": "active",
+            },
+        ),
+        (
+            "/items/{item_id}",
+            "put",
+            {
+                "name": "Keyboard",
+                "quantity": 5,
+                "status": "active",
+            },
+        ),
+        (
+            "/items/{item_id}",
+            "patch",
+            {"quantity": 10},
+        ),
+    ],
+)
+def test_request_example_matches_schema(
+    specification,
+    path,
+    method,
+    expected_example,
+):
+    media = get_request_media(
+        specification,
+        path,
+        method,
+    )
+
+    example = media["example"]
+
+    assert example == expected_example
+
+    validator = create_schema_validator(
+        specification,
+        media["schema"],
+    )
+
+    validator.validate(example)
+
+
+@pytest.mark.parametrize(
+    "path, method, payload",
+    [
+        (
+            "/items",
+            "post",
+            {},
+        ),
+        (
+            "/items",
+            "post",
+            {"name": "Keyboard", "quantity": 5},
+        ),
+        (
+            "/items",
+            "post",
+            {
+                "id": 1,
+                "name": "Keyboard",
+                "quantity": 5,
+                "status": "active",
+            },
+        ),
+        (
+            "/items",
+            "post",
+            {
+                "name": "Keyboard",
+                "quantity": -1,
+                "status": "active",
+            },
+        ),
+        (
+            "/items",
+            "post",
+            {
+                "name": "Keyboard",
+                "quantity": True,
+                "status": "active",
+            },
+        ),
+        (
+            "/items",
+            "post",
+            {
+                "name": "   ",
+                "quantity": 5,
+                "status": "active",
+            },
+        ),
+        (
+            "/items/{item_id}",
+            "put",
+            {"quantity": 10},
+        ),
+        (
+            "/items/{item_id}",
+            "patch",
+            {},
+        ),
+        (
+            "/items/{item_id}",
+            "patch",
+            {"quantity": -1},
+        ),
+        (
+            "/items/{item_id}",
+            "patch",
+            {"unknown_field": "value"},
+        ),
+    ],
+)
+def test_request_schema_rejects_invalid_payload(
+    specification,
+    path,
+    method,
+    payload,
+):
+    media = get_request_media(
+        specification,
+        path,
+        method,
+    )
+
+    validator = create_schema_validator(
+        specification,
+        media["schema"],
+    )
+
+    assert not validator.is_valid(payload)
+
+
+@pytest.mark.parametrize(
+    "path, method, status",
+    [
+        ("/items", "get", "200"),
+        ("/items", "post", "201"),
+        ("/items/{item_id}", "get", "200"),
+        ("/items/{item_id}", "put", "200"),
+        ("/items/{item_id}", "patch", "200"),
+    ],
+)
+def test_success_response_example_matches_schema(
+    specification,
+    path,
+    method,
+    status,
+):
+    media = get_response_media(
+        specification,
+        path,
+        method,
+        status,
+    )
+
+    if "example" in media:
+        example = media["example"]
+    else:
+        definition = resolve_component(
+            specification,
+            media["examples"]["item"],
+        )
+
+        example = definition["value"]
+
+    validator = create_schema_validator(
+        specification,
+        media["schema"],
+    )
+
+    validator.validate(example)
+
+
+@pytest.mark.parametrize(
+    "response_name, expected_codes",
+    [
+        (
+            "BadRequest",
+            {"invalid_json", "invalid_payload"},
+        ),
+        (
+            "NotFound",
+            {"not_found"},
+        ),
+        (
+            "UnsupportedMediaType",
+            {"unsupported_media_type"},
+        ),
+    ],
+)
+def test_error_examples_match_schema(
+    specification,
+    response_name,
+    expected_codes,
+):
+    response = specification["components"]["responses"][
+        response_name
+    ]
+
+    media = response["content"]["application/json"]
+
+    if "example" in media:
+        examples = [media["example"]]
+    else:
+        examples = [
+            resolve_component(
+                specification,
+                definition,
+            )["value"]
+            for definition in media["examples"].values()
+        ]
+
+    validator = create_schema_validator(
+        specification,
+        media["schema"],
+    )
+
+    actual_codes = set()
+
+    for example in examples:
+        validator.validate(example)
+        actual_codes.add(example["error"]["code"])
+
+    assert actual_codes == expected_codes
+
+
+@pytest.mark.parametrize(
+    "response_name, allowed_codes",
+    [
+        (
+            "BadRequest",
+            {"invalid_json", "invalid_payload"},
+        ),
+        (
+            "NotFound",
+            {"not_found"},
+        ),
+        (
+            "UnsupportedMediaType",
+            {"unsupported_media_type"},
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "error_code",
+    [
+        "invalid_json",
+        "invalid_payload",
+        "not_found",
+        "method_not_allowed",
+        "unsupported_media_type",
+        "unknown_error",
+    ],
+)
+def test_error_code_contract(
+    specification,
+    response_name,
+    allowed_codes,
+    error_code,
+):
+    response = specification["components"]["responses"][
+        response_name
+    ]
+
+    schema = response["content"]["application/json"]["schema"]
+
+    validator = create_schema_validator(
+        specification,
+        schema,
+    )
+
+    payload = {
+        "error": {
+            "code": error_code,
+            "message": "Test error message.",
+        }
+    }
+
+    expected_validity = error_code in allowed_codes
+
+    assert validator.is_valid(payload) == expected_validity
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"error": {}},
+        {"error": "not_found"},
+        {
+            "error": {
+                "code": "not_found",
+            }
+        },
+        {
+            "error": {
+                "code": "not_found",
+                "message": "",
+            }
+        },
+        {
+            "error": {
+                "code": "not_found",
+                "message": 123,
+            }
+        },
+        {
+            "error": {
+                "code": "not_found",
+                "message": "Missing item",
+                "unexpected": True,
+            }
+        },
+        {
+            "error": {
+                "code": "not_found",
+                "message": "Missing item",
+            },
+            "unexpected": True,
+        },
+    ],
+)
+def test_specialized_error_preserves_base_constraints(
+    specification,
+    payload,
+):
+    response = specification["components"]["responses"][
+        "NotFound"
+    ]
+
+    schema = response["content"]["application/json"]["schema"]
+
+    validator = create_schema_validator(
+        specification,
+        schema,
+    )
+
+    assert not validator.is_valid(payload)
+
+
+@pytest.mark.parametrize(
+    "path, method, status, response_name",
+    [
+        ("/items", "post", "400", "BadRequest"),
+        ("/items", "post", "415", "UnsupportedMediaType"),
+        ("/items/{item_id}", "get", "404", "NotFound"),
+        ("/items/{item_id}", "put", "400", "BadRequest"),
+        ("/items/{item_id}", "put", "404", "NotFound"),
+        ("/items/{item_id}", "put", "415", "UnsupportedMediaType"),
+        ("/items/{item_id}", "patch", "400", "BadRequest"),
+        ("/items/{item_id}", "patch", "404", "NotFound"),
+        ("/items/{item_id}", "patch", "415", "UnsupportedMediaType"),
+        ("/items/{item_id}", "delete", "404", "NotFound"),
+    ],
+)
+def test_operation_error_response_mapping(
+    specification,
+    path,
+    method,
+    status,
+    response_name,
+):
+    response = specification["paths"][path][method][
+        "responses"
+    ][status]
+
+    assert response == {
+        "$ref": f"#/components/responses/{response_name}"
+    }

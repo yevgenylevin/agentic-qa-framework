@@ -28,3 +28,6 @@ playwright-report/
 
 # Generated CSV execution reports
 /exercises/file_handling/generated/
+
+# Optional Node.js tooling dependencies
+node_modules/

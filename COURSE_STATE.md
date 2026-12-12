@@ -6,9 +6,9 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.3 — Completed, committed, pushed, merged into `main` and independently verified
+Current stage: Week 1 — Lesson 3.4.7 — Completed, committed, pushed and independently verified
 
-Current branch: `main`
+Current branch: `feature/lesson-3.4`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -2363,3 +2363,924 @@ The user approved the usage policy in `AGENTS.md`: continue using the included C
 ChatGPT handles research, planning, scoped prompts, routine documentation, remote review and authorized GitHub administration; the student performs routine local commands and remains involved in technical decisions. Coding agents focus on implementation and difficult local debugging. Use concise, relevant context, appropriately sized tasks and reasoning effort, and avoid duplicated work. Check actual allowance/reset information when needed; additional purchases require explicit user approval.
 
 Existing regression, documentation, review and Git governance remain mandatory. This decision changes no implementation, dependencies, curriculum checkpoint or verified test baseline. Lesson 3.3 remains completed; the next lesson remains pending planning.
+
+## Lesson 3.4 — API Response and Contract Validation
+
+Planned on 2026-12-11.
+
+- 3.4.1 — API Response Contracts and JSON Schema Fundamentals.
+- 3.4.2 — Reusable JSON Schema Validation Component.
+- 3.4.3 — Business Rules and Semantic Validation.
+- 3.4.4 — Negative Responses and Error Contracts.
+- 3.4.5 — OpenAPI and Swagger.
+- 3.4.6 — Practical API Testing with Postman and cURL.
+- 3.4.7 — Contract Integration and Regression Verification.
+
+This plan supersedes earlier pending-planning statements.
+Lesson 3.4 is in progress on `feature/lesson-3.4`.
+
+## Week 1 — Lesson 3.4.1: API Response Contracts and JSON Schema Fundamentals
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.4`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+- Starting regression: 864/864 passed in 20.21 seconds.
+- Existing dependency: jsonschema 4.26.0.
+
+### Implementation and learning outcomes
+
+- JSON Schema Draft 2020-12.
+- Schema definition and schema validity verification.
+- Required properties, field types and numeric boundaries.
+- String length and additional property constraints.
+- Collection of multiple validation errors.
+- Validation error paths and diagnostic messages.
+- Structural versus semantic validation.
+- Boolean rejection for integer fields.
+- Acceptance of mathematically integral floating-point values.
+- Acceptance of whitespace-only strings under minLength.
+- Unrestricted status values consistent with the current API.
+- Positive, negative, boundary and invalid-root testing.
+
+### Files created
+
+- `exercises/api_testing/json_schema_experiment.py`.
+- `tests/test_json_schema_experiment.py`.
+
+### Verification
+
+- Initial experiment: 6/6 scenarios verified.
+- Boundary experiment: 8/8 scenarios verified.
+- Targeted regression: 27/27 passed in 0.24 seconds.
+- Full regression: 891/891 passed in 17.11 seconds.
+- Failures: 0; errors: 0.
+- Dependency integrity and Python compilation passed.
+- Tracked-file and staged whitespace validation passed.
+- Independent source review approved.
+- Two new files and 206 insertions before documentation updates.
+- No existing production code or dependencies modified.
+
+### Limitations and architectural decisions
+
+- The experiment schema does not enforce all application semantics.
+- Strict application-specific integer and non-blank string
+  validation are deferred to Lesson 3.4.3.
+- Status enumeration is not imposed because the service
+  does not currently define one.
+- Reusable validation infrastructure is deferred to Lesson 3.4.2.
+- The exercise and regression tests were implemented manually.
+- No Copilot or Codex usage was required.
+
+### Git finalization
+
+- Implementation commit: `52a40c6654a3738625fc99bfbba0d88e0f091ace`.
+- Four files changed; 366 insertions and 2 deletions.
+- Push succeeded and the remote branch was independently verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+
+Lesson 3.4.1 is completed on `feature/lesson-3.4`.
+Lesson 3.4 remains in progress and is not integrated into `main`.
+
+Next sublesson:
+3.4.2 — Reusable JSON Schema Validation Component.
+
+## Week 1 — Lesson 3.4.2: Reusable JSON Schema Validation Component
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.4`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `61b2805af367c638628386477cfcee17212083fa`.
+- Previous verified regression: 891/891 passed.
+- Starting checkpoint independently verified.
+
+### Architecture and implementation
+
+- Reusable JsonSchemaValidator using Draft202012Validator.
+- Frozen SchemaViolation dataclass with path, keyword and message.
+- SchemaConfigurationError derived from ValueError.
+- SchemaValidationError derived from AssertionError.
+- Immutable tuples of structured validation violations.
+- Deterministic sorting with mixed string and integer path components.
+- Schema validity verification during construction.
+- Unsupported root draft rejection.
+- Deep-copy isolation of caller-owned schemas.
+- Library-managed local reference resolution.
+- Explicit referencing.Registry without automatic remote retrieval.
+- Lazy unresolved-reference error handling.
+- Exception chaining preserved.
+- assert_valid() delegates to validate().
+- No new dependencies.
+
+### TDD and implementation correction
+
+- Initial test suite: 56 cases across 23 test functions.
+- Independent test review identified required-field path,
+  reference lifecycle, network isolation and ordering weaknesses.
+- Test corrections applied before GREEN implementation.
+- Executable RED: 53 failed, 3 passed in 0.24 seconds.
+- Zero collection errors.
+- Initial GREEN: 52 passed, 4 failed in 0.74 seconds.
+- All four failures resulted from eager reference resolution.
+- Removed unnecessary custom recursive reference traversal,
+  manual registry resource registration and payload copying.
+- Corrected GREEN: 56/56 passed in 0.38 seconds.
+- Added four targeted reference regression cases.
+
+### Additional regression coverage
+
+- Literal ref properties inside const and examples.
+- Unused unresolved references.
+- Encountered unresolved nested references.
+- Five additional non-persistent malformed schema
+  declaration checks passed.
+
+### Files created
+
+- `exercises/api_testing/json_schema_validator.py`.
+- `tests/test_json_schema_validator.py`.
+
+### Final verification
+
+- Targeted regression: 60/60 passed in 0.39 seconds.
+- Full regression: 951/951 passed in 19.07 seconds.
+- Failures: 0; errors: 0.
+- Added 60 permanent regression cases.
+- Dependency integrity and Python compilation passed.
+- Tracked-file and staged whitespace validation passed.
+- Independent implementation and test source review approved.
+- Two new files and 561 insertions before documentation.
+- Git line-ending normalization warning was non-blocking.
+- No existing production files or dependencies modified.
+
+### Accepted limitations
+
+- Reference resolution is lazy.
+- Compound-schema nested error contexts are not flattened.
+- Optional format enforcement is not enabled.
+- Diagnostic messages may contain payload values.
+  Sensitive-data redaction must be considered before
+  reporting and agent integration.
+
+### Coding-agent usage
+
+- Copilot used for initial test creation and GREEN implementation.
+- Test corrections, production correction, additional
+  regression coverage and documentation handled manually
+  with ChatGPT assistance.
+- Routine local verification performed by the student.
+
+### Git finalization
+
+- Implementation commit: `a4bba5b2a9348cfa633a5cccf53a47f2bd637f5f`.
+- Four files changed; 754 insertions and 1 deletion.
+- Push succeeded and the remote branch was independently verified.
+- Commit parent, changed files and statistics verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+
+Lesson 3.4.2 is completed on `feature/lesson-3.4`.
+Lesson 3.4 remains in progress and is not integrated into `main`.
+
+Next sublesson:
+3.4.3 — Business Rules and Semantic Validation.
+
+## Week 1 — Lesson 3.4.3: Business Rules and Semantic Validation
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.4`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `29197563cb45cb7b44fbe00026ed683a0668065b`.
+- Previous verified regression: 951/951 passed.
+- Clean working tree and starting commit verified.
+
+### Learning outcomes
+
+- Structural versus semantic validation.
+- Intrinsic business rules versus contextual expectations.
+- Resource identity and exact field comparisons.
+- Cross-response consistency and PATCH preservation rules.
+- Separation of application failures and invalid test configuration.
+- Diagnostic ordering and redundant violation suppression.
+
+### Architecture and implementation
+
+- ItemSemanticValidator reuses JsonSchemaValidator and ITEM_SCHEMA.
+- Frozen SemanticViolation with path, code and message.
+- SemanticConfigurationError derives from ValueError.
+- SemanticValidationError derives from AssertionError.
+- Structural validation is a prerequisite for semantic checks.
+- Test expectations are validated before payload validation.
+- Strict integer representation for ID and quantity.
+- Non-blank name and status validation.
+- Optional expected_id and expected_fields parameters.
+- Supported contextual fields: name, quantity and status.
+- Exact comparisons without normalization or coercion.
+- Deterministic violation ordering.
+- Suppression of redundant contextual violations.
+- Semantic diagnostic messages omit raw values.
+- No unsupported status enumeration introduced.
+- No new dependencies or generic rule engine.
+
+### TDD progression
+
+- Initial experiment: 10/10 expectations verified.
+- Initial RED: 34 failed, 2 passed in 0.26 seconds.
+- Initial GREEN: 36/36 passed in 0.33 seconds.
+- Contextual RED: 26 failed, 36 passed in 1.03 seconds.
+- Contextual GREEN: 62/62 passed in 0.66 seconds.
+- Added 10 synthetic cross-response regression cases.
+- Cross-response scenarios cover successful updates,
+  idempotent updates, stale responses, unintended field
+  changes, resource identity changes and normalization.
+
+### Files created
+
+- `exercises/api_testing/semantic_validator.py`.
+- `tests/test_semantic_validator.py`.
+
+### Final verification
+
+- Targeted regression: 72/72 passed in 0.92 seconds.
+- Full regression: 1023/1023 passed in 18.74 seconds.
+- Failures: 0; errors: 0.
+- Added 72 permanent regression cases.
+- Dependency integrity and Python compilation passed.
+- Tracked-file and staged whitespace checks passed.
+- Independent production and test source review approved.
+- Two new files and 616 insertions before documentation.
+- Git line-ending normalization warning was non-blocking.
+- No existing production files or dependencies modified.
+
+### Accepted limitations
+
+- ITEM_SCHEMA remains in the experiment module.
+  Relocation may be considered during contract integration.
+- Structural diagnostics may contain raw payload values.
+- Cross-response tests use synthetic payloads.
+  Live HTTP integration remains deferred to Lesson 3.4.7.
+- Previously accepted JSON Schema limitations remain unchanged.
+
+### Coding-agent usage
+
+- Copilot usage: zero.
+- Codex usage: zero.
+- All implementation, tests and documentation were handled
+  manually with ChatGPT assistance.
+- Runtime verification performed by the student.
+
+### Git finalization
+
+- Implementation commit: `85ea4ecda1bd50651b787a69eab5e8bc4f558730`.
+- Four files changed; 807 insertions and 1 deletion.
+- Push succeeded and the remote branch was independently verified.
+- Commit parent, changed files and statistics verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+
+Lesson 3.4.3 is completed on `feature/lesson-3.4`.
+Lesson 3.4 remains in progress and is not integrated into `main`.
+
+Next sublesson:
+3.4.4 — Negative Responses and Error Contracts.
+
+## Week 1 — Lesson 3.4.4: Negative Responses and Error Contracts
+
+Date: 2026-12-11
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.4`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `e756d0a109eb430082fd66b31ff9b29d8686ddeb`.
+- Previous verified regression: 1023/1023 passed.
+- Clean working tree and starting commit verified.
+
+### Learning outcomes
+
+- Negative API testing and expected application rejection.
+- Distinction between correct rejection and test failure.
+- HTTP status and machine-readable error codes.
+- Structural and semantic error contract validation.
+- Exact versus optional error message expectations.
+- Validation precedence and failure classification.
+- Resource state preservation following rejected operations.
+
+### Architecture and implementation
+
+- ErrorContractValidator with validate, assert_valid
+  and assert_response interfaces.
+- Strict Draft 2020-12 ERROR_SCHEMA.
+- Required error envelope, code and message fields.
+- Additional properties prohibited at both object levels.
+- Independent mapping of five supported application error codes:
+  - invalid_json: HTTP 400.
+  - invalid_payload: HTTP 400.
+  - not_found: HTTP 404.
+  - method_not_allowed: HTTP 405.
+  - unsupported_media_type: HTTP 415.
+- Reuses JsonSchemaValidator, SemanticViolation,
+  SemanticConfigurationError and SemanticValidationError.
+- Reuses assert_status_code, assert_content_type
+  and parse_json_response.
+- Invalid expectations rejected before response validation.
+- Strict HTTP status type validation.
+- Exact application error code comparisons.
+- Optional exact error message comparisons.
+- Deterministic semantic violation ordering.
+- Redundant diagnostics suppressed.
+- Semantic diagnostics omit raw payload values.
+- Response-level validation follows a fail-fast pipeline.
+- No new dependencies or modifications to existing components.
+
+### TDD progression
+
+- Practical API discovery: 6/6 scenarios verified.
+- Schema experiment: 10/10 expectations verified.
+- Core RED: 53 failed in 0.40 seconds.
+- Core GREEN: 53/53 passed in 0.81 seconds.
+- Extended RED: 16 failed, 53 passed in 1.09 seconds.
+- Extended GREEN: 69/69 passed in 1.67 seconds.
+- Added eight Flask integration regression cases.
+- Final targeted regression: 77/77 passed in 1.71 seconds.
+
+### Integration coverage
+
+- Invalid quantity rejection.
+- Malformed JSON rejection.
+- Missing resource rejection.
+- Unsupported HTTP method rejection.
+- Unsupported request media type rejection.
+- Empty PATCH rejection and validation precedence.
+- Rejected PATCH preserves resource identity and field values.
+- Correctly detects an incorrect expected application error code.
+- ErrorContractValidator and ItemSemanticValidator used together.
+- Flask test-client responses adapted to requests.Response
+  through a test-only helper.
+
+### Files created
+
+- `exercises/api_testing/error_contract_validator.py`.
+- `tests/test_error_contract_validator.py`.
+
+### Final verification
+
+- Full regression: 1100/1100 passed in 19.12 seconds.
+- Failures: 0; errors: 0.
+- Added 77 permanent regression cases.
+- Dependency integrity and Python compilation passed.
+- Tracked-file and staged whitespace checks passed.
+- Independent production and test source review approved.
+- Two new files and 934 insertions before documentation.
+- Production implementation: 252 lines.
+- Regression suite: 682 lines.
+- Git line-ending normalization warning was non-blocking.
+
+### Accepted limitations
+
+- Validator is specific to the five supported item API error codes.
+- Response-level validation requires application/json.
+- Response-level validation stops at the first failed layer.
+- Expectations are revalidated when assert_response delegates
+  to assert_valid; this is intentional and non-blocking.
+- Existing structural and HTTP assertion diagnostics
+  are not universally redacted.
+- JSON parsing retains the existing parser behavior.
+- Flask integration is in-process, not network-level.
+- Actual HTTP transport and HttpClient integration
+  remain deferred to Lesson 3.4.7.
+
+### Coding-agent usage
+
+- Copilot usage: zero.
+- Codex usage: zero.
+- Implementation, tests and documentation were handled
+  manually with ChatGPT assistance.
+- Runtime verification performed by the student.
+
+### Git finalization
+
+- Implementation commit: `d71672daded4cdf702dd861c3dc3bf850d72af12`.
+- Four files changed; 1179 insertions and 1 deletion.
+- Push succeeded and the remote branch was independently verified.
+- Commit parent, changed files and statistics verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+
+Lesson 3.4.4 is completed on `feature/lesson-3.4`.
+Lesson 3.4 remains in progress and is not integrated into `main`.
+
+Next sublesson:
+3.4.5 — OpenAPI and Swagger.
+
+
+## Week 1 — Lesson 3.4.5: OpenAPI and Swagger
+
+Date: 2026-12-12
+
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.4`.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `26b21c3c0b2d97520ebfaf4bc36ee0f14f2b4368`.
+- Previous verified regression: 1100/1100 passed.
+
+### Learning outcomes
+
+- OpenAPI 3.1 specification structure.
+- Paths, operations and operation identifiers.
+- Request bodies and response contracts.
+- Reusable schemas, parameters, responses and examples.
+- Component references and schema composition.
+- Status-specific error contracts using allOf, enum and const.
+- Formal specification validation versus semantic validation.
+- Interactive API exploration using Swagger UI.
+- Specification-driven regression testing.
+- Optional tooling and dependency isolation.
+- Reproducible dependency installation using lockfiles.
+
+### Architecture and implementation
+
+- OpenAPI 3.1 specification covering all six item CRUD operations.
+- Seven reusable schemas.
+- Explicit request, success and error response examples.
+- Relative server URL supporting configurable local ports.
+- Operation-level references to a reusable item_id parameter.
+- Strict YAML parsing reused from Lesson 2.8.
+- Draft 2020-12 schema validation.
+- Flask-based Swagger UI launcher.
+- Local assets without external CDN requirements.
+- External Swagger validation disabled.
+- Localhost-only server binding with debug disabled.
+- Configurable port and assets directory.
+- Meaningful missing-dependency diagnostics.
+- Existing Flask service implementation unchanged.
+- Optional Node.js tooling isolated under tools/swagger.
+
+### Dependency management
+
+- Added openapi-spec-validator 0.9.0.
+- Added 12 pinned Python packages, including transitive dependencies.
+- Existing Python package versions preserved.
+- Total Python dependency count: 43.
+- Swagger UI pinned to 5.36.0.
+- npm package manifest and lockfile committed.
+- Generated node_modules directory excluded from Git.
+- npm installation scripts disabled using --ignore-scripts.
+- Lockfile installation verified successfully.
+- npm audit reported zero vulnerabilities.
+
+### Exploratory testing findings
+
+OAS-01 — Poor automatically generated examples.
+
+- Added realistic explicit request and success response examples.
+- Automated example validation passed.
+- Final browser presentation verified successfully.
+
+OAS-02 — Overly broad error contracts and incorrect examples.
+
+- Introduced response-specific error schemas for HTTP 400, 404 and 415.
+- Preserved common structural restrictions through allOf.
+- Added correct error examples.
+- Complete error code acceptance and rejection matrix passed.
+- Final browser presentation verified successfully.
+
+OAS-03 — Incorrect Swagger path parameter rendering.
+
+- DELETE initially displayed an unexpected any parameter.
+- Corrected using operation-level parameter references.
+- Retained a single reusable parameter definition.
+- Correct DELETE URL substitution verified.
+- Successful POST 201 and DELETE 204 verified.
+- Subsequent collection GET returned an empty list.
+- Structural regression coverage added for all four
+  parameterized operations.
+
+### Regression coverage
+
+OpenAPI specification: 76 permanent tests.
+
+- Specification structure: 19.
+- Request and success response validation: 18.
+- Error examples: 3.
+- Error code matrix: 18.
+- Inherited structural restrictions: 8.
+- Operation error response mappings: 10.
+
+Swagger launcher: 16 permanent tests.
+
+- Asset discovery and serving.
+- Documentation and specification delivery.
+- Missing assets and specification handling.
+- Unknown asset and path traversal rejection.
+- Existing API functionality preservation.
+- Application instance isolation.
+
+### Dependency isolation verification
+
+- Temporarily renamed the installed node_modules directory.
+- All 92 new regression tests passed without npm assets
+  in 4.15 seconds.
+- Launcher reported missing assets with installation instructions.
+- Launcher exited with code 1 without a traceback.
+- npm assets successfully restored.
+- Pinned Swagger UI version verified.
+
+### Files created
+
+- `exercises/api_testing/openapi.yaml`.
+- `exercises/api_testing/swagger_ui_demo.py`.
+- `tests/test_openapi_specification.py`.
+- `tests/test_swagger_ui_demo.py`.
+- `tools/swagger/README.md`.
+- `tools/swagger/package.json`.
+- `tools/swagger/package-lock.json`.
+
+### Files modified
+
+- `.gitignore`.
+- `README.md`.
+- `requirements.txt`.
+
+### Final technical verification
+
+- Final Swagger browser acceptance: 6/6 passed.
+- Exploratory findings OAS-01, OAS-02 and OAS-03 closed.
+
+- Formal OpenAPI validation passed.
+- Full regression: 1192/1192 passed in 27.26 seconds.
+- Failures: 0; errors: 0.
+- Added 92 permanent regression cases.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent implementation and test source review completed.
+- File-ending formatting defects corrected.
+- Staged whitespace validation passed after correction.
+- Post-correction targeted regression: 92/92 passed in 3.84 seconds.
+- Ten implementation files staged before course documentation.
+- Implementation diff: 1574 insertions and 1 deletion.
+- No generated npm dependencies staged.
+
+### Accepted limitations
+
+- JSON Schema integer validation does not guarantee strict
+  integer representation.
+- Application-specific semantic validation remains necessary.
+- The OpenAPI document covers the item CRUD API rather than
+  every experimental Flask endpoint.
+- The specification documents application/json request bodies;
+  Flask also accepts application/*+json.
+- Method-not-allowed behavior remains covered by the existing
+  error contract validator.
+- Launcher regression tests use simulated static assets and
+  do not execute browser JavaScript.
+- Full runtime OpenAPI contract integration remains deferred
+  to Lesson 3.4.7.
+- Swagger UI is optional local development tooling,
+  not a production deployment.
+
+### Coding-agent usage
+
+- Copilot usage: zero.
+- Codex usage: zero.
+- Implementation, tests and documentation handled manually
+  with ChatGPT assistance.
+- Runtime verification performed by the student.
+
+### Git finalization
+
+- Implementation commit: `f8f014b2b4dd61ebaf1da33fdebfa9ec45fb22f6`.
+- Twelve files changed; 1949 insertions and 2 deletions.
+- Push succeeded and remote branch independently verified.
+- Previous checkpoint and single-commit progression verified.
+- Changed files and statistics independently verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+- Lesson 3.4 remains in progress.
+- No integration into main performed.
+
+Lesson 3.4.5 is completed on `feature/lesson-3.4`.
+
+Next sublesson:
+3.4.6 — Practical API Testing with Postman and cURL.
+
+## Week 1 — Lesson 3.4.6 — Practical API Testing with Postman and cURL
+
+Date: 2026-12-12
+
+Status: Completed, committed, pushed and independently verified.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `d9936f171e4b628e9c834e87226588d6c0b92dde`.
+- Previous permanent regression baseline: 1192 tests.
+- Lesson 3.4.5 completed and remotely verified.
+
+### cURL practical testing
+
+- Windows curl.exe version 8.23.0.
+- Explicit executable usage to avoid PowerShell alias conflicts.
+- HTTP request and response inspection.
+- Response headers and verbose diagnostics.
+- Transfer metrics.
+- Complete CRUD resource lifecycle.
+- Dynamic resource ID handling.
+- HTTP error versus process exit-code behavior.
+- Malformed JSON, invalid payload and unsupported media type.
+- Unsupported HTTP method verification.
+- Connection failure diagnostics.
+- Final application state verification.
+- Practical verification: 19/19 scenarios passed.
+
+### Postman collection
+
+- Postman Desktop 12.40.4.
+- Collection format: v2.1.
+- Local Development environment.
+- Configurable base_url.
+- Twelve ordered HTTP requests.
+- Fifty-four distinct automated test definitions.
+- Dynamic item_id collection variable.
+- Pre-request variable cleanup.
+- JavaScript response assertions.
+- Structural and semantic response validation.
+- Complete CRUD lifecycle and deletion verification.
+- Negative request and error-contract validation.
+- Final empty collection assertion.
+
+### Runtime verification
+
+- Original collection: 54/54 passed.
+- Three consecutive iterations: 162/162 passed.
+- Fresh import in a separate workspace: 54/54 passed.
+- Total successful Collection Runner test executions: 270.
+- No failures, skipped tests or execution errors in
+  the successful collection runs.
+- Dynamic resource IDs verified across executions.
+- Independent cURL verification confirmed an empty final
+  application state.
+
+### Findings and corrective actions
+
+- Accidental Postman Native Git integration was disconnected.
+- Generated .postman and postman directories were removed.
+- Repository cleanup independently checked through Git inventory
+  and filesystem verification.
+- Manual state-integrity assertion detected a leftover resource.
+- Dedicated local API state was reset without weakening tests.
+- PM-01: exported base_url was empty.
+- PM-02: exporter account identifier was unnecessary.
+- PM-03: export timestamp was unnecessary.
+- Exported assets normalized and verified.
+- An initial fresh-import run failed because no environment
+  was selected.
+- Selecting Local Development resolved the configuration error.
+- Final fresh-import execution passed all 54 tests.
+
+### Files created
+
+- `tools/curl/README.md`.
+- `tools/postman/README.md`.
+- `tools/postman/qa-training-api.postman_collection.json`.
+- `tools/postman/local.postman_environment.json`.
+
+### Files modified
+
+- `README.md`.
+
+### Final technical verification
+
+- Full Python regression: 1192/1192 passed in 33.66 seconds.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Export source review completed.
+- Documentation source review completed.
+- Staged whitespace validation passed.
+- Five implementation files staged.
+- Implementation diff: 1056 insertions.
+- No new permanent Python test cases.
+- No production Python changes.
+- No additional Python or npm dependencies.
+- No credentials or persisted runtime IDs in exported assets.
+
+### Accepted limitations
+
+- Postman requires explicit environment selection.
+- Collection execution assumes a dedicated, initially empty
+  local API instance.
+- Interrupted executions may require a local API restart.
+- Postman and cURL complement rather than replace pytest.
+- Postman assertions are counted separately from Python tests.
+- Newman and Postman CLI integration are outside this scope.
+- Individual response times are diagnostic measurements,
+  not performance benchmarks.
+
+### Coding-agent usage
+
+- Copilot usage: zero.
+- Codex usage: zero.
+- Implementation and documentation handled manually with
+  ChatGPT assistance.
+- Runtime verification performed by the student.
+
+### Git finalization
+
+- Implementation commit: `60a42d4ed58dab4f1b437d3122dde6706b046e98`.
+- Seven files changed; 1323 insertions and 1 deletion.
+- Push succeeded and remote branch independently verified.
+- Previous checkpoint and single-commit progression verified.
+- Changed files and statistics independently verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+- Lesson 3.4 remains in progress.
+- No integration into main performed.
+
+Lesson 3.4.6 is completed on `feature/lesson-3.4`.
+
+Next sublesson:
+3.4.7 — Contract Integration and Regression Verification.
+
+## Week 1 — Lesson 3.4.7 — Contract Integration and Regression Verification
+
+Date: 2026-12-12
+
+Status: Completed, committed, pushed and independently verified.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `d0a43d957457ead3f0aab661d6fa850d70a93383`.
+- Previous permanent regression baseline: 1192 tests.
+- Lesson 3.4.6 completed and independently remotely verified.
+
+### Shared HTTP integration infrastructure
+
+- Relocated the existing crud_client fixture into tests/conftest.py.
+- Preserved function-scoped application isolation.
+- Preserved dynamic loopback port allocation.
+- Preserved session ownership, proxy isolation and timeout settings.
+- Preserved server shutdown and thread cleanup.
+- Existing CRUD integration test logic remains unchanged.
+
+### Reusable OpenAPI response validator
+
+- Explicit documented operation and path-template selection.
+- Exact expected HTTP status validation.
+- Local response component reference resolution.
+- Nested JSON Schema reference preservation.
+- Remote reference retrieval prevention.
+- Required response header presence validation.
+- Documented response media type validation.
+- JSON parsing and structural schema validation.
+- Empty response body validation.
+- Separate contract configuration and response validation errors.
+- Reuse of existing response helpers and JsonSchemaValidator.
+
+### Live contract integration
+
+- Successful CRUD lifecycle covering all six documented operations.
+- Eight HTTP exchanges in the successful lifecycle.
+- OpenAPI structural and item semantic validation.
+- Dynamic resource identity verification.
+- Exact Location header verification.
+- Persisted application state verification.
+- Nine rejected-write scenarios across POST, PUT and PATCH.
+- Four missing-resource scenarios.
+- Separate unsupported-method HTTP 405 verification.
+- Error code and exact message verification.
+- Rejected requests preserve persisted application state.
+
+### Controlled response violation detection
+
+- Incorrect quantity data type.
+- Floating-point representation of an integral quantity.
+- Incorrect resource identity.
+- Schema-valid but contextually incorrect error code.
+- All four injected violations detected by the expected layers.
+- Original responses preserved.
+- Application implementation remains unchanged.
+
+### Findings and corrective actions
+
+- OAR-01: Explicit null response references were not rejected.
+- Corrected reference presence and type handling.
+- OAR-02: Invalid referenced component schemas could bypass
+  initial schema-definition checks.
+- Added early component schema validation.
+- Added three corrective regression cases.
+- Manual correction initially introduced an indentation error.
+- Constructor reconstructed and duplicate code removed.
+- Module import and targeted regression subsequently passed.
+- EOF whitespace defect corrected before final source review.
+- Coding-agent interpreter mismatch resolved using Python 3.12.
+
+### Permanent regression inventory
+
+- OpenAPI response validator: 23 new tests.
+- Successful live contract integration: 1 new test.
+- Negative live contract integration: 14 new tests.
+- Controlled response violation detection: 4 new tests.
+- Total new permanent tests: 42.
+- Combined targeted regression: 56 tests.
+- Final full regression: 1234/1234 passed in 28.17 seconds.
+
+### Files created
+
+- `exercises/api_testing/openapi_response_validator.py`.
+- `tests/conftest.py`.
+- `tests/test_api_contract_integration.py`.
+- `tests/test_openapi_response_validator.py`.
+
+### Files modified
+
+- `tests/test_http_crud_integration.py`.
+
+### Final technical verification
+
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Full Python regression passed: 1234/1234.
+- Staged whitespace validation passed.
+- Independent staged source review completed.
+- All four new Python files reconstructed from the staged diff.
+- All four reconstructed Git blob hashes matched.
+- Independent syntax verification passed.
+- Five implementation files changed.
+- Implementation diff: 1580 insertions and 56 deletions.
+- No new dependencies.
+- No changes to Flask service or OpenAPI specification.
+- No outstanding blocking source review findings.
+
+### Accepted limitations
+
+- Runtime validator supports the project's required OpenAPI subset.
+- Generic response header validation checks presence rather
+  than complete header-value schemas.
+- Location header value is verified by integration testing.
+- Reference resolution is not exhaustive across unused schema branches.
+- Runtime request-schema validation is outside scope.
+- Empty JSON bodies exercise invalid_json in the reusable client.
+- Raw malformed JSON was covered by previous practical exercises.
+- Controlled response fault injection is not full mutation testing.
+
+### Coding-agent usage
+
+- Copilot used for initial validator and fixture infrastructure.
+- Corrective changes and live integration implemented manually
+  with ChatGPT assistance.
+- Codex usage: zero.
+- Runtime verification performed by the student.
+- Independent staged source review performed by ChatGPT.
+
+### Lesson 3.4 technical completion summary
+
+- Starting permanent regression baseline: 864 tests.
+- Final permanent regression baseline: 1234 tests.
+- Total permanent tests added during Lesson 3.4: 370.
+- Regression suite growth: approximately 42.8 percent.
+- Postman test definitions: 54.
+- Successful Postman Runner test executions: 270.
+- cURL practical scenarios: 19.
+- Swagger browser acceptance scenarios: 6.
+- All planned Lesson 3.4 technical work completed.
+
+### Git finalization
+
+- Implementation commit: `3986689693a0d485ab02cdca2720d6e0c872f400`.
+- Seven files changed; 1895 insertions and 57 deletions.
+- Push succeeded and remote branch independently verified.
+- Previous checkpoint and single-commit progression verified.
+- Changed files and statistics independently verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+- All Lesson 3.4 technical work is completed.
+- Lesson 3.4 pull request and main integration remain pending.
+
+Lesson 3.4.7 is completed on `feature/lesson-3.4`.
+
+Next action: Lesson 3.4 pull request, merge into main,
+post-merge verification and feature branch cleanup.
