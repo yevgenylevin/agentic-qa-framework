@@ -39,6 +39,25 @@ Swagger UI dependencies are isolated from the core
 Python framework. The automated OpenAPI and launcher
 regression tests do not require npm dependencies.
 
+### Item pagination
+
+With the local API running, request a page ordered by ascending item ID.
+
+```powershell
+curl.exe -sS 'http://127.0.0.1:5050/items/paginated?page=2&limit=5'
+```
+
+`page` defaults to `1` and accepts `1`–`1000000`. `limit` defaults to `10`
+and accepts `1`–`100`. Invalid, duplicate or unknown query parameters
+return `400`. A page beyond the end returns `200` with an empty `items`
+array. `has_previous` indicates that the requested page is greater than
+`1`. Use `has_next` to decide whether to request another page.
+
+Each page uses its own snapshot. Inserts or deletes between offset-based
+requests can shift the results and cause omissions or duplicates during
+traversal. Cursor-based pagination instead uses a position from the previous
+response to continue through the ordered collection.
+
 
 ### Practical API testing tools
 

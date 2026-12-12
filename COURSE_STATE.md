@@ -6,9 +6,9 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.5 — In progress
+Current stage: Week 1 — Lesson 3.6 — In progress
 
-Current branch: `main`
+Current branch: `feature/lesson-3.6`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -4106,3 +4106,112 @@ Pull request #6 merged into main using a regular merge commit.
 
 Lesson 3.5 is completed and integrated into main.
 Next curriculum lesson: pending explicit planning and approval.
+
+## Lesson 3.6 - Advanced API Testing and Reliability
+
+Date: 2026-12-12
+
+Status: IN PROGRESS.
+
+### Starting checkpoint
+
+- Lesson 3.5 completed and integrated into main.
+- Starting commit: 19a119e0be3826b9dbfe79ec81d5ac94d1ed10f0.
+- Regression baseline: 1507 passing tests.
+- Active branch: feature/lesson-3.6.
+
+### Objective
+
+Complete advanced REST API testing capabilities before
+progressing to database and SQL testing.
+
+### Sublesson sequence
+
+1. 3.6.1 - Pagination.
+2. 3.6.2 - Filtering and Sorting.
+3. 3.6.3 - Data-Driven API Testing.
+4. 3.6.4 - Multi-Step Workflows.
+5. 3.6.5 - API Reliability.
+6. 3.6.6 - Advanced Idempotency and Concurrency.
+7. 3.6.7 - Mocking and Service Virtualization.
+8. 3.6.8 - Final API Integration.
+
+### Scope
+
+- Reuse existing validated framework components.
+- Preserve existing CRUD and authentication contracts.
+- Avoid redundant exercises and regression duplication.
+- No unnecessary dependencies or paid services.
+- Use deterministic local test infrastructure.
+- Preserve authentication and transport security guarantees.
+- Follow AGENTS.md and existing Git governance.
+- Complete independent knowledge assessment.
+
+### Current sublesson
+
+3.6.1 - Pagination.
+
+Implement page-based pagination through GET /items/paginated
+using existing item storage. Preserve GET /items unchanged.
+Cover offset-based and cursor-based pagination conceptually.
+
+Lesson 3.6.1 technically completed.
+
+## Lesson 3.6.1 - Pagination
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: 19a119e0be3826b9dbfe79ec81d5ac94d1ed10f0.
+- Regression baseline: 1507 tests.
+
+### Completed implementation
+
+- Page-based pagination through GET /items/paginated.
+- Shared locked collection snapshot.
+- Existing GET /items contract preserved.
+- Deterministic ascending ID ordering.
+- Strict query parameter validation.
+- Safe bounded integer conversion.
+- Pagination metadata and navigation flags.
+- Empty and out-of-range page handling.
+- Reusable HttpClient query parameter support.
+- Requests-based query encoding.
+- OpenAPI request and response contracts.
+- Independent complete collection traversal tests.
+- Authentication and transport security preserved.
+- README pagination documentation.
+
+### Verification
+
+- Targeted regression: 756 passed in 25.23 seconds.
+- Full regression: 1536/1536 passed in 40.60 seconds.
+- New permanent tests: 29.
+- Formal OpenAPI validation passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production and test reviews completed.
+- Git whitespace validation passed.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+
+### Accepted limitations
+
+- Each request copies and sorts the collection.
+- Changes between requests may affect traversal consistency.
+- Maximum page size tested against an empty collection.
+- Cross-field metadata relationships verified through tests.
+- Offset-based and cursor-based pagination covered conceptually.
+
+Next sublesson:
+3.6.2 - Filtering and Sorting.

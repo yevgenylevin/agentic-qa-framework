@@ -456,15 +456,18 @@ class HttpClient:
         self,
         endpoint: str,
         *,
+        params: Any = None,
         headers: dict[str, str] | None = None,
         timeout: TimeoutValue | None = None,
     ) -> requests.Response:
 
+        query_options = {"params": params} if params is not None else {}
         return self.request(
             "GET",
             endpoint,
             headers=headers,
             timeout=timeout,
+            **query_options,
         )
 
     def delete(
@@ -538,6 +541,7 @@ class HttpClient:
         method: str,
         endpoint: str,
         *,
+        params: Any = None,
         headers: dict[str, str] | None = None,
         timeout: TimeoutValue | None = None,
         json: Any = None,
@@ -584,6 +588,9 @@ class HttpClient:
         request_options: dict[str, Any] = {
             "timeout": effective_timeout,
         }
+
+        if params is not None:
+            request_options["params"] = params
 
         if headers is not None:
             request_options["headers"] = headers

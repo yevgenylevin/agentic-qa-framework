@@ -104,11 +104,13 @@ def test_injected_strategy_authenticates_request(
         "https://example.test",
         authentication_strategy=strategy,
     ) as client:
-        client.get("/resource")
+        client.get("/resource", params={"page": 2})
 
     request = prepared_request(prepared_sends)
+    assert request.url == "https://example.test/resource?page=2"
     assert request.headers[expected_header] == expected_value
     assert prepared_sends.call_args.kwargs["allow_redirects"] is False
+    assert prepared_sends.call_args.kwargs["verify"] is True
 
 
 @pytest.mark.parametrize(

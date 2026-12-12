@@ -4804,3 +4804,62 @@ Pull request #6 merged into main using a regular merge commit.
 
 Lesson 3.5 is completed and integrated into main.
 Next curriculum lesson: pending explicit planning and approval.
+
+## Lesson 3.6.1 - Pagination
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: 19a119e0be3826b9dbfe79ec81d5ac94d1ed10f0.
+- Regression baseline: 1507 tests.
+
+### Completed implementation
+
+- Page-based pagination through GET /items/paginated.
+- Shared locked collection snapshot.
+- Existing GET /items contract preserved.
+- Deterministic ascending ID ordering.
+- Strict query parameter validation.
+- Safe bounded integer conversion.
+- Pagination metadata and navigation flags.
+- Empty and out-of-range page handling.
+- Reusable HttpClient query parameter support.
+- Requests-based query encoding.
+- OpenAPI request and response contracts.
+- Independent complete collection traversal tests.
+- Authentication and transport security preserved.
+- README pagination documentation.
+
+### Verification
+
+- Targeted regression: 756 passed in 25.23 seconds.
+- Full regression: 1536/1536 passed in 40.60 seconds.
+- New permanent tests: 29.
+- Formal OpenAPI validation passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production and test reviews completed.
+- Git whitespace validation passed.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+
+### Accepted limitations
+
+- Each request copies and sorts the collection.
+- Changes between requests may affect traversal consistency.
+- Maximum page size tested against an empty collection.
+- Cross-field metadata relationships verified through tests.
+- Offset-based and cursor-based pagination covered conceptually.
+
+Next sublesson:
+3.6.2 - Filtering and Sorting.

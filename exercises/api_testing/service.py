@@ -81,6 +81,26 @@ def _protected_resource_not_found() -> tuple[Response, int]:
     return _error_response(404, "not_found", "Protected resource was not found.")
 
 
+def _read_pagination_parameter(name: str, *, default: int, maximum: int) -> int:
+    values = request.args.getlist(name)
+    if not values:
+        return default
+
+    if len(values) == 1 and values[0].isascii() and values[0].isdecimal():
+        # Strip leading zeros and bound the significant digits before int conversion.
+        digits = values[0].lstrip("0")
+        if len(digits) <= len(str(maximum)):
+            number = int(digits or "0")
+            if 1 <= number <= maximum:
+                return number
+
+    raise _CrudError(
+        400,
+        "invalid_query",
+        f"{name} must be a single integer from 1 to {maximum}.",
+    )
+
+
 def _read_json_object() -> dict[str, object]:
     if not request.is_json:
         raise _CrudError(
@@ -407,14 +427,38 @@ def create_app(
             mimetype="application/problem+json"
         )
 
-    @app.get("/items")
-    def list_items():
+    def snapshot_items() -> list[dict[str, object]]:
         with items_lock:
-            snapshot = [
+            return [
                 items[item_id].copy()
                 for item_id in sorted(items)
             ]
-        return jsonify(snapshot), 200
+
+    @app.get("/items")
+    def list_items():
+        return jsonify(snapshot_items()), 200
+
+    @app.get("/items/paginated")
+    def list_paginated_items():
+        if request.args.keys() - {"page", "limit"}:
+            raise _CrudError(400, "invalid_query", "Only page and limit are supported.")
+
+        page = _read_pagination_parameter("page", default=1, maximum=1_000_000)
+        limit = _read_pagination_parameter("limit", default=10, maximum=100)
+        snapshot = snapshot_items()
+        total = len(snapshot)
+        total_pages = (total + limit - 1) // limit
+        offset = (page - 1) * limit
+
+        return jsonify({
+            "items": snapshot[offset:offset + limit],
+            "page": page,
+            "limit": limit,
+            "total": total,
+            "total_pages": total_pages,
+            "has_next": page < total_pages,
+            "has_previous": page > 1,
+        }), 200
 
     @app.get("/items/<int:item_id>")
     def get_item(item_id: int):

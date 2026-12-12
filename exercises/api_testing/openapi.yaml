@@ -69,6 +69,48 @@ paths:
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
 
+  /items/paginated:
+    get:
+      tags:
+        - Items
+      summary: List a page of items ordered by ascending ID
+      description: |
+        Each response reflects a snapshot of the collection when requested.
+        Empty collections and pages beyond the end return an empty items array.
+        Only page and limit are supported, and each may appear at most once.
+        Changes between requests can affect traversal across pages.
+      operationId: listPaginatedItems
+      parameters:
+        - name: page
+          in: query
+          description: One-based page number written with ASCII decimal digits.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000000
+            default: 1
+        - name: limit
+          in: query
+          description: Maximum number of items per page, written with ASCII decimal digits.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        '200':
+          description: Item page and pagination metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemPage'
+        '400':
+          description: Query contains an invalid, out-of-range, duplicate or unknown parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginationQueryError'
+
   /items/{item_id}:
     get:
       tags:
@@ -320,6 +362,56 @@ components:
           type: string
           minLength: 1
           description: Non-blank item status
+
+    ItemPage:
+      type: object
+      required: [items, page, limit, total, total_pages, has_next, has_previous]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/Item'
+        page:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+          description: Number of records in the collection snapshot.
+        total_pages:
+          type: integer
+          minimum: 0
+          description: Total divided by limit and rounded up. Zero records yield zero pages.
+        has_next:
+          type: boolean
+          description: True when page is less than total_pages.
+        has_previous:
+          type: boolean
+          description: True when page is greater than 1, even when the preceding page is empty.
+
+    PaginationQueryError:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              const: invalid_query
+            message:
+              type: string
+              minLength: 1
 
     ItemWrite:
       type: object

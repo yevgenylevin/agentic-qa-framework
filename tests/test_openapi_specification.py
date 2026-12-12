@@ -59,6 +59,7 @@ paths:
 def test_expected_paths(specification):
     assert set(specification["paths"]) == {
         "/items",
+        "/items/paginated",
         "/items/{item_id}",
         "/auth/basic/me",
         "/auth/api-key/me",
@@ -84,6 +85,12 @@ def test_expected_paths(specification):
             "post",
             "createItem",
             {"201", "400", "415"},
+        ),
+        (
+            "/items/paginated",
+            "get",
+            "listPaginatedItems",
+            {"200", "400"},
         ),
         (
             "/items/{item_id}",
@@ -193,7 +200,27 @@ def test_operation_ids_are_unique(specification):
         if method in methods
     ]
 
-    assert len(operation_ids) == len(set(operation_ids)) == 14
+    assert len(operation_ids) == len(set(operation_ids)) == 15
+
+
+def test_item_pagination_documents_query_bounds_and_defaults(specification):
+    operation = specification["paths"]["/items/paginated"]["get"]
+    parameters = operation["parameters"]
+
+    assert len(parameters) == 2
+    assert all(parameter["in"] == "query" for parameter in parameters)
+    assert all(parameter.get("required", False) is False for parameter in parameters)
+    assert {parameter["name"]: parameter["schema"] for parameter in parameters} == {
+        "page": {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 1},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+    }
+
+
+def test_item_page_schema_reuses_existing_item_schema(specification):
+    response_schema = get_response_media(specification, "/items/paginated", "get", "200")["schema"]
+    page_schema = resolve_component(specification, response_schema)
+
+    assert page_schema["properties"]["items"]["items"] == {"$ref": "#/components/schemas/Item"}
 
 
 @pytest.mark.parametrize(
