@@ -6,13 +6,15 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4.7 — Completed, committed, pushed and independently verified
+Current stage: Week 1 — Lesson 3.4 — Completed and integrated into main
 
-Current branch: `feature/lesson-3.4`
+Current branch: `main`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
 Lesson 3.3 — Completed and integrated into `main`
+
+Lesson 3.4 — Completed and integrated into `main`
 
 Lesson 3 — REST API Testing — In progress
 
@@ -3284,3 +3286,73 @@ Lesson 3.4.7 is completed on `feature/lesson-3.4`.
 
 Next action: Lesson 3.4 pull request, merge into main,
 post-merge verification and feature branch cleanup.
+
+Historical checkpoint note: The preceding Lesson 3.4 sublesson records describe their status before integration. Any pending-integration statements are historical; the consolidated integration record below is current.
+
+## Lesson 3.4 — Integration Record
+
+Date: 2026-12-12
+
+Status: Lesson 3.4 is fully completed, committed, pushed,
+merged into main and independently verified.
+All seven sublessons are completed.
+
+Current branch: `main`.
+
+### Pull request and merge
+
+- Pull request: [#5](https://github.com/yevgenylevin/agentic-qa-framework/pull/5).
+- Title: Complete Lesson 3.4 - API Contract Testing.
+- Previous main baseline: `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
+- Final feature branch commit: `22b95bd90513ebb9e4a11abd8badedd57b82457f`.
+- Merge commit: `42ebb3872db80f6d89ad6f0bfd4a353bad53f402`.
+- Regular merge commit preserving all 14 feature branch commits.
+- Merged changes: 29 files, 8371 insertions and 59 deletions.
+- Pull request created and verified by ChatGPT.
+- Merge performed by the student.
+- Independent remote merge verification passed.
+- No content differences between the final feature branch
+  and merged main.
+
+### Post-merge verification
+
+- Local main synchronized using git pull --ff-only.
+- Local and remote main commit hashes matched.
+- Full regression: 1234/1234 passed in 31.45 seconds.
+- Failures: zero.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Git whitespace validation passed.
+- Working tree clean.
+
+### Feature branch cleanup
+
+- Local feature branch safely deleted using git branch -d.
+- Remote feature branch deleted.
+- Remote-tracking references pruned.
+- Local and remote branch inventories verified.
+- Independent GitHub verification confirmed remote branch removal.
+- Main commit unchanged after cleanup.
+- Complete feature branch history preserved.
+
+### Lesson summary
+
+- All seven technical sublessons completed.
+- Starting permanent regression baseline: 864 tests.
+- Final permanent regression baseline: 1234 tests.
+- New permanent regression cases: 370.
+- Regression suite growth: approximately 42.8 percent.
+- Postman test definitions: 54.
+- Successful Postman Runner test executions: 270.
+- cURL practical scenarios: 19.
+- Swagger browser acceptance scenarios: 6.
+- No known blocking defects remain.
+- Previously documented non-blocking limitations remain accepted.
+- CI gates remain deferred to the planned CI/CD stage.
+
+Lesson 3.4 is completed and integrated into main.
+Pull request, merge, post-merge verification and feature
+branch cleanup are complete.
+
+Next curriculum lesson: pending explicit planning.
+Do not begin implementation until the next lesson is established.
