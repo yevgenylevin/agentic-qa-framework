@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4.5 — Technically completed; Git finalization pending
+Current stage: Week 1 — Lesson 3.4.5 — Completed, committed, pushed and independently verified
 
 Current branch: `feature/lesson-3.4`
 
@@ -2796,8 +2796,7 @@ Next sublesson:
 
 Date: 2026-12-12
 
-Status: Technically completed. Git commit, push and
-independent remote verification pending.
+Status: Completed, committed, pushed and independently remotely verified on `feature/lesson-3.4`.
 
 ### Starting checkpoint
 
@@ -2844,7 +2843,7 @@ independent remote verification pending.
 - Existing Python package versions preserved.
 - Total Python dependency count: 43.
 - Swagger UI pinned to 5.36.0.
-- npm package manifest and lockfile prepared for commit.
+- npm package manifest and lockfile committed.
 - Generated node_modules directory excluded from Git.
 - npm installation scripts disabled using --ignore-scripts.
 - Lockfile installation verified successfully.
@@ -2970,10 +2969,18 @@ Swagger launcher: 16 permanent tests.
 
 ### Git finalization
 
-- Implementation and course documentation commit pending.
-- Push and independent remote verification pending.
+- Implementation commit: `f8f014b2b4dd61ebaf1da33fdebfa9ec45fb22f6`.
+- Twelve files changed; 1949 insertions and 2 deletions.
+- Push succeeded and remote branch independently verified.
+- Previous checkpoint and single-commit progression verified.
+- Changed files and statistics independently verified.
+- Local and remote commit hashes matched.
+- Working tree was clean after the push.
+- Main remains unchanged at `93e222bb65747f6a1885bc2274c00667fc28ef7a`.
 - Lesson 3.4 remains in progress.
 - No integration into main performed.
 
-Next planned sublesson:
+Lesson 3.4.5 is completed on `feature/lesson-3.4`.
+
+Next sublesson:
 3.4.6 — Practical API Testing with Postman and cURL.
