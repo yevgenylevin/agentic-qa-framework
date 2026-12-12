@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 3.4.5 — Completed, committed, pushed and independently verified
+Current stage: Week 1 — Lesson 3.4.6 — Technically completed; Git finalization pending
 
 Current branch: `feature/lesson-3.4`
 
@@ -2984,3 +2984,136 @@ Lesson 3.4.5 is completed on `feature/lesson-3.4`.
 
 Next sublesson:
 3.4.6 — Practical API Testing with Postman and cURL.
+
+## Week 1 — Lesson 3.4.6 — Practical API Testing with Postman and cURL
+
+Date: 2026-12-12
+
+Status: Implementation, runtime verification and source review
+completed; Git commit, push and independent remote verification
+pending.
+
+### Starting checkpoint
+
+- Branch: `feature/lesson-3.4`.
+- Starting commit: `d9936f171e4b628e9c834e87226588d6c0b92dde`.
+- Previous permanent regression baseline: 1192 tests.
+- Lesson 3.4.5 completed and remotely verified.
+
+### cURL practical testing
+
+- Windows curl.exe version 8.23.0.
+- Explicit executable usage to avoid PowerShell alias conflicts.
+- HTTP request and response inspection.
+- Response headers and verbose diagnostics.
+- Transfer metrics.
+- Complete CRUD resource lifecycle.
+- Dynamic resource ID handling.
+- HTTP error versus process exit-code behavior.
+- Malformed JSON, invalid payload and unsupported media type.
+- Unsupported HTTP method verification.
+- Connection failure diagnostics.
+- Final application state verification.
+- Practical verification: 19/19 scenarios passed.
+
+### Postman collection
+
+- Postman Desktop 12.40.4.
+- Collection format: v2.1.
+- Local Development environment.
+- Configurable base_url.
+- Twelve ordered HTTP requests.
+- Fifty-four distinct automated test definitions.
+- Dynamic item_id collection variable.
+- Pre-request variable cleanup.
+- JavaScript response assertions.
+- Structural and semantic response validation.
+- Complete CRUD lifecycle and deletion verification.
+- Negative request and error-contract validation.
+- Final empty collection assertion.
+
+### Runtime verification
+
+- Original collection: 54/54 passed.
+- Three consecutive iterations: 162/162 passed.
+- Fresh import in a separate workspace: 54/54 passed.
+- Total successful Collection Runner test executions: 270.
+- No failures, skipped tests or execution errors in
+  the successful collection runs.
+- Dynamic resource IDs verified across executions.
+- Independent cURL verification confirmed an empty final
+  application state.
+
+### Findings and corrective actions
+
+- Accidental Postman Native Git integration was disconnected.
+- Generated .postman and postman directories were removed.
+- Repository cleanup independently checked through Git inventory
+  and filesystem verification.
+- Manual state-integrity assertion detected a leftover resource.
+- Dedicated local API state was reset without weakening tests.
+- PM-01: exported base_url was empty.
+- PM-02: exporter account identifier was unnecessary.
+- PM-03: export timestamp was unnecessary.
+- Exported assets normalized and verified.
+- An initial fresh-import run failed because no environment
+  was selected.
+- Selecting Local Development resolved the configuration error.
+- Final fresh-import execution passed all 54 tests.
+
+### Files created
+
+- `tools/curl/README.md`.
+- `tools/postman/README.md`.
+- `tools/postman/qa-training-api.postman_collection.json`.
+- `tools/postman/local.postman_environment.json`.
+
+### Files modified
+
+- `README.md`.
+
+### Final technical verification
+
+- Full Python regression: 1192/1192 passed in 33.66 seconds.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Export source review completed.
+- Documentation source review completed.
+- Staged whitespace validation passed.
+- Five implementation files staged.
+- Implementation diff: 1056 insertions.
+- No new permanent Python test cases.
+- No production Python changes.
+- No additional Python or npm dependencies.
+- No credentials or persisted runtime IDs in exported assets.
+
+### Accepted limitations
+
+- Postman requires explicit environment selection.
+- Collection execution assumes a dedicated, initially empty
+  local API instance.
+- Interrupted executions may require a local API restart.
+- Postman and cURL complement rather than replace pytest.
+- Postman assertions are counted separately from Python tests.
+- Newman and Postman CLI integration are outside this scope.
+- Individual response times are diagnostic measurements,
+  not performance benchmarks.
+
+### Coding-agent usage
+
+- Copilot usage: zero.
+- Codex usage: zero.
+- Implementation and documentation handled manually with
+  ChatGPT assistance.
+- Runtime verification performed by the student.
+
+### Git finalization
+
+- Implementation commit pending.
+- Push and independent remote verification pending.
+- No integration into main performed.
+
+Lesson 3.4 remains in progress.
+
+Next sublesson after Git finalization:
+3.4.7 - Contract Integration and Regression Verification.

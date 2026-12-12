@@ -1,0 +1,784 @@
+{
+  "info": {
+    "_postman_id": "74c1e9bd-958a-474d-82ba-ae701379ce3c",
+    "name": "QA Training API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Service name is correct\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.service).to.eql(\"qa-training-api\");",
+              "});",
+              "",
+              "pm.test(\"Service is healthy\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(\"healthy\");",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Create Item",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.collectionVariables.unset(\"item_id\");",
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Item fields match the request\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.name).to.eql(\"Postman Test Item\");",
+              "    pm.expect(body.quantity).to.eql(10);",
+              "    pm.expect(body.status).to.eql(\"active\");",
+              "});",
+              "",
+              "pm.test(\"Resource ID is a positive integer\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(Number.isInteger(body.id)).to.eql(true);",
+              "    pm.expect(body.id).to.be.above(0);",
+              "});",
+              "",
+              "pm.test(\"Location header matches resource ID\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Location\")",
+              "    ).to.eql(\"/items/\" + body.id);",
+              "});",
+              "",
+              "pm.test(\"Store resource ID for subsequent requests\", function () {",
+              "    pm.response.to.have.status(201);",
+              "",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(Number.isInteger(body.id)).to.eql(true);",
+              "    pm.expect(body.id).to.be.above(0);",
+              "",
+              "    pm.collectionVariables.set(\"item_id\", body.id);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n    \"name\": \"Postman Test Item\",\r\n    \"quantity\": 10,\r\n    \"status\": \"active\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Get Item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Resource ID matches the created item\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    const expectedId = Number(",
+              "        pm.collectionVariables.get(\"item_id\")",
+              "    );",
+              "",
+              "    pm.expect(Number.isInteger(expectedId)).to.eql(true);",
+              "    pm.expect(expectedId).to.be.above(0);",
+              "    pm.expect(body.id).to.eql(expectedId);",
+              "});",
+              "",
+              "pm.test(\"Stored item fields are correct\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.name).to.eql(\"Postman Test Item\");",
+              "    pm.expect(body.quantity).to.eql(10);",
+              "    pm.expect(body.status).to.eql(\"active\");",
+              "});",
+              "",
+              "pm.test(\"Response contains exactly the expected fields\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body).to.have.all.keys(",
+              "        \"id\",",
+              "        \"name\",",
+              "        \"quantity\",",
+              "        \"status\"",
+              "    );",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/items/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items",
+            "{{item_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Replace Item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Resource identity is preserved\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.id).to.eql(",
+              "        Number(pm.collectionVariables.get(\"item_id\"))",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"All writable fields are replaced\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.name).to.eql(\"Postman Updated Item\");",
+              "    pm.expect(body.quantity).to.eql(20);",
+              "    pm.expect(body.status).to.eql(\"inactive\");",
+              "});",
+              "",
+              "pm.test(\"Response contains exactly the expected fields\", function () {",
+              "    pm.expect(pm.response.json()).to.have.all.keys(",
+              "        \"id\",",
+              "        \"name\",",
+              "        \"quantity\",",
+              "        \"status\"",
+              "    );",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n    \"name\": \"Postman Updated Item\",\r\n    \"quantity\": 20,\r\n    \"status\": \"inactive\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/items/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items",
+            "{{item_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Update Item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Resource identity is preserved\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.id).to.eql(",
+              "        Number(pm.collectionVariables.get(\"item_id\"))",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Requested field is updated\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.quantity).to.eql(25);",
+              "});",
+              "",
+              "pm.test(\"Unmodified fields are preserved\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.name).to.eql(\"Postman Updated Item\");",
+              "    pm.expect(body.status).to.eql(\"inactive\");",
+              "});",
+              "",
+              "pm.test(\"Response contains exactly the expected fields\", function () {",
+              "    pm.expect(pm.response.json()).to.have.all.keys(",
+              "        \"id\",",
+              "        \"name\",",
+              "        \"quantity\",",
+              "        \"status\"",
+              "    );",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n    \"quantity\": 25\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/items/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items",
+            "{{item_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - List Items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Created item exists exactly once\", function () {",
+              "    const items = pm.response.json();",
+              "    const itemId = Number(",
+              "        pm.collectionVariables.get(\"item_id\")",
+              "    );",
+              "",
+              "    const matches = items.filter(",
+              "        item => item.id === itemId",
+              "    );",
+              "",
+              "    pm.expect(matches).to.have.lengthOf(1);",
+              "});",
+              "",
+              "pm.test(\"Persisted item state is correct\", function () {",
+              "    const items = pm.response.json();",
+              "    const itemId = Number(",
+              "        pm.collectionVariables.get(\"item_id\")",
+              "    );",
+              "",
+              "    const item = items.find(",
+              "        item => item.id === itemId",
+              "    );",
+              "",
+              "    pm.expect(item).to.be.an(\"object\");",
+              "    pm.expect(item.name).to.eql(\"Postman Updated Item\");",
+              "    pm.expect(item.quantity).to.eql(25);",
+              "    pm.expect(item.status).to.eql(\"inactive\");",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Delete Item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.eql(\"\");",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/items/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items",
+            "{{item_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Verify Deletion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Error response structure is correct\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body).to.have.all.keys(\"error\");",
+              "    pm.expect(body.error).to.have.all.keys(",
+              "        \"code\",",
+              "        \"message\"",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Application error code is not_found\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.error.code).to.eql(\"not_found\");",
+              "});",
+              "",
+              "pm.test(\"Error message is correct\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.error.message).to.eql(",
+              "        \"Item resource was not found.\"",
+              "    );",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/items/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items",
+            "{{item_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Malformed JSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Error response structure is correct\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body).to.have.all.keys(\"error\");",
+              "    pm.expect(body.error).to.have.all.keys(\"code\", \"message\");",
+              "});",
+              "",
+              "pm.test(\"Malformed JSON is correctly rejected\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.error.code).to.eql(\"invalid_json\");",
+              "    pm.expect(body.error.message).to.eql(",
+              "        \"Request body must contain valid JSON.\"",
+              "    );",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Invalid Payload",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Error response structure is correct\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body).to.have.all.keys(\"error\");",
+              "    pm.expect(body.error).to.have.all.keys(\"code\", \"message\");",
+              "});",
+              "",
+              "pm.test(\"Invalid quantity is correctly rejected\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.error.code).to.eql(\"invalid_payload\");",
+              "    pm.expect(body.error.message).to.eql(",
+              "        \"quantity must be a non-negative integer.\"",
+              "    );",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n    \"name\": \"Invalid Item\",\r\n    \"quantity\": -5,\r\n    \"status\": \"active\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Unsupported Media Type",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 415\", function () {",
+              "    pm.response.to.have.status(415);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Error response structure is correct\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body).to.have.all.keys(\"error\");",
+              "    pm.expect(body.error).to.have.all.keys(\"code\", \"message\");",
+              "});",
+              "",
+              "pm.test(\"Unsupported media type is correctly rejected\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.error.code).to.eql(\"unsupported_media_type\");",
+              "    pm.expect(body.error.message).to.eql(",
+              "        \"Request content must be JSON.\"",
+              "    );",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "Invalid content",
+          "options": {
+            "raw": {
+              "language": "text"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Verify Empty Collection",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response content type is JSON\", function () {",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Content-Type\")",
+              "    ).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Collection is empty after test execution\", function () {",
+              "    pm.expect(pm.response.json()).to.have.lengthOf(0);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "items"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "item_id",
+      "value": ""
+    }
+  ]
+}
