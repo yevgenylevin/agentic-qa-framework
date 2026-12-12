@@ -8,7 +8,7 @@ Start date: 2026-12-04
 
 Current stage: Week 1 — Lesson 3.5 — In progress
 
-Current branch: `feature/lesson-3.5`
+Current branch: `main`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -4015,8 +4015,7 @@ Next sublesson:
 
 Date: 2026-12-12
 
-Status: Technical and knowledge acceptance completed.
-Feature branch finalization and merge pending.
+Status: Completed and integrated into main.
 
 ### Starting checkpoint
 
@@ -4096,5 +4095,14 @@ All eight sublessons technically completed.
 ### Finalization
 
 Technical and knowledge acceptance completed.
-Final commit, push, independent remote verification,
-pull request, regular merge and post-merge verification pending.
+All eight sublesson commits independently remotely verified.
+Pull request #6 merged into main using a regular merge commit.
+
+- Merge commit: a2dd518a8177b2a949eb5cda2448719c573f22f6.
+- Post-merge tree comparison: identical.
+- Post-merge regression: 1507/1507 passed in 44.32 seconds.
+- Dependency integrity and compilation passed.
+- Working tree clean.
+
+Lesson 3.5 is completed and integrated into main.
+Next curriculum lesson: pending explicit planning and approval.
