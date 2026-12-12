@@ -5296,3 +5296,71 @@ Five live HTTP scenarios:
 
 Next sublesson:
 3.6.8 - Final API Integration.
+
+## Lesson 3.6.8 - Final API Integration
+
+Date: 2026-12-12
+
+Status: Technically completed.
+
+- Starting commit: 87537f235de75af333a72cadd26efd5d79047c74.
+- Starting regression: 1792 tests.
+- Four cross-component loopback integration scenarios completed.
+- Inventory lifecycle, idempotency and pagination verified.
+- Declarative workflow and dataset interoperability verified.
+- Configured authentication and dependency recovery verified.
+- Retry exhaustion and problem JSON processing verified.
+- Targeted regression: 561/561 passed in 45.41 seconds.
+- Independent source and test reviews passed.
+- Formal OpenAPI validation passed.
+- No production changes or new dependencies.
+- No corrective implementation required.
+
+## Lesson 3.6 - Consolidated Technical Acceptance
+
+Date: 2026-12-12
+
+All eight technical sublessons completed.
+
+| Sublesson | Passing regression | Added tests |
+|---|---:|---:|
+| Starting baseline | 1507 | 0 |
+| 3.6.1 Pagination | 1536 | 29 |
+| 3.6.2 Filtering and Sorting | 1562 | 26 |
+| 3.6.3 Data-Driven API Testing | 1611 | 49 |
+| 3.6.4 Multi-Step Workflows | 1654 | 43 |
+| 3.6.5 API Reliability | 1732 | 78 |
+| 3.6.6 Advanced Idempotency and Concurrency | 1758 | 26 |
+| 3.6.7 Mocking and Service Virtualization | 1792 | 34 |
+| 3.6.8 Final API Integration | 1796 | 4 |
+
+Final acceptance evidence:
+
+- Full regression: 1796/1796 passed in 61.65 seconds.
+- Permanent tests added: 289.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Git whitespace validation passed.
+- Independent implementation and test reviews completed.
+- Eight Codex implementation invocations.
+- Zero additional corrective agent invocations.
+- One independently identified defect corrected in Lesson 3.6.5.
+- No new dependencies.
+- No outstanding blocking implementation defects.
+
+Knowledge assessment:
+
+- Deferred explicitly by the student on 2026-12-12.
+- Assessment remains pending and has not been waived.
+- Technical integration may proceed.
+- Complete the deferred assessment in a future session.
+
+Next actions:
+
+- Final combined commit and push.
+- Independent remote verification.
+- Pull request and regular merge into main.
+- Post-merge verification and feature branch cleanup.
+
+Next curriculum lesson:
+Lesson 4 - Database and SQL Testing.

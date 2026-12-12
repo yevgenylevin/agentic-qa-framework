@@ -1,0 +1,41 @@
+workflows:
+  - id: prepare-inventory-for-pagination-cases
+    description: Prepare the collection verified by the existing pagination dataset.
+    steps:
+      - id: create-lamp
+        request:
+          method: POST
+          path: /items
+          json: {name: Desk Lamp, quantity: 8, status: draft}
+        expected: {status: 201, fields: {id: 1, name: Desk Lamp, quantity: 8, status: draft}}
+        capture: {item_id: id}
+      - id: create-stand
+        request:
+          method: POST
+          path: /items
+          json: {name: Laptop stand, quantity: 16, status: active}
+        expected: {status: 201, fields: {id: 2, name: Laptop stand, quantity: 16, status: active}}
+      - id: create-mat
+        request:
+          method: POST
+          path: /items
+          json: {name: Desk mat, quantity: 12, status: active}
+        expected: {status: 201, fields: {id: 3, name: Desk mat, quantity: 12, status: active}}
+      - id: create-pouch
+        request:
+          method: POST
+          path: /items
+          json: {name: Travel pouch, quantity: 0, status: discontinued}
+        expected: {status: 201, fields: {id: 4, name: Travel pouch, quantity: 0, status: discontinued}}
+      - id: create-shelf
+        request:
+          method: POST
+          path: /items
+          json: {name: Desk shelf, quantity: 12, status: active}
+        expected: {status: 201, fields: {id: 5, name: Desk shelf, quantity: 12, status: active}}
+      - id: activate-lamp
+        request:
+          method: PATCH
+          path: "/items/{item_id}"
+          json: {quantity: 5, status: active}
+        expected: {status: 200, fields: {id: 1, name: Desk Lamp, quantity: 5, status: active}}

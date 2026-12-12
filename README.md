@@ -289,6 +289,29 @@ for local tests. It has no recording proxy, upstream forwarding, or
 network fault injection.
 
 
+### REST API integration verification
+
+The [final integration tests](tests/test_final_api_integration.py) use real
+loopback HTTP. They connect item writes and idempotent replay to
+OpenAPI-validated filtered pages, and use the existing data-driven cases
+to check inventory prepared by a declarative workflow on the same API
+instance. A separate virtual dependency checks that a strategy configured
+through unified configuration authenticates each retry. Another scenario
+checks that the client returns the final HTTP failure when retries run out
+and that the existing JSON parser can read its problem response.
+
+```powershell
+python -m pytest -q tests/test_final_api_integration.py
+```
+
+These scenarios use disposable in-memory state and synthetic credentials.
+Mocked transport tests cover detailed retry timing and exception paths.
+In-process tests cover parser validation and the virtual service's matching
+rules. The loopback tests cover how the components behave together within
+one application instance. Idempotency records disappear on restart, and
+automatic retries remain limited to eligible GET requests.
+
+
 ### Practical API testing tools
 
 The repository includes reusable assets for independent API
