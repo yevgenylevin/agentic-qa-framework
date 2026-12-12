@@ -105,6 +105,45 @@ python -m pytest --collect-only -q tests/test_api_dataset_integration.py
 python -m pytest -q tests/test_api_dataset_integration.py
 ```
 
+### Multi-step API workflows
+
+Add an ordered workflow to `workflows` in the
+[item workflow dataset](tests/data/item_workflows.yaml). A successful create
+step can capture its response `id` for later requests.
+
+```yaml
+- id: create-and-read-note
+  description: Verify that a newly created note can be retrieved.
+  steps:
+    - id: create
+      request: {method: POST, path: /items, json: {name: Note, quantity: 1, status: draft}}
+      expected: {status: 201, fields: {name: Note}}
+      capture: {item_id: id}
+    - id: read
+      request: {method: GET, path: "/items/{item_id}"}
+      expected: {status: 200, fields: {name: Note, quantity: 1, status: draft}}
+```
+
+Pytest validates the complete YAML or JSON dataset during collection.
+Each invocation starts with an empty capture context. The executor checks
+the response status and OpenAPI contract, then checks the declared
+`fields` or `error_code`. It saves a positive integer ID only after those
+checks pass. A failed step stops execution. The fixture tears down its API
+instance and client, including after a failure.
+
+Workflows support `POST /items` and `GET`, `PUT`, `PATCH`, and `DELETE`
+on `/items/{item_id}`. Request JSON is supported for write operations.
+Omit `json` to send no body. The HTTP client treats top-level null as an
+omitted body, so the dataset rejects explicit top-level null. Field assertions
+compare exact JSON values. Substitution is limited to `{item_id}` in the
+resource path. Workflows have no expressions, custom headers, dynamic hosts,
+branching, or retries.
+
+```powershell
+python -m pytest --collect-only -q tests/test_api_workflow_integration.py
+python -m pytest -q tests/test_api_workflow_integration.py
+```
+
 
 ### Practical API testing tools
 

@@ -4343,3 +4343,76 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.6.4 - Multi-Step Workflows.
+
+## Lesson 3.6.4 - Multi-Step Workflows
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: d7e25aae4be8c7a422de635daba2642a68865a83.
+- Regression baseline: 1611 tests.
+
+### Completed implementation
+
+- Reusable declarative multi-step API workflow architecture.
+- YAML and JSON workflow definitions.
+- Existing strict parsers and field validators reused.
+- Immutable nested request and expectation definitions.
+- Complete dataset validation before execution.
+- Restricted CRUD method and path combinations.
+- Forward reference and variable redefinition prevention.
+- Validated response ID extraction and capture.
+- Fresh workflow-local execution context.
+- Restricted resource ID substitution.
+- Sequential request execution.
+- Type-sensitive JSON response assertions.
+- OpenAPI path-template validation.
+- Fail-fast behavior and sanitized transport diagnostics.
+- Caller-managed client lifecycle.
+- Fixture-managed application cleanup.
+- Two external declarative workflow scenarios.
+- Complete CRUD lifecycle verification.
+- Rejected replacement state preservation.
+- Existing single-request dataset architecture preserved.
+
+### Verification
+
+- Targeted regression: 422 passed in 16.93 seconds.
+- Full regression: 1654/1654 passed in 42.50 seconds.
+- New permanent tests: 43.
+- External YAML workflows: 2/2 passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, test and README reviews completed.
+- Git whitespace validation passed.
+- Five implementation, test and documentation files changed.
+- Implementation diff: 681 insertions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies.
+- No Flask service, HTTP client or OpenAPI changes.
+- Stateful declarative execution foundation established
+  for future agentic test planning.
+
+### Accepted limitations
+
+- One captured resource variable per workflow.
+- Explicit top-level JSON null unsupported.
+- No branching, loops, retries or parallel execution.
+- Cleanup relies on isolated application fixtures.
+- Dataset size and workflow length are not explicitly bounded.
+- Execution restrictions assume validated definitions and
+  trusted client infrastructure.
+- Execution restrictions do not constitute a security sandbox.
+
+Next sublesson:
+3.6.5 - API Reliability.

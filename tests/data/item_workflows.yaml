@@ -1,0 +1,61 @@
+workflows:
+  - id: item-lifecycle
+    description: Create, read, update, verify, delete and confirm absence.
+    steps:
+      - id: create
+        request:
+          method: POST
+          path: /items
+          json: {name: Field notebook, quantity: 3, status: draft}
+        expected:
+          status: 201
+          fields: {id: 1, name: Field notebook, quantity: 3, status: draft}
+        capture: {item_id: id}
+      - id: retrieve
+        request: {method: GET, path: "/items/{item_id}"}
+        expected:
+          status: 200
+          fields: {name: Field notebook, quantity: 3, status: draft}
+      - id: update
+        request:
+          method: PATCH
+          path: "/items/{item_id}"
+          json: {quantity: 6, status: active}
+        expected:
+          status: 200
+          fields: {name: Field notebook, quantity: 6, status: active}
+      - id: retrieve-updated
+        request: {method: GET, path: "/items/{item_id}"}
+        expected:
+          status: 200
+          fields: {name: Field notebook, quantity: 6, status: active}
+      - id: delete
+        request: {method: DELETE, path: "/items/{item_id}"}
+        expected: {status: 204}
+      - id: verify-absent
+        request: {method: GET, path: "/items/{item_id}"}
+        expected: {status: 404, error_code: not_found}
+
+  - id: invalid-replacement-preserves-item
+    description: A rejected replacement leaves the existing item intact.
+    steps:
+      - id: create
+        request:
+          method: POST
+          path: /items
+          json: {name: Desk tray, quantity: 4, status: active}
+        expected:
+          status: 201
+          fields: {id: 1, name: Desk tray, quantity: 4, status: active}
+        capture: {item_id: id}
+      - id: reject-invalid-replacement
+        request:
+          method: PUT
+          path: "/items/{item_id}"
+          json: {name: Changed tray, quantity: -1, status: draft}
+        expected: {status: 400, error_code: invalid_payload}
+      - id: verify-original
+        request: {method: GET, path: "/items/{item_id}"}
+        expected:
+          status: 200
+          fields: {name: Desk tray, quantity: 4, status: active}
