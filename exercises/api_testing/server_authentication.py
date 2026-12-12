@@ -131,6 +131,10 @@ def authenticate_bearer(
     return matched_identity
 
 
+def synthetic_identities() -> tuple[SyntheticIdentity, ...]:
+    return tuple(principal.identity for principal in _PRINCIPALS)
+
+
 def identity_payload(
     identity: SyntheticIdentity,
 ) -> dict[str, int | str | list[str]]:

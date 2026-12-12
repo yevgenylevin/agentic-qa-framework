@@ -4408,3 +4408,89 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.5.4 - Token Lifecycle.
+
+## Lesson 3.5.4 - Token Lifecycle
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: 63f513b70eecf1edd54001d0d6567b9fd59bacb8.
+- Regression baseline: 1333 tests.
+
+### Completed implementation
+
+- Dedicated TokenManager architecture.
+- PyJWT 2.15.1 pinned in requirements.txt.
+- HS256 signing with application-instance-specific keys.
+- Required claims and fixed algorithm allowlist.
+- Signature, issuer and audience verification.
+- Strict claim types and temporal validation.
+- Injectable clock for deterministic lifecycle testing.
+- Fixed 300-second access-token lifetime.
+- Unique token identifiers and server-side identity resolution.
+- Thread-safe token-specific revocation.
+- Lazy cleanup of expired revocation entries.
+- Secret representation redaction.
+- Protected token issuance response cache headers.
+- New endpoints:
+  POST /auth/token
+  GET /auth/jwt/me
+  POST /auth/token/revoke
+- Real HTTP token lifecycle verification.
+- Existing static authentication and public contracts preserved.
+
+### Findings and corrections
+
+- JWT-01: Temporal validation and revocation lookup occurred
+  in separate critical sections, permitting incorrect acceptance
+  during concurrent expiration and revocation cleanup.
+- Deterministic regression reproduced the defect.
+- Corrected by performing clock sampling, temporal validation,
+  cleanup, revocation lookup and registration under one lock.
+- Cryptographic verification remains outside the lock.
+- Regression passed following correction.
+- Independent issuer, audience and lifetime expectations added.
+- Positive expiration and not-before boundary tests added.
+- Final newline in service.py restored.
+
+### Verification
+
+- Dependency installation and HS256 smoke test passed.
+- Initial targeted regression: 496 passed in 16.45 seconds.
+- JWT-01 reproduction: one expected failure.
+- Corrected token-manager regression: 39 passed in 0.20 seconds.
+- Final full regression: 1395/1395 passed in 30.49 seconds.
+- New permanent tests: 62.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production, test and corrective reviews completed.
+- Staged whitespace validation passed.
+- Seven implementation, dependency and test files changed.
+- Implementation diff: 990 insertions and 2 deletions.
+
+### Engineering impact
+
+- One approved dependency added: PyJWT 2.15.1.
+- No unrelated dependency changes.
+- No OpenAPI changes.
+- Copilot used for initial implementation.
+- All review corrections performed manually with ChatGPT assistance.
+- Codex usage: zero.
+
+### Accepted limitations
+
+- Local synthetic training service, not a production identity provider.
+- Signing keys and revocation state are nonpersistent.
+- Expired revocation entries are removed lazily.
+- Revocation does not cancel already authenticated requests.
+- No refresh-token mechanism or OAuth server.
+- Role-based authorization deferred to Lesson 3.5.5.
+- Credential security verification continues in Lesson 3.5.6.
+- OpenAPI authentication integration deferred to Lesson 3.5.7.
+
+Next sublesson:
+3.5.5 - Authorization Testing.

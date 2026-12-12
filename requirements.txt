@@ -30,6 +30,7 @@ pytest==9.1.0
 pytest-playwright==0.10.0
 python-dotenv==1.2.4
 python-slugify==9.2.0
+PyJWT==2.15.1
 PyYAML==6.0.4
 referencing==0.37.0
 requests==2.34.2

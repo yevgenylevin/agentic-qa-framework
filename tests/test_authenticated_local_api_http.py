@@ -88,6 +88,47 @@ def test_live_http_authentication_isolation(api_client_factory):
     assert authenticated.get(endpoint).status_code == 200
 
 
+def test_jwt_token_lifecycle_over_loopback_http(api_client_factory):
+    basic_client = api_client_factory(
+        BasicAuthStrategy(
+            SecretValue("synthetic-viewer-basic-user"),
+            SecretValue("synthetic-viewer-basic-password"),
+        )
+    )
+
+    issued = basic_client.post("/auth/token")
+
+    assert issued.status_code == 200
+    assert issued.json()["token_type"] == "Bearer"
+    assert issued.json()["expires_in"] == 300
+    assert issued.headers["Cache-Control"] == "no-store"
+    assert issued.headers["Pragma"] == "no-cache"
+
+    bearer_client = api_client_factory(
+        BearerTokenAuthStrategy(
+            SecretValue(issued.json()["access_token"])
+        )
+    )
+    identity = bearer_client.get("/auth/jwt/me")
+
+    assert identity.status_code == 200
+    assert identity.json() == {
+        "id": 101,
+        "username": "synthetic_viewer",
+        "roles": ["viewer"],
+    }
+
+    revoked = bearer_client.post("/auth/token/revoke")
+
+    assert revoked.status_code == 204
+    assert revoked.content == b""
+    rejected = bearer_client.get("/auth/jwt/me")
+    assert rejected.status_code == 401
+    assert rejected.headers["WWW-Authenticate"] == (
+        'Bearer realm="qa-training-api"'
+    )
+
+
 def test_client_factory_closes_session_on_construction_failure(
     api_client_factory,
     monkeypatch,

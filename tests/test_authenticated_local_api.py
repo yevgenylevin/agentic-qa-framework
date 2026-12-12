@@ -381,3 +381,238 @@ def test_valid_basic_credentials_with_invalid_base64_characters(
     )
 
     _assert_unauthorized(response, BASIC_CHALLENGE)
+
+
+TOKEN_SIGNING_KEY = b"synthetic-token-signing-key-for-flask-tests"
+TOKEN_INITIAL_TIME = 1_700_000_000
+
+
+class _MutableClock:
+    def __init__(self) -> None:
+        self.value = TOKEN_INITIAL_TIME
+
+    def __call__(self) -> int:
+        return self.value
+
+
+@pytest.fixture
+def token_context():
+    clock = _MutableClock()
+    app = create_app(signing_key=TOKEN_SIGNING_KEY, clock=clock)
+    app.config["TESTING"] = True
+    with app.test_client() as test_client:
+        yield test_client, clock
+
+
+def _issue_access_token(client, identity_name="viewer"):
+    response = client.post(
+        "/auth/token",
+        headers=_headers_for("basic", IDENTITIES[identity_name]),
+    )
+    assert response.status_code == 200
+    return response.get_json()["access_token"]
+
+
+def test_token_issuance_has_exact_contract_and_cache_headers(token_context):
+    client, _ = token_context
+
+    response = client.post(
+        "/auth/token",
+        headers=_headers_for("basic", IDENTITIES["viewer"]),
+    )
+
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert set(payload) == {"access_token", "token_type", "expires_in"}
+    assert payload["access_token"]
+    assert payload["token_type"] == "Bearer"
+    assert payload["expires_in"] == 300
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["Pragma"] == "no-cache"
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        None,
+        {"Authorization": "Bearer synthetic-viewer-bearer-token"},
+        {
+            "Authorization": _basic_header(
+                IDENTITIES["viewer"]["basic"][0],
+                "synthetic-incorrect-password",
+            ),
+        },
+        {
+            "Authorization": _basic_header(
+                *IDENTITIES["viewer"]["basic"]
+            ),
+            "X-API-Key": IDENTITIES["viewer"]["api_key"],
+        },
+    ],
+)
+def test_token_issuance_requires_unambiguous_valid_basic_authentication(
+    token_context,
+    headers,
+):
+    client, _ = token_context
+    response = client.post("/auth/token", headers=headers or {})
+
+    _assert_unauthorized(response, BASIC_CHALLENGE)
+    _assert_no_credentials(response)
+
+
+@pytest.mark.parametrize("identity_name", list(IDENTITIES))
+def test_jwt_identity_endpoint_resolves_server_side_identity(
+    token_context,
+    identity_name,
+):
+    client, _ = token_context
+    token = _issue_access_token(client, identity_name)
+
+    response = client.get(
+        "/auth/jwt/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "id": IDENTITIES[identity_name]["id"],
+        "username": IDENTITIES[identity_name]["username"],
+        "roles": IDENTITIES[identity_name]["roles"],
+    }
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},
+        {"Authorization": "Basic synthetic-credentials"},
+        {"Authorization": "Bearer synthetic-invalid-jwt"},
+        {"Authorization": "Bearer synthetic-viewer-bearer-token"},
+    ],
+)
+def test_jwt_identity_rejects_missing_wrong_and_invalid_tokens(
+    token_context,
+    headers,
+):
+    client, _ = token_context
+    response = client.get("/auth/jwt/me", headers=headers)
+
+    _assert_unauthorized(response, BEARER_CHALLENGE)
+    _assert_no_credentials(response)
+
+
+def test_jwt_endpoint_rejects_ambiguous_api_key_and_authorization(
+    token_context,
+):
+    client, _ = token_context
+    token = _issue_access_token(client)
+
+    response = client.get(
+        "/auth/jwt/me",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-API-Key": IDENTITIES["viewer"]["api_key"],
+        },
+    )
+
+    _assert_unauthorized(response, BEARER_CHALLENGE)
+
+
+def test_expired_jwt_is_rejected_at_exact_expiration(token_context):
+    client, clock = token_context
+    token = _issue_access_token(client)
+    clock.value += 300
+
+    _assert_unauthorized(
+        client.get(
+            "/auth/jwt/me",
+            headers={"Authorization": f"Bearer {token}"},
+        ),
+        BEARER_CHALLENGE,
+    )
+
+
+def test_revocation_returns_empty_204_and_only_revokes_presented_token(
+    token_context,
+):
+    client, _ = token_context
+    first_token = _issue_access_token(client)
+    second_token = _issue_access_token(client)
+
+    response = client.post(
+        "/auth/token/revoke",
+        headers={"Authorization": f"Bearer {first_token}"},
+    )
+
+    assert response.status_code == 204
+    assert response.get_data() == b""
+    _assert_unauthorized(
+        client.get(
+            "/auth/jwt/me",
+            headers={"Authorization": f"Bearer {first_token}"},
+        ),
+        BEARER_CHALLENGE,
+    )
+    assert client.get(
+        "/auth/jwt/me",
+        headers={"Authorization": f"Bearer {second_token}"},
+    ).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},
+        {"Authorization": "Basic synthetic-credentials"},
+        {"Authorization": "Bearer synthetic-invalid-token"},
+        {
+            "Authorization": "Bearer synthetic-viewer-bearer-token",
+        },
+    ],
+)
+def test_revocation_requires_a_valid_jwt_bearer(token_context, headers):
+    client, _ = token_context
+    response = client.post("/auth/token/revoke", headers=headers)
+
+    _assert_unauthorized(response, BEARER_CHALLENGE)
+
+
+def test_revocation_rejects_ambiguous_api_key_and_authorization(
+    token_context,
+):
+    client, _ = token_context
+    token = _issue_access_token(client)
+
+    response = client.post(
+        "/auth/token/revoke",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-API-Key": IDENTITIES["viewer"]["api_key"],
+        },
+    )
+
+    _assert_unauthorized(response, BEARER_CHALLENGE)
+
+
+def test_revocation_state_isolated_between_app_instances():
+    clock = _MutableClock()
+    first_app = create_app(signing_key=TOKEN_SIGNING_KEY, clock=clock)
+    second_app = create_app(signing_key=TOKEN_SIGNING_KEY, clock=clock)
+    first_app.config["TESTING"] = True
+    second_app.config["TESTING"] = True
+
+    with first_app.test_client() as first_client:
+        token = _issue_access_token(first_client)
+        assert first_client.post(
+            "/auth/token/revoke",
+            headers={"Authorization": f"Bearer {token}"},
+        ).status_code == 204
+
+        with second_app.test_client() as second_client:
+            response = second_client.get(
+                "/auth/jwt/me",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+
+    assert response.status_code == 200

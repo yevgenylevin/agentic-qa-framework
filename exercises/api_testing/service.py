@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from threading import Lock
 
 from flask import Flask, Response, jsonify, request
@@ -11,6 +12,12 @@ from exercises.api_testing.server_authentication import (
     authenticate_basic,
     authenticate_bearer,
     identity_payload,
+    synthetic_identities,
+)
+from exercises.api_testing.token_manager import (
+    Clock,
+    TokenManager,
+    TokenValidationError,
 )
 
 
@@ -136,8 +143,29 @@ def _validate_item_payload(
     return payload
 
 
-def create_app() -> Flask:
+def create_app(
+    *,
+    token_manager: TokenManager | None = None,
+    signing_key: bytes | None = None,
+    clock: Clock | None = None,
+) -> Flask:
+    if token_manager is not None and (
+        signing_key is not None or clock is not None
+    ):
+        raise ValueError(
+            "Inject either a token manager or its individual dependencies."
+        )
+
+    manager = token_manager
+    if manager is None:
+        manager = TokenManager(
+            synthetic_identities(),
+            signing_key=signing_key,
+            clock=clock,
+        )
+
     app = Flask(__name__)
+    app.extensions["token_manager"] = manager
     items: dict[int, dict[str, object]] = {}
     next_item_id = 1
     items_lock = Lock()
@@ -226,6 +254,49 @@ def create_app() -> Flask:
         if identity is None:
             return _authentication_error_response(BEARER_CHALLENGE)
         return jsonify(identity_payload(identity)), 200
+
+    @app.post("/auth/token")
+    def issue_access_token():
+        identity = authenticate_basic(
+            request.authorization,
+            api_key_present="X-API-Key" in request.headers,
+        )
+        if identity is None:
+            return _authentication_error_response(BASIC_CHALLENGE)
+
+        issued_token = manager.issue_token(identity.id)
+        response = jsonify({
+            "access_token": issued_token.access_token.reveal(),
+            "token_type": "Bearer",
+            "expires_in": issued_token.expires_in,
+        })
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+        return response, 200
+
+    @app.get("/auth/jwt/me")
+    def get_jwt_identity():
+        token = _jwt_bearer_token()
+        if token is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+
+        try:
+            identity = manager.validate_token(token)
+        except TokenValidationError:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        return jsonify(identity_payload(identity)), 200
+
+    @app.post("/auth/token/revoke")
+    def revoke_access_token():
+        token = _jwt_bearer_token()
+        if token is None:
+            return _authentication_error_response(BEARER_CHALLENGE)
+
+        try:
+            manager.revoke_token(token)
+        except TokenValidationError:
+            return _authentication_error_response(BEARER_CHALLENGE)
+        return Response(status=204)
 
     @app.get("/headers")
     def get_headers():
@@ -384,6 +455,20 @@ def create_app() -> Flask:
         return "", 204
 
     return app
+
+
+def _jwt_bearer_token() -> str | None:
+    if "X-API-Key" in request.headers:
+        return None
+
+    authorization = request.authorization
+    if (
+        authorization is None
+        or authorization.type.lower() != "bearer"
+        or not isinstance(authorization.token, str)
+    ):
+        return None
+    return authorization.token
 
 
 app = create_app()
