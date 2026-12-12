@@ -1,6 +1,7 @@
 """Bounded JWT access-token issuance, validation, and revocation."""
 
 import math
+import re
 import secrets
 import threading
 import time
@@ -20,6 +21,7 @@ TOKEN_AUDIENCE = "qa-training-api"
 DEFAULT_ACCESS_TOKEN_LIFETIME = 300
 _TOKEN_ALGORITHM = "HS256"
 _REQUIRED_CLAIMS = ("sub", "iss", "aud", "iat", "nbf", "exp", "jti")
+_COMPACT_JWT_PATTERN = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){2}")
 
 Clock = Callable[[], int | float]
 
@@ -175,7 +177,7 @@ class TokenManager:
         self,
         token: str,
     ) -> tuple[dict[str, Any], SyntheticIdentity]:
-        if not isinstance(token, str) or not token:
+        if not isinstance(token, str) or not _COMPACT_JWT_PATTERN.fullmatch(token):
             raise TokenValidationError("Invalid access token.")
 
         try:

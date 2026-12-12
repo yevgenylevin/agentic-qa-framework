@@ -4561,3 +4561,69 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.5.6 - Credential Security and Negative Testing.
+
+## Lesson 3.5.6 - Credential Security and Negative Testing
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.5.
+- Starting commit: fc84b7b074e36eb3433f01a2d5d918df7749f67d.
+- Regression baseline: 1449 tests.
+
+### Completed implementation
+
+- Mandatory HTTPS for strategy-authenticated HTTP clients.
+- Mandatory TLS certificate verification.
+- Explicit literal-IP loopback HTTP testing exception.
+- Constructor and YAML configuration integration.
+- Environment proxy, CA bundle and netrc isolation.
+- Explicit session proxy rejection.
+- Session security checks before each authenticated request.
+- Expanded authentication and routing header collision protection.
+- Automatic authenticated redirects remain disabled.
+- Strategy credentials removed from prepared redirect requests.
+- Specialized transport exceptions with sanitized diagnostics.
+- Native authenticated transport exception chains removed.
+- Strict compact JWT format validation.
+- Negative transport and credential security regression coverage.
+- Live HTTP credential leakage and resource preservation tests.
+- Legacy unauthenticated client behavior preserved.
+- README security policy and limitation documentation.
+
+### Verification
+
+- Targeted regression: 781 passed in 15.94 seconds.
+- Full regression: 1481/1481 passed in 32.18 seconds.
+- New permanent tests: 32.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production and negative test reviews completed.
+- Staged whitespace validation passed.
+- Nine implementation, documentation and test files changed.
+- Implementation diff: 453 insertions and 55 deletions.
+
+### Engineering impact
+
+- Codex implementation completed in one round.
+- No confirmed blocking defects during independent review.
+- No manual corrective changes required.
+- No additional coding-agent invocations.
+- No new dependencies or OpenAPI changes.
+
+### Accepted limitations
+
+- Transport guarantees apply to configured authentication strategies.
+- Legacy manually supplied credential headers remain outside this policy.
+- Prepared requests and successful token responses contain secrets.
+- Debuggers, traceback locals, custom hooks and wire logs may expose data.
+- Credentials must not be placed in URLs.
+- Plaintext loopback HTTP is permitted only for explicit local testing.
+- Security verification is bounded to the training service and tested
+  diagnostic surfaces, not a comprehensive production security audit.
+
+Next sublesson:
+3.5.7 - Contract and Practical Tool Integration.

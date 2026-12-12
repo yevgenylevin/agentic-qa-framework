@@ -1,3 +1,6 @@
+import base64
+import logging
+
 import pytest
 
 from exercises.api_testing.authentication import (
@@ -182,6 +185,44 @@ def test_admin_deletes_foreign_resource_over_loopback_http(api_client_factory):
             "message": "Protected resource was not found.",
         },
     }
+
+
+def test_rejected_requests_preserve_resource_and_keep_credentials_out_of_logs(
+    api_client_factory, caplog
+):
+    username = "synthetic-viewer-basic-user"
+    password = "synthetic-viewer-basic-password"
+    basic = api_client_factory(
+        BasicAuthStrategy(SecretValue(username), SecretValue(password))
+    )
+    invalid_bearer = "synthetic-rejected-bearer-value"
+    rejected_client = api_client_factory(
+        BearerTokenAuthStrategy(SecretValue(invalid_bearer))
+    )
+    url = "/auth/resources/1"
+
+    with caplog.at_level(logging.INFO, logger="werkzeug"):
+        issued = basic.post("/auth/token")
+        assert issued.status_code == 200
+        access_token = issued.json()["access_token"]
+        viewer = api_client_factory(BearerTokenAuthStrategy(SecretValue(access_token)))
+        unauthorized = rejected_client.delete(url)
+        forbidden = viewer.delete(url)
+        preserved = viewer.get(url)
+
+    assert unauthorized.status_code == 401
+    assert forbidden.status_code == 403
+    assert preserved.status_code == 200
+    assert preserved.json() == {"id": 1, "owner_id": 101, "name": "Viewer resource"}
+    assert any(
+        record.name == "werkzeug" and url in record.getMessage()
+        for record in caplog.records
+    )
+    basic_payload = base64.b64encode(f"{username}:{password}".encode()).decode()
+    diagnostics = (caplog.text, unauthorized.text, forbidden.text)
+    secrets = (username, password, basic_payload, access_token, invalid_bearer)
+    if any(secret in diagnostic for diagnostic in diagnostics for secret in secrets):
+        pytest.fail("A rejection body or access log exposed credentials", pytrace=False)
 
 
 def test_client_factory_closes_session_on_construction_failure(

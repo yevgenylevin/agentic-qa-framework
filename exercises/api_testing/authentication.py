@@ -27,14 +27,20 @@ from exercises.file_handling.yaml_strict_parser import (
 _HEADER_NAME_PATTERN = re.compile(
     r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+"
 )
-_RESERVED_API_KEY_HEADERS = frozenset({
+_AUTHENTICATION_CONFLICT_HEADERS = frozenset({
     "authorization",
     "proxy-authorization",
     "host",
+    "forwarded",
+    "x-forwarded-host",
+    "x-forwarded-proto",
+    "x-forwarded-port",
+    "proxy-connection",
+})
+_RESERVED_API_KEY_HEADERS = _AUTHENTICATION_CONFLICT_HEADERS | frozenset({
     "content-length",
     "transfer-encoding",
     "connection",
-    "proxy-connection",
     "keep-alive",
     "upgrade",
     "te",
@@ -46,6 +52,8 @@ _RESERVED_API_KEY_HEADERS = frozenset({
 _BEARER_TOKEN_PATTERN = re.compile(
     r"[A-Za-z0-9\-._~+/]+=*"
 )
+
+
 class AuthenticationStrategy(AuthBase, ABC):
     """Requests-compatible authentication strategy with redacted output."""
 
@@ -56,9 +64,9 @@ class AuthenticationStrategy(AuthBase, ABC):
 
     @property
     def protected_header_names(self) -> frozenset[str]:
-        """Return strategy headers plus Authorization as a conflict guard."""
+        """Return headers reserved for authentication or request routing."""
 
-        return self.header_names | frozenset({"authorization"})
+        return self.header_names | _AUTHENTICATION_CONFLICT_HEADERS | {"x-api-key"}
 
     @abstractmethod
     def __call__(

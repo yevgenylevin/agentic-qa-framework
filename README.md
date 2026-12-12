@@ -81,6 +81,31 @@ resource owned by someone else returns `403`. A missing resource returns
 `404` with the `not_found` JSON error envelope. An administrator also
 receives `404` when trying to delete a missing resource.
 
+### Authenticated HTTP client transport
+
+`HttpClient` requires HTTPS and `verify_ssl=True` when it uses a Basic,
+Bearer, or API-key authentication strategy. Controlled local tests can set
+`allow_insecure_loopback=True` in the constructor or `api.allow_insecure_loopback:
+true` in YAML to allow HTTP to a literal loopback IP such as `127.0.0.1`
+or `[::1]`. The option defaults to false and does not allow hostnames.
+Configure authentication using credential names and supply their values
+through the existing environment or `.env` loader.
+
+Strategy-authenticated clients disable Requests' environment settings,
+including proxy, CA bundle and netrc discovery. They reject sessions with
+explicit proxies and block caller headers that conflict with authentication
+or override the request host. They return redirect responses without
+following them and remove strategy headers from Requests' prepared follow-up.
+These guarantees apply to configured strategies. Legacy clients that
+manually supply credential headers keep their existing transport behavior.
+
+Authenticated transport failures use the client's safe exception messages
+and omit the underlying Requests error from ordinary tracebacks. Prepared
+requests still carry credentials, and successful token issuance responses
+contain a JWT. Keep credentials out of URLs because server access logs can
+record them. Debugger inspection, traceback locals, custom hooks and
+low-level wire logs can still expose sensitive data.
+
 
 ## Project status
 

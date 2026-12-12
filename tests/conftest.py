@@ -61,6 +61,7 @@ def api_client_factory(local_api_server):
                     timeout=(1, 3),
                     session_factory=lambda: session,
                     authentication_strategy=authentication_strategy,
+                    allow_insecure_loopback=True,
                 )
             except BaseException:
                 session.close()

@@ -837,3 +837,17 @@ def test_protected_resource_state_is_separate_from_other_apps_and_public_items()
     public_item = first.get("/items/1")
     assert public_item.status_code == 200
     assert public_item.get_json() == {"id": 1, **item}
+
+
+def test_malformed_admin_jwt_is_rejected_without_changing_resource_state(client):
+    token = _issue_access_token(client, "admin")
+    url = f"{RESOURCE_PATH}/1"
+
+    rejected = client.delete(url, headers=_bearer_headers(token + "!"))
+
+    _assert_unauthorized(rejected, BEARER_CHALLENGE)
+    if token in rejected.get_data(as_text=True):
+        pytest.fail("The rejection body exposed the access token", pytrace=False)
+    current = client.get(url, headers=_bearer_headers(token))
+    assert current.status_code == 200
+    assert current.get_json() == EXPECTED_RESOURCES[1]
