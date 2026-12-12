@@ -203,16 +203,22 @@ def test_operation_ids_are_unique(specification):
     assert len(operation_ids) == len(set(operation_ids)) == 15
 
 
-def test_item_pagination_documents_query_bounds_and_defaults(specification):
+def test_item_pagination_documents_query_parameters(specification):
     operation = specification["paths"]["/items/paginated"]["get"]
     parameters = operation["parameters"]
 
-    assert len(parameters) == 2
+    assert len(parameters) == 8
     assert all(parameter["in"] == "query" for parameter in parameters)
     assert all(parameter.get("required", False) is False for parameter in parameters)
     assert {parameter["name"]: parameter["schema"] for parameter in parameters} == {
         "page": {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 1},
         "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+        "status": {"type": "string", "pattern": r"\S"},
+        "name": {"type": "string", "pattern": r"\S"},
+        "min_quantity": {"type": "integer", "minimum": 0, "maximum": 1_000_000_000},
+        "max_quantity": {"type": "integer", "minimum": 0, "maximum": 1_000_000_000},
+        "sort": {"type": "string", "enum": ["id", "name", "quantity", "status"], "default": "id"},
+        "order": {"type": "string", "enum": ["asc", "desc"], "default": "asc"},
     }
 
 

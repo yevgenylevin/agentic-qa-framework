@@ -1,6 +1,8 @@
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from operator import itemgetter
 from threading import Lock
+from typing import cast
 
 from flask import Flask, Response, jsonify, request
 from werkzeug.exceptions import BadRequest, HTTPException
@@ -29,6 +31,11 @@ from exercises.api_testing.token_manager import (
 
 
 _ITEM_FIELDS = frozenset({"name", "quantity", "status"})
+_ITEM_SORT_FIELDS = frozenset({"id", "name", "quantity", "status"})
+_ITEM_PAGE_QUERY_FIELDS = frozenset({
+    "page", "limit", "status", "name", "min_quantity", "max_quantity", "sort", "order",
+})
+_QUANTITY_FILTER_MAXIMUM = 1_000_000_000
 _UNAUTHORIZED_MESSAGE = (
     "Authentication required or invalid credentials."
 )
@@ -81,24 +88,33 @@ def _protected_resource_not_found() -> tuple[Response, int]:
     return _error_response(404, "not_found", "Protected resource was not found.")
 
 
-def _read_pagination_parameter(name: str, *, default: int, maximum: int) -> int:
+def _read_query_integer(name: str, *, minimum: int, maximum: int) -> int | None:
     values = request.args.getlist(name)
     if not values:
-        return default
+        return None
 
     if len(values) == 1 and values[0].isascii() and values[0].isdecimal():
         # Strip leading zeros and bound the significant digits before int conversion.
         digits = values[0].lstrip("0")
         if len(digits) <= len(str(maximum)):
             number = int(digits or "0")
-            if 1 <= number <= maximum:
+            if minimum <= number <= maximum:
                 return number
 
     raise _CrudError(
         400,
         "invalid_query",
-        f"{name} must be a single integer from 1 to {maximum}.",
+        f"{name} must be a single integer from {minimum} to {maximum}.",
     )
+
+
+def _read_query_text(name: str) -> str | None:
+    values = request.args.getlist(name)
+    if not values:
+        return None
+    if len(values) == 1 and values[0].strip():
+        return values[0]
+    raise _CrudError(400, "invalid_query", f"{name} must be a single non-blank value.")
 
 
 def _read_json_object() -> dict[str, object]:
@@ -440,18 +456,45 @@ def create_app(
 
     @app.get("/items/paginated")
     def list_paginated_items():
-        if request.args.keys() - {"page", "limit"}:
-            raise _CrudError(400, "invalid_query", "Only page and limit are supported.")
+        if request.args.keys() - _ITEM_PAGE_QUERY_FIELDS:
+            raise _CrudError(400, "invalid_query", "Query contains an unsupported parameter.")
 
-        page = _read_pagination_parameter("page", default=1, maximum=1_000_000)
-        limit = _read_pagination_parameter("limit", default=10, maximum=100)
-        snapshot = snapshot_items()
-        total = len(snapshot)
+        page = _read_query_integer("page", minimum=1, maximum=1_000_000) or 1
+        limit = _read_query_integer("limit", minimum=1, maximum=100) or 10
+        status = _read_query_text("status")
+        name = _read_query_text("name")
+        min_quantity = _read_query_integer(
+            "min_quantity", minimum=0, maximum=_QUANTITY_FILTER_MAXIMUM
+        )
+        max_quantity = _read_query_integer(
+            "max_quantity", minimum=0, maximum=_QUANTITY_FILTER_MAXIMUM
+        )
+        if min_quantity is not None and max_quantity is not None and min_quantity > max_quantity:
+            raise _CrudError(400, "invalid_query", "min_quantity must not exceed max_quantity.")
+
+        sort_field = _read_query_text("sort") or "id"
+        order = _read_query_text("order") or "asc"
+        if sort_field not in _ITEM_SORT_FIELDS:
+            raise _CrudError(400, "invalid_query", "sort must be id, name, quantity or status.")
+        if order not in {"asc", "desc"}:
+            raise _CrudError(400, "invalid_query", "order must be asc or desc.")
+
+        name_substring = name.casefold() if name is not None else None
+        filtered_items = [
+            item for item in snapshot_items()
+            if (status is None or item["status"] == status)
+            and (name_substring is None or name_substring in cast(str, item["name"]).casefold())
+            and (min_quantity is None or cast(int, item["quantity"]) >= min_quantity)
+            and (max_quantity is None or cast(int, item["quantity"]) <= max_quantity)
+        ]
+        # The snapshot is ID-ordered and stable sorting preserves ties in either direction.
+        filtered_items.sort(key=itemgetter(sort_field), reverse=order == "desc")
+        total = len(filtered_items)
         total_pages = (total + limit - 1) // limit
         offset = (page - 1) * limit
 
         return jsonify({
-            "items": snapshot[offset:offset + limit],
+            "items": filtered_items[offset:offset + limit],
             "page": page,
             "limit": limit,
             "total": total,

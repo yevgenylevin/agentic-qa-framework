@@ -73,11 +73,14 @@ paths:
     get:
       tags:
         - Items
-      summary: List a page of items ordered by ascending ID
+      summary: List a page of filtered and sorted items
       description: |
-        Each response reflects a snapshot of the collection when requested.
-        Empty collections and pages beyond the end return an empty items array.
-        Only page and limit are supported, and each may appear at most once.
+        Each response reflects a collection snapshot. The API combines supplied filters
+        with AND, then sorts the matching items before slicing the requested page.
+        Items with equal primary sort values always use ascending ID order.
+        Totals and navigation flags are calculated from the filtered collection.
+        No matches and pages beyond the end return an empty items array.
+        Only the documented parameters are supported, and each may appear at most once.
         Changes between requests can affect traversal across pages.
       operationId: listPaginatedItems
       parameters:
@@ -97,6 +100,46 @@ paths:
             minimum: 1
             maximum: 100
             default: 10
+        - name: status
+          in: query
+          description: Exact case-sensitive match against any non-blank status.
+          schema:
+            type: string
+            pattern: '\S'
+        - name: name
+          in: query
+          description: Non-blank substring matched case-insensitively using Unicode case folding.
+          schema:
+            type: string
+            pattern: '\S'
+        - name: min_quantity
+          in: query
+          description: Inclusive lower quantity bound written with ASCII decimal digits.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+        - name: max_quantity
+          in: query
+          description: Inclusive upper quantity bound written with ASCII decimal digits. Must be at least min_quantity when both are supplied.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000000
+        - name: sort
+          in: query
+          description: Primary sort field. ID and quantity use numeric ordering. Name and status use case-sensitive Python string ordering.
+          schema:
+            type: string
+            enum: [id, name, quantity, status]
+            default: id
+        - name: order
+          in: query
+          description: Primary sort direction. Equal primary values retain ascending ID order.
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
       responses:
         '200':
           description: Item page and pagination metadata
@@ -105,7 +148,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ItemPage'
         '400':
-          description: Query contains an invalid, out-of-range, duplicate or unknown parameter.
+          description: Query contains an invalid, out-of-range, duplicate or unknown parameter, or an inverted quantity range.
           content:
             application/json:
               schema:

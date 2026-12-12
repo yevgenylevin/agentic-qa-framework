@@ -4863,3 +4863,63 @@ Status: Technically completed. Remote verification follows push.
 
 Next sublesson:
 3.6.2 - Filtering and Sorting.
+
+## Lesson 3.6.2 - Filtering and Sorting
+
+Date: 2026-12-12
+
+Status: Technically completed. Remote verification follows push.
+
+### Starting checkpoint
+
+- Branch: feature/lesson-3.6.
+- Starting commit: 4cfe0fc14411e55be6083a7a91227720f2032370.
+- Regression baseline: 1536 tests.
+
+### Completed implementation
+
+- Extended existing paginated collection endpoint.
+- Exact case-sensitive status filtering.
+- Unicode case-folded name substring matching.
+- Inclusive quantity boundaries and combined filters.
+- Safe bounded query integer parsing.
+- Inverted quantity range rejection.
+- Numeric and case-sensitive string sorting.
+- Stable ascending ID tie-breaking in both directions.
+- Filter, sort and paginate processing pipeline.
+- Filtered collection metadata.
+- Extended OpenAPI query parameter contracts.
+- Independent expected record and ordering assertions.
+- Complete filtered collection traversal.
+- Existing CRUD and pagination defaults preserved.
+
+### Verification
+
+- Targeted regression: 429 passed in 19.59 seconds.
+- Full regression: 1562/1562 passed in 45.40 seconds.
+- New permanent tests: 26.
+- Formal OpenAPI validation passed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Independent production and test reviews completed.
+- Git whitespace validation passed.
+- Five implementation, test and README files changed.
+- Implementation diff: 248 insertions and 20 deletions.
+
+### Engineering impact
+
+- One Codex implementation invocation.
+- No blocking defects identified during review.
+- No corrective implementation changes required.
+- No additional coding-agent invocations.
+- No new dependencies or HTTP client changes.
+
+### Accepted limitations
+
+- In-memory collection filtering and sorting.
+- No Unicode normalization or locale-specific collation.
+- Quantity filter bounds differ from CRUD storage bounds.
+- Concurrent writes may affect traversal between pages.
+
+Next sublesson:
+3.6.3 - Data-Driven API Testing.

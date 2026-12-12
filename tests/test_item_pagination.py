@@ -29,6 +29,25 @@ def _read_page(client, validator, params=None):
     )
 
 
+@pytest.fixture
+def catalog(crud_client):
+    records = {}
+    for item_id, (name, quantity, status) in enumerate([
+        ("Zulu Stra\u00dfe", 10, "archived"),
+        ("apple", 2, "archived-pending"),
+        ("Apple", 2, "archived"),
+        ("Stra\u00dfe sign", 0, "archived"),
+        ("Stra\u00dfe Case", 2, "Archived"),
+        ("apple Fan", 1_000_000_000, "archived"),
+        ("alpha", 1_000_000_001, "archived"),
+        ("Stra\u00dfe Case", 2, "archived"),
+    ], start=1):
+        fields = {"name": name, "quantity": quantity, "status": status}
+        assert crud_client.post("/items", json=fields).status_code == 201
+        records[item_id] = {"id": item_id, **fields}
+    return records
+
+
 def test_default_page_returns_first_ten_items(crud_client, openapi_validator):
     expected = _seed_items(crud_client, 12)
 
@@ -135,8 +154,23 @@ def test_duplicate_query_parameter_returns_documented_error(crud_client, openapi
         pytest.param({"limit": "0"}, id="limit-below-minimum"),
         pytest.param({"limit": "101"}, id="limit-above-maximum"),
         pytest.param({"limit": ["1", "1"]}, id="identical-duplicate-limit"),
-        pytest.param({"page": "1", "sort": "id"}, id="unknown-key"),
+        pytest.param({"page": "1", "category": "office"}, id="unknown-key"),
         pytest.param({"page": "9" * 5000}, id="excessively-large"),
+        pytest.param({"status": " \t"}, id="blank-status"),
+        pytest.param({"name": ""}, id="empty-name"),
+        pytest.param({"status": ["archived", "Archived"]}, id="duplicate-status"),
+        pytest.param({"min_quantity": "-1"}, id="negative-min-quantity"),
+        pytest.param({"min_quantity": "1.5"}, id="fractional-min-quantity"),
+        pytest.param({"max_quantity": ""}, id="empty-max-quantity"),
+        pytest.param({"max_quantity": "1000000001"}, id="max-quantity-above-limit"),
+        pytest.param({"max_quantity": "9" * 5000}, id="excessively-large-max-quantity"),
+        pytest.param({"min_quantity": ["0", "1"]}, id="duplicate-min-quantity"),
+        pytest.param({"sort": "owner"}, id="unsupported-sort"),
+        pytest.param({"sort": ""}, id="empty-sort"),
+        pytest.param({"sort": ["name", "name"]}, id="duplicate-sort"),
+        pytest.param({"order": "DESC"}, id="unsupported-order"),
+        pytest.param({"order": ""}, id="empty-order"),
+        pytest.param({"order": ["asc", "desc"]}, id="duplicate-order"),
     ],
 )
 def test_invalid_pagination_parameters_return_structured_error(query):
@@ -164,4 +198,93 @@ def test_long_leading_zero_prefix_is_safe_and_preserves_value():
         "total_pages": 0,
         "has_next": False,
         "has_previous": False,
+    }
+
+
+@pytest.mark.parametrize(
+    ("filters", "expected_ids"),
+    [
+        pytest.param({"status": "archived"}, [1, 3, 4, 6, 7, 8], id="exact-status"),
+        pytest.param({"name": "STRASSE"}, [1, 4, 5, 8], id="unicode-name-substring"),
+        pytest.param({"max_quantity": 0}, [4], id="inclusive-zero-maximum"),
+        pytest.param(
+            {"min_quantity": 1_000_000_000, "max_quantity": 1_000_000_000},
+            [6],
+            id="inclusive-upper-bound",
+        ),
+        pytest.param({"status": "unmatched"}, [], id="empty-result"),
+    ],
+)
+def test_item_filters_return_matching_records_and_totals(
+    crud_client, openapi_validator, catalog, filters, expected_ids
+):
+    assert _read_page(crud_client, openapi_validator, filters) == {
+        "items": [catalog[item_id] for item_id in expected_ids],
+        "page": 1,
+        "limit": 10,
+        "total": len(expected_ids),
+        "total_pages": 1 if expected_ids else 0,
+        "has_next": False,
+        "has_previous": False,
+    }
+
+
+@pytest.mark.parametrize(
+    ("sort_field", "ascending", "descending"),
+    [
+        ("id", [1, 2, 3, 4, 5, 6, 7, 8], [8, 7, 6, 5, 4, 3, 2, 1]),
+        ("quantity", [4, 2, 3, 5, 8, 1, 6, 7], [7, 6, 1, 2, 3, 5, 8, 4]),
+        ("name", [3, 5, 8, 4, 1, 7, 2, 6], [6, 2, 7, 1, 4, 5, 8, 3]),
+        ("status", [5, 1, 3, 4, 6, 7, 8, 2], [2, 1, 3, 4, 6, 7, 8, 5]),
+    ],
+)
+def test_item_sort_uses_ascending_id_on_primary_ties_in_both_directions(
+    crud_client, openapi_validator, catalog, sort_field, ascending, descending
+):
+    for order, expected_ids in (("asc", ascending), ("desc", descending)):
+        result = _read_page(
+            crud_client, openapi_validator, {"sort": sort_field, "order": order}
+        )
+        assert result["items"] == [catalog[item_id] for item_id in expected_ids]
+
+
+def test_filtered_sorted_traversal_and_unpaginated_collection(
+    crud_client, openapi_validator, catalog
+):
+    filters = {
+        "status": "archived", "name": "STRASSE", "min_quantity": 0, "max_quantity": 2,
+        "sort": "quantity", "order": "desc", "limit": 1,
+    }
+    expected = [catalog[8], catalog[4]]
+    collected = []
+    for page, page_items, has_next, has_previous in (
+        (1, expected[:1], True, False),
+        (2, expected[1:], False, True),
+        (3, [], False, True),
+    ):
+        result = _read_page(crud_client, openapi_validator, {**filters, "page": page})
+        assert result == {
+            "items": page_items,
+            "page": page,
+            "limit": 1,
+            "total": 2,
+            "total_pages": 2,
+            "has_next": has_next,
+            "has_previous": has_previous,
+        }
+        collected.extend(result["items"])
+
+    assert collected == expected
+    assert openapi_validator.assert_response(
+        crud_client.get("/items"), path="/items", method="get", expected_status=200
+    ) == list(catalog.values())
+
+
+def test_inverted_quantity_range_returns_documented_error(crud_client, openapi_validator):
+    response = crud_client.get(PAGE_PATH, params={"min_quantity": 1, "max_quantity": 0})
+
+    assert openapi_validator.assert_response(
+        response, path=PAGE_PATH, method="get", expected_status=400,
+    ) == {
+        "error": {"code": "invalid_query", "message": "min_quantity must not exceed max_quantity."},
     }

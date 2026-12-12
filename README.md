@@ -53,6 +53,19 @@ return `400`. A page beyond the end returns `200` with an empty `items`
 array. `has_previous` indicates that the requested page is greater than
 `1`. Use `has_next` to decide whether to request another page.
 
+Combine filters with `status` (exact and case-sensitive), `name`
+(case-insensitive substring), and inclusive `min_quantity` and
+`max_quantity` bounds. The API applies all supplied filters, sorts the
+matches, then takes the requested page. Totals count matching items.
+
+```powershell
+curl.exe -sS 'http://127.0.0.1:5050/items/paginated?status=active&name=desk&min_quantity=0&max_quantity=30&sort=quantity&order=desc&limit=5'
+```
+
+Sort by `id`, `name`, `quantity`, or `status` in `asc` or `desc` order.
+The default is ascending ID. Text sorts are case-sensitive, and ties
+always use ascending ID.
+
 Each page uses its own snapshot. Inserts or deletes between offset-based
 requests can shift the results and cause omissions or duplicates during
 traversal. Cursor-based pagination instead uses a position from the previous
