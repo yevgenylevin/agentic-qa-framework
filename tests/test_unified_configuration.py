@@ -205,6 +205,9 @@ def test_actual_process_environment(
         "QA_VERIFY_SSL",
         "QA_PARALLEL",
         "QA_MAX_WORKERS",
+        "QA_DATABASE_PATH",
+        "QA_DATABASE_TIMEOUT",
+        "QA_DATABASE_CREATE_IF_MISSING",
     ):
         monkeypatch.delenv(name, raising=False)
 

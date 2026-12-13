@@ -12,9 +12,13 @@ from types import TracebackType
 from typing import Self
 
 from exercises.database_testing.database_errors import DatabaseOperation, diagnose_database_error
-
-# sqlite3_busy_timeout represents the wait in signed integer milliseconds.
-_MAX_TIMEOUT_SECONDS = (2**31 - 1) / 1000
+from exercises.file_handling.configuration_constraints import (
+    DEFAULT_DATABASE_CREATE_IF_MISSING,
+    DEFAULT_DATABASE_PATH,
+    DEFAULT_DATABASE_TIMEOUT_SECONDS,
+    validate_database_path,
+    validate_database_timeout,
+)
 
 type SQLiteValue = int | float | str | bytes | None
 type Parameters = Sequence[object] | dict[str, object]
@@ -118,33 +122,25 @@ class DatabaseClient:
 
     def __init__(
         self,
-        database: str | PathLike[str] = ":memory:",
+        database: str | PathLike[str] = DEFAULT_DATABASE_PATH,
         *,
-        timeout: int | float = 5.0,
-        create_if_missing: bool = False,
+        timeout: int | float = DEFAULT_DATABASE_TIMEOUT_SECONDS,
+        create_if_missing: bool = DEFAULT_DATABASE_CREATE_IF_MISSING,
     ) -> None:
-        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
-            raise TypeError("timeout must be an integer or float")
-        if not 0 <= timeout <= _MAX_TIMEOUT_SECONDS:
-            raise ValueError(f"timeout must be between 0 and {_MAX_TIMEOUT_SECONDS} seconds")
+        validate_database_timeout(timeout)
         if type(create_if_missing) is not bool:
             raise TypeError("create_if_missing must be a Boolean")
 
         path = fspath(database)
         if not isinstance(path, str):
             raise TypeError("database must be a text path or ':memory:'")
-        if not path.strip() or "\x00" in path:
-            raise ValueError("database must be a nonempty path without NUL characters")
-        if path.lower().startswith("file:"):
-            raise ValueError("database must be a filesystem path; pass creation policy separately")
+        validate_database_path(path, create_if_missing=create_if_missing)
 
-        self._use_uri = path != ":memory:"
+        self._use_uri = path != DEFAULT_DATABASE_PATH
         if self._use_uri:
             mode = "rwc" if create_if_missing else "rw"
             self._target = f"{Path(path).absolute().as_uri()}?mode={mode}"
         else:
-            if create_if_missing:
-                raise ValueError("create_if_missing applies only to file-backed databases")
             self._target = path
 
         self._timeout = timeout

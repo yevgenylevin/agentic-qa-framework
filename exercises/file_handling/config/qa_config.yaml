@@ -25,3 +25,9 @@ reporting:
     - json
     - csv
   output_directory: generated
+
+# Optional SQLite settings. Relative paths are anchored to this YAML directory.
+# database:
+#   path: ":memory:"
+#   timeout: 5.0  # Busy timeout in seconds. Zero disables waiting.
+#   create_if_missing: false

@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Any
 
+from exercises.file_handling.configuration_constraints import resolve_database_path
 from exercises.file_handling.yaml_strict_parser import (
     ConfigurationError,
     parse_configuration
@@ -74,6 +75,15 @@ def validate_environment(environment: str) -> None:
         )
 
 
+def resolve_configured_database_path(configuration: dict[str, Any], base_path: Path) -> None:
+    database = configuration.get("database", {})
+    if "path" in database:
+        try:
+            database["path"] = resolve_database_path(database["path"], base_path.parent)
+        except ValueError as error:
+            raise ConfigurationError(f"database.path: {error}") from None
+
+
 def load_configuration(
     environment: str,
     *,
@@ -134,4 +144,5 @@ def load_configuration(
 
         validate_configuration(configuration)
 
+    resolve_configured_database_path(configuration, base_path)
     return configuration

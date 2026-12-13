@@ -10,10 +10,15 @@ from exercises.file_handling.yaml_strict_parser import (
 )
 
 from exercises.file_handling.configuration_constraints import (
+    DEFAULT_DATABASE_CREATE_IF_MISSING,
+    DEFAULT_DATABASE_PATH,
+    DEFAULT_DATABASE_TIMEOUT_SECONDS,
     MIN_BROWSER_TIMEOUT_MS,
     MAX_BROWSER_TIMEOUT_MS,
     MIN_RETRIES,
     MAX_RETRIES,
+    validate_database_path,
+    validate_database_timeout,
 )
 
 _CREDENTIAL_NAME_PATTERN = re.compile(
@@ -276,6 +281,22 @@ def build_api_retry_policy(configuration: Any) -> RetryPolicy:
         raise ConfigurationError(f"api.retry_policy: {error}") from None
 
 
+def validate_database_configuration(configuration: Any) -> None:
+    require_fields(configuration, set(), "database", optional_fields={"path", "timeout", "create_if_missing"})
+    path = configuration.get("path", DEFAULT_DATABASE_PATH)
+    create_if_missing = configuration.get("create_if_missing", DEFAULT_DATABASE_CREATE_IF_MISSING)
+    require_text(path, "database.path")
+    require_type(create_if_missing, bool, "database.create_if_missing")
+    try:
+        validate_database_path(path, create_if_missing=create_if_missing)
+    except ValueError as error:
+        raise ConfigurationError(f"database: {error}") from None
+    try:
+        validate_database_timeout(configuration.get("timeout", DEFAULT_DATABASE_TIMEOUT_SECONDS))
+    except (TypeError, ValueError) as error:
+        raise ConfigurationError(f"database.{error}") from None
+
+
 def validate_configuration(configuration: dict) -> None:
 
     require_fields(
@@ -288,8 +309,12 @@ def validate_configuration(configuration: dict) -> None:
             "execution",
             "reporting"
         },
-        "configuration"
+        "configuration",
+        optional_fields={"database"},
     )
+
+    if "database" in configuration:
+        validate_database_configuration(configuration["database"])
 
     project = configuration["project"]
 

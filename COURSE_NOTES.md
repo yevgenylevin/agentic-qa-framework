@@ -6397,3 +6397,54 @@ Accepted limitations:
 Next sublesson:
 
 4.3.5 - Configuration and Pytest Fixture Integration.
+
+## Lesson 4.3.5 - Configuration and Pytest Fixture Integration
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: db27172c5e92206b93e76571be423e46c23a2ee5.
+- Starting regression: 1970 tests.
+- DatabaseClient integrated with unified configuration.
+- Optional database configuration section implemented.
+- Shared database configuration constraints and validation.
+- Default database path: :memory:.
+- Default busy timeout: 5.0 seconds.
+- Default file creation policy: false.
+- QA_DATABASE_PATH environment override.
+- QA_DATABASE_TIMEOUT environment override.
+- QA_DATABASE_CREATE_IF_MISSING environment override.
+- Existing five-layer configuration precedence preserved.
+- Relative database paths anchored to the base YAML directory.
+- Backward compatibility with configurations lacking database settings.
+- Reusable create_database_client() factory implemented.
+- Factory returns validated, unopened clients.
+- Explicit file creation protection preserved.
+- Function-scoped memory_database_client fixture implemented.
+- Function-scoped file_database_client fixture implemented.
+- Fixtures isolated from ambient database configuration.
+- Temporary file-backed database isolation verified.
+- Connection closure and uncommitted transaction cleanup verified.
+- Existing process-environment regression isolation extended.
+- Targeted database regression: 191/191 passed.
+- Configuration and HTTP regression: 629/629 passed.
+- Full regression: 1987/1987 passed in 54.96 seconds.
+- New permanent tests: 17.
+- Independent source review of all 13 changed files passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- SQLite-specific configuration and factory.
+- Connection ownership remains caller-managed outside fixtures.
+- Configured filesystem paths are not a security sandbox.
+
+Next sublesson:
+
+4.3.6 - Final Database Client Integration Checkpoint.

@@ -9,6 +9,7 @@ from dotenv import dotenv_values
 from exercises.file_handling.yaml_configuration_loader import (
     BASE_CONFIG_PATH,
     load_configuration,
+    resolve_configured_database_path,
 )
 
 from exercises.file_handling.yaml_configuration_merge import (
@@ -150,4 +151,5 @@ def load_unified_configuration(
             environment,
         )
 
+    resolve_configured_database_path(configuration, base_path)
     return configuration
