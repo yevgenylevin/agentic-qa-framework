@@ -5395,3 +5395,37 @@ Lesson 4 - Database and SQL Testing.
 
 Resume with curriculum planning and Lesson 4.1.
 Do not repeat completed REST API implementation.
+
+## Lesson 4.1.1 - Database Initialization and Connection Lifecycle
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: d4481a2dcf57fa71071cf9850513006bf8385dc9.
+- Starting regression: 1796 tests.
+- Python 3.12.1 and SQLite 3.43.1.
+- In-memory database isolation verified.
+- File-based database persistence verified.
+- Explicit commit and rollback verified.
+- Successful and exceptional transaction contexts verified.
+- Uncommitted changes discarded upon connection closure.
+- Deterministic connection and temporary file cleanup verified.
+- Closed-connection error handling verified.
+- Targeted regression: 5/5 passed.
+- Full regression: 1801/1801 passed in 80.63 seconds.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Python 3.12 or later required for explicit autocommit configuration.
+- Educational SQLite demonstration, not a reusable database client.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.2 - Tables, Schemas and Data Types.
