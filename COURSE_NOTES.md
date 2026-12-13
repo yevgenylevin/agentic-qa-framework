@@ -5591,3 +5591,46 @@ Accepted limitations:
 
 Next sublesson:
 4.1.6 - Parameterized Queries and SQL Injection Prevention.
+
+## Lesson 4.1.6 - Parameterized Queries and SQL Injection Prevention
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: 47877dd81aa8567ba5b6d439f242fb9737c6d63a.
+- Starting regression: 1849 tests.
+- Positional and named SQL parameter binding.
+- Single-element tuple and batch insertion verified.
+- Special characters, Unicode and SQL-like literal data preserved.
+- Dynamic IN placeholder generation and empty collection handling.
+- Fixed identifier and sort-direction allowlists.
+- Deterministic secondary sorting.
+- Literal LIKE wildcard and escape-character handling.
+- Parameter binding distinguished from wildcard escaping.
+- Incorrect parameter counts and missing named parameters rejected.
+- SQL trace verification confirms rejected sorting inputs execute no SQL.
+- Database contents and schema preservation verified.
+- Corrected name-order assertion independently validated.
+- Targeted regression: 69/69 passed.
+- Full regression: 1865/1865 passed in 82.69 seconds.
+- New permanent tests: 16.
+- Independent source, security and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- One expected sorting assertion corrected during development.
+- No additional corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- SQLite-specific LIKE behavior.
+- Dynamic IN collection size not explicitly bounded.
+- Security verification limited to implemented query paths.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.7 - Integration Checkpoint.
