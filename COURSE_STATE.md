@@ -4782,3 +4782,42 @@ Accepted limitations:
 
 Next sublesson:
 4.1.2 - Tables, Schemas and Data Types.
+
+## Lesson 4.1.2 - Tables, Schemas and Data Types
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: 865e1bc25fecd05393160cfa0e66241b2ceec132.
+- Starting regression: 1801 tests.
+- SQLite table creation and schema metadata inspection.
+- All five SQLite storage classes demonstrated.
+- Declared types, type affinity and actual storage distinguished.
+- Ordinary and STRICT INTEGER table behavior verified.
+- Lossless numeric conversion verified.
+- Incompatible STRICT values rejected.
+- Python binding types and Boolean representation verified.
+- NULL, empty text and zero distinguished.
+- Signed 64-bit upper integer boundary verified.
+- Parameterized SQL and isolated database fixtures.
+- Targeted regression: 20/20 passed.
+- Full regression: 1816/1816 passed in 51.40 seconds.
+- New permanent tests: 15.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Python 3.12+ and SQLite 3.37+ required.
+- Focused on INTEGER affinity and basic storage classes.
+- Lower signed integer boundary not explicitly tested.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.3 - CRUD Operations.
