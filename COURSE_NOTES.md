@@ -5775,3 +5775,45 @@ Continuation checkpoint:
 - Latest verified regression: 1869/1869 passed.
 - Lesson 4.2 has not started.
 - Next lesson: 4.2 - Advanced SQL and Data Validation.
+
+## Lesson 4.2.1 - SQL JOINs and Relational Data Validation
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: bb0471d.
+- Starting regression: 1869 tests.
+- INNER, LEFT, RIGHT, FULL OUTER and CROSS JOIN verified.
+- Multi-table joins and relationship cardinality verified.
+- One-to-many and many-to-many relationships verified.
+- Legitimate duplicate projections verified.
+- Deterministic ordering and explicit column aliases.
+- Parameterized ON versus WHERE filtering verified.
+- Missing relationships distinguished from invalid references.
+- Isolated legacy dataset used for orphan detection.
+- Foreign-key enforcement and integrity checks verified.
+- SQLite 3.43.1 runtime compatibility verified.
+- Targeted database regression: 80/80 passed.
+- Full regression: 1876/1876 passed in 55.44 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- Native RIGHT and FULL OUTER JOIN require SQLite 3.39.0.
+- Connection context managers provide no transaction
+  management under autocommit=True.
+- Atomic dataset initialization is not required here.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.2 - Aggregate Functions, GROUP BY and HAVING.
