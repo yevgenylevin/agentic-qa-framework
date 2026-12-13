@@ -5701,3 +5701,52 @@ Accepted limitations and follow-up:
 Next sublesson:
 
 4.3.4 - Database Exceptions, Timeouts and Safe Diagnostics.
+
+## Lesson 4.3.4 - Database Exceptions, Timeouts and Safe Diagnostics
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: 008f6aa746e200c5cdbfcb2d3044d500f875d8eb.
+- Starting regression: 1959 tests.
+- Reusable database error classification implemented.
+- Immutable DatabaseDiagnostic objects.
+- Explicit DatabaseOperation and DatabaseFailureCategory enums.
+- Primary and extended SQLite error metadata preserved.
+- Error names validated against known SQLite constants.
+- Safe fallback classification for missing metadata.
+- Native SQLite exceptions preserved.
+- Safe diagnostics exclude raw exception messages and SQL values.
+- Real SQLITE_BUSY and SQLITE_LOCKED scenarios verified.
+- Busy timeout semantics demonstrated.
+- Compromised-connection quarantine implemented.
+- Access, execution and reopening blocked while compromised.
+- Explicit connection disposal and recovery verified.
+- Original exceptions preserved during cleanup failures.
+- Safe diagnostic notes replace unrestricted cleanup messages.
+- Residual compromised-connection issue from 4.3.3 resolved
+  at the managed client interface level.
+- Targeted database regression: 174/174 passed.
+- Full regression: 1970/1970 passed in 57.22 seconds.
+- New permanent tests: 11.
+- Existing regression tests preserved without modification.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Native exceptions and tracebacks may contain sensitive data.
+- Previously borrowed connection references cannot be revoked.
+- Busy timeout is not a general query execution deadline.
+- Generic SQLITE_ERROR remains classified as operational.
+- No automatic retry or query cancellation mechanism.
+
+Next sublesson:
+
+4.3.5 - Configuration and Pytest Fixture Integration.

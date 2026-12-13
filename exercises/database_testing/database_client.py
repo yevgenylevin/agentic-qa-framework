@@ -11,6 +11,8 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
+from exercises.database_testing.database_errors import DatabaseOperation, diagnose_database_error
+
 # sqlite3_busy_timeout represents the wait in signed integer milliseconds.
 _MAX_TIMEOUT_SECONDS = (2**31 - 1) / 1000
 
@@ -109,7 +111,9 @@ class DatabaseClient:
     Use the client on one thread. The connection property lends the handle to
     callers while the client owns it. Leave connection closure and connection
     settings to the client. Each open uses autocommit=True with foreign keys on.
-    The client context controls the connection lifetime.
+    The client context controls the connection lifetime. A failed close marks
+    the handle as compromised. Discard any borrowed references and retry close()
+    on the owning thread before explicitly opening a new connection.
     """
 
     def __init__(
@@ -146,14 +150,22 @@ class DatabaseClient:
         self._timeout = timeout
         self._connection: sqlite3.Connection | None = None
         self._in_managed_scope = False
+        self._is_compromised = False
 
     @property
     def is_open(self) -> bool:
-        return self._connection is not None
+        """Report whether the client has a usable open connection."""
+        return self._connection is not None and not self._is_compromised
+
+    @property
+    def is_compromised(self) -> bool:
+        """Report whether an unusable handle still requires disposal by close()."""
+        return self._is_compromised
 
     @property
     def connection(self) -> sqlite3.Connection:
         """Borrow the open handle. Close the client to release it."""
+        self._require_uncompromised_connection()
         if self._connection is None:
             raise RuntimeError("Database client is closed; call open() or use a with block")
         return self._connection
@@ -161,9 +173,15 @@ class DatabaseClient:
     @property
     def in_transaction(self) -> bool:
         """Report SQLite's live transaction state, including caller-owned scopes."""
+        self._require_uncompromised_connection()
         return self._connection is not None and self._connection.in_transaction
 
+    def _require_uncompromised_connection(self) -> None:
+        if self._is_compromised:
+            raise RuntimeError("Database connection is compromised; retry close() before reopening")
+
     def open(self) -> None:
+        self._require_uncompromised_connection()
         if self._connection is not None:
             return
 
@@ -175,21 +193,38 @@ class DatabaseClient:
                 cursor.execute("PRAGMA foreign_keys = ON")
                 if cursor.execute("PRAGMA foreign_keys").fetchone() != (1,):
                     raise RuntimeError("Could not enable SQLite foreign-key enforcement")
-        except BaseException:
-            connection.close()
+        except BaseException as failure:
+            self._close_after_failure(connection, failure)
             raise
         self._connection = connection
 
     def close(self) -> None:
         """Close the handle, discarding uncommitted work in a caller-owned transaction.
 
-        A managed scope must exit before the client can be closed.
+        A managed scope must exit before the client can be closed. After a
+        failed close, call this method explicitly to retry disposal.
         """
         if self._in_managed_scope:
             raise RuntimeError("Cannot close the database client inside a managed transaction")
         if self._connection is not None:
-            self._connection.close()
-            self._connection = None
+            self._dispose_connection(self._connection)
+
+    def _dispose_connection(self, connection: sqlite3.Connection) -> None:
+        try:
+            connection.close()
+        except BaseException:
+            self._connection = connection
+            self._is_compromised = True
+            raise
+        self._connection = None
+        self._is_compromised = False
+
+    def _close_after_failure(self, connection: sqlite3.Connection, failure: BaseException) -> None:
+        try:
+            self._dispose_connection(connection)
+        except BaseException as close_error:
+            diagnostic = diagnose_database_error(DatabaseOperation.CLOSE, close_error)
+            failure.add_note(f"Closing the database connection also failed. {diagnostic}")
 
     @contextmanager
     def transaction(self) -> Iterator[Self]:
@@ -197,7 +232,7 @@ class DatabaseClient:
 
         A normal exit commits. An escaping exception or failed commit rolls back
         an active transaction. If rollback fails, cleanup attempts to close the
-        connection and adds the cleanup error to the original exception.
+        connection and adds safe diagnostics to the original exception.
 
         Let database exceptions escape when the entire unit must be atomic.
         A caught statement error can leave earlier changes pending for commit.
@@ -238,13 +273,9 @@ class DatabaseClient:
                 if connection.in_transaction:
                     raise RuntimeError("SQLite left the managed transaction active after ROLLBACK")
         except BaseException as cleanup_error:
-            failure.add_note(f"Managed transaction rollback failed: {cleanup_error}")
-            try:
-                connection.close()
-            except BaseException as close_error:
-                failure.add_note(f"Closing the database connection also failed: {close_error}")
-            else:
-                self._connection = None
+            diagnostic = diagnose_database_error(DatabaseOperation.ROLLBACK, cleanup_error)
+            failure.add_note(f"Managed transaction rollback failed. {diagnostic}")
+            self._close_after_failure(connection, failure)
 
     def _execution_connection(self) -> sqlite3.Connection:
         connection = self.connection
@@ -322,4 +353,11 @@ class DatabaseClient:
         exc_value: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        self.close()
+        if exc_value is None:
+            self.close()
+        else:
+            try:
+                self.close()
+            except BaseException as close_error:
+                diagnostic = diagnose_database_error(DatabaseOperation.CLOSE, close_error)
+                exc_value.add_note(f"Closing the database connection also failed. {diagnostic}")
