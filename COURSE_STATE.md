@@ -5170,3 +5170,47 @@ Accepted limitations:
 Next sublesson:
 
 4.2.2 - Aggregate Functions, GROUP BY and HAVING.
+
+## Lesson 4.2.2 - Aggregate Functions, GROUP BY and HAVING
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: cc670aec742effa506da2ad87fb8f7f5564ffd7d.
+- Starting regression: 1876 tests.
+- COUNT(*), COUNT(column) and COUNT(DISTINCT column).
+- SUM, AVG, MIN and MAX verified.
+- Single-column and multi-column grouping verified.
+- Parameterized WHERE and HAVING comparisons.
+- Inclusive aggregate threshold boundaries verified.
+- NULL, zero and empty-input aggregate semantics.
+- Conditional aggregation using CASE.
+- LEFT JOIN parent and child counting differences.
+- Join multiplication defect reproduced.
+- Incorrect supplier-based total: 30 units.
+- Correct supplied-item total: 22 units.
+- EXISTS preserves intended item-level cardinality.
+- Repeated quantities preserved across distinct items.
+- Independent expected results and approximate averages.
+- Targeted database regression: 87/87 passed.
+- Full regression: 1883/1883 passed in 48.31 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory dataset.
+- Existing autocommit behavior retained.
+- Exercise-specific aggregation queries.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.3 - Subqueries, EXISTS and NOT EXISTS.
