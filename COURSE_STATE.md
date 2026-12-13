@@ -4861,3 +4861,44 @@ Accepted limitations:
 
 Next sublesson:
 4.1.4 - Filtering, Sorting and NULL Handling.
+
+## Lesson 4.1.4 - Filtering, Sorting and NULL Handling
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: a49b55bfe9b523605f36601cba4f91af4a8be9b2.
+- Starting regression: 1821 tests.
+- Parameterized SQL filtering and comparison operators.
+- Logical operator precedence and explicit grouping.
+- IN and inclusive BETWEEN boundaries verified.
+- LIKE wildcards and ASCII versus Unicode behavior verified.
+- Deterministic ascending and descending sorting.
+- Unique ID tie-breaking and explicit NULL placement.
+- LIMIT and OFFSET pagination verified.
+- SQL three-valued logic verified.
+- NULL equality, inequality and missing-value predicates.
+- NOT IN behavior with NULL list entries verified.
+- COALESCE preserves stored NULL, zero and empty text.
+- Independent expected results and isolated databases.
+- Targeted regression: 35/35 passed.
+- Full regression: 1831/1831 passed in 79.61 seconds.
+- New permanent tests: 10.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed in-memory inventory dataset.
+- SQLite default ASCII-only LIKE case folding.
+- Pagination consistency verified against unchanged data.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.5 - Primary Keys, Foreign Keys and Constraints.
