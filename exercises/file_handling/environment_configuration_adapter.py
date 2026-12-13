@@ -6,6 +6,7 @@ from exercises.file_handling.environment_validator import (
     EnvironmentVariableError,
     parse_integer,
     parse_boolean,
+    parse_float,
     validate_choice,
     validate_range,
 )
@@ -16,6 +17,8 @@ from exercises.file_handling.configuration_constraints import (
     MAX_BROWSER_TIMEOUT_SECONDS,
     MIN_RETRIES,
     MAX_RETRIES,
+    MAX_DATABASE_TIMEOUT_SECONDS,
+    validate_database_path,
 )
 
 
@@ -34,6 +37,9 @@ def build_environment_overrides(
         "QA_VERIFY_SSL": ("api", "verify_ssl"),
         "QA_PARALLEL": ("execution", "parallel"),
         "QA_MAX_WORKERS": ("execution", "max_workers"),
+        "QA_DATABASE_PATH": ("database", "path"),
+        "QA_DATABASE_TIMEOUT": ("database", "timeout"),
+        "QA_DATABASE_CREATE_IF_MISSING": ("database", "create_if_missing"),
     }
 
     for name, (section, field) in mappings.items():
@@ -62,9 +68,21 @@ def build_environment_overrides(
             "QA_HEADLESS",
             "QA_VERIFY_SSL",
             "QA_PARALLEL",
+            "QA_DATABASE_CREATE_IF_MISSING",
         }:
 
             value = parse_boolean(name, raw_value)
+
+        elif name == "QA_DATABASE_PATH":
+            try:
+                validate_database_path(raw_value)
+            except ValueError as error:
+                raise EnvironmentVariableError(f"Environment variable '{name}': {error}") from None
+            value = raw_value
+
+        elif name == "QA_DATABASE_TIMEOUT":
+            value = parse_float(name, raw_value)
+            validate_range(name, value, 0, MAX_DATABASE_TIMEOUT_SECONDS)
 
         else:
 

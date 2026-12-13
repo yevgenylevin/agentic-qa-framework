@@ -11,6 +11,8 @@ from exercises.api_testing.http_client import HttpClient
 from exercises.api_testing.openapi_response_validator import OpenApiResponseValidator
 from exercises.api_testing.service import create_app
 from exercises.api_testing.authentication import AuthenticationStrategy
+from exercises.database_testing.database_client import DatabaseClient
+from exercises.database_testing.database_client_factory import create_database_client
 from exercises.file_handling.yaml_strict_parser import parse_configuration
 
 
@@ -87,3 +89,18 @@ def api_client_factory(local_api_server):
 @pytest.fixture
 def crud_client(api_client_factory) -> Iterator[HttpClient]:
     yield api_client_factory()
+
+
+@pytest.fixture
+def memory_database_client() -> Iterator[DatabaseClient]:
+    """Provide a fresh private database, independent of ambient configuration."""
+    with create_database_client({}) as client:
+        yield client
+
+
+@pytest.fixture
+def file_database_client(tmp_path: Path) -> Iterator[DatabaseClient]:
+    """Create one database under this test's own temporary directory."""
+    settings = {"database": {"path": str(tmp_path / "inventory.sqlite3"), "create_if_missing": True}}
+    with create_database_client(settings) as client:
+        yield client

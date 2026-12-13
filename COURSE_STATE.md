@@ -5565,3 +5565,295 @@ Next lesson:
 
 Starting regression baseline: 1920 tests.
 Starting database regression baseline: 124 tests.
+
+## Lesson 4.3.1 - Database Client Architecture and Connection Lifecycle
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: dcfeb6f8e39adf35be040789feca4c1d79fa6ceb.
+- Starting regression: 1920 tests.
+- Reusable DatabaseClient implemented.
+- Explicit connection ownership and lifecycle management.
+- Idempotent open and close operations.
+- Context manager and nested-entry protection.
+- Validated database paths, timeout and creation policy.
+- SQLite URI modes rw and rwc enforce file creation policy.
+- Special filename characters handled through Path.as_uri().
+- Explicit autocommit=True preserved during initialization.
+- Foreign-key enforcement verified for each connection.
+- Partial initialization failure cleanup and recovery verified.
+- File-backed persistence and in-memory isolation verified.
+- Targeted database regression: 141/141 passed.
+- Full regression: 1937/1937 passed in 85.63 seconds.
+- New permanent tests: 17.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- SQLite-specific implementation.
+- Single-threaded client usage.
+- Borrowed connection requires caller discipline.
+- Managed query execution and transaction interfaces pending.
+
+Next sublesson:
+
+4.3.2 - Parameterized Query Execution and Structured Results.
+
+## Lesson 4.3.2 - Parameterized Query Execution and Structured Results
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: a90032448908be0e0d01acc33a8e26c87efb8dfa.
+- Starting regression: 1937 tests.
+- DatabaseClient query(), execute() and execute_many() implemented.
+- Immutable QueryResult and ExecutionResult objects.
+- Positional and named parameter binding.
+- Duplicate column labels and SQLite value types preserved.
+- Empty result sets retain column metadata.
+- SQL statement classification and RETURNING handling.
+- Unsupported RETURNING execution rejected before modification.
+- Conservative affected-row and insert identifier metadata.
+- Batch execution and partial failure behavior verified.
+- SQL-like input preserved as literal bound data.
+- Cursor cleanup on success and failure verified.
+- Native SQLite exceptions preserved.
+- Caller-owned transactions preserved.
+- Existing connection lifecycle contract preserved.
+- Targeted database regression: 151/151 passed.
+- Full regression: 1947/1947 passed in 53.43 seconds.
+- New permanent tests: 10.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Statement classification supports a defined SQLite subset.
+- SQL classifier is not a security boundary.
+- Query results are fully materialized in memory.
+- Autocommit batches may partially succeed.
+- Insert identifiers are conservative when rowid remains unchanged.
+- Managed transaction interface pending.
+
+Next sublesson:
+
+4.3.3 - Transactions, Atomic Operations and Rollback.
+
+## Lesson 4.3.3 - Transactions, Atomic Operations and Rollback
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: 12d734ff58a4852f288661feb4fa64136b2220bf.
+- Starting regression: 1947 tests.
+- Managed DatabaseClient transaction() context implemented.
+- Read-only in_transaction property implemented.
+- Explicit SQL BEGIN, COMMIT and ROLLBACK.
+- Explicit autocommit=True preserved.
+- Managed transaction ownership enforced.
+- Nested transaction entry rejected.
+- Caller-owned transactions preserved.
+- Atomic batch rollback verified.
+- Independent connection visibility verified.
+- BaseException cleanup and original exception preservation verified.
+- Deferred foreign-key commit failure recovery verified.
+- Automatic SQLite rollback detection implemented.
+- Managed execution blocked after unexpected transaction termination.
+- Rollback failure triggers connection disposal attempt.
+- Connection closure rejected inside managed scopes.
+- Client reuse following successful rollback verified.
+- Targeted database regression: 163/163 passed.
+- Full regression: 1959/1959 passed in 85.63 seconds.
+- New permanent tests: 12.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations and follow-up:
+
+- Nested transactions and savepoints are unsupported.
+- Atomicity requires relevant failures to escape the managed scope.
+- Borrowed connection transaction control remains caller-disciplined.
+- Simultaneous rollback and connection closure failure may leave
+  a compromised connection accessible.
+- Address compromised connection protection and safe cleanup
+  diagnostics in Lesson 4.3.4.
+
+Next sublesson:
+
+4.3.4 - Database Exceptions, Timeouts and Safe Diagnostics.
+
+## Lesson 4.3.4 - Database Exceptions, Timeouts and Safe Diagnostics
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: 008f6aa746e200c5cdbfcb2d3044d500f875d8eb.
+- Starting regression: 1959 tests.
+- Reusable database error classification implemented.
+- Immutable DatabaseDiagnostic objects.
+- Explicit DatabaseOperation and DatabaseFailureCategory enums.
+- Primary and extended SQLite error metadata preserved.
+- Error names validated against known SQLite constants.
+- Safe fallback classification for missing metadata.
+- Native SQLite exceptions preserved.
+- Safe diagnostics exclude raw exception messages and SQL values.
+- Real SQLITE_BUSY and SQLITE_LOCKED scenarios verified.
+- Busy timeout semantics demonstrated.
+- Compromised-connection quarantine implemented.
+- Access, execution and reopening blocked while compromised.
+- Explicit connection disposal and recovery verified.
+- Original exceptions preserved during cleanup failures.
+- Safe diagnostic notes replace unrestricted cleanup messages.
+- Residual compromised-connection issue from 4.3.3 resolved
+  at the managed client interface level.
+- Targeted database regression: 174/174 passed.
+- Full regression: 1970/1970 passed in 57.22 seconds.
+- New permanent tests: 11.
+- Existing regression tests preserved without modification.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Native exceptions and tracebacks may contain sensitive data.
+- Previously borrowed connection references cannot be revoked.
+- Busy timeout is not a general query execution deadline.
+- Generic SQLITE_ERROR remains classified as operational.
+- No automatic retry or query cancellation mechanism.
+
+Next sublesson:
+
+4.3.5 - Configuration and Pytest Fixture Integration.
+
+## Lesson 4.3.5 - Configuration and Pytest Fixture Integration
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: db27172c5e92206b93e76571be423e46c23a2ee5.
+- Starting regression: 1970 tests.
+- DatabaseClient integrated with unified configuration.
+- Optional database configuration section implemented.
+- Shared database configuration constraints and validation.
+- Default database path: :memory:.
+- Default busy timeout: 5.0 seconds.
+- Default file creation policy: false.
+- QA_DATABASE_PATH environment override.
+- QA_DATABASE_TIMEOUT environment override.
+- QA_DATABASE_CREATE_IF_MISSING environment override.
+- Existing five-layer configuration precedence preserved.
+- Relative database paths anchored to the base YAML directory.
+- Backward compatibility with configurations lacking database settings.
+- Reusable create_database_client() factory implemented.
+- Factory returns validated, unopened clients.
+- Explicit file creation protection preserved.
+- Function-scoped memory_database_client fixture implemented.
+- Function-scoped file_database_client fixture implemented.
+- Fixtures isolated from ambient database configuration.
+- Temporary file-backed database isolation verified.
+- Connection closure and uncommitted transaction cleanup verified.
+- Existing process-environment regression isolation extended.
+- Targeted database regression: 191/191 passed.
+- Configuration and HTTP regression: 629/629 passed.
+- Full regression: 1987/1987 passed in 54.96 seconds.
+- New permanent tests: 17.
+- Independent source review of all 13 changed files passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- SQLite-specific configuration and factory.
+- Connection ownership remains caller-managed outside fixtures.
+- Configured filesystem paths are not a security sandbox.
+
+Next sublesson:
+
+4.3.6 - Final Database Client Integration Checkpoint.
+
+## Lesson 4.3.6 - Final Database Client Integration Checkpoint
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: 5b7cccd9f0f9ebc3db25aaa704690c683f14900c.
+- Starting regression: 1987 tests.
+- End-to-end configured database client workflow implemented.
+- Unified configuration and factory integration verified.
+- Transactional schema initialization and batch insertion verified.
+- Independent connection visibility verified.
+- Failed restock transaction rolled back completely.
+- Native primary-key violation and safe diagnostics verified.
+- Successful transaction following failure recovery verified.
+- Final persisted inventory verified after reopening.
+- Existing inventory reconciliation component reused.
+- Negative and positive reconciliation outcomes verified.
+- Final expected and actual quantity totals: 9 and 9.
+- Final reconciliation findings: 0.
+- Memory and file-backed fixture isolation verified.
+- Connection cleanup verified.
+- README public interface and configuration documentation added.
+- README executable example verified.
+- All six database client demonstrations passed.
+- Targeted database regression: 194/194 passed.
+- Full regression: 1990/1990 passed in 61.19 seconds.
+- New permanent tests: 3.
+- Independent source and documentation reviews passed.
+- Python compilation and dependency integrity passed.
+- No existing implementation changes required.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Lesson 4.3 technical summary:
+
+- All six sublessons technically completed.
+- Starting full regression: 1920 tests.
+- Final full regression: 1990 tests.
+- Starting database regression: 124 tests.
+- Final database regression: 194 tests.
+- Total new permanent tests: 70.
+- Implementation agent invocations: 6.
+- Separate corrective agent invocations: 0.
+- Outstanding blocking technical defects: none identified.
+- Previously documented limitations remain applicable.
+- Knowledge assessment deferred until portfolio completion.
+
+Next action:
+
+Push and independently verify the final sublesson commit,
+create and review the Lesson 4.3 pull request, and obtain
+merge authorization.
