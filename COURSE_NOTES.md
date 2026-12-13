@@ -6045,3 +6045,49 @@ Accepted limitations:
 Next sublesson:
 
 4.2.7 - Indexes and Query Execution Plans.
+
+## Lesson 4.2.7 - Indexes and Query Execution Plans
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: 984d51dbf7ad46eafe228c356ba1e58cfe98c697.
+- Starting regression: 1909 tests.
+- EXPLAIN QUERY PLAN inspection implemented.
+- Deterministic dataset of 606 events across 13 warehouses.
+- Table scans and indexed searches distinguished.
+- Single-column and composite indexes verified.
+- Composite-index leftmost-prefix behavior verified.
+- Covering and non-covering index behavior verified.
+- Index-assisted ordering and temporary sorting verified.
+- Index creation, removal and PRAGMA metadata verified.
+- Statement caching disabled for fresh plan inspection.
+- Non-sargable date predicate compared with indexed range.
+- Half-open timestamp boundaries and tied timestamps verified.
+- Independent ordered query results preserved after indexing.
+- Structural plan assertions without execution-time thresholds.
+- No forced index selection.
+- Targeted database regression: 118/118 passed.
+- Full regression: 1914/1914 passed in 57.10 seconds.
+- New permanent tests: 5.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic dataset and SQLite planner behavior.
+- Execution plan diagnostic terminology may change.
+- Planner choices depend on statistics and data distribution.
+- Timestamp equivalence assumes fixed-width UTC representation.
+- Structural improvements do not establish measured speed gains.
+- Existing reconciliation component and API contracts unchanged.
+
+Next sublesson:
+
+4.2.8 - Advanced SQL Integration Checkpoint.
