@@ -6212,3 +6212,44 @@ Next lesson:
 
 Starting regression baseline: 1920 tests.
 Starting database regression baseline: 124 tests.
+
+## Lesson 4.3.1 - Database Client Architecture and Connection Lifecycle
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: dcfeb6f8e39adf35be040789feca4c1d79fa6ceb.
+- Starting regression: 1920 tests.
+- Reusable DatabaseClient implemented.
+- Explicit connection ownership and lifecycle management.
+- Idempotent open and close operations.
+- Context manager and nested-entry protection.
+- Validated database paths, timeout and creation policy.
+- SQLite URI modes rw and rwc enforce file creation policy.
+- Special filename characters handled through Path.as_uri().
+- Explicit autocommit=True preserved during initialization.
+- Foreign-key enforcement verified for each connection.
+- Partial initialization failure cleanup and recovery verified.
+- File-backed persistence and in-memory isolation verified.
+- Targeted database regression: 141/141 passed.
+- Full regression: 1937/1937 passed in 85.63 seconds.
+- New permanent tests: 17.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- SQLite-specific implementation.
+- Single-threaded client usage.
+- Borrowed connection requires caller discipline.
+- Managed query execution and transaction interfaces pending.
+
+Next sublesson:
+
+4.3.2 - Parameterized Query Execution and Structured Results.
