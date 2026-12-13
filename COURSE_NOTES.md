@@ -5549,3 +5549,45 @@ Accepted limitations:
 
 Next sublesson:
 4.1.5 - Primary Keys, Foreign Keys and Constraints.
+
+## Lesson 4.1.5 - Primary Keys, Foreign Keys and Constraints
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: c29e3cc2e5a52394e69c66d2c4a517c12425b835.
+- Starting regression: 1831 tests.
+- Related STRICT categories and inventory tables.
+- Primary key, foreign key, UNIQUE and NOT NULL enforcement.
+- Quantity and status CHECK constraints.
+- DEFAULT values versus explicitly supplied NULL.
+- Nullable UNIQUE and CHECK behavior verified.
+- Rejected inserts and updates preserve existing data.
+- RESTRICT and CASCADE deletion behavior verified.
+- Unrelated parent and child records preserved.
+- Per-connection foreign-key initialization verified.
+- Active-transaction foreign-key configuration pitfall reproduced.
+- Constraint metadata inspected through SQLite PRAGMAs.
+- Foreign-key integrity checks and orphan detection verified.
+- SQLite-specific constraint error codes validated.
+- Targeted regression: 53/53 passed.
+- Full regression: 1849/1849 passed in 82.01 seconds.
+- New permanent tests: 18.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed in-memory datasets and immediate constraints.
+- Single-column keys.
+- Duplicate non-NULL optional category codes not separately tested.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.6 - Parameterized Queries and SQL Injection Prevention.
