@@ -5885,3 +5885,33 @@ Status: Technically completed, merged and independently verified.
 - Knowledge assessment deferred until portfolio completion.
 - Lesson 4.3 closed.
 - Next lesson: 4.4.
+
+## QA-focused learning policy - Continuation checkpoint
+
+Date: 2026-12-13
+
+Status: Agreed and effective.
+
+- Lesson 4.3 remains completed, merged and independently verified.
+- Latest verified technical baseline: 1990/1990 passing tests.
+- Database regression baseline: 194/194 passing tests.
+- Active branch: main.
+- Lesson 4.4 remains the next lesson and has not started.
+- Continue database development at the current pace.
+- Starting with Playwright, introduce detailed conceptual
+  explanations and interactive practical learning for all
+  core QA and automation topics.
+- Keep frontend, backend and supporting application development
+  rapid and predominantly coding-agent-driven.
+- Prefer suitable existing open-source applications and
+  components over unnecessary custom development.
+- Do not treat application development as a separate learning
+  objective unless directly relevant to QA.
+- Formal knowledge assessments remain deferred.
+- Existing technical acceptance and Git governance remain intact.
+
+The complete binding learning and development policy is
+recorded in AGENTS.md under QA-focused learning and
+development policy.
+
+Consult that policy when planning all remaining lessons.

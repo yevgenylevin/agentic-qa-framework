@@ -83,3 +83,79 @@ while reducing unnecessary administrative overhead.
 
 This refinement does not change the approved curriculum,
 completed lessons or verified regression baseline.
+
+## QA-focused learning and development policy
+
+Agreed on 2026-12-13.
+
+Effective from the Playwright section onward, including all
+subsequent core QA and automation modules.
+
+### Separate learning from application development
+
+- Maintain the current rapid development pace for applications
+  and supporting infrastructure that exist primarily to be tested.
+- Delegate frontend, backend and other non-core application
+  development to coding agents wherever practical.
+- Do not turn application development into a separate full-stack
+  development course.
+- Explain application technologies only to the extent that they
+  materially contribute to professional QA understanding.
+
+### Core QA learning methodology
+
+For Playwright and all subsequent core course topics:
+
+- Explain concepts, objectives, mechanisms and professional usage
+  before substantial implementation.
+- Include interactive exploration and practical experimentation.
+- Discuss test design, risks, expected behavior and assertions.
+- Include selected student-written automation exercises.
+- Investigate deliberate failures, diagnostics and debugging.
+- Use coding agents for larger implementation tasks without
+  replacing the student's understanding of core technologies.
+- Explain relevant architectural and implementation decisions.
+- Prioritize the ability to operate, explain, troubleshoot and
+  extend the framework independently.
+
+This methodology applies to UI automation, test architecture,
+reporting, diagnostics, Docker, CI/CD, agentic AI, MCP and final
+portfolio integration.
+
+Interactive learning exercises are not mandatory formal
+assessments. Previously deferred knowledge assessments remain
+deferred until portfolio completion.
+
+### Prefer existing open-source solutions
+
+Before developing a new application under test or supporting
+component, evaluate suitable existing open-source alternatives.
+
+Selection criteria:
+
+- Appropriate open-source licensing.
+- Local execution, preferably with Docker where appropriate.
+- Reproducible environments and controllable test data.
+- Sufficient complexity for realistic QA scenarios.
+- Compatibility with the existing framework.
+- Reasonable maintenance and integration overhead.
+- No unnecessary paid services.
+
+Prefer adapting and testing suitable existing applications
+over developing equivalent applications from scratch.
+
+Develop custom components when existing solutions cannot
+adequately satisfy the testing or portfolio objectives.
+
+The principal portfolio contribution must remain the QA
+automation framework, test coverage, execution infrastructure,
+diagnostics and controlled agentic capabilities.
+
+### Existing governance
+
+- Preserve all current engineering and verification standards.
+- Preserve Git governance and coding-agent allowance policy.
+- Avoid unnecessary curriculum expansion.
+- Maintain the current rapid application development workflow.
+- Increase learning depth specifically for core QA technologies.
+- Portfolio completion remains the primary objective.
