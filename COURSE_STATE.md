@@ -6,9 +6,9 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 — Lesson 4 — Not started
+Current stage: Week 1 - Lesson 4.4 - Technically completed; integration pending
 
-Current branch: `feature/lesson-4.1`
+Current branch: `feature/lesson-4.4`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -3297,7 +3297,7 @@ Status: Lesson 3.4 is fully completed, committed, pushed,
 merged into main and independently verified.
 All seven sublessons are completed.
 
-Current branch: `main`.
+Current branch: `feature/lesson-4.4`
 
 ### Pull request and merge
 
@@ -5915,3 +5915,303 @@ recorded in AGENTS.md under QA-focused learning and
 development policy.
 
 Consult that policy when planning all remaining lessons.
+
+## Lesson 4.4.1 - Persistent REST API and Test Architecture
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: da89e6e.
+- Starting regression: 1990 tests.
+- Optional persistent SQLite inventory backend implemented.
+- Default in-memory application behavior preserved.
+- Existing API routes and contracts preserved.
+- Shared validation, filtering, sorting and pagination retained.
+- SQLite STRICT schema and parameterized SQL implemented.
+- Explicit immediate transactions serialize write operations.
+- Inventory and idempotency records written atomically.
+- Independent per-operation connection ownership.
+- Persistent monotonic identifier generation.
+- Idempotency replay preserved across deletion and reopening.
+- Large integer quantities preserved without precision loss.
+- JSON text edge cases supported.
+- Reusable live HTTP integration fixtures implemented.
+- Independent read-only database observer implemented.
+- Temporary database isolation verified.
+- Concurrent keyed requests verified across application instances.
+- Idempotency capacity behavior verified.
+- New persistence regression: 7/7 passed in 3.57 seconds.
+- Targeted preliminary regression: 474/474 passed.
+- Full regression: 1997/1997 passed in 86.41 seconds.
+- New permanent tests: 7.
+- Independent source and test review passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- SQLite writes are serialized.
+- Pagination operates on a complete inventory snapshot.
+- Generated SQLite identifiers have a signed 64-bit ceiling.
+- Comprehensive cross-layer CRUD and transaction-failure
+  verification remains scheduled for subsequent sublessons.
+
+Next sublesson:
+
+4.4.2 - API Creation and Database Verification.
+
+## Lesson 4.4.2 - API Creation and Database Verification
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: 13557b54a90aa387486ea1a9051b831130ae64f1.
+- Starting regression: 1997 tests.
+- Reused existing live HTTP and independent SQL observer fixtures.
+- Verified HTTP 201, response bodies and Location headers.
+- Verified exact committed inventory records.
+- Verified zero and signed 64-bit quantity boundaries.
+- Verified SQLite integer-to-text storage transition.
+- Verified exact API integer type preservation.
+- Verified Unicode and SQL-like text preservation.
+- Verified distinct IDs for identical unkeyed requests.
+- Verified independently persisted idempotency records.
+- Verified replay preserves both database tables.
+- Verified previously committed record integrity.
+- Targeted persistence regression: 12/12 passed in 5.96 seconds.
+- Full regression: 2002/2002 passed in 87.01 seconds.
+- New permanent tests: 5.
+- Independent source review passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No production implementation changes.
+- No existing test modifications.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Physical storage-type assertions are SQLite-specific.
+- Update, deletion and rollback coverage remains scheduled
+  for subsequent sublessons.
+
+Next sublesson:
+
+4.4.3 - Update and Deletion Consistency.
+
+## Lesson 4.4.3 - Update and Deletion Consistency
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: 36cf73c896aaa43a722c20fdc590c9446831afe3.
+- Starting regression: 2002 tests.
+- Live PUT replacement verification implemented.
+- Sequential PATCH field-isolation verification implemented.
+- Stable resource identifiers verified.
+- Bidirectional SQLite integer/text quantity transitions verified.
+- Exact committed database values independently verified.
+- Updated state persistence after reopening verified.
+- HTTP 204 and empty response body verified.
+- Physical record deletion verified.
+- GET 404 before and after reopening verified.
+- Unrelated record preservation verified.
+- Original keyed creation response preserved after modification.
+- Replay does not revert current inventory state.
+- Persistent idempotency record integrity verified.
+- Identifier allocation remains correct after replay.
+- Targeted persistence regression: 15/15 passed in 10.17 seconds.
+- Full regression: 2005/2005 passed in 82.27 seconds.
+- New permanent tests: 3.
+- Independent source review passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No production implementation changes.
+- No existing test modifications.
+- No new dependencies.
+- One coding-agent implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Physical storage assertions are SQLite-specific.
+- New mutation tests cover sequential successful operations.
+- Failure, rollback and reconciliation coverage remains
+  scheduled for subsequent sublessons.
+
+Next sublesson:
+
+4.4.4 - Failed Operations and Transaction Integrity.
+
+## Lesson 4.4.4 - Failed Operations and Transaction Integrity
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: b630c8294637815c9ff92d36208bbb1fe16f68e6.
+- Starting regression: 2005 tests.
+- Invalid POST, PUT and PATCH state preservation verified.
+- Missing-resource mutation rejection verified.
+- Idempotency conflict state preservation verified.
+- Independent inventory and idempotency snapshots verified.
+- SQLite identifier sequence preservation verified.
+- Genuine SQLite failure injection implemented using triggers.
+- Conditional idempotency trigger verifies preceding inventory INSERT.
+- Multi-statement transaction rollback verified.
+- Database-level update and deletion rejection verified.
+- Intended SQLite exception origin verified through caplog.
+- HTTP 500 response information protection verified.
+- Trigger cleanup guaranteed through context-manager finally.
+- Existing committed records preserved.
+- Recovery after trigger removal verified.
+- Previously failed idempotency key successfully reused.
+- Correct identifier allocation after rollback verified.
+- Persistent inventory regression: 25/25 passed in 14.79 seconds.
+- Related database regression: 28/28 passed in 0.96 seconds.
+- Full regression: 2015/2015 passed in 83.14 seconds.
+- New permanent tests: 10.
+- Independent source review passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No production implementation changes.
+- No existing test modifications.
+- No new dependencies.
+- One coding-agent implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Injected database failures cover SQLite statement aborts.
+- Commit-time and filesystem failures are outside this checkpoint.
+- Internal application log confidentiality has not been
+  comprehensively audited.
+
+Next sublesson:
+
+4.4.5 - Cross-layer Reconciliation and Isolation.
+
+## Lesson 4.4.5 - Cross-layer Reconciliation and Isolation
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: 15ce5c4aa4229f9d2dae82b695012fa8ce9b502c.
+- Starting regression: 2015 tests.
+- Existing reconcile_inventory() component reused.
+- Independent API and SQLite collection reconciliation verified.
+- Complete paginated collection reconciliation verified.
+- Explicit pagination metadata and identifier ordering verified.
+- Filtering and descending quantity sorting verified.
+- Identifier ordering across equal quantities verified.
+- Test-only SQLite quantity conversion adapter implemented.
+- Exact aggregate quantities beyond signed 64-bit range verified.
+- Missing, duplicate and unexpected record detection verified.
+- Field and aggregate quantity mismatch detection verified.
+- Reconciliation after update and deletion verified.
+- Separate live application and database isolation verified.
+- Cross-environment mutation protection verified.
+- Persistent inventory regression: 28/28 passed in 17.33 seconds.
+- Database reconciliation regression: 16/16 passed in 0.30 seconds.
+- Full regression: 2018/2018 passed in 63.04 seconds.
+- New permanent tests: 3.
+- Independent source review passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No production implementation changes.
+- No existing test modifications.
+- No new dependencies.
+- One coding-agent implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Pagination verification assumes stable data between requests.
+- Concurrent writes during pagination remain outside this scope.
+- Test-only SQLite converter registration is process-wide,
+  with restoration managed by the monkeypatch fixture.
+
+Next sublesson:
+
+4.4.6 - Final Integration Checkpoint.
+
+## Lesson 4.4.6 - Final Integration Checkpoint
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: 20d95b7cf2b253681e858408476c7d2818026813.
+- Starting regression: 2018 tests.
+- End-to-end persistent inventory lifecycle verified.
+- Genuine SQLite keyed creation failure injected.
+- Transaction rollback and committed-state preservation verified.
+- Application restart following rollback verified.
+- Previously failed idempotency key successfully reused.
+- Correct identifier allocation after restart verified.
+- Persistent inventory and idempotency records verified.
+- Final API and database reconciliation passed.
+- Final expected and actual quantity totals: 11 and 11.
+- Final reconciliation findings: 0.
+- Default in-memory backend compatibility preserved.
+- Fixture cleanup and transaction ownership reviewed.
+- README architecture, usage and fixture documentation added.
+- README executable example verified.
+- Persistent inventory regression: 29/29 passed in 19.38 seconds.
+- Database regression: 196/196 passed in 3.66 seconds.
+- Full regression: 2019/2019 passed in 74.11 seconds.
+- New permanent tests: 1.
+- Independent source and documentation reviews passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No production implementation changes.
+- No new dependencies.
+- One coding-agent implementation invocation.
+- No separate corrective invocation required.
+
+Lesson 4.4 technical summary:
+
+- All six sublessons technically completed.
+- Starting full regression: 1990 tests.
+- Final full regression: 2019 tests.
+- Total new permanent tests: 29.
+- Persistent inventory regression: 29/29 passed.
+- Coding-agent implementation invocations: 6.
+- Separate corrective invocations: 0.
+- New dependencies: 0.
+- Outstanding blocking technical defects: none identified.
+- Knowledge assessment deferred until portfolio completion.
+
+Accepted limitations:
+
+- SQLite writes are serialized.
+- Generated identifiers have a signed 64-bit ceiling.
+- Pagination reads a complete inventory snapshot per request.
+- Predictable pagination assumes stable data between requests.
+- Physical storage assertions are SQLite-specific.
+- Commit-time and filesystem failures remain outside end-to-end
+  fault coverage.
+- Internal application log confidentiality has not been
+  comprehensively audited.
+- Test-only SQLite converter registration remains process-wide,
+  with fixture-managed restoration.
+
+Next action:
+
+Push and independently verify the final sublesson commit,
+create and review the Lesson 4.4 pull request, and obtain
+merge authorization.

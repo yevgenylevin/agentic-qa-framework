@@ -528,6 +528,63 @@ python -m pytest -q tests -k test_database_
 python -m pytest -q tests/test_database_client_integration.py
 ```
 
+### Persistent inventory API
+
+The Flask service uses an isolated in-memory inventory by default. Pass
+`inventory_database_path` to [`create_app()`](exercises/api_testing/service.py) to store
+inventory and idempotency records in a local SQLite file. The factory creates the file
+and schema if needed and keeps existing rows on reopening. Relative paths resolve
+from the working directory.
+
+Run this example from the repository root. It creates an item through Flask's test
+client, then reads it through a fresh application instance using the same temporary file.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from exercises.api_testing.service import create_app
+
+with TemporaryDirectory() as directory:
+    database = Path(directory) / "inventory.sqlite3"
+    item = {"name": "Tape", "quantity": 8, "status": "active"}
+    with create_app(inventory_database_path=database).test_client() as client:
+        created = client.post("/items", json=item, headers={"Idempotency-Key": "tape-order"})
+        assert created.status_code == 201
+        location = created.headers["Location"]
+
+    with create_app(inventory_database_path=database).test_client() as reopened:
+        response = reopened.get(location)
+        assert response.status_code == 200
+        assert response.get_json() == {"id": 1, **item}
+        print(response.get_json())
+```
+
+Both backends use the same routes, validation and pagination. The SQLite backend opens
+and closes a `DatabaseClient` for each storage operation on the calling thread.
+Writes use explicit `BEGIN IMMEDIATE` transactions, so a keyed creation commits
+its inventory row and idempotency record together. Replaying the same key and
+payload returns the original POST response, even after the item is updated or deleted.
+
+The function-scoped fixtures in [`tests/conftest.py`](tests/conftest.py) provide a
+database path under `tmp_path`, a `persistent_inventory_app`, and a
+`persistent_inventory_client` that uses `HttpClient` against a loopback server.
+Use `inventory_database_observer` to query committed rows independently over a
+read-only connection. Use `live_api_client(app)` as a context manager when a test
+needs to stop and reopen an app or run two apps against separate files.
+The cross-layer tests also reuse `reconcile_inventory()` to compare item IDs, fields
+and exact quantity totals against SQL snapshots.
+
+SQLite serializes writes and generated IDs are limited to signed 64-bit integers.
+Quantities beyond that range are stored as decimal text and returned as exact JSON
+integers. Pagination reads a full inventory snapshot per request, so predictable
+page traversal assumes stable data. Each database retains up to 1,024 idempotency records.
+
+```powershell
+python -m pytest -q tests -k test_persistent_inventory
+python -m pytest -q tests -k test_database_
+```
+
 ## Project status
 
 Under active development.

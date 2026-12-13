@@ -223,8 +223,11 @@ class DatabaseClient:
             failure.add_note(f"Closing the database connection also failed. {diagnostic}")
 
     @contextmanager
-    def transaction(self) -> Iterator[Self]:
-        """Yield this client in a deferred transaction owned by the scope.
+    def transaction(self, *, immediate: bool = False) -> Iterator[Self]:
+        """Yield this client in a transaction owned by the scope.
+
+        By default SQLite defers locking. Pass immediate=True to acquire the
+        write reservation before reading state for a subsequent mutation.
 
         A normal exit commits. An escaping exception or failed commit rolls back
         an active transaction. If rollback fails, cleanup attempts to close the
@@ -246,7 +249,7 @@ class DatabaseClient:
 
         self._in_managed_scope = True
         try:
-            _run_transaction_sql(connection, "BEGIN")
+            _run_transaction_sql(connection, "BEGIN IMMEDIATE" if immediate else "BEGIN")
             if not connection.in_transaction:
                 raise RuntimeError("SQLite did not begin the managed transaction")
             yield self
