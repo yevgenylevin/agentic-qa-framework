@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 - Lesson 4.4.3 - Technically completed
+Current stage: Week 1 - Lesson 4.4.4 - Technically completed
 
 Current branch: `feature/lesson-4.4`
 
@@ -6052,3 +6052,52 @@ Accepted limitations:
 Next sublesson:
 
 4.4.4 - Failed Operations and Transaction Integrity.
+
+## Lesson 4.4.4 - Failed Operations and Transaction Integrity
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: b630c8294637815c9ff92d36208bbb1fe16f68e6.
+- Starting regression: 2005 tests.
+- Invalid POST, PUT and PATCH state preservation verified.
+- Missing-resource mutation rejection verified.
+- Idempotency conflict state preservation verified.
+- Independent inventory and idempotency snapshots verified.
+- SQLite identifier sequence preservation verified.
+- Genuine SQLite failure injection implemented using triggers.
+- Conditional idempotency trigger verifies preceding inventory INSERT.
+- Multi-statement transaction rollback verified.
+- Database-level update and deletion rejection verified.
+- Intended SQLite exception origin verified through caplog.
+- HTTP 500 response information protection verified.
+- Trigger cleanup guaranteed through context-manager finally.
+- Existing committed records preserved.
+- Recovery after trigger removal verified.
+- Previously failed idempotency key successfully reused.
+- Correct identifier allocation after rollback verified.
+- Persistent inventory regression: 25/25 passed in 14.79 seconds.
+- Related database regression: 28/28 passed in 0.96 seconds.
+- Full regression: 2015/2015 passed in 83.14 seconds.
+- New permanent tests: 10.
+- Independent source review passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No production implementation changes.
+- No existing test modifications.
+- No new dependencies.
+- One coding-agent implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Injected database failures cover SQLite statement aborts.
+- Commit-time and filesystem failures are outside this checkpoint.
+- Internal application log confidentiality has not been
+  comprehensively audited.
+
+Next sublesson:
+
+4.4.5 - Cross-layer Reconciliation and Isolation.
