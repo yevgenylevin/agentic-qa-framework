@@ -6794,3 +6794,71 @@ Accepted limitations:
 Next sublesson:
 
 4.4.6 - Final Integration Checkpoint.
+
+## Lesson 4.4.6 - Final Integration Checkpoint
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: 20d95b7cf2b253681e858408476c7d2818026813.
+- Starting regression: 2018 tests.
+- End-to-end persistent inventory lifecycle verified.
+- Genuine SQLite keyed creation failure injected.
+- Transaction rollback and committed-state preservation verified.
+- Application restart following rollback verified.
+- Previously failed idempotency key successfully reused.
+- Correct identifier allocation after restart verified.
+- Persistent inventory and idempotency records verified.
+- Final API and database reconciliation passed.
+- Final expected and actual quantity totals: 11 and 11.
+- Final reconciliation findings: 0.
+- Default in-memory backend compatibility preserved.
+- Fixture cleanup and transaction ownership reviewed.
+- README architecture, usage and fixture documentation added.
+- README executable example verified.
+- Persistent inventory regression: 29/29 passed in 19.38 seconds.
+- Database regression: 196/196 passed in 3.66 seconds.
+- Full regression: 2019/2019 passed in 74.11 seconds.
+- New permanent tests: 1.
+- Independent source and documentation reviews passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No production implementation changes.
+- No new dependencies.
+- One coding-agent implementation invocation.
+- No separate corrective invocation required.
+
+Lesson 4.4 technical summary:
+
+- All six sublessons technically completed.
+- Starting full regression: 1990 tests.
+- Final full regression: 2019 tests.
+- Total new permanent tests: 29.
+- Persistent inventory regression: 29/29 passed.
+- Coding-agent implementation invocations: 6.
+- Separate corrective invocations: 0.
+- New dependencies: 0.
+- Outstanding blocking technical defects: none identified.
+- Knowledge assessment deferred until portfolio completion.
+
+Accepted limitations:
+
+- SQLite writes are serialized.
+- Generated identifiers have a signed 64-bit ceiling.
+- Pagination reads a complete inventory snapshot per request.
+- Predictable pagination assumes stable data between requests.
+- Physical storage assertions are SQLite-specific.
+- Commit-time and filesystem failures remain outside end-to-end
+  fault coverage.
+- Internal application log confidentiality has not been
+  comprehensively audited.
+- Test-only SQLite converter registration remains process-wide,
+  with fixture-managed restoration.
+
+Next action:
+
+Push and independently verify the final sublesson commit,
+create and review the Lesson 4.4 pull request, and obtain
+merge authorization.

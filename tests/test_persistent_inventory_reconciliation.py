@@ -182,3 +182,49 @@ def test_separate_live_apps_reconcile_to_their_own_database_after_mutation(
         assert _sql_inventory(second_observer) == second_rows
         _assert_match(compare_inventory(modified_first, _collection(first)), 4)
         _assert_match(compare_inventory(second_rows, _collection(second)), 7)
+
+
+def test_keyed_creation_recovers_after_rollback_and_application_restart(
+    persistent_inventory_app, inventory_database_path, inventory_database_observer,
+    live_api_client, compare_inventory,
+):
+    observer = inventory_database_observer
+    payload = {"name": "Tape", "quantity": 8, "status": "active"}
+    headers = {"Idempotency-Key": "restock"}
+    with live_api_client(persistent_inventory_app) as client:
+        seed = client.post("/items", json={"name": "Brush", "quantity": 3, "status": "active"})
+        assert seed.status_code == 201
+        with closing(sqlite3.connect(
+            f"{inventory_database_path.as_uri()}?mode=rw", uri=True, autocommit=True,
+        )) as setup:
+            # Both writes have run when this trigger aborts the key insert.
+            setup.execute("""
+                CREATE TRIGGER reject_restock
+                AFTER INSERT ON inventory_idempotency
+                WHEN NEW.request_key = 'restock'
+                    AND EXISTS (SELECT 1 FROM inventory WHERE id = 2 AND name = 'Tape')
+                BEGIN
+                    SELECT RAISE(ABORT, 'test restock rejection');
+                END
+            """).close()
+            try:
+                assert client.post("/items", json=payload, headers=headers).status_code == 500
+                assert _sql_inventory(observer) == [(1, "Brush", 3, "active")]
+            finally:
+                setup.execute("DROP TRIGGER reject_restock").close()
+
+    with live_api_client(create_app(inventory_database_path=inventory_database_path)) as reopened:
+        assert _collection(reopened) == [{"id": 1, "name": "Brush", "quantity": 3, "status": "active"}]
+        with closing(observer.execute("SELECT request_key FROM inventory_idempotency")) as cursor:
+            assert cursor.fetchall() == []
+
+        recovered = reopened.post("/items", json=payload, headers=headers)
+        assert recovered.status_code == 201
+        assert recovered.headers["Location"] == "/items/2"
+        assert recovered.json() == {"id": 2, **payload}
+
+        rows = _sql_inventory(observer)
+        assert rows == [(1, "Brush", 3, "active"), (2, "Tape", 8, "active")]
+        with closing(observer.execute("SELECT request_key FROM inventory_idempotency")) as cursor:
+            assert cursor.fetchall() == [("restock",)]
+        _assert_match(compare_inventory(rows, _collection(reopened)), 11)
