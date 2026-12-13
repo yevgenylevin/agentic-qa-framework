@@ -6653,3 +6653,49 @@ Accepted limitations:
 Next sublesson:
 
 4.4.3 - Update and Deletion Consistency.
+
+## Lesson 4.4.3 - Update and Deletion Consistency
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: 36cf73c896aaa43a722c20fdc590c9446831afe3.
+- Starting regression: 2002 tests.
+- Live PUT replacement verification implemented.
+- Sequential PATCH field-isolation verification implemented.
+- Stable resource identifiers verified.
+- Bidirectional SQLite integer/text quantity transitions verified.
+- Exact committed database values independently verified.
+- Updated state persistence after reopening verified.
+- HTTP 204 and empty response body verified.
+- Physical record deletion verified.
+- GET 404 before and after reopening verified.
+- Unrelated record preservation verified.
+- Original keyed creation response preserved after modification.
+- Replay does not revert current inventory state.
+- Persistent idempotency record integrity verified.
+- Identifier allocation remains correct after replay.
+- Targeted persistence regression: 15/15 passed in 10.17 seconds.
+- Full regression: 2005/2005 passed in 82.27 seconds.
+- New permanent tests: 3.
+- Independent source review passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No production implementation changes.
+- No existing test modifications.
+- No new dependencies.
+- One coding-agent implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Physical storage assertions are SQLite-specific.
+- New mutation tests cover sequential successful operations.
+- Failure, rollback and reconciliation coverage remains
+  scheduled for subsequent sublessons.
+
+Next sublesson:
+
+4.4.4 - Failed Operations and Transaction Integrity.
