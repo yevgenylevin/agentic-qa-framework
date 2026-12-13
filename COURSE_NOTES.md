@@ -5996,3 +5996,52 @@ Accepted limitations:
 Next sublesson:
 
 4.2.6 - Data Reconciliation and Integrity Validation.
+
+## Lesson 4.2.6 - Data Reconciliation and Integrity Validation
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: 6ae369df0a82517e5120b965ed1715c857bdeea7.
+- Starting regression: 1902 tests.
+- Reusable reconcile_inventory() component implemented.
+- Immutable structured findings and reconciliation results.
+- Exact business identifier comparison.
+- Missing and unexpected records detected.
+- Field-level discrepancies and duplicate identifiers detected.
+- Ambiguous duplicate records excluded from field comparison.
+- NULL, zero and empty strings distinguished.
+- Referential integrity and business-rule violations detected.
+- Negative quantities and unsupported statuses validated.
+- Equal aggregate totals do not conceal field mismatches.
+- Exact Python integer quantity aggregation.
+- Deterministic findings and category counts.
+- Single read-only SQL statement.
+- Caller transaction ownership and row factory preserved.
+- Read-only execution verified using PRAGMA query_only.
+- Empty snapshot behavior verified.
+- Targeted database regression: 113/113 passed.
+- Full regression: 1909/1909 passed in 60.68 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Requires documented inventory snapshot schema.
+- Fixed inventory business rules.
+- Field comparison requires unique identifiers on both sides.
+- Totals include duplicate and invalid records.
+- Integrity findings group distinct violations by identifier and source.
+- Large-scale reconciliation performance not established.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.7 - Indexes and Query Execution Plans.
