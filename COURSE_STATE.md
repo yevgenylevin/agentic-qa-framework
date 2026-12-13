@@ -5214,3 +5214,49 @@ Accepted limitations:
 Next sublesson:
 
 4.2.3 - Subqueries, EXISTS and NOT EXISTS.
+
+## Lesson 4.2.3 - Subqueries, EXISTS and NOT EXISTS
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: 63ff1f3ab9f79afddd915c01eef6d89906c2a435.
+- Starting regression: 1883 tests.
+- Scalar, correlated and non-correlated subqueries verified.
+- Subqueries in SELECT, WHERE and FROM clauses.
+- Overall and category-specific average comparisons.
+- Parameterized derived-table aggregate filtering.
+- Deterministic scalar selection using ORDER BY and LIMIT.
+- Empty scalar results correctly return NULL.
+- SQLite-specific multirow scalar behavior documented.
+- IN membership preserves inventory cardinality.
+- Duplicate supplier links do not multiply membership results.
+- Correlated EXISTS and NOT EXISTS verified.
+- NOT IN with nullable subquery results reproduced.
+- Removing NULL confirms the cause of NOT IN behavior.
+- Valid missing relationships distinguished from orphaned records.
+- Invalid non-NULL foreign-key references detected.
+- Independent expected results and approximate averages.
+- Targeted database regression: 94/94 passed.
+- Full regression: 1890/1890 passed in 51.74 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- SQLite-specific multirow scalar subquery semantics.
+- Existing autocommit behavior retained.
+- Exercise-specific subqueries.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.4 - Common Table Expressions and Set Operations.
