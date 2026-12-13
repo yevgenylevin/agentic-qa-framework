@@ -5068,3 +5068,32 @@ Next actions:
 Next curriculum lesson:
 
 Lesson 4.2 - Advanced SQL and Data Validation.
+
+## Lesson 4.1 - Final Merge Checkpoint
+
+Date: 2026-12-13
+
+Status: Technically completed, merged and independently verified.
+
+- Pull request: #8.
+- Final feature commit: 8343625dd197cbea65145b9770f690390aefda77.
+- Merge commit: 3046e5149c7062b6fae116dfaa1c8bf603e232a4.
+- Regular merge preserving all seven sublesson commits.
+- 17 changed files, 2251 insertions and 1 deletion.
+- Independent remote merge verification passed.
+- Local and remote tree comparisons confirmed identical content.
+- Post-merge regression: 1869/1869 passed in 48.68 seconds.
+- Dependency integrity passed.
+- Active branch: main.
+- Permanent database tests added: 73.
+- Seven Codex implementation invocations.
+- Zero additional corrective agent invocations.
+- No new dependencies.
+
+Outstanding knowledge assessments:
+
+- Lesson 3 - REST API Testing.
+- Lesson 4.1 - SQL Fundamentals.
+
+Next curriculum lesson:
+Lesson 4.2 - Advanced SQL and Data Validation.
