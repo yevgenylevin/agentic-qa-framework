@@ -6299,3 +6299,52 @@ Accepted limitations:
 Next sublesson:
 
 4.3.3 - Transactions, Atomic Operations and Rollback.
+
+## Lesson 4.3.3 - Transactions, Atomic Operations and Rollback
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: 12d734ff58a4852f288661feb4fa64136b2220bf.
+- Starting regression: 1947 tests.
+- Managed DatabaseClient transaction() context implemented.
+- Read-only in_transaction property implemented.
+- Explicit SQL BEGIN, COMMIT and ROLLBACK.
+- Explicit autocommit=True preserved.
+- Managed transaction ownership enforced.
+- Nested transaction entry rejected.
+- Caller-owned transactions preserved.
+- Atomic batch rollback verified.
+- Independent connection visibility verified.
+- BaseException cleanup and original exception preservation verified.
+- Deferred foreign-key commit failure recovery verified.
+- Automatic SQLite rollback detection implemented.
+- Managed execution blocked after unexpected transaction termination.
+- Rollback failure triggers connection disposal attempt.
+- Connection closure rejected inside managed scopes.
+- Client reuse following successful rollback verified.
+- Targeted database regression: 163/163 passed.
+- Full regression: 1959/1959 passed in 85.63 seconds.
+- New permanent tests: 12.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations and follow-up:
+
+- Nested transactions and savepoints are unsupported.
+- Atomicity requires relevant failures to escape the managed scope.
+- Borrowed connection transaction control remains caller-disciplined.
+- Simultaneous rollback and connection closure failure may leave
+  a compromised connection accessible.
+- Address compromised connection protection and safe cleanup
+  diagnostics in Lesson 4.3.4.
+
+Next sublesson:
+
+4.3.4 - Database Exceptions, Timeouts and Safe Diagnostics.

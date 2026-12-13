@@ -3,7 +3,7 @@
 import re
 import sqlite3
 from collections.abc import Iterable, Iterator, Sequence
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from itertools import takewhile
 from os import PathLike, fspath
@@ -90,6 +90,11 @@ def _statement_shape(sql: str) -> tuple[str, bool, bool]:
     return kind, has_cte, kind in _ROW_STATEMENTS or returning
 
 
+def _run_transaction_sql(connection: sqlite3.Connection, sql: str) -> None:
+    with closing(connection.cursor()) as cursor:
+        cursor.execute(sql)
+
+
 class DatabaseClient:
     """Open a private in-memory database or a local SQLite file.
 
@@ -140,6 +145,7 @@ class DatabaseClient:
 
         self._timeout = timeout
         self._connection: sqlite3.Connection | None = None
+        self._in_managed_scope = False
 
     @property
     def is_open(self) -> bool:
@@ -151,6 +157,11 @@ class DatabaseClient:
         if self._connection is None:
             raise RuntimeError("Database client is closed; call open() or use a with block")
         return self._connection
+
+    @property
+    def in_transaction(self) -> bool:
+        """Report SQLite's live transaction state, including caller-owned scopes."""
+        return self._connection is not None and self._connection.in_transaction
 
     def open(self) -> None:
         if self._connection is not None:
@@ -170,9 +181,76 @@ class DatabaseClient:
         self._connection = connection
 
     def close(self) -> None:
+        """Close the handle, discarding uncommitted work in a caller-owned transaction.
+
+        A managed scope must exit before the client can be closed.
+        """
+        if self._in_managed_scope:
+            raise RuntimeError("Cannot close the database client inside a managed transaction")
         if self._connection is not None:
             self._connection.close()
             self._connection = None
+
+    @contextmanager
+    def transaction(self) -> Iterator[Self]:
+        """Yield this client in a deferred transaction owned by the scope.
+
+        A normal exit commits. An escaping exception or failed commit rolls back
+        an active transaction. If rollback fails, cleanup attempts to close the
+        connection and adds the cleanup error to the original exception.
+
+        Let database exceptions escape when the entire unit must be atomic.
+        A caught statement error can leave earlier changes pending for commit.
+        Reserve transaction control on the borrowed connection for use outside
+        this scope. If SQLite ends the transaction early, managed execution and
+        a normal scope exit raise rather than continuing in autocommit mode.
+        """
+        connection = self.connection
+        if self._in_managed_scope:
+            raise RuntimeError("Nested managed transactions are not supported")
+        if connection.in_transaction:
+            raise RuntimeError("Cannot start a managed transaction while a caller-owned transaction is active")
+        if connection.autocommit is not True:
+            raise RuntimeError("Managed transactions require autocommit=True")
+
+        self._in_managed_scope = True
+        try:
+            _run_transaction_sql(connection, "BEGIN")
+            if not connection.in_transaction:
+                raise RuntimeError("SQLite did not begin the managed transaction")
+            yield self
+            self._execution_connection()
+            _run_transaction_sql(connection, "COMMIT")
+            if connection.in_transaction:
+                raise RuntimeError("SQLite did not commit the managed transaction")
+        except BaseException as failure:
+            self._rollback_managed_transaction(connection, failure)
+            raise
+        finally:
+            self._in_managed_scope = False
+
+    def _rollback_managed_transaction(
+        self, connection: sqlite3.Connection, failure: BaseException
+    ) -> None:
+        try:
+            if connection.in_transaction:
+                _run_transaction_sql(connection, "ROLLBACK")
+                if connection.in_transaction:
+                    raise RuntimeError("SQLite left the managed transaction active after ROLLBACK")
+        except BaseException as cleanup_error:
+            failure.add_note(f"Managed transaction rollback failed: {cleanup_error}")
+            try:
+                connection.close()
+            except BaseException as close_error:
+                failure.add_note(f"Closing the database connection also failed: {close_error}")
+            else:
+                self._connection = None
+
+    def _execution_connection(self) -> sqlite3.Connection:
+        connection = self.connection
+        if self._in_managed_scope and not connection.in_transaction:
+            raise RuntimeError("Managed transaction ended unexpectedly")
+        return connection
 
     def query(self, sql: str, parameters: Parameters = ()) -> QueryResult:
         """Run SELECT, VALUES, or DML with RETURNING, including WITH forms.
@@ -181,7 +259,7 @@ class DatabaseClient:
         named dictionary. RETURNING statements perform their normal writes.
         Duplicate column labels stay in the result alongside positional rows.
         """
-        connection = self.connection
+        connection = self._execution_connection()
         _, _, returns_rows = _statement_shape(sql)
         if not returns_rows:
             raise sqlite3.ProgrammingError("query() requires SELECT, VALUES, or DML with RETURNING")
@@ -198,7 +276,7 @@ class DatabaseClient:
         Use query() for RETURNING. Connection PRAGMAs and transaction statements
         are outside this execution interface.
         """
-        connection = self.connection
+        connection = self._execution_connection()
         kind, _, returns_rows = _statement_shape(sql)
         if returns_rows or kind not in _DML | _SCHEMA_STATEMENTS:
             raise sqlite3.ProgrammingError("execute() requires non-row-returning DML or schema SQL")
@@ -222,7 +300,7 @@ class DatabaseClient:
         batch interface. Under autocommit, successful rows before a failing
         parameter set may already be committed. No batch insert ID is reported.
         """
-        connection = self.connection
+        connection = self._execution_connection()
         kind, has_cte, returns_rows = _statement_shape(sql)
         if returns_rows or has_cte or kind not in _DML:
             raise sqlite3.ProgrammingError("execute_many() requires non-returning DML without WITH")
