@@ -410,7 +410,18 @@ lifecycles, storage classes and `STRICT` tables, CRUD and cursor behavior, filte
 handling, key and column constraints, and secure parameter binding. The integration tests
 combine these topics to verify persistence, rollback, safe queries and cascading deletes.
 
-Use Python 3.12 or later with SQLite 3.37 or later and the project's installed test dependencies.
+The advanced exercises cover relational joins, aggregation, subqueries, CTEs, set operations,
+and window functions for event history and duplicate detection. They include a reusable
+inventory reconciler for record, referential and business-rule findings, plus index and query
+plan checks that verify query results and plan structure. The advanced integration scenario
+derives expected inventory from opening stock and movement history through an inclusive cutoff.
+It keeps the earliest copy of each business event, reports later copies as validation failures,
+and reconciles the derived state against an actual snapshot. Validation reads the source and
+uses a separate in-memory database for staging.
+
+Use Python 3.12 or later and the project's installed test dependencies. The `STRICT` schemas
+require SQLite 3.37 or later. Use SQLite 3.39 or later for the complete join demonstration and
+tests using native `RIGHT` and `FULL OUTER JOIN`.
 Run the demos from the repository root.
 
 ```powershell
@@ -422,11 +433,25 @@ python -m exercises.database_testing.constraints_demo
 python -X utf8 -m exercises.database_testing.parameterized_queries_demo
 ```
 
-Run all database tests, or run the four integration scenarios on their own.
+Run the advanced demos.
+
+```powershell
+python -m exercises.database_testing.relational_joins_demo
+python -m exercises.database_testing.aggregation_demo
+python -m exercises.database_testing.subqueries_demo
+python -m exercises.database_testing.cte_set_operations_demo
+python -m exercises.database_testing.window_functions_demo
+python -m exercises.database_testing.data_reconciliation_demo
+python -m exercises.database_testing.query_execution_plans_demo
+python -m exercises.database_testing.advanced_sql_integration_demo
+```
+
+Run all database tests, or run either integration checkpoint on its own.
 
 ```powershell
 python -m pytest -q tests -k test_database_
 python -m pytest -q tests/test_database_fundamentals_integration.py
+python -m pytest -q tests/test_database_advanced_sql_integration.py
 ```
 
 ## Project status

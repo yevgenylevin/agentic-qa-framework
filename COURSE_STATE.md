@@ -5128,3 +5128,405 @@ Continuation checkpoint:
 - Latest verified regression: 1869/1869 passed.
 - Lesson 4.2 has not started.
 - Next lesson: 4.2 - Advanced SQL and Data Validation.
+
+## Lesson 4.2.1 - SQL JOINs and Relational Data Validation
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: bb0471d.
+- Starting regression: 1869 tests.
+- INNER, LEFT, RIGHT, FULL OUTER and CROSS JOIN verified.
+- Multi-table joins and relationship cardinality verified.
+- One-to-many and many-to-many relationships verified.
+- Legitimate duplicate projections verified.
+- Deterministic ordering and explicit column aliases.
+- Parameterized ON versus WHERE filtering verified.
+- Missing relationships distinguished from invalid references.
+- Isolated legacy dataset used for orphan detection.
+- Foreign-key enforcement and integrity checks verified.
+- SQLite 3.43.1 runtime compatibility verified.
+- Targeted database regression: 80/80 passed.
+- Full regression: 1876/1876 passed in 55.44 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- Native RIGHT and FULL OUTER JOIN require SQLite 3.39.0.
+- Connection context managers provide no transaction
+  management under autocommit=True.
+- Atomic dataset initialization is not required here.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.2 - Aggregate Functions, GROUP BY and HAVING.
+
+## Lesson 4.2.2 - Aggregate Functions, GROUP BY and HAVING
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: cc670aec742effa506da2ad87fb8f7f5564ffd7d.
+- Starting regression: 1876 tests.
+- COUNT(*), COUNT(column) and COUNT(DISTINCT column).
+- SUM, AVG, MIN and MAX verified.
+- Single-column and multi-column grouping verified.
+- Parameterized WHERE and HAVING comparisons.
+- Inclusive aggregate threshold boundaries verified.
+- NULL, zero and empty-input aggregate semantics.
+- Conditional aggregation using CASE.
+- LEFT JOIN parent and child counting differences.
+- Join multiplication defect reproduced.
+- Incorrect supplier-based total: 30 units.
+- Correct supplied-item total: 22 units.
+- EXISTS preserves intended item-level cardinality.
+- Repeated quantities preserved across distinct items.
+- Independent expected results and approximate averages.
+- Targeted database regression: 87/87 passed.
+- Full regression: 1883/1883 passed in 48.31 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory dataset.
+- Existing autocommit behavior retained.
+- Exercise-specific aggregation queries.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.3 - Subqueries, EXISTS and NOT EXISTS.
+
+## Lesson 4.2.3 - Subqueries, EXISTS and NOT EXISTS
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: 63ff1f3ab9f79afddd915c01eef6d89906c2a435.
+- Starting regression: 1883 tests.
+- Scalar, correlated and non-correlated subqueries verified.
+- Subqueries in SELECT, WHERE and FROM clauses.
+- Overall and category-specific average comparisons.
+- Parameterized derived-table aggregate filtering.
+- Deterministic scalar selection using ORDER BY and LIMIT.
+- Empty scalar results correctly return NULL.
+- SQLite-specific multirow scalar behavior documented.
+- IN membership preserves inventory cardinality.
+- Duplicate supplier links do not multiply membership results.
+- Correlated EXISTS and NOT EXISTS verified.
+- NOT IN with nullable subquery results reproduced.
+- Removing NULL confirms the cause of NOT IN behavior.
+- Valid missing relationships distinguished from orphaned records.
+- Invalid non-NULL foreign-key references detected.
+- Independent expected results and approximate averages.
+- Targeted database regression: 94/94 passed.
+- Full regression: 1890/1890 passed in 51.74 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- SQLite-specific multirow scalar subquery semantics.
+- Existing autocommit behavior retained.
+- Exercise-specific subqueries.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.4 - Common Table Expressions and Set Operations.
+
+## Lesson 4.2.4 - Common Table Expressions and Set Operations
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: 05908ee2441b7efa5fbf34b274fc5b296b0ff97e.
+- Starting regression: 1890 tests.
+- Non-recursive and dependent CTEs verified.
+- Parameterized row-level and aggregate filtering.
+- Recursive hierarchy traversal verified.
+- Requested depth and fixed maximum depth boundaries.
+- Cyclic traversal bounded at depth 8.
+- SQLite progress handler protects recursion regression.
+- UNION and UNION ALL duplicate semantics verified.
+- INTERSECT and bidirectional EXCEPT verified.
+- Identical and mismatched dataset reconciliation.
+- Duplicate-only discrepancies detected through multiplicity.
+- NULL equality in compound set operations verified.
+- NULL distinguished from numeric zero.
+- Deterministic ordering and independent expected results.
+- Transaction-managed reconciliation dataset.
+- Targeted database regression: 101/101 passed.
+- Full regression: 1897/1897 passed in 57.76 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- Recursive traversal is depth-bounded, not cycle-deduplicated.
+- Maximum depth does not independently bound total row count.
+- Exercise-specific reconciliation queries.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.5 - Window Functions.
+
+## Lesson 4.2.5 - Window Functions
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: b3dbe7eb87f111b90e6e240541f0359a26f343d1.
+- Starting regression: 1897 tests.
+- ROW_NUMBER, RANK and DENSE_RANK verified.
+- Ranking ties and deterministic secondary ordering.
+- Partition boundary isolation verified.
+- Running totals and moving averages verified.
+- Explicit ROWS and RANGE window frames.
+- Repeated timestamps and frame semantics verified.
+- LAG and LEAD historical comparisons.
+- Missing neighbors distinguished from zero values.
+- Duplicate source references detected per item.
+- Out-of-order event arrival handled correctly.
+- Latest-event selection using CTE and ROW_NUMBER.
+- Parameterized inclusive historical cutoff.
+- Independent expected results and approximate averages.
+- Targeted database regression: 106/106 passed.
+- Full regression: 1902/1902 passed in 81.23 seconds.
+- New permanent tests: 5.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- Historical calculations include raw duplicate events.
+- Duplicate detection does not automatically correct data.
+- Latest-event queries exclude entities without qualifying events.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.6 - Data Reconciliation and Integrity Validation.
+
+## Lesson 4.2.6 - Data Reconciliation and Integrity Validation
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: 6ae369df0a82517e5120b965ed1715c857bdeea7.
+- Starting regression: 1902 tests.
+- Reusable reconcile_inventory() component implemented.
+- Immutable structured findings and reconciliation results.
+- Exact business identifier comparison.
+- Missing and unexpected records detected.
+- Field-level discrepancies and duplicate identifiers detected.
+- Ambiguous duplicate records excluded from field comparison.
+- NULL, zero and empty strings distinguished.
+- Referential integrity and business-rule violations detected.
+- Negative quantities and unsupported statuses validated.
+- Equal aggregate totals do not conceal field mismatches.
+- Exact Python integer quantity aggregation.
+- Deterministic findings and category counts.
+- Single read-only SQL statement.
+- Caller transaction ownership and row factory preserved.
+- Read-only execution verified using PRAGMA query_only.
+- Empty snapshot behavior verified.
+- Targeted database regression: 113/113 passed.
+- Full regression: 1909/1909 passed in 60.68 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Requires documented inventory snapshot schema.
+- Fixed inventory business rules.
+- Field comparison requires unique identifiers on both sides.
+- Totals include duplicate and invalid records.
+- Integrity findings group distinct violations by identifier and source.
+- Large-scale reconciliation performance not established.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.7 - Indexes and Query Execution Plans.
+
+## Lesson 4.2.7 - Indexes and Query Execution Plans
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: 984d51dbf7ad46eafe228c356ba1e58cfe98c697.
+- Starting regression: 1909 tests.
+- EXPLAIN QUERY PLAN inspection implemented.
+- Deterministic dataset of 606 events across 13 warehouses.
+- Table scans and indexed searches distinguished.
+- Single-column and composite indexes verified.
+- Composite-index leftmost-prefix behavior verified.
+- Covering and non-covering index behavior verified.
+- Index-assisted ordering and temporary sorting verified.
+- Index creation, removal and PRAGMA metadata verified.
+- Statement caching disabled for fresh plan inspection.
+- Non-sargable date predicate compared with indexed range.
+- Half-open timestamp boundaries and tied timestamps verified.
+- Independent ordered query results preserved after indexing.
+- Structural plan assertions without execution-time thresholds.
+- No forced index selection.
+- Targeted database regression: 118/118 passed.
+- Full regression: 1914/1914 passed in 57.10 seconds.
+- New permanent tests: 5.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic dataset and SQLite planner behavior.
+- Execution plan diagnostic terminology may change.
+- Planner choices depend on statistics and data distribution.
+- Timestamp equivalence assumes fixed-width UTC representation.
+- Structural improvements do not establish measured speed gains.
+- Existing reconciliation component and API contracts unchanged.
+
+Next sublesson:
+
+4.2.8 - Advanced SQL Integration Checkpoint.
+
+## Lesson 4.2.8 - Advanced SQL Integration Checkpoint
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification and PR integration pending.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: f319f226ab49d781beb1450268592e1c9b1f5437.
+- Starting regression: 1914 tests.
+- Integrated inventory validation workflow implemented.
+- Expected inventory derived from opening stock and movement history.
+- Inclusive historical cutoff verified.
+- Relational joins, aggregation, CTEs and window functions integrated.
+- Earliest eligible business event retained during deduplication.
+- Discarded duplicate events independently fail validation.
+- Latest retained movement determines inventory status.
+- Existing reconcile_inventory() component reused.
+- Private in-memory reconciliation staging.
+- Simultaneous reconciliation and integrity discrepancies verified.
+- Index-assisted movement access verified.
+- Indexed and unindexed validation results identical.
+- Source database read-only behavior verified.
+- Caller-owned transaction and independent connection isolation verified.
+- Explicit BEGIN and SQL ROLLBACK regression verified.
+- Exception-safe transaction cleanup.
+- README updated with advanced SQL capabilities and execution commands.
+- SQLite 3.39 minimum documented for complete join coverage.
+- Integration regression: 6/6 passed.
+- Targeted database regression: 124/124 passed.
+- Full regression: 1920/1920 passed in 53.39 seconds.
+- All eight Lesson 4.2 standalone demonstrations passed.
+- Independent source and corrective reviews passed.
+- Python compilation and dependency integrity passed.
+- New permanent tests: 6.
+- No new dependencies.
+- One implementation invocation and one corrective invocation.
+- Original transaction regression passed through implicit transaction behavior.
+- Corrective invocation made transaction ownership explicit.
+- No outstanding defects.
+
+### Lesson 4.2 consolidated technical acceptance
+
+- All eight sublessons technically completed.
+- Starting framework regression: 1869 tests.
+- Final framework regression: 1920 tests.
+- Starting database regression: 73 tests.
+- Final database regression: 124 tests.
+- Total new permanent tests: 51.
+- Implementation agent invocations: 8.
+- Corrective agent invocations: 1.
+- No reported runtime regression failures.
+- No new dependencies.
+- Existing API contracts preserved.
+
+Completed capabilities:
+
+- Relational joins.
+- Aggregation and grouped validation.
+- Scalar and correlated subqueries.
+- Common table expressions and recursive queries.
+- Set operations and multiplicity reconciliation.
+- Window functions and temporal validation.
+- Reusable data reconciliation and integrity validation.
+- Index metadata and structural query performance verification.
+- Integrated historical inventory validation.
+
+Accepted limitations:
+
+- Deterministic synthetic SQLite datasets.
+- Fixed inventory schema and business rules.
+- Caller supplies the actual snapshot corresponding to the cutoff.
+- Caller-managed read transaction required for consistent concurrent reads.
+- Duplicate handling follows the documented earliest-event retention policy.
+- Query plans depend on SQLite version, statistics and data distribution.
+- Structural performance verification is not measured performance benchmarking.
+- Large-scale reconciliation performance not established.
+
+Next action:
+
+Finalize feature branch, independently verify remote commit,
+create and review the Lesson 4.2 pull request, and obtain merge authorization.
+
+Next lesson after integration:
+
+4.3.
