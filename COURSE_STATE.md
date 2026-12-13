@@ -6,9 +6,9 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 - Lesson 4.4 completed; Lesson 4.5 not started
+Current stage: Week 1 - Lesson 4 technically completed; integration pending
 
-Current branch: `main`
+Current branch: `feature/lesson-4.5`
 
 Lesson 3.2 — Reusable Python HTTP Client — Completed, committed, pushed and remotely verified
 
@@ -3297,7 +3297,7 @@ Status: Lesson 3.4 is fully completed, committed, pushed,
 merged into main and independently verified.
 All seven sublessons are completed.
 
-Current branch: `main`
+Current branch: `feature/lesson-4.5`
 
 ### Pull request and merge
 
@@ -6245,3 +6245,79 @@ Status: Technically completed, merged and independently verified.
 - Knowledge assessment deferred until portfolio completion.
 - Lesson 4.4 closed.
 - Next lesson: 4.5.
+
+## Lesson 4.5.1 - Practical Database Diagnostics
+
+Date: 2026-12-13
+
+Status: Completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-4.5.
+- Starting commit: d426ca5d75fc298b07ac15e6d20103702c9fbc73.
+- Regression baseline: 2019 passing tests.
+- Python SQLite CLI version: 3.43.1.
+- Isolated temporary database created through the Flask API.
+- Four inventory records and four idempotency records verified.
+- Expected and actual total quantity: 25.
+- Grouped aggregation verified.
+- STRICT schema, column definitions and primary keys inspected.
+- Unique idempotency index verified.
+- Integer quantity storage verified.
+- Primary-key search and status table scan inspected.
+- Database integrity check returned ok.
+- Foreign-key check returned no violations.
+- No foreign-key relationship exists between these tables.
+- README practical diagnostic workflow added.
+- DBeaver retained as optional complementary tooling.
+- No production code changes.
+- No new tests or dependencies.
+- No coding-agent invocation required.
+
+Next: Lesson 4.5.2 - Final Database Module Acceptance.
+
+## Lesson 4.5.2 - Final Database Module Acceptance
+
+Date: 2026-12-13
+
+Status: Technically completed. Integration pending.
+
+- Branch: feature/lesson-4.5.
+- Starting commit: 694ddb6d78134b0101e297e781f96daa12799946.
+- Database-related regression: 223/223 passed in 21.44 seconds.
+- Full regression: 2019/2019 passed in 70.77 seconds.
+- Python compilation passed with exit code 0.
+- Dependency integrity passed.
+- Git whitespace validation passed.
+- Practical database diagnostics completed.
+- Temporary diagnostic database removed.
+- Database architecture and usage documented in README.
+- No production code changes.
+- No new permanent tests.
+- No new dependencies.
+- No coding-agent invocations required.
+- Outstanding blocking technical defects: none identified.
+
+Database module technical coverage:
+
+- SQL fundamentals and secure parameter binding.
+- Relational joins, aggregation, subqueries and CTEs.
+- Set operations and window functions.
+- Data reconciliation and business-rule validation.
+- Indexes and query execution plans.
+- Reusable database client and configuration.
+- Transaction management and error diagnostics.
+- Persistent REST API and database integration.
+- Idempotency, rollback and restart recovery.
+- Independent SQLite CLI inspection.
+
+Previously documented technical limitations remain applicable.
+DBeaver remains optional and has not been exercised.
+Formal knowledge assessment remains deferred until portfolio
+completion.
+
+All five database lessons are technically completed.
+
+Next action: commit, push, independently verify and integrate
+Lesson 4.5 into main.
+
+Next major module: Lesson 5 - Playwright UI Automation.
