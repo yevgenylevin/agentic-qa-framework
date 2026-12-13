@@ -5260,3 +5260,48 @@ Accepted limitations:
 Next sublesson:
 
 4.2.4 - Common Table Expressions and Set Operations.
+
+## Lesson 4.2.4 - Common Table Expressions and Set Operations
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: 05908ee2441b7efa5fbf34b274fc5b296b0ff97e.
+- Starting regression: 1890 tests.
+- Non-recursive and dependent CTEs verified.
+- Parameterized row-level and aggregate filtering.
+- Recursive hierarchy traversal verified.
+- Requested depth and fixed maximum depth boundaries.
+- Cyclic traversal bounded at depth 8.
+- SQLite progress handler protects recursion regression.
+- UNION and UNION ALL duplicate semantics verified.
+- INTERSECT and bidirectional EXCEPT verified.
+- Identical and mismatched dataset reconciliation.
+- Duplicate-only discrepancies detected through multiplicity.
+- NULL equality in compound set operations verified.
+- NULL distinguished from numeric zero.
+- Deterministic ordering and independent expected results.
+- Transaction-managed reconciliation dataset.
+- Targeted database regression: 101/101 passed.
+- Full regression: 1897/1897 passed in 57.76 seconds.
+- New permanent tests: 7.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- Recursive traversal is depth-bounded, not cycle-deduplicated.
+- Maximum depth does not independently bound total row count.
+- Exercise-specific reconciliation queries.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.5 - Window Functions.
