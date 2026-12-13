@@ -1,9 +1,8 @@
 import re
-from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from operator import itemgetter
+from os import PathLike
 from threading import Lock
-from types import MappingProxyType
 from typing import cast
 
 from flask import Flask, Response, jsonify, request
@@ -13,6 +12,12 @@ from exercises.api_testing.authorization_policy import (
     can_access_resources,
     can_delete_resource,
     can_read_resource,
+)
+from exercises.api_testing.inventory_storage import (
+    IdempotencyCapacityExceeded,
+    IdempotencyConflict,
+    MemoryInventoryStorage,
+    SQLiteInventoryStorage,
 )
 from exercises.api_testing.server_authentication import (
     API_KEY_CHALLENGE,
@@ -39,7 +44,6 @@ _ITEM_PAGE_QUERY_FIELDS = frozenset({
 })
 _QUANTITY_FILTER_MAXIMUM = 1_000_000_000
 _IDEMPOTENCY_KEY_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,128}")
-_IDEMPOTENCY_CAPACITY = 1024
 _UNAUTHORIZED_MESSAGE = (
     "Authentication required or invalid credentials."
 )
@@ -50,13 +54,6 @@ class _ProtectedResource:
     id: int
     owner_id: int
     name: str
-
-
-@dataclass(frozen=True, slots=True)
-class _IdempotencyRecord:
-    payload: Mapping[str, object]
-    response: Mapping[str, object]
-    location: str
 
 
 class _CrudError(Exception):
@@ -97,6 +94,10 @@ def _forbidden_response() -> tuple[Response, int]:
 
 def _protected_resource_not_found() -> tuple[Response, int]:
     return _error_response(404, "not_found", "Protected resource was not found.")
+
+
+def _item_not_found() -> _CrudError:
+    return _CrudError(404, "not_found", "Item resource was not found.")
 
 
 def _read_query_integer(name: str, *, minimum: int, maximum: int) -> int | None:
@@ -217,7 +218,9 @@ def create_app(
     token_manager: TokenManager | None = None,
     signing_key: bytes | None = None,
     clock: Clock | None = None,
+    inventory_database_path: str | PathLike[str] | None = None,
 ) -> Flask:
+    """Create an app with private memory storage or an explicitly chosen SQLite file."""
     if token_manager is not None and (
         signing_key is not None or clock is not None
     ):
@@ -235,10 +238,11 @@ def create_app(
 
     app = Flask(__name__)
     app.extensions["token_manager"] = manager
-    items: dict[int, dict[str, object]] = {}
-    idempotency_records: dict[str, _IdempotencyRecord] = {}
-    next_item_id = 1
-    items_lock = Lock()
+    inventory = (
+        MemoryInventoryStorage()
+        if inventory_database_path is None
+        else SQLiteInventoryStorage(inventory_database_path)
+    )
     resources = {
         1: _ProtectedResource(1, 101, "Viewer resource"),
         2: _ProtectedResource(2, 303, "Second viewer resource"),
@@ -455,16 +459,9 @@ def create_app(
             mimetype="application/problem+json"
         )
 
-    def snapshot_items() -> list[dict[str, object]]:
-        with items_lock:
-            return [
-                items[item_id].copy()
-                for item_id in sorted(items)
-            ]
-
     @app.get("/items")
     def list_items():
-        return jsonify(snapshot_items()), 200
+        return jsonify(inventory.snapshot()), 200
 
     @app.get("/items/paginated")
     def list_paginated_items():
@@ -493,7 +490,7 @@ def create_app(
 
         name_substring = name.casefold() if name is not None else None
         filtered_items = [
-            item for item in snapshot_items()
+            item for item in inventory.snapshot()
             if (status is None or item["status"] == status)
             and (name_substring is None or name_substring in cast(str, item["name"]).casefold())
             and (min_quantity is None or cast(int, item["quantity"]) >= min_quantity)
@@ -517,22 +514,14 @@ def create_app(
 
     @app.get("/items/<int:item_id>")
     def get_item(item_id: int):
-        with items_lock:
-            item = items.get(item_id)
-            snapshot = None if item is None else item.copy()
-
+        snapshot = inventory.get(item_id)
         if snapshot is None:
-            raise _CrudError(
-                404,
-                "not_found",
-                "Item resource was not found.",
-            )
+            raise _item_not_found()
 
         return jsonify(snapshot), 200
 
     @app.post("/items")
     def create_item():
-        nonlocal next_item_id
         key = request.headers.get("Idempotency-Key")
         if key is not None and not _IDEMPOTENCY_KEY_PATTERN.fullmatch(key):
             raise _CrudError(400, "invalid_idempotency_key", "Idempotency-Key is invalid.")
@@ -542,36 +531,20 @@ def create_app(
             require_all=True,
         )
 
-        snapshot: Mapping[str, object]
-        with items_lock:
-            existing = idempotency_records.get(key) if key is not None else None
-            if existing is not None:
-                if payload != existing.payload:
-                    raise _CrudError(
-                        409, "idempotency_conflict",
-                        "Idempotency-Key was used with a different payload.",
-                    )
-                snapshot, location = existing.response, existing.location
-            else:
-                if key is not None and len(idempotency_records) >= _IDEMPOTENCY_CAPACITY:
-                    raise _CrudError(
-                        503, "idempotency_capacity_exceeded",
-                        "Idempotency record capacity has been reached.",
-                    )
-                while next_item_id in items:
-                    next_item_id += 1
-                item_id = next_item_id
-                next_item_id += 1
-                item = {"id": item_id, **payload}
-                items[item_id] = item
-                snapshot = item.copy()
-                location = f"/items/{item_id}"
-                if key is not None:
-                    idempotency_records[key] = _IdempotencyRecord(
-                        MappingProxyType(payload.copy()), MappingProxyType(snapshot), location,
-                    )
+        try:
+            snapshot = inventory.create(payload, key)
+        except IdempotencyConflict:
+            raise _CrudError(
+                409, "idempotency_conflict",
+                "Idempotency-Key was used with a different payload.",
+            ) from None
+        except IdempotencyCapacityExceeded:
+            raise _CrudError(
+                503, "idempotency_capacity_exceeded",
+                "Idempotency record capacity has been reached.",
+            ) from None
 
-        return jsonify(dict(snapshot)), 201, {"Location": location}
+        return jsonify(snapshot), 201, {"Location": f"/items/{snapshot['id']}"}
 
     @app.put("/items/<int:item_id>")
     def replace_item(item_id: int):
@@ -580,17 +553,9 @@ def create_app(
             require_all=True,
         )
 
-        with items_lock:
-            if item_id not in items:
-                raise _CrudError(
-                    404,
-                    "not_found",
-                    "Item resource was not found.",
-                )
-
-            item = {"id": item_id, **payload}
-            items[item_id] = item
-            snapshot = item.copy()
+        snapshot = inventory.update(item_id, payload)
+        if snapshot is None:
+            raise _item_not_found()
 
         return jsonify(snapshot), 200
 
@@ -601,31 +566,16 @@ def create_app(
             require_all=False,
         )
 
-        with items_lock:
-            current_item = items.get(item_id)
-            if current_item is None:
-                raise _CrudError(
-                    404,
-                    "not_found",
-                    "Item resource was not found.",
-                )
-
-            item = {**current_item, **payload}
-            items[item_id] = item
-            snapshot = item.copy()
+        snapshot = inventory.update(item_id, payload)
+        if snapshot is None:
+            raise _item_not_found()
 
         return jsonify(snapshot), 200
 
     @app.delete("/items/<int:item_id>")
     def delete_item(item_id: int):
-        with items_lock:
-            if item_id not in items:
-                raise _CrudError(
-                    404,
-                    "not_found",
-                    "Item resource was not found.",
-                )
-            del items[item_id]
+        if not inventory.delete(item_id):
+            raise _item_not_found()
 
         return "", 204
 

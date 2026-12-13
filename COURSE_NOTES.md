@@ -6562,3 +6562,52 @@ recorded in AGENTS.md under QA-focused learning and
 development policy.
 
 Consult that policy when planning all remaining lessons.
+
+## Lesson 4.4.1 - Persistent REST API and Test Architecture
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: da89e6e.
+- Starting regression: 1990 tests.
+- Optional persistent SQLite inventory backend implemented.
+- Default in-memory application behavior preserved.
+- Existing API routes and contracts preserved.
+- Shared validation, filtering, sorting and pagination retained.
+- SQLite STRICT schema and parameterized SQL implemented.
+- Explicit immediate transactions serialize write operations.
+- Inventory and idempotency records written atomically.
+- Independent per-operation connection ownership.
+- Persistent monotonic identifier generation.
+- Idempotency replay preserved across deletion and reopening.
+- Large integer quantities preserved without precision loss.
+- JSON text edge cases supported.
+- Reusable live HTTP integration fixtures implemented.
+- Independent read-only database observer implemented.
+- Temporary database isolation verified.
+- Concurrent keyed requests verified across application instances.
+- Idempotency capacity behavior verified.
+- New persistence regression: 7/7 passed in 3.57 seconds.
+- Targeted preliminary regression: 474/474 passed.
+- Full regression: 1997/1997 passed in 86.41 seconds.
+- New permanent tests: 7.
+- Independent source and test review passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- SQLite writes are serialized.
+- Pagination operates on a complete inventory snapshot.
+- Generated SQLite identifiers have a signed 64-bit ceiling.
+- Comprehensive cross-layer CRUD and transaction-failure
+  verification remains scheduled for subsequent sublessons.
+
+Next sublesson:
+
+4.4.2 - API Creation and Database Verification.
