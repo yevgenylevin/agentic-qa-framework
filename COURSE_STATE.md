@@ -4987,3 +4987,84 @@ Accepted limitations:
 
 Next sublesson:
 4.1.7 - Integration Checkpoint.
+
+## Lesson 4.1.7 - SQL Fundamentals Integration Checkpoint
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Starting commit: 4614a2cb2b94cb945683788c91a262ef16d34d84.
+- Starting regression: 1865 tests.
+- Four file-backed database integration scenarios completed.
+- Persistent inventory lifecycle and STRICT conversion verified.
+- Foreign-key enforcement reinitialized after reconnecting.
+- Cross-table transaction rollback verified.
+- Secure parameterized query composition verified.
+- Literal LIKE matching and deterministic ordering verified.
+- Rejected sorting inputs preserve records and schema.
+- Persistent CASCADE behavior and unrelated record preservation verified.
+- README database prerequisites and execution instructions added.
+- Targeted database regression: 73/73 passed.
+- Six standalone demonstrations passed.
+- Full regression: 1869/1869 passed in 50.95 seconds.
+- Independent integration source and README reviews passed.
+- Python compilation and dependency integrity passed.
+- No new dependencies or production changes.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Isolated SQLite databases and synthetic datasets.
+- Secure query composition uses Python set intersection.
+- API persistence integration deferred.
+
+## Lesson 4.1 - Consolidated Technical Acceptance
+
+Date: 2026-12-13
+
+All seven technical sublessons completed.
+
+| Sublesson | Passing regression | Added tests |
+|---|---:|---:|
+| Starting baseline | 1796 | 0 |
+| 4.1.1 Connection Lifecycle | 1801 | 5 |
+| 4.1.2 Schemas and Data Types | 1816 | 15 |
+| 4.1.3 CRUD Operations | 1821 | 5 |
+| 4.1.4 Filtering, Sorting and NULL | 1831 | 10 |
+| 4.1.5 Keys and Constraints | 1849 | 18 |
+| 4.1.6 Parameterized Queries | 1865 | 16 |
+| 4.1.7 Integration Checkpoint | 1869 | 4 |
+
+Final acceptance evidence:
+
+- Full regression: 1869/1869 passed in 50.95 seconds.
+- Database regression: 73/73 passed.
+- Permanent tests added: 73.
+- Six standalone database demonstrations passed.
+- Independent implementation, security and test reviews completed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Seven Codex implementation invocations.
+- Zero additional corrective agent invocations.
+- One expected sorting assertion corrected during development.
+- No new dependencies.
+- No outstanding blocking implementation defects.
+- Existing Flask service and HTTP client unchanged.
+
+Knowledge assessment:
+
+- Lesson 4.1 assessment pending.
+- Previously deferred Lesson 3 assessment remains pending.
+
+Next actions:
+
+- Final combined commit and push.
+- Independent remote verification.
+- Pull request and regular merge into main.
+- Post-merge verification and feature branch cleanup.
+
+Next curriculum lesson:
+
+Lesson 4.2 - Advanced SQL and Data Validation.

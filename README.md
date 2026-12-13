@@ -402,6 +402,33 @@ The local `POST /auth/token` endpoint directly checks synthetic Basic
 credentials and issues a short-lived JWT for this Flask app. It has no
 OAuth authorization endpoint, client registrations, grants, or scopes.
 
+## SQLite database testing
+
+The [database exercises](exercises/database_testing) use Python's standard-library `sqlite3`
+with synthetic data in memory or in temporary files. They cover connection and transaction
+lifecycles, storage classes and `STRICT` tables, CRUD and cursor behavior, filtering and NULL
+handling, key and column constraints, and secure parameter binding. The integration tests
+combine these topics to verify persistence, rollback, safe queries and cascading deletes.
+
+Use Python 3.12 or later with SQLite 3.37 or later and the project's installed test dependencies.
+Run the demos from the repository root.
+
+```powershell
+python -m exercises.database_testing.connection_lifecycle_demo
+python -m exercises.database_testing.schema_types_demo
+python -m exercises.database_testing.crud_demo
+python -X utf8 -m exercises.database_testing.query_filtering_demo
+python -m exercises.database_testing.constraints_demo
+python -X utf8 -m exercises.database_testing.parameterized_queries_demo
+```
+
+Run all database tests, or run the four integration scenarios on their own.
+
+```powershell
+python -m pytest -q tests -k test_database_
+python -m pytest -q tests/test_database_fundamentals_integration.py
+```
+
 ## Project status
 
 Under active development.
