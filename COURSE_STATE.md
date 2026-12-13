@@ -4821,3 +4821,43 @@ Accepted limitations:
 
 Next sublesson:
 4.1.3 - CRUD Operations.
+
+## Lesson 4.1.3 - CRUD Operations
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: 92311c5260311101f6286245a5ddc32de1642c8f.
+- Starting regression: 1816 tests.
+- STRICT inventory table with integer primary key.
+- Parameterized INSERT, SELECT, UPDATE and DELETE.
+- Single and batch insertion verified.
+- Cursor fetchone, fetchmany and fetchall behavior verified.
+- Cursor exhaustion verified.
+- Single-insert lastrowid and mutation rowcount verified.
+- Missing-record mutations return zero affected rows.
+- Unrelated record preservation verified.
+- Committed CRUD changes persist after reconnecting.
+- Rollback of insert, update and delete verified.
+- Deterministic cursor, connection and temporary file cleanup.
+- Targeted regression: 25/25 passed.
+- Full regression: 1821/1821 passed in 55.64 seconds.
+- New permanent tests: 5.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Demonstration assumes predictable IDs in a fresh database.
+- Advanced business constraints deferred.
+- Exercise-specific SQL, not a reusable database client.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.4 - Filtering, Sorting and NULL Handling.
