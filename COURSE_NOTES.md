@@ -5744,3 +5744,34 @@ Outstanding knowledge assessments:
 
 Next curriculum lesson:
 Lesson 4.2 - Advanced SQL and Data Validation.
+
+## Portfolio Completion Priority
+
+Date: 2026-12-13
+
+Status: Agreed and effective immediately.
+
+- Completing the technical portfolio is the primary objective.
+- Mandatory knowledge assessments are suspended until
+  portfolio completion.
+- Outstanding Lesson 3 and Lesson 4.1 assessments are deferred.
+- Lesson 4.1 assessment discontinued at the student's request.
+- Transaction commit and rollback semantics identified for
+  future review.
+- Interview preparation will prioritize role-specific knowledge
+  and technical requirements.
+- Pull requests will be created automatically after technical
+  acceptance and independent remote verification.
+- Explicit authorization remains required for commits, pushes,
+  merges and branch deletion.
+- Existing engineering quality and verification gates remain
+  mandatory.
+- No technical curriculum reductions.
+
+Continuation checkpoint:
+
+- Active branch: main.
+- Lesson 4.1 fully finalized.
+- Latest verified regression: 1869/1869 passed.
+- Lesson 4.2 has not started.
+- Next lesson: 4.2 - Advanced SQL and Data Validation.

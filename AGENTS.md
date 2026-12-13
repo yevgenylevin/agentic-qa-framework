@@ -6,7 +6,10 @@ Effective from Lesson 3.3.2 onward, use lightweight GitHub Flow:
 - Create one feature branch for each `X.X` lesson, named `feature/lesson-X.X`. Keep that branch active through the lesson.
 - Preserve a separate commit for each completed `X.X.X` sublesson.
 - Push completed sublessons to the active feature branch and independently verify each pushed sublesson.
-- At completion of an `X.X` lesson, create a pull request targeting `main`.
+- At completion of an `X.X` lesson, automatically create a pull
+  request targeting `main` after technical acceptance and independent
+  remote verification. Separate authorization for PR creation
+  is not required.
 - Require full regression, dependency integrity, compilation, source review, documentation consistency, and Git whitespace validation before merging. Require CI checks as well once CI is introduced.
 - Merge completed lesson pull requests with regular merge commits to preserve sublesson history.
 - After successful merge verification, delete the completed feature branch.
@@ -64,9 +67,14 @@ while reducing unnecessary administrative overhead.
 - Repeat source review only when corrections or new changes
   require it.
 - Prefer risk-based coverage over arbitrary test-count growth.
-- Include a short independent knowledge assessment after each
-  major lesson, emphasizing explanation, troubleshooting and
-  interview readiness.
+- Prioritize completion of the technical portfolio.
+- Suspend mandatory knowledge assessments during portfolio
+  development.
+- Revisit assessments after portfolio completion.
+- Tailor interview preparation and knowledge assessments to
+  specific target roles and their technical requirements.
+- Record identified knowledge gaps for later review without
+  interrupting technical development.
 - Avoid unnecessary curriculum expansion.
 - Preserve all existing security, dependency, compilation,
   source review, Git governance and integration requirements.
