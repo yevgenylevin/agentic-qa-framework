@@ -5444,3 +5444,89 @@ Accepted limitations:
 Next sublesson:
 
 4.2.8 - Advanced SQL Integration Checkpoint.
+
+## Lesson 4.2.8 - Advanced SQL Integration Checkpoint
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification and PR integration pending.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: f319f226ab49d781beb1450268592e1c9b1f5437.
+- Starting regression: 1914 tests.
+- Integrated inventory validation workflow implemented.
+- Expected inventory derived from opening stock and movement history.
+- Inclusive historical cutoff verified.
+- Relational joins, aggregation, CTEs and window functions integrated.
+- Earliest eligible business event retained during deduplication.
+- Discarded duplicate events independently fail validation.
+- Latest retained movement determines inventory status.
+- Existing reconcile_inventory() component reused.
+- Private in-memory reconciliation staging.
+- Simultaneous reconciliation and integrity discrepancies verified.
+- Index-assisted movement access verified.
+- Indexed and unindexed validation results identical.
+- Source database read-only behavior verified.
+- Caller-owned transaction and independent connection isolation verified.
+- Explicit BEGIN and SQL ROLLBACK regression verified.
+- Exception-safe transaction cleanup.
+- README updated with advanced SQL capabilities and execution commands.
+- SQLite 3.39 minimum documented for complete join coverage.
+- Integration regression: 6/6 passed.
+- Targeted database regression: 124/124 passed.
+- Full regression: 1920/1920 passed in 53.39 seconds.
+- All eight Lesson 4.2 standalone demonstrations passed.
+- Independent source and corrective reviews passed.
+- Python compilation and dependency integrity passed.
+- New permanent tests: 6.
+- No new dependencies.
+- One implementation invocation and one corrective invocation.
+- Original transaction regression passed through implicit transaction behavior.
+- Corrective invocation made transaction ownership explicit.
+- No outstanding defects.
+
+### Lesson 4.2 consolidated technical acceptance
+
+- All eight sublessons technically completed.
+- Starting framework regression: 1869 tests.
+- Final framework regression: 1920 tests.
+- Starting database regression: 73 tests.
+- Final database regression: 124 tests.
+- Total new permanent tests: 51.
+- Implementation agent invocations: 8.
+- Corrective agent invocations: 1.
+- No reported runtime regression failures.
+- No new dependencies.
+- Existing API contracts preserved.
+
+Completed capabilities:
+
+- Relational joins.
+- Aggregation and grouped validation.
+- Scalar and correlated subqueries.
+- Common table expressions and recursive queries.
+- Set operations and multiplicity reconciliation.
+- Window functions and temporal validation.
+- Reusable data reconciliation and integrity validation.
+- Index metadata and structural query performance verification.
+- Integrated historical inventory validation.
+
+Accepted limitations:
+
+- Deterministic synthetic SQLite datasets.
+- Fixed inventory schema and business rules.
+- Caller supplies the actual snapshot corresponding to the cutoff.
+- Caller-managed read transaction required for consistent concurrent reads.
+- Duplicate handling follows the documented earliest-event retention policy.
+- Query plans depend on SQLite version, statistics and data distribution.
+- Structural performance verification is not measured performance benchmarking.
+- Large-scale reconciliation performance not established.
+
+Next action:
+
+Finalize feature branch, independently verify remote commit,
+create and review the Lesson 4.2 pull request, and obtain merge authorization.
+
+Next lesson after integration:
+
+4.3.
