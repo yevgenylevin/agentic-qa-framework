@@ -5952,3 +5952,47 @@ Accepted limitations:
 Next sublesson:
 
 4.2.5 - Window Functions.
+
+## Lesson 4.2.5 - Window Functions
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.2.
+- Starting commit: b3dbe7eb87f111b90e6e240541f0359a26f343d1.
+- Starting regression: 1897 tests.
+- ROW_NUMBER, RANK and DENSE_RANK verified.
+- Ranking ties and deterministic secondary ordering.
+- Partition boundary isolation verified.
+- Running totals and moving averages verified.
+- Explicit ROWS and RANGE window frames.
+- Repeated timestamps and frame semantics verified.
+- LAG and LEAD historical comparisons.
+- Missing neighbors distinguished from zero values.
+- Duplicate source references detected per item.
+- Out-of-order event arrival handled correctly.
+- Latest-event selection using CTE and ROW_NUMBER.
+- Parameterized inclusive historical cutoff.
+- Independent expected results and approximate averages.
+- Targeted database regression: 106/106 passed.
+- Full regression: 1902/1902 passed in 81.23 seconds.
+- New permanent tests: 5.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- Historical calculations include raw duplicate events.
+- Duplicate detection does not automatically correct data.
+- Latest-event queries exclude entities without qualifying events.
+- Existing API service and contracts unchanged.
+
+Next sublesson:
+
+4.2.6 - Data Reconciliation and Integrity Validation.
