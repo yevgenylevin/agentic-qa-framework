@@ -6,7 +6,7 @@ Modern QA Automation and Agentic Engineering
 
 Start date: 2026-12-04
 
-Current stage: Week 1 - Lesson 4.4.1 - Technically completed
+Current stage: Week 1 - Lesson 4.4.2 - Technically completed
 
 Current branch: `feature/lesson-4.4`
 
@@ -5964,3 +5964,45 @@ Accepted limitations:
 Next sublesson:
 
 4.4.2 - API Creation and Database Verification.
+
+## Lesson 4.4.2 - API Creation and Database Verification
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.4.
+- Starting commit: 13557b54a90aa387486ea1a9051b831130ae64f1.
+- Starting regression: 1997 tests.
+- Reused existing live HTTP and independent SQL observer fixtures.
+- Verified HTTP 201, response bodies and Location headers.
+- Verified exact committed inventory records.
+- Verified zero and signed 64-bit quantity boundaries.
+- Verified SQLite integer-to-text storage transition.
+- Verified exact API integer type preservation.
+- Verified Unicode and SQL-like text preservation.
+- Verified distinct IDs for identical unkeyed requests.
+- Verified independently persisted idempotency records.
+- Verified replay preserves both database tables.
+- Verified previously committed record integrity.
+- Targeted persistence regression: 12/12 passed in 5.96 seconds.
+- Full regression: 2002/2002 passed in 87.01 seconds.
+- New permanent tests: 5.
+- Independent source review passed.
+- Python compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- No production implementation changes.
+- No existing test modifications.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Physical storage-type assertions are SQLite-specific.
+- Update, deletion and rollback coverage remains scheduled
+  for subsequent sublessons.
+
+Next sublesson:
+
+4.4.3 - Update and Deletion Consistency.
