@@ -5395,3 +5395,323 @@ Lesson 4 - Database and SQL Testing.
 
 Resume with curriculum planning and Lesson 4.1.
 Do not repeat completed REST API implementation.
+
+## Lesson 4.1.1 - Database Initialization and Connection Lifecycle
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: d4481a2dcf57fa71071cf9850513006bf8385dc9.
+- Starting regression: 1796 tests.
+- Python 3.12.1 and SQLite 3.43.1.
+- In-memory database isolation verified.
+- File-based database persistence verified.
+- Explicit commit and rollback verified.
+- Successful and exceptional transaction contexts verified.
+- Uncommitted changes discarded upon connection closure.
+- Deterministic connection and temporary file cleanup verified.
+- Closed-connection error handling verified.
+- Targeted regression: 5/5 passed.
+- Full regression: 1801/1801 passed in 80.63 seconds.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Python 3.12 or later required for explicit autocommit configuration.
+- Educational SQLite demonstration, not a reusable database client.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.2 - Tables, Schemas and Data Types.
+
+## Lesson 4.1.2 - Tables, Schemas and Data Types
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: 865e1bc25fecd05393160cfa0e66241b2ceec132.
+- Starting regression: 1801 tests.
+- SQLite table creation and schema metadata inspection.
+- All five SQLite storage classes demonstrated.
+- Declared types, type affinity and actual storage distinguished.
+- Ordinary and STRICT INTEGER table behavior verified.
+- Lossless numeric conversion verified.
+- Incompatible STRICT values rejected.
+- Python binding types and Boolean representation verified.
+- NULL, empty text and zero distinguished.
+- Signed 64-bit upper integer boundary verified.
+- Parameterized SQL and isolated database fixtures.
+- Targeted regression: 20/20 passed.
+- Full regression: 1816/1816 passed in 51.40 seconds.
+- New permanent tests: 15.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Python 3.12+ and SQLite 3.37+ required.
+- Focused on INTEGER affinity and basic storage classes.
+- Lower signed integer boundary not explicitly tested.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.3 - CRUD Operations.
+
+## Lesson 4.1.3 - CRUD Operations
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: 92311c5260311101f6286245a5ddc32de1642c8f.
+- Starting regression: 1816 tests.
+- STRICT inventory table with integer primary key.
+- Parameterized INSERT, SELECT, UPDATE and DELETE.
+- Single and batch insertion verified.
+- Cursor fetchone, fetchmany and fetchall behavior verified.
+- Cursor exhaustion verified.
+- Single-insert lastrowid and mutation rowcount verified.
+- Missing-record mutations return zero affected rows.
+- Unrelated record preservation verified.
+- Committed CRUD changes persist after reconnecting.
+- Rollback of insert, update and delete verified.
+- Deterministic cursor, connection and temporary file cleanup.
+- Targeted regression: 25/25 passed.
+- Full regression: 1821/1821 passed in 55.64 seconds.
+- New permanent tests: 5.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Demonstration assumes predictable IDs in a fresh database.
+- Advanced business constraints deferred.
+- Exercise-specific SQL, not a reusable database client.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.4 - Filtering, Sorting and NULL Handling.
+
+## Lesson 4.1.4 - Filtering, Sorting and NULL Handling
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: a49b55bfe9b523605f36601cba4f91af4a8be9b2.
+- Starting regression: 1821 tests.
+- Parameterized SQL filtering and comparison operators.
+- Logical operator precedence and explicit grouping.
+- IN and inclusive BETWEEN boundaries verified.
+- LIKE wildcards and ASCII versus Unicode behavior verified.
+- Deterministic ascending and descending sorting.
+- Unique ID tie-breaking and explicit NULL placement.
+- LIMIT and OFFSET pagination verified.
+- SQL three-valued logic verified.
+- NULL equality, inequality and missing-value predicates.
+- NOT IN behavior with NULL list entries verified.
+- COALESCE preserves stored NULL, zero and empty text.
+- Independent expected results and isolated databases.
+- Targeted regression: 35/35 passed.
+- Full regression: 1831/1831 passed in 79.61 seconds.
+- New permanent tests: 10.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed in-memory inventory dataset.
+- SQLite default ASCII-only LIKE case folding.
+- Pagination consistency verified against unchanged data.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.5 - Primary Keys, Foreign Keys and Constraints.
+
+## Lesson 4.1.5 - Primary Keys, Foreign Keys and Constraints
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: c29e3cc2e5a52394e69c66d2c4a517c12425b835.
+- Starting regression: 1831 tests.
+- Related STRICT categories and inventory tables.
+- Primary key, foreign key, UNIQUE and NOT NULL enforcement.
+- Quantity and status CHECK constraints.
+- DEFAULT values versus explicitly supplied NULL.
+- Nullable UNIQUE and CHECK behavior verified.
+- Rejected inserts and updates preserve existing data.
+- RESTRICT and CASCADE deletion behavior verified.
+- Unrelated parent and child records preserved.
+- Per-connection foreign-key initialization verified.
+- Active-transaction foreign-key configuration pitfall reproduced.
+- Constraint metadata inspected through SQLite PRAGMAs.
+- Foreign-key integrity checks and orphan detection verified.
+- SQLite-specific constraint error codes validated.
+- Targeted regression: 53/53 passed.
+- Full regression: 1849/1849 passed in 82.01 seconds.
+- New permanent tests: 18.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Fixed in-memory datasets and immediate constraints.
+- Single-column keys.
+- Duplicate non-NULL optional category codes not separately tested.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.6 - Parameterized Queries and SQL Injection Prevention.
+
+## Lesson 4.1.6 - Parameterized Queries and SQL Injection Prevention
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.1.
+- Starting commit: 47877dd81aa8567ba5b6d439f242fb9737c6d63a.
+- Starting regression: 1849 tests.
+- Positional and named SQL parameter binding.
+- Single-element tuple and batch insertion verified.
+- Special characters, Unicode and SQL-like literal data preserved.
+- Dynamic IN placeholder generation and empty collection handling.
+- Fixed identifier and sort-direction allowlists.
+- Deterministic secondary sorting.
+- Literal LIKE wildcard and escape-character handling.
+- Parameter binding distinguished from wildcard escaping.
+- Incorrect parameter counts and missing named parameters rejected.
+- SQL trace verification confirms rejected sorting inputs execute no SQL.
+- Database contents and schema preservation verified.
+- Corrected name-order assertion independently validated.
+- Targeted regression: 69/69 passed.
+- Full regression: 1865/1865 passed in 82.69 seconds.
+- New permanent tests: 16.
+- Independent source, security and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- One expected sorting assertion corrected during development.
+- No additional corrective implementation required.
+
+Accepted limitations:
+
+- Fixed synthetic in-memory datasets.
+- SQLite-specific LIKE behavior.
+- Dynamic IN collection size not explicitly bounded.
+- Security verification limited to implemented query paths.
+- Existing Flask service and API contracts unchanged.
+
+Next sublesson:
+4.1.7 - Integration Checkpoint.
+
+## Lesson 4.1.7 - SQL Fundamentals Integration Checkpoint
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Starting commit: 4614a2cb2b94cb945683788c91a262ef16d34d84.
+- Starting regression: 1865 tests.
+- Four file-backed database integration scenarios completed.
+- Persistent inventory lifecycle and STRICT conversion verified.
+- Foreign-key enforcement reinitialized after reconnecting.
+- Cross-table transaction rollback verified.
+- Secure parameterized query composition verified.
+- Literal LIKE matching and deterministic ordering verified.
+- Rejected sorting inputs preserve records and schema.
+- Persistent CASCADE behavior and unrelated record preservation verified.
+- README database prerequisites and execution instructions added.
+- Targeted database regression: 73/73 passed.
+- Six standalone demonstrations passed.
+- Full regression: 1869/1869 passed in 50.95 seconds.
+- Independent integration source and README reviews passed.
+- Python compilation and dependency integrity passed.
+- No new dependencies or production changes.
+- One Codex implementation invocation.
+- No corrective implementation required.
+
+Accepted limitations:
+
+- Isolated SQLite databases and synthetic datasets.
+- Secure query composition uses Python set intersection.
+- API persistence integration deferred.
+
+## Lesson 4.1 - Consolidated Technical Acceptance
+
+Date: 2026-12-13
+
+All seven technical sublessons completed.
+
+| Sublesson | Passing regression | Added tests |
+|---|---:|---:|
+| Starting baseline | 1796 | 0 |
+| 4.1.1 Connection Lifecycle | 1801 | 5 |
+| 4.1.2 Schemas and Data Types | 1816 | 15 |
+| 4.1.3 CRUD Operations | 1821 | 5 |
+| 4.1.4 Filtering, Sorting and NULL | 1831 | 10 |
+| 4.1.5 Keys and Constraints | 1849 | 18 |
+| 4.1.6 Parameterized Queries | 1865 | 16 |
+| 4.1.7 Integration Checkpoint | 1869 | 4 |
+
+Final acceptance evidence:
+
+- Full regression: 1869/1869 passed in 50.95 seconds.
+- Database regression: 73/73 passed.
+- Permanent tests added: 73.
+- Six standalone database demonstrations passed.
+- Independent implementation, security and test reviews completed.
+- Dependency integrity passed.
+- Python compilation passed with exit code 0.
+- Seven Codex implementation invocations.
+- Zero additional corrective agent invocations.
+- One expected sorting assertion corrected during development.
+- No new dependencies.
+- No outstanding blocking implementation defects.
+- Existing Flask service and HTTP client unchanged.
+
+Knowledge assessment:
+
+- Lesson 4.1 assessment pending.
+- Previously deferred Lesson 3 assessment remains pending.
+
+Next actions:
+
+- Final combined commit and push.
+- Independent remote verification.
+- Pull request and regular merge into main.
+- Post-merge verification and feature branch cleanup.
+
+Next curriculum lesson:
+
+Lesson 4.2 - Advanced SQL and Data Validation.
