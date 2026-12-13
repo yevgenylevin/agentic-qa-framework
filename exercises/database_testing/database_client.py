@@ -1,7 +1,11 @@
 """Own and configure one SQLite connection at a time."""
 
+import re
 import sqlite3
+from collections.abc import Iterable, Iterator, Sequence
 from contextlib import closing
+from dataclasses import dataclass
+from itertools import takewhile
 from os import PathLike, fspath
 from pathlib import Path
 from types import TracebackType
@@ -9,6 +13,81 @@ from typing import Self
 
 # sqlite3_busy_timeout represents the wait in signed integer milliseconds.
 _MAX_TIMEOUT_SECONDS = (2**31 - 1) / 1000
+
+type SQLiteValue = int | float | str | bytes | None
+type Parameters = Sequence[object] | dict[str, object]
+
+_DML = frozenset({"INSERT", "REPLACE", "UPDATE", "DELETE"})
+_SCHEMA_STATEMENTS = frozenset({"CREATE", "ALTER", "DROP"})
+_ROW_STATEMENTS = frozenset({"SELECT", "VALUES"})
+_CTE_STATEMENTS = _DML | _ROW_STATEMENTS
+_SQL_TOKENS = re.compile(
+    r"""(?P<trivia>[\t\n\r\f\v \ufeff]+|--[^\n]*|/\*[\s\S]*?(?:\*/|\Z))
+       | '(?:[^']|'')*' | "(?:[^"]|"")*" | `(?:[^`]|``)*` | \[[^\]]*\]
+       | [:@$][\w$]+(?:::[\w$]+)*(?:\([^\s)]*\))?
+       | \?[0-9]* | 0[xX][0-9A-Fa-f]+(?:_[0-9A-Fa-f]+)*
+       | [\w$\x80-\U0010ffff]+ | .
+    """,
+    re.VERBOSE,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class QueryResult:
+    """Column labels and fully materialized rows in SQLite's returned order."""
+
+    columns: tuple[str, ...]
+    rows: tuple[tuple[SQLiteValue, ...], ...]
+
+    @property
+    def row_count(self) -> int:
+        return len(self.rows)
+
+
+@dataclass(frozen=True, slots=True)
+class ExecutionResult:
+    """SQLite's affected-row count and a verifiable single-statement insert ID.
+
+    An unavailable count is None. An insert ID is reported only when a single
+    INSERT or REPLACE changes SQLite's last-insert rowid register. This avoids
+    reporting stale IDs for ignored inserts, UPSERT updates, or WITHOUT ROWID
+    tables. An insert that leaves the same ID in the register also returns None.
+    Batches never report an insert ID.
+    """
+
+    affected_rows: int | None
+    last_insert_id: int | None = None
+
+
+def _top_level_tokens(sql: str) -> Iterator[str]:
+    depth = 0
+    for match in _SQL_TOKENS.finditer(sql):
+        if match.lastgroup == "trivia":
+            continue
+        token = match.group()
+        if token == ")":
+            depth -= 1
+        if depth == 0:
+            yield token.upper()
+        if token == "(":
+            depth += 1
+
+
+def _statement_shape(sql: str) -> tuple[str, bool, bool]:
+    """Route the supported statement forms. SQLite validates SQL and bindings."""
+    tokens = _top_level_tokens(sql)
+    kind = next((token for token in tokens if token != ";"), "")
+    has_cte = kind == "WITH"
+    if has_cte:
+        previous = kind
+        for token in tokens:
+            if previous == ")" and token in _CTE_STATEMENTS:
+                kind = token
+                break
+            previous = token
+
+    returning = kind in _DML and "RETURNING" in takewhile(lambda token: token != ";", tokens)
+    return kind, has_cte, kind in _ROW_STATEMENTS or returning
 
 
 class DatabaseClient:
@@ -94,6 +173,64 @@ class DatabaseClient:
         if self._connection is not None:
             self._connection.close()
             self._connection = None
+
+    def query(self, sql: str, parameters: Parameters = ()) -> QueryResult:
+        """Run SELECT, VALUES, or DML with RETURNING, including WITH forms.
+
+        Supply trusted SQL and bind values through a positional sequence or a
+        named dictionary. RETURNING statements perform their normal writes.
+        Duplicate column labels stay in the result alongside positional rows.
+        """
+        connection = self.connection
+        _, _, returns_rows = _statement_shape(sql)
+        if not returns_rows:
+            raise sqlite3.ProgrammingError("query() requires SELECT, VALUES, or DML with RETURNING")
+
+        with closing(connection.cursor()) as cursor:
+            cursor.row_factory = None
+            cursor.execute(sql, parameters)
+            columns = tuple(column[0] for column in cursor.description)
+            return QueryResult(columns, tuple(cursor.fetchall()))
+
+    def execute(self, sql: str, parameters: Parameters = ()) -> ExecutionResult:
+        """Run one non-returning INSERT, REPLACE, UPDATE, DELETE, CREATE, ALTER, or DROP.
+
+        Use query() for RETURNING. Connection PRAGMAs and transaction statements
+        are outside this execution interface.
+        """
+        connection = self.connection
+        kind, _, returns_rows = _statement_shape(sql)
+        if returns_rows or kind not in _DML | _SCHEMA_STATEMENTS:
+            raise sqlite3.ProgrammingError("execute() requires non-row-returning DML or schema SQL")
+
+        with closing(connection.cursor()) as cursor:
+            previous_id = None
+            if kind in {"INSERT", "REPLACE"}:
+                cursor.row_factory = None
+                (previous_id,) = cursor.execute("SELECT last_insert_rowid()").fetchone()
+            cursor.execute(sql, parameters)
+            affected_rows = cursor.rowcount if cursor.rowcount >= 0 else None
+            insert_id = None
+            if kind in {"INSERT", "REPLACE"} and affected_rows != 0 and cursor.lastrowid != previous_id:
+                insert_id = cursor.lastrowid
+            return ExecutionResult(affected_rows, insert_id)
+
+    def execute_many(self, sql: str, parameter_sets: Iterable[Parameters]) -> ExecutionResult:
+        """Run ordinary non-returning DML for each parameter set using executemany().
+
+        Empty batches affect zero rows. WITH-prefixed statements are outside the
+        batch interface. Under autocommit, successful rows before a failing
+        parameter set may already be committed. No batch insert ID is reported.
+        """
+        connection = self.connection
+        kind, has_cte, returns_rows = _statement_shape(sql)
+        if returns_rows or has_cte or kind not in _DML:
+            raise sqlite3.ProgrammingError("execute_many() requires non-returning DML without WITH")
+
+        with closing(connection.cursor()) as cursor:
+            cursor.executemany(sql, parameter_sets)
+            affected_rows = cursor.rowcount if cursor.rowcount >= 0 else None
+            return ExecutionResult(affected_rows)
 
     def __enter__(self) -> Self:
         if self.is_open:

@@ -6253,3 +6253,49 @@ Accepted limitations:
 Next sublesson:
 
 4.3.2 - Parameterized Query Execution and Structured Results.
+
+## Lesson 4.3.2 - Parameterized Query Execution and Structured Results
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: a90032448908be0e0d01acc33a8e26c87efb8dfa.
+- Starting regression: 1937 tests.
+- DatabaseClient query(), execute() and execute_many() implemented.
+- Immutable QueryResult and ExecutionResult objects.
+- Positional and named parameter binding.
+- Duplicate column labels and SQLite value types preserved.
+- Empty result sets retain column metadata.
+- SQL statement classification and RETURNING handling.
+- Unsupported RETURNING execution rejected before modification.
+- Conservative affected-row and insert identifier metadata.
+- Batch execution and partial failure behavior verified.
+- SQL-like input preserved as literal bound data.
+- Cursor cleanup on success and failure verified.
+- Native SQLite exceptions preserved.
+- Caller-owned transactions preserved.
+- Existing connection lifecycle contract preserved.
+- Targeted database regression: 151/151 passed.
+- Full regression: 1947/1947 passed in 53.43 seconds.
+- New permanent tests: 10.
+- Independent source and test reviews passed.
+- Python compilation and dependency integrity passed.
+- Standalone demonstration passed.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Accepted limitations:
+
+- Statement classification supports a defined SQLite subset.
+- SQL classifier is not a security boundary.
+- Query results are fully materialized in memory.
+- Autocommit batches may partially succeed.
+- Insert identifiers are conservative when rowid remains unchanged.
+- Managed transaction interface pending.
+
+Next sublesson:
+
+4.3.3 - Transactions, Atomic Operations and Rollback.
