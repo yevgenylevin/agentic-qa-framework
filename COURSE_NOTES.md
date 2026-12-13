@@ -6892,3 +6892,32 @@ Status: Technically completed, merged and independently verified.
 - Knowledge assessment deferred until portfolio completion.
 - Lesson 4.4 closed.
 - Next lesson: 4.5.
+
+## Lesson 4.5.1 - Practical Database Diagnostics
+
+Date: 2026-12-13
+
+Status: Completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-4.5.
+- Starting commit: d426ca5d75fc298b07ac15e6d20103702c9fbc73.
+- Regression baseline: 2019 passing tests.
+- Python SQLite CLI version: 3.43.1.
+- Isolated temporary database created through the Flask API.
+- Four inventory records and four idempotency records verified.
+- Expected and actual total quantity: 25.
+- Grouped aggregation verified.
+- STRICT schema, column definitions and primary keys inspected.
+- Unique idempotency index verified.
+- Integer quantity storage verified.
+- Primary-key search and status table scan inspected.
+- Database integrity check returned ok.
+- Foreign-key check returned no violations.
+- No foreign-key relationship exists between these tables.
+- README practical diagnostic workflow added.
+- DBeaver retained as optional complementary tooling.
+- No production code changes.
+- No new tests or dependencies.
+- No coding-agent invocation required.
+
+Next: Lesson 4.5.2 - Final Database Module Acceptance.

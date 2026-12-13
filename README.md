@@ -585,6 +585,48 @@ python -m pytest -q tests -k test_persistent_inventory
 python -m pytest -q tests -k test_database_
 ```
 
+### Practical database diagnostics
+
+Python 3.12 includes a SQLite command-line interface:
+
+```powershell
+python -m sqlite3 -v
+```
+
+After creating an isolated persistent inventory database through
+the application, use the SQLite CLI to inspect committed state
+independently of the framework's DatabaseClient.
+
+Replace the example path with your temporary database path.
+
+```powershell
+$db = "C:/path/to/inventory.sqlite3"
+
+python -m sqlite3 "$db" "SELECT * FROM inventory ORDER BY id;"
+python -m sqlite3 "$db" "SELECT status, COUNT(*), SUM(quantity) FROM inventory GROUP BY status;"
+python -m sqlite3 "$db" "SELECT request_key, original_response FROM inventory_idempotency;"
+python -m sqlite3 "$db" "SELECT type, name, sql FROM sqlite_schema;"
+python -m sqlite3 "$db" "PRAGMA table_info('inventory');"
+python -m sqlite3 "$db" "PRAGMA index_list('inventory_idempotency');"
+python -m sqlite3 "$db" "SELECT id, quantity, typeof(quantity) FROM inventory;"
+python -m sqlite3 "$db" "EXPLAIN QUERY PLAN SELECT * FROM inventory WHERE id = 2;"
+python -m sqlite3 "$db" "EXPLAIN QUERY PLAN SELECT * FROM inventory WHERE status = 'active';"
+python -m sqlite3 "$db" "PRAGMA integrity_check;"
+python -m sqlite3 "$db" "PRAGMA foreign_key_check;"
+```
+
+These inspection statements do not modify inventory data.
+The CLI connection itself is not enforced as read-only.
+Use isolated synthetic databases for diagnostic experiments.
+
+A table scan is not automatically a performance defect.
+Evaluate it against representative workloads and requirements.
+An empty foreign-key check does not prove that foreign-key
+constraints exist.
+
+DBeaver is an optional graphical database inspection tool,
+not a framework dependency.
+
 ## Project status
 
 Under active development.
