@@ -5801,3 +5801,59 @@ Accepted limitations:
 Next sublesson:
 
 4.3.6 - Final Database Client Integration Checkpoint.
+
+## Lesson 4.3.6 - Final Database Client Integration Checkpoint
+
+Date: 2026-12-13
+
+Status: Technically completed. Remote verification follows push.
+
+- Branch: feature/lesson-4.3.
+- Starting commit: 5b7cccd9f0f9ebc3db25aaa704690c683f14900c.
+- Starting regression: 1987 tests.
+- End-to-end configured database client workflow implemented.
+- Unified configuration and factory integration verified.
+- Transactional schema initialization and batch insertion verified.
+- Independent connection visibility verified.
+- Failed restock transaction rolled back completely.
+- Native primary-key violation and safe diagnostics verified.
+- Successful transaction following failure recovery verified.
+- Final persisted inventory verified after reopening.
+- Existing inventory reconciliation component reused.
+- Negative and positive reconciliation outcomes verified.
+- Final expected and actual quantity totals: 9 and 9.
+- Final reconciliation findings: 0.
+- Memory and file-backed fixture isolation verified.
+- Connection cleanup verified.
+- README public interface and configuration documentation added.
+- README executable example verified.
+- All six database client demonstrations passed.
+- Targeted database regression: 194/194 passed.
+- Full regression: 1990/1990 passed in 61.19 seconds.
+- New permanent tests: 3.
+- Independent source and documentation reviews passed.
+- Python compilation and dependency integrity passed.
+- No existing implementation changes required.
+- No new dependencies.
+- One Codex implementation invocation.
+- No separate corrective invocation required.
+
+Lesson 4.3 technical summary:
+
+- All six sublessons technically completed.
+- Starting full regression: 1920 tests.
+- Final full regression: 1990 tests.
+- Starting database regression: 124 tests.
+- Final database regression: 194 tests.
+- Total new permanent tests: 70.
+- Implementation agent invocations: 6.
+- Separate corrective agent invocations: 0.
+- Outstanding blocking technical defects: none identified.
+- Previously documented limitations remain applicable.
+- Knowledge assessment deferred until portfolio completion.
+
+Next action:
+
+Push and independently verify the final sublesson commit,
+create and review the Lesson 4.3 pull request, and obtain
+merge authorization.

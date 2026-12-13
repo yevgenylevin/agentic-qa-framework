@@ -454,6 +454,80 @@ python -m pytest -q tests/test_database_fundamentals_integration.py
 python -m pytest -q tests/test_database_advanced_sql_integration.py
 ```
 
+### Reusable SQLite database client
+
+[`DatabaseClient`](exercises/database_testing/database_client.py) owns one SQLite connection
+on the thread that opens it. Use `open()` and `close()` or a `with client` block. `open()`
+reuses an open handle, `close()` is safe to repeat, and context entry requires a closed client.
+Use `is_open`, `in_transaction`, and `is_compromised` to inspect lifecycle state. The `connection`
+property lends the SQLite handle for integrations such as `reconcile_inventory()`. Leave it open
+and reserve raw transaction control for use outside a managed scope.
+
+[`create_database_client(configuration)`](exercises/database_testing/database_client_factory.py)
+validates the optional `database` section and returns a closed client. The unified configuration
+applies base YAML, environment YAML, dotenv, process environment, and runtime overrides in that
+order. Relative database paths resolve against the directory containing the base YAML. For a
+direct mapping, the factory accepts `base_directory` and defaults to the standard YAML directory.
+
+| `database` field | Default | Environment variable |
+| --- | --- | --- |
+| `path` | `":memory:"` | `QA_DATABASE_PATH` |
+| `timeout` | `5.0` seconds of eligible SQLite lock waits | `QA_DATABASE_TIMEOUT` |
+| `create_if_missing` | `false` | `QA_DATABASE_CREATE_IF_MISSING` |
+
+Set `create_if_missing` to `true` explicitly to allow creating a missing file. The default opens
+existing files only. Busy timeout governs lock waits and provides no general query deadline.
+
+`query()` returns immutable columns and positional rows, preserving duplicate column labels.
+Use it for `SELECT`, `VALUES`, and DML with `RETURNING`. `execute()` handles non-returning DML
+and schema statements. `execute_many()` handles batches of ordinary non-returning DML.
+Both return immutable execution metadata with `None` for unavailable counts or insert IDs.
+Bind values with a positional sequence or a named dictionary.
+
+```python
+import sqlite3
+
+from exercises.database_testing.database_client_factory import create_database_client
+from exercises.database_testing.database_errors import DatabaseOperation, diagnose_database_error
+
+with create_database_client({"database": {"timeout": 0.25}}) as client:
+    client.execute("CREATE TABLE stock (name TEXT PRIMARY KEY, quantity INTEGER NOT NULL)")
+    with client.transaction():
+        client.execute_many("INSERT INTO stock VALUES (?, ?)", [("Brush", 3), ("Tape", 2)])
+
+    result = client.query("SELECT name, quantity FROM stock WHERE quantity >= :minimum", {"minimum": 3})
+    assert result.rows == (("Brush", 3),)
+
+    try:
+        with client.transaction():
+            client.execute("INSERT INTO stock VALUES (?, ?)", ("Brush", 1))
+    except sqlite3.IntegrityError as error:
+        print(diagnose_database_error(DatabaseOperation.EXECUTE, error))
+```
+
+The client opens with `autocommit=True` and foreign keys enabled. `transaction()` uses explicit
+SQL transaction control. Let errors escape the scope for all-or-nothing behavior. A batch
+outside a transaction can partially commit. Managed scopes reject nesting, and closing the
+client discards pending caller-owned work. If rollback and closure fail, retry `close()` to
+dispose of the compromised handle before reopening. Query rows are fully materialized.
+The safe diagnostic omits SQL, parameters, paths, and native exception messages. Native
+exceptions and tracebacks can still contain sensitive details.
+
+Pytest provides `memory_database_client` and `file_database_client` as function-scoped fixtures.
+They open isolated databases, ignore ambient database settings, and close the client at teardown.
+The file fixture uses `tmp_path`.
+
+```powershell
+python -m exercises.database_testing.database_client_demo
+python -m exercises.database_testing.database_client_queries_demo
+python -m exercises.database_testing.database_client_transactions_demo
+python -m exercises.database_testing.database_client_errors_demo
+python -m exercises.database_testing.database_client_configuration_demo
+python -m exercises.database_testing.database_client_integration_demo
+python -m pytest -q tests -k test_database_
+python -m pytest -q tests/test_database_client_integration.py
+```
+
 ## Project status
 
 Under active development.
