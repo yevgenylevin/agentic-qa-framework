@@ -7941,3 +7941,111 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 5.6 - Page Object Model and Test Architecture.
+
+## Lesson 5.6.1 - Page Object Model Foundations
+
+Date: 2026-12-14
+
+- Before the refactor, both article search tests owned navigation,
+  locators, and response waits. `ArticlesPage` now composes a caller-owned
+  Playwright `Page` and centralizes those interactions. Fixtures still
+  own disposable GAD and browser context lifecycles.
+- `goto()` opens the list directly. `open_from_home()` uses the real
+  home-page link and checks the list URL. `search(query)` returns the
+  matched Playwright `Response`. `article_card()` and `article_link()`
+  return locators for assertions and actions in the tests.
+- The shared GET matcher still requires HTTP 200, the request method,
+  scheme, host and port, exact path, and one matching value per requested
+  query key. Additional query keys are allowed.
+- The tests retain the initial visibility checks and explicit assertions
+  about the search payload, rendered results, and destination article.
+  A matched response synchronizes the network request. Rendering is
+  checked separately with Playwright assertions.
+- The page object covers the article list and search. Pagination, Book
+  Shop, and article detail interactions remain in their existing tests.
+  The exercise introduces one concrete page class using composition.
+- The official guide and Israeli curricula describe POM alongside locator
+  reuse and test structure. This exercise applies it to the existing GAD
+  flows with the current Playwright and Pytest setup.
+  [Playwright Python page object models](https://playwright.dev/python/docs/pom)
+  [John Bryce QA and automation program](https://edu.matrix.co.il/qa/qa-automation-ai-course/)
+  [Automation College QA and automation syllabus](https://automation.co.il/courses/qa-ai-course-lp/)
+
+## Lesson 5.6.2 - Reusable Components and Workflows
+
+Date: 2026-12-14
+
+- Articles and Books share `search-input`, `search-button`, and the
+  same GET response contract with a `q` parameter. Both page objects
+  compose `SearchControls` and supply their own API path.
+- `BooksPage` owns catalog navigation and selectors. It waits for the
+  matching query and ascending title sort or the selected book's exact
+  details endpoint. Tests check the independently sorted titles, selected
+  card identity, and rendered detail heading and image.
+- Pagination stays in `ArticlesPage` because it has one consumer.
+  Page-size selection matches page 1. Next and Previous match the
+  expected page and size supplied by the test, with the article list's
+  date-descending order. Initial counts, distinct article IDs, and
+  restored titles remain explicit test assertions.
+- Page objects accept a fixture-owned `Page` and return native Playwright
+  responses and locators. The response matcher and the existing
+  `ArticlesPage` interface retain their behavior.
+
+## Lesson 5.6.3 - Practical Workflow Refactoring
+
+Date: 2026-12-14
+
+- `RegistrationPage` serves both registration coverage and authenticated
+  setup through the existing `register_user` callable. It waits for the
+  avatar before filling the password and matches the exact POST URL,
+  email, and surname for both registration outcomes.
+- `ArticleImportPage` contains chooser and drop interactions and import
+  controls. `ArticleDetailPage` gives both article workflows the same
+  content locators and detail URL pattern, and handles JSON download
+  synchronization. Tests own payloads, destination files, and assertions.
+- Account deletion and Swagger stay inline. Each has a single caller,
+  and the dialog decisions, popup, iframe, and response observations
+  are central to what those scenarios verify.
+- Fixtures retain lifecycle and the WebKit login workaround. Tests and
+  fixtures retain independent API reads, database fingerprints, and
+  dataset restoration. GAD can echo the password in its registration
+  response. Complete credential redaction remains unverified.
+
+## Lesson 5.6.4 - Architecture Verification and Integration
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.6.
+- Starting baseline: 340e386.
+- Pre-checkpoint feature commit: 7f80e58.
+- Three implementation commits independently verified.
+- Thirteen changed files, 430 insertions and 149 deletions.
+- Five concrete page objects and one reusable search component.
+- Shared GET response matcher extracted without semantic changes.
+- Composition preferred over inheritance.
+- Browser and environment lifecycle ownership preserved.
+- Business assertions and independent verification preserved.
+- Initial missing-import regression corrected.
+- Sublesson 5.6.1 matrix: 6/6 in 35.35 seconds.
+- Sublesson 5.6.2 matrix: 12/12 in 59.83 seconds.
+- Final GAD matrix: 31/31 in 105.01 seconds.
+- Full default regression: 2086/2086 in 105.66 seconds.
+- Combined inventory unchanged: 2099 unique tests.
+- Compilation, dependency integrity and whitespace passed.
+- Disposable cleanup and development isolation verified.
+- No new dependencies.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- GAD registration password exposure remains.
+- Complete credential redaction remains unverified.
+- WebKit login workaround remains unchanged.
+- GET response matcher requires HTTP 200.
+- Article pagination assumes default date-descending order.
+- Account deletion and Swagger interactions remain inline.
+
+Next: Remote verification, pull request, regular merge
+and post-merge verification.

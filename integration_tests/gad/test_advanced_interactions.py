@@ -1,5 +1,4 @@
 import json
-import re
 import secrets
 from collections.abc import Iterator
 from pathlib import Path
@@ -9,6 +8,8 @@ import pytest
 from playwright.sync_api import Error, Page, expect
 
 from exercises.file_handling.secret_value import SecretValue
+from exercises.gad.pages.article_detail import ArticleDetailPage
+from exercises.gad.pages.article_import import ArticleImportPage
 
 
 @pytest.fixture
@@ -90,35 +91,35 @@ def test_article_import_rejects_non_json_and_publishes_and_exports_dropped_json(
 ):
     title = f"Synthetic article {uuid4().hex}"
     body = "Article prepared for the disposable GAD import workflow."
-    guest_page.goto("/articlesupload.html", wait_until="domcontentloaded")
-    upload = guest_page.get_by_role("button", name="Upload", exact=True)
+    importer = ArticleImportPage(guest_page)
+    importer.goto()
+    upload = importer.upload_button
     expect(upload).to_be_disabled()
     before_rejection = gad_environment.database_fingerprint(timeout=5)
 
-    with guest_page.expect_file_chooser() as chooser:
-        guest_page.get_by_text("browse", exact=True).click()
-    chooser.value.set_files({"name": "article.txt", "mimeType": "text/plain", "buffer": title.encode()})
+    importer.choose_file({"name": "article.txt", "mimeType": "text/plain", "buffer": title.encode()})
 
-    expect(guest_page.get_by_text("Invalid file type! Must be application/json")).to_be_visible()
+    expect(importer.invalid_file_type).to_be_visible()
     expect(upload).to_be_disabled()
     assert gad_environment.database_fingerprint(timeout=5) == before_rejection
     with gad_environment.client() as api, api.get("/api/articles", params={"title": title}) as response:
         assert response.status_code == 200
         assert response.json() == []
 
-    guest_page.locator("#dropzone").drop({"files": {
-        "name": "article.json",
+    filename = "article.json"
+    importer.drop_file({
+        "name": filename,
         "mimeType": "application/json",
         "buffer": json.dumps({"title": title, "body": body}).encode(),
-    }})
-    expect(guest_page.get_by_text('File "article.json" ready', exact=True)).to_be_visible()
+    })
+    expect(importer.file_ready(filename)).to_be_visible()
     expect(upload).to_be_enabled()
     upload.click()
-    notice = guest_page.locator("#infoContainer")
-    expect(notice).to_contain_text("Article created!")
-    notice.get_by_role("link", name="here", exact=True).click()
-    expect(guest_page.get_by_test_id("article-title")).to_have_text(title)
-    expect(guest_page.get_by_test_id("article-body")).to_have_text(body)
+    expect(importer.notice).to_contain_text("Article created!")
+    importer.created_article_link.click()
+    detail = ArticleDetailPage(guest_page)
+    expect(detail.title).to_have_text(title)
+    expect(detail.body).to_have_text(body)
 
     with gad_environment.client() as api, api.get("/api/articles", params={"title": title}) as response:
         assert response.status_code == 200
@@ -126,11 +127,9 @@ def test_article_import_rejects_non_json_and_publishes_and_exports_dropped_json(
     assert article["title"] == title
     assert article["body"] == body
     assert article["user_id"] == signed_in_user_id
-    expect(guest_page).to_have_url(re.compile(rf"/article\.html\?id={article['id']}$"))
+    expect(guest_page).to_have_url(detail.url_pattern(article["id"]))
 
-    with guest_page.expect_download() as export:
-        guest_page.get_by_role("button", name="JSON", exact=True).click()
-    download = export.value
+    download = detail.download_json()
     assert download.suggested_filename == "article_data.json"
     assert download.failure() is None
     destination = tmp_path / "article_data.json"

@@ -1,20 +1,12 @@
 import re
-from urllib.parse import SplitResult, parse_qs, urlsplit
 
-from playwright.sync_api import Response, expect
+from playwright.sync_api import expect
+
+from exercises.gad.pages.article_detail import ArticleDetailPage
+from exercises.gad.pages.articles import ArticlesPage
+from exercises.gad.pages.books import BooksPage
 
 ARTICLE_TITLE = "Myth: Testing is only for finding bugs"
-
-
-def _matches_get(response: Response, origin: SplitResult, path: str, **query: str) -> bool:
-    url = urlsplit(response.request.url)
-    params = parse_qs(url.query)
-    return (
-        response.request.method == "GET"
-        and response.status == 200
-        and (url.scheme, url.netloc, url.path) == (origin.scheme, origin.netloc, path)
-        and all(params.get(name) == [value] for name, value in query.items())
-    )
 
 
 def test_application_is_available_at_pinned_version(gad_environment):
@@ -53,73 +45,50 @@ def test_synthetic_reader_has_a_working_bearer_session(synthetic_account):
 
 
 def test_guest_can_search_and_open_an_article(guest_page):
-    guest_page.goto("/", wait_until="domcontentloaded")
-    guest_page.get_by_role("link").filter(
-        has=guest_page.get_by_role("heading", name="Articles", exact=True)
-    ).click()
-    expect(guest_page).to_have_url(re.compile(r"/articles\.html$"))
-    origin = urlsplit(guest_page.url)
-    other_article = guest_page.get_by_role("link", name="Myth: Testing can be done by anyone", exact=True)
+    articles = ArticlesPage(guest_page)
+    articles.open_from_home()
+    other_article = articles.article_link("Myth: Testing can be done by anyone")
     expect(other_article).to_be_visible()
 
-    guest_page.get_by_test_id("search-input").fill(ARTICLE_TITLE)
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/articles", q=ARTICLE_TITLE)
-    ) as search:
-        guest_page.get_by_test_id("search-button").click()
-    (result,) = [entry for entry in search.value.json() if entry["title"] == ARTICLE_TITLE]
+    response = articles.search(ARTICLE_TITLE)
+    (result,) = [entry for entry in response.json() if entry["title"] == ARTICLE_TITLE]
     article_id = result["id"]
-    card = guest_page.get_by_test_id(f"article-{article_id}")
-    article = card.get_by_role("link", name=ARTICLE_TITLE, exact=True)
+    card = articles.article_card(article_id)
+    article = articles.article_link(ARTICLE_TITLE, article_id=article_id)
     expect(card).to_have_count(1)
     expect(article).to_be_visible()
     expect(other_article).to_have_count(0)
     article.click()
-    expect(guest_page).to_have_url(re.compile(rf"/article\.html\?id={article_id}$"))
-    expect(guest_page.get_by_text(ARTICLE_TITLE, exact=True)).to_be_visible()
+    detail = ArticleDetailPage(guest_page)
+    expect(guest_page).to_have_url(detail.url_pattern(article_id))
+    expect(detail.title).to_be_visible()
+    expect(detail.title).to_have_text(ARTICLE_TITLE)
 
 
 def test_guest_can_sort_filtered_books_and_open_the_intended_card(guest_page):
-    guest_page.goto("/book-shop/books.html", wait_until="domcontentloaded")
-    origin = urlsplit(guest_page.url)
-    # Catalog cards and the details panel have no test IDs or named landmarks.
-    cards = guest_page.locator("#books-container .book-card")
-    titles = cards.get_by_role("heading", level=4)
-    original_book = cards.get_by_role("heading", name="Walls of a Shifting City", exact=True)
+    books = BooksPage(guest_page)
+    books.goto()
+    titles = books.titles
+    original_book = books.book_heading("Walls of a Shifting City")
     expect(original_book).to_be_visible()
 
     search_term = "Chronicles"
-    guest_page.get_by_test_id("search-input").fill(search_term)
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/books", q=search_term)
-    ) as search:
-        guest_page.get_by_test_id("search-button").click()
-    matches = search.value.json()
+    matches = books.search(search_term).json()
     searched_titles = [book["title"] for book in matches]
     expect(titles).to_have_text(searched_titles)
     expect(original_book).to_have_count(0)
 
-    with guest_page.expect_response(
-        lambda response: _matches_get(
-            response, origin, "/api/books", q=search_term, _sort="title", _order="ASC"
-        )
-    ):
-        guest_page.get_by_test_id("sorting-select").select_option("title ASC")
+    books.sort_title_ascending(search_term)
     sorted_titles = sorted(searched_titles, key=str.casefold)
     assert sorted_titles != searched_titles
     expect(titles).to_have_text(sorted_titles)
 
     book_title = "Team Code Chronicles"
     (book,) = [entry for entry in matches if entry["title"] == book_title]
-    heading = guest_page.get_by_role("heading", name=book_title, exact=True)
-    selected_card = cards.filter(has=heading)
+    selected_card = books.book_card(book_title)
     expect(selected_card).to_have_count(1)
-    # This heading is the pointer target in GAD, with no link or button role.
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, f"/api/books/{book['id']}")
-    ):
-        selected_card.get_by_role("heading", name=book_title, exact=True).click()
-    details = guest_page.locator("#book-details-placeholder")
+    books.open_book(book_title, book["id"])
+    details = books.details
     expect(details.get_by_role("heading", name=book_title, exact=True)).to_be_visible()
     expect(details.get_by_role("img", name=book_title, exact=True)).to_be_visible()
 
@@ -156,63 +125,33 @@ def test_guest_can_browse_books_and_must_sign_in_to_view_orders(guest_page):
 
 
 def test_guest_article_search_returns_no_results(guest_page):
-    guest_page.goto("/articles.html", wait_until="domcontentloaded")
-    origin = urlsplit(guest_page.url)
+    articles = ArticlesPage(guest_page)
+    articles.goto()
+    articles.search(ARTICLE_TITLE)
 
-    search_input = guest_page.get_by_test_id("search-input")
-    search_button = guest_page.get_by_test_id("search-button")
-
-    search_input.fill(ARTICLE_TITLE)
-
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/articles", q=ARTICLE_TITLE)
-    ):
-        search_button.click()
-
-    article = guest_page.get_by_role(
-        "link", name=ARTICLE_TITLE, exact=True
-    )
+    article = articles.article_link(ARTICLE_TITLE)
     expect(article).to_be_visible()
 
-    search_term = "qa-nonexistent-article-938271"
-
-    search_input.fill(search_term)
-
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/articles", q=search_term)
-    ) as response_info:
-        search_button.click()
-
-    response = response_info.value
-
+    response = articles.search("qa-nonexistent-article-938271")
     assert response.json() == []
     expect(article).not_to_be_visible()
 
 
 def test_guest_article_pagination_preserves_page_size_and_rendered_results(guest_page):
-    guest_page.goto("/articles.html", wait_until="domcontentloaded")
-    origin = urlsplit(guest_page.url)
-    titles = guest_page.get_by_test_id(re.compile(r"^article-\d+-title$"))
-    current_page = guest_page.get_by_test_id("current-page")
-    per_page = guest_page.get_by_test_id("per-page-select")
+    articles = ArticlesPage(guest_page)
+    articles.goto()
+    titles = articles.titles
+    current_page = articles.current_page
+    per_page = articles.page_size
     expect(titles).to_have_count(6)
     expect(current_page).to_have_text("1")
 
-    pagination = {"_limit": "3", "_sort": "date", "_order": "DESC"}
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/articles", _page="1", **pagination)
-    ) as first:
-        per_page.select_option("3")
-    first_articles = first.value.json()
+    first_articles = articles.select_page_size(3).json()
     assert len(first_articles) == 3
     first_titles = [article["title"] for article in first_articles]
     expect(titles).to_have_text(first_titles)
 
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/articles", _page="2", **pagination)
-    ) as second:
-        guest_page.get_by_test_id("next-button").click()
-    second_articles = second.value.json()
+    second_articles = articles.next_page(2, page_size=3).json()
     assert len(second_articles) == 3
     assert {article["id"] for article in first_articles}.isdisjoint(
         article["id"] for article in second_articles
@@ -220,10 +159,7 @@ def test_guest_article_pagination_preserves_page_size_and_rendered_results(guest
     expect(current_page).to_have_text("2")
     expect(titles).to_have_text([article["title"] for article in second_articles])
 
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/articles", _page="1", **pagination)
-    ):
-        guest_page.get_by_test_id("prev-button").click()
+    articles.previous_page(1, page_size=3)
     expect(current_page).to_have_text("1")
     expect(per_page).to_have_value("3")
     expect(titles).to_have_text(first_titles)
