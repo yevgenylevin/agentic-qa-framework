@@ -6930,3 +6930,59 @@ Status: Technically completed locally. Remote verification follows push.
 - No outstanding blocking framework defects identified.
 
 Next: Lesson 5.2.4 - Browser DevTools.
+
+## Lesson 5.2.4 - Browser DevTools
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 4d5aa45.
+- Performed interactive browser DevTools experiments.
+- Inspected Articles search input and its HTML attributes.
+- Identified two input elements with distinct test identifiers:
+  search-input and title-input.
+- Compared five CSS selectors.
+- Four specific search selectors matched exactly one element.
+- Generic input selector matched two elements.
+- Distinguished locator uniqueness from stability.
+- Verified HTML value attribute and defaultValue remained
+  empty while the live DOM value contained Testing.
+- Corrected experimental JavaScript ReferenceError.
+- Inspected seven successful Fetch/XHR requests.
+- Identified separate article and author retrieval requests.
+- Observed five feature configuration requests.
+- Verified server-side search and pagination request parameters.
+- Page size: 6.
+- Sort field: date.
+- Sort direction: DESC.
+- Search parameter: q=Testing.
+- Verified pagination changed _page from 1 to 2 while
+  preserving other query parameters.
+- Inspected six returned article records.
+- All six IDs unique and dates sorted descending.
+- Search term present in title or body of all six records.
+- Exact search field coverage and case sensitivity
+  remain to be independently verified.
+- Second-page response contents not independently verified.
+- Guest Local Storage and Session Storage empty
+  before and after reload.
+- No JavaScript-readable cookies observed before reload.
+- Corrected distinction between browser JavaScript
+  and Python Playwright API execution contexts.
+- Executed temporary automated Chromium diagnostics.
+- Search test identifier matched exactly one element.
+- Browser context contained zero cookies.
+- Local Storage and Session Storage contained zero keys.
+- Zero console messages, JavaScript exceptions,
+  failed network requests and HTTP errors captured.
+- Diagnostic results limited to initial navigation snapshot.
+- IndexedDB and authenticated storage behavior unverified.
+- Browser resources closed.
+- No permanent source or test changes.
+- No new dependencies or coding-agent invocations.
+- Expected full regression count remains 2040.
+- No outstanding blocking framework defects identified.
+
+Next: Lesson 5.2.5 - Requirements, Risk Analysis and Test Design.

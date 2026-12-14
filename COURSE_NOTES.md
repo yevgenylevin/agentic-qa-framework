@@ -7463,3 +7463,24 @@ Date: 2026-12-14
 - Identified Book Shop Business Requirements as a source
   for requirements-based test design.
 - Preserve explicit documentation of unverified scenarios.
+
+## Lesson 5.2.4 - Browser DevTools
+
+Date: 2026-12-14
+
+- Prefer explicit stable automation identifiers where appropriate.
+- Locator uniqueness does not guarantee locator stability.
+- HTML attributes and live DOM properties may differ.
+- Use input_value or to_have_value for current input contents.
+- Inspect network requests to understand frontend-backend
+  integration and synchronization requirements.
+- Verify UI actions against underlying API parameters.
+- Distinguish cookies, Local Storage and Session Storage.
+- JavaScript cannot inspect HttpOnly cookies.
+- Playwright storage_state does not capture Session Storage.
+- Distinguish browser JavaScript from Python API execution.
+- Collect console messages, page errors, request failures
+  and HTTP errors independently.
+- HTTP error responses are not transport failures.
+- Diagnostic observation windows determine evidence coverage.
+- Distinguish experimental errors from application defects.
