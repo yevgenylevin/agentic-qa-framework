@@ -8078,3 +8078,157 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 5.7 - Authentication and Browser State Management.
+
+## Lesson 5.7.1 - Server-Side Sessions and Cookie Behavior
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.7.
+- Starting baseline: bb03632.
+- Reused existing loopback HTTP server infrastructure.
+- Added tests/test_playwright_server_sessions.py.
+- Two permanent synthetic authentication scenarios.
+- Verified server-issued cookie attributes, HttpOnly
+  behavior, path enforcement and authenticated requests.
+- Verified logout removes the browser cookie and
+  invalidates the server-side session.
+- Previously copied session cookies were rejected after
+  server-side invalidation.
+- Initial matrix: 5/6 in 15.56 seconds.
+- WebKit reported SameSite=None instead of Lax.
+- Second matrix: 5/6 in 17.89 seconds.
+- WebKit response inspection did not expose Set-Cookie.
+- Introduced independent server-generated header verification.
+- Retained strict behavioral assertions across all engines.
+- Final matrix: 6/6 in 18.03 seconds, two warnings.
+- Chromium, Firefox and WebKit: 2/2 each.
+- WebKit returned zero Set-Cookie headers through response
+  inspection and reported SameSite=None.
+- Root causes and actual cross-site SameSite enforcement
+  remain unverified.
+- Diagnostic warnings contain no session identifiers.
+- Complete diagnostic credential redaction remains unverified.
+- HTTPS Secure cookie behavior and session expiration
+  were not exercised.
+- Compilation, dependency integrity and whitespace passed.
+- No new dependencies or coding-agent invocations.
+- Expected inventory: 2088 default and 13 GAD tests,
+  totaling 2101 unique tests.
+- Full regression deferred to Lesson 5.7.4.
+
+Next: Lesson 5.7.2 - Storage State and Authenticated Fixtures.
+
+## Lesson 5.7.2 - Storage State and Authenticated Fixtures
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.7.
+- Starting commit: 578bbfe.
+- Extended tests/test_playwright_server_sessions.py.
+- Reused existing synthetic authentication server.
+- Introduced function-scoped authenticated_state fixture.
+- Authentication snapshots retained in memory only.
+- Original authenticated context explicitly closed.
+- Verified authenticated context restoration.
+- Verified local storage restoration and session
+  storage exclusion.
+- Independent anonymous context remained unauthorized.
+- Server-side logout invalidated the restored session.
+- Previously captured authentication state was rejected
+  after server-side invalidation.
+- Restored preferences were not treated as authentication.
+- One new permanent regression test.
+- Combined cross-browser regression: 9/9 in 29.83 seconds.
+- Chromium, Firefox and WebKit: 3/3 each.
+- Two existing WebKit diagnostic warnings reproduced.
+- Complete credential redaction remains unverified.
+- IndexedDB, session expiration and cross-browser
+  snapshot transfer were not exercised.
+- Compilation, dependency integrity and whitespace passed.
+- No new dependencies or coding-agent invocations.
+- Expected inventory: 2089 default and 13 GAD tests,
+  totaling 2102 unique tests.
+- Full regression deferred to Lesson 5.7.4.
+
+Next: Lesson 5.7.3 - Practical GAD Authentication.
+
+## Lesson 5.7.3 - Practical GAD Authentication
+
+Date: 2026-12-14
+
+- Pinned GAD served the login form over HTTP with a valid, enabled POST
+  to `/process_login`. Its login response includes CSP
+  `upgrade-insecure-requests`. Chromium sent the POST over HTTP and
+  received 302, then `/welcome` returned 200. WebKit requested HTTPS
+  for the POST and login scripts. The HTTP-only guard blocked those
+  requests, leaving WebKit on the login page without a POST response.
+- The authenticated fixture uses GAD's login POST through the browser
+  context request client on all engines. The probe received 302 and a
+  working welcome page in WebKit. This setup covers authenticated
+  behavior while the native WebKit form remains inaccessible under the
+  local HTTP policy.
+- Guest, authenticated, anonymous control, and restored contexts share
+  the local-only guard. Service workers and WebSockets stay blocked.
+  The authenticated fixture closes its context before restoring the seed.
+- The in-memory snapshot restored the synthetic identity. An independent
+  anonymous context redirected to login. Logout cleared all seven auth
+  cookies in the restored context, and that context became anonymous.
+- The same pre-logout bearer still received HTTP 200 from an independent
+  `/api/login` request, and the saved state still restored browser access.
+  This confirms a logout revocation gap in pinned GAD. The test records
+  current behavior and does not establish token lifetime.
+- The registration password echo remains a known GAD defect. No auth
+  snapshots are written to disk. Authentication assertions avoid dumping
+  cookies, response headers, or tokens. Complete credential redaction
+  remains unverified.
+
+## Lesson 5.7.4 - Integration and Regression
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.7.
+- Starting baseline: bb03632.
+- Pre-checkpoint feature commit: 5df6fbe.
+- Three implementation commits independently verified.
+- Six changed files, 758 insertions and 64 deletions.
+- Three new synthetic authentication regression tests.
+- One new GAD authentication characterization test.
+- Reusable guarded browser and authenticated fixtures.
+- Function-scoped authentication and dataset ownership.
+- In-memory storage state restoration verified.
+- Synthetic server-side session invalidation verified.
+- GAD logout revocation gap characterized.
+- WebKit login CSP incompatibility investigated.
+- API-assisted GAD authentication retained.
+- Final synthetic cross-browser matrix: 9/9 in 29.83 seconds.
+- Full GAD matrix: 34/34 in 125.86 seconds.
+- Subsequent authenticated fixture regression: 9/9
+  in 52.49 seconds.
+- Full default regression: 2089/2089 in 122.85 seconds.
+- Combined inventory: 2103 unique tests.
+- Compilation, dependency integrity and whitespace passed.
+- Independent source reviews passed.
+- Disposable cleanup and development isolation verified.
+- No new dependencies.
+- One Codex-assisted sublesson.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- GAD registration password exposure remains.
+- GAD logout does not immediately revoke tested credentials.
+- Native WebKit login remains incompatible with the HTTP guard.
+- WebKit Set-Cookie inspection and SameSite metadata
+  discrepancies remain unresolved.
+- Complete diagnostic credential redaction remains unverified.
+- Token expiration, HTTPS Secure cookie behavior and actual
+  cross-site SameSite enforcement remain unverified.
+
+Next: Remote verification, pull request, regular merge
+and post-merge verification.

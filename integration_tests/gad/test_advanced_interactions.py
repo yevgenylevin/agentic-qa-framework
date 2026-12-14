@@ -1,54 +1,22 @@
 import json
-import secrets
-from collections.abc import Iterator
 from pathlib import Path
 from uuid import uuid4
 
-import pytest
-from playwright.sync_api import Error, Page, expect
+from playwright.sync_api import Page, expect
 
-from exercises.file_handling.secret_value import SecretValue
 from exercises.gad.pages.article_detail import ArticleDetailPage
 from exercises.gad.pages.article_import import ArticleImportPage
 
 
-@pytest.fixture
-def signed_in_user_id(guest_page: Page, gad_dataset, register_user) -> Iterator[int]:
-    email = f"qa-interactions-{uuid4().hex}@example.invalid"
-    password = SecretValue(secrets.token_urlsafe(24))
-    gad_dataset.begin_mutation()
-    try:
-        registration = register_user(email, password, "Interactions")
-        assert registration.status == 201
-        # GAD can echo the password. Keep only the ID.
-        user_id = registration.json()["id"]
-        assert type(user_id) is int
-
-        # Use GAD's login handler to populate the browser context's cookie jar.
-        try:
-            login = guest_page.request.post(
-                "/process_login",
-                form={"username": email, "password": password.reveal()},
-                max_redirects=0,
-            )
-        except Error:
-            raise AssertionError("Synthetic login request failed") from None
-        assert login.status == 302
-        assert login.headers.get("location") == "/welcome"
-        guest_page.goto("/welcome", wait_until="domcontentloaded")
-        expect(guest_page.get_by_test_id("hello")).to_have_text(f"Hi {email}!")
-        yield user_id
-    finally:
-        gad_dataset.restore()
-
-
 def test_account_deletion_preserves_account_on_dismissal_and_removes_it_on_acceptance(
-    guest_page: Page, gad_environment, signed_in_user_id: int,
+    authenticated_gad, gad_environment,
 ):
-    guest_page.goto(f"/user.html?id={signed_in_user_id}", wait_until="domcontentloaded")
-    expect(guest_page.get_by_test_id("id")).to_have_text(str(signed_in_user_id))
+    page = authenticated_gad.page
+    signed_in_user_id = authenticated_gad.user_id
+    page.goto(f"/user.html?id={signed_in_user_id}", wait_until="domcontentloaded")
+    expect(page.get_by_test_id("id")).to_have_text(str(signed_in_user_id))
     # The profile's delete icon has no accessible name or test ID.
-    delete_account = guest_page.locator(f'.delete[id="{signed_in_user_id}"]')
+    delete_account = page.locator(f'.delete[id="{signed_in_user_id}"]')
     expect(delete_account).to_be_visible()
     user_path = f"/api/users/{signed_in_user_id}"
 
@@ -57,41 +25,42 @@ def test_account_deletion_preserves_account_on_dismissal_and_removes_it_on_accep
             assert response.status_code == 200
             assert response.json()["id"] == signed_in_user_id
         before_dismissal = gad_environment.database_fingerprint(timeout=5)
-        profile_url = guest_page.url
+        profile_url = page.url
 
-        guest_page.once("dialog", lambda dialog: dialog.dismiss())
-        with guest_page.expect_event("dialog", timeout=5000) as dismissed:
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        with page.expect_event("dialog", timeout=5000) as dismissed:
             delete_account.click()
 
         confirmation = ("confirm", f"Are you sure that you want to delete item #{signed_in_user_id}?")
         assert (dismissed.value.type, dismissed.value.message) == confirmation
-        expect(guest_page).to_have_url(profile_url)
+        expect(page).to_have_url(profile_url)
         expect(delete_account).to_be_visible()
         with api.get(user_path) as response:
             assert response.status_code == 200
             assert response.json()["id"] == signed_in_user_id
         assert gad_environment.database_fingerprint(timeout=5) == before_dismissal
 
-        guest_page.once("dialog", lambda dialog: dialog.accept())
-        with guest_page.expect_response(
+        page.once("dialog", lambda dialog: dialog.accept())
+        with page.expect_response(
             lambda response: response.request.method == "DELETE"
             and response.url == f"{gad_environment.base_url}{user_path}"
-        ) as deletion, guest_page.expect_event("dialog", timeout=5000) as accepted:
+        ) as deletion, page.expect_event("dialog", timeout=5000) as accepted:
             delete_account.click()
 
         assert (accepted.value.type, accepted.value.message) == confirmation
         assert deletion.value.ok
-        expect(guest_page.get_by_role("heading", name="Login", exact=True)).to_be_visible()
+        expect(page.get_by_role("heading", name="Login", exact=True)).to_be_visible()
         with api.get(user_path) as response:
             assert response.status_code == 404
 
 
 def test_article_import_rejects_non_json_and_publishes_and_exports_dropped_json(
-    guest_page: Page, gad_environment, signed_in_user_id: int, tmp_path: Path,
+    authenticated_gad, gad_environment, tmp_path: Path,
 ):
+    page = authenticated_gad.page
     title = f"Synthetic article {uuid4().hex}"
     body = "Article prepared for the disposable GAD import workflow."
-    importer = ArticleImportPage(guest_page)
+    importer = ArticleImportPage(page)
     importer.goto()
     upload = importer.upload_button
     expect(upload).to_be_disabled()
@@ -117,7 +86,7 @@ def test_article_import_rejects_non_json_and_publishes_and_exports_dropped_json(
     upload.click()
     expect(importer.notice).to_contain_text("Article created!")
     importer.created_article_link.click()
-    detail = ArticleDetailPage(guest_page)
+    detail = ArticleDetailPage(page)
     expect(detail.title).to_have_text(title)
     expect(detail.body).to_have_text(body)
 
@@ -126,8 +95,8 @@ def test_article_import_rejects_non_json_and_publishes_and_exports_dropped_json(
         (article,) = response.json()
     assert article["title"] == title
     assert article["body"] == body
-    assert article["user_id"] == signed_in_user_id
-    expect(guest_page).to_have_url(detail.url_pattern(article["id"]))
+    assert article["user_id"] == authenticated_gad.user_id
+    expect(page).to_have_url(detail.url_pattern(article["id"]))
 
     download = detail.download_json()
     assert download.suggested_filename == "article_data.json"
