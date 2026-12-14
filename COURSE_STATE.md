@@ -7076,3 +7076,47 @@ Status: Technically completed locally. Remote verification follows push.
 - No outstanding blocking framework defects identified.
 
 Next: Lesson 5.2.7 - Framework Integration and Initial Smoke Tests.
+
+## Lesson 5.2.7 - Framework Integration and Initial Smoke Tests
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 5f2e6a6.
+- Implemented reusable GAD integration package.
+- Implemented disposable Docker environment management.
+- Implemented container ownership and local daemon safeguards.
+- Implemented default dataset verification and restoration.
+- Implemented synthetic reader provisioning.
+- Reused existing HTTP client and bearer authentication.
+- Implemented isolated pytest integration fixtures.
+- Preserved default regression independence from Docker.
+- Implemented six initial integration smoke tests.
+- Initial infrastructure verification: 17/17 passed.
+- Initial Chromium smoke verification: 6/6 passed.
+- Independent source review identified four findings.
+- Corrected Docker daemon identity verification.
+- Corrected fail-closed dataset readiness handling.
+- Corrected native HTTP exception sanitization.
+- Corrected browser search response synchronization.
+- Independent correction review passed.
+- Final infrastructure verification: 24/24 passed.
+- Corrected initial Chromium smoke suite: 6/6 passed.
+- Completed guided negative article search exercise.
+- Verified empty API response and disappearance of stale UI results.
+- Targeted negative search test: 1/1 passed in 7.72 seconds.
+- No fixed browser sleeps introduced.
+- Development GAD instance preserved during agent verification.
+- No new dependencies.
+- Staff provisioning and concurrent execution remain unverified.
+- Live Unix socket execution remains unverified.
+- Two Codex implementation and correction tasks completed.
+- Cumulative Lesson 5.2 Codex tasks: five.
+- Expected default regression count: 2064.
+- Separate GAD smoke test count: seven.
+- Expected combined test inventory: 2071.
+- No outstanding blocking implementation findings.
+
+Next: Lesson 5.2.8 - Integration and Regression Verification.

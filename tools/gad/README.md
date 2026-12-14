@@ -110,3 +110,21 @@ with the start command. Use up --wait after start.
 - Automatic restart is disabled.
 - Existing framework regression tests must remain
   independent of GAD availability.
+
+## Integration smoke suite
+
+Run from the repository root using the project virtual environment.
+
+    .\.venv\Scripts\python.exe -m pytest integration_tests/gad --browser chromium -q
+
+The suite requires Docker, the local image pinned in `compose.yaml`,
+and an installed Playwright Chromium browser. It runs sequentially in
+one disposable container on a Docker-assigned loopback port. Pytest's
+default discovery in `tests/` remains independent of Docker.
+
+The fixture checks HTTP readiness, verifies the default database
+fingerprint and Book Shop reference data, then opens each guest page
+in a fresh browser context. The reader fixture provisions a unique
+account and restores and verifies the default main database on exit.
+Main database restoration does not reset module-local databases.
+The session fixture removes its owned container at teardown.

@@ -7523,3 +7523,21 @@ Date: 2026-12-14
 - Never expose credentials in diagnostic output.
 - Remove only infrastructure owned by the test run.
 - Permanent isolation policy: tools/gad/TEST_DATA.md.
+
+## Lesson 5.2.7 - Framework Integration and Initial Smoke Tests
+
+Date: 2026-12-14
+
+- Separate application-specific adapters from generic framework code.
+- Reuse HTTP clients and authentication strategies.
+- Verify Docker daemon locality and container ownership.
+- Bind lifecycle commands to the verified Docker endpoint.
+- Fail closed when environment ownership cannot be established.
+- Disable automatic retries for destructive GET operations.
+- Sanitize native transport exceptions containing sensitive data.
+- Separate default regression from external integration tests.
+- Use bounded polling for asynchronously provisioned accounts.
+- Synchronize browser actions with precise API response predicates.
+- Combine backend assertions with web-first UI assertions.
+- Verify stale results disappear after negative searches.
+- Preserve independent source review and targeted correction gates.
