@@ -8117,3 +8117,38 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 5.9.
+
+## Lesson 5.9.1 - Parallel Execution and Worker Isolation
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.9.
+- Starting baseline: c4d2779.
+- Added pinned pytest-xdist 3.9.0 and execnet 2.1.2.
+- Both dependencies are MIT licensed.
+- Host resources: eight logical CPUs and 7.7 GB RAM.
+- Sequential browser matrix: 24/24 in 38.90 seconds.
+- Two-worker browser matrix: 24/24 in 44.94 seconds.
+- Browser matrix execution time increased by 15.5 percent.
+- Two known WebKit diagnostic warnings reproduced.
+- Full two-worker regression: 2094/2094 in 78.46 seconds.
+- Previous sequential baseline: 136.27 seconds.
+- Preliminary full regression speedup: 1.74x.
+- Preliminary execution time reduction: 42.4 percent.
+- Sequential comparison predates xdist installation.
+- Exact resource contention and startup costs unmeasured.
+- GAD parallel execution guard rejected distributed
+  execution as expected.
+- Sequential execution remains the default.
+- Two-worker execution supported for default regression.
+- GAD execution remains strictly sequential.
+- Four-worker execution deferred due to available RAM.
+- Dependency integrity and whitespace validation passed.
+- No new permanent tests.
+- No Codex usage.
+- Inventory unchanged: 2094 default and 17 GAD tests,
+  totaling 2111 unique tests.
+
+Next: Lesson 5.9.2 - Parameterized and Data-Driven UI Testing.
