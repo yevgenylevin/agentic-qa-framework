@@ -7669,3 +7669,25 @@ Starting commit `cb71382`. Changes are uncommitted.
   its container identity, start time, and seven database hashes.
 - Inventory remains 2086 default tests and 13 GAD tests (2099 unique).
   Full regression remains deferred to Lesson 5.6.4.
+
+## Lesson 5.6.3 - Practical Workflow Refactoring
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally on `feature/lesson-5.6`.
+Starting commit `a72258e`. Changes are uncommitted.
+
+- `RegistrationPage` handles the registration form and exact response
+  correlation through the existing `register_user` callable.
+- `ArticleImportPage` handles file interaction. `ArticleDetailPage`
+  supplies shared detail locators and JSON download synchronization.
+  Tests retain business checks, independent API reads, and test data.
+- Account deletion and Swagger stay inline. Fixture lifecycles and the
+  WebKit login workaround remain in place. Complete credential redaction
+  remains unverified.
+- The full Chromium, Firefox, and WebKit GAD matrix passed 31/31 in
+  105.01 seconds. Compilation, dependency integrity, and whitespace passed.
+- Disposable cleanup verified. The healthy development GAD retained its
+  container identity, start time, and seven database hashes.
+- Inventory remains 2086 default tests and 13 GAD tests (2099 unique).
+  Full default regression remains deferred to Lesson 5.6.4.

@@ -7990,3 +7990,23 @@ Date: 2026-12-14
 - Page objects accept a fixture-owned `Page` and return native Playwright
   responses and locators. The response matcher and the existing
   `ArticlesPage` interface retain their behavior.
+
+## Lesson 5.6.3 - Practical Workflow Refactoring
+
+Date: 2026-12-14
+
+- `RegistrationPage` serves both registration coverage and authenticated
+  setup through the existing `register_user` callable. It waits for the
+  avatar before filling the password and matches the exact POST URL,
+  email, and surname for both registration outcomes.
+- `ArticleImportPage` contains chooser and drop interactions and import
+  controls. `ArticleDetailPage` gives both article workflows the same
+  content locators and detail URL pattern, and handles JSON download
+  synchronization. Tests own payloads, destination files, and assertions.
+- Account deletion and Swagger stay inline. Each has a single caller,
+  and the dialog decisions, popup, iframe, and response observations
+  are central to what those scenarios verify.
+- Fixtures retain lifecycle and the WebKit login workaround. Tests and
+  fixtures retain independent API reads, database fingerprints, and
+  dataset restoration. GAD can echo the password in its registration
+  response. Complete credential redaction remains unverified.

@@ -2,6 +2,7 @@ import re
 
 from playwright.sync_api import expect
 
+from exercises.gad.pages.article_detail import ArticleDetailPage
 from exercises.gad.pages.articles import ArticlesPage
 from exercises.gad.pages.books import BooksPage
 
@@ -58,8 +59,10 @@ def test_guest_can_search_and_open_an_article(guest_page):
     expect(article).to_be_visible()
     expect(other_article).to_have_count(0)
     article.click()
-    expect(guest_page).to_have_url(re.compile(rf"/article\.html\?id={article_id}$"))
-    expect(guest_page.get_by_text(ARTICLE_TITLE, exact=True)).to_be_visible()
+    detail = ArticleDetailPage(guest_page)
+    expect(guest_page).to_have_url(detail.url_pattern(article_id))
+    expect(detail.title).to_be_visible()
+    expect(detail.title).to_have_text(ARTICLE_TITLE)
 
 
 def test_guest_can_sort_filtered_books_and_open_the_intended_card(guest_page):
