@@ -6725,3 +6725,33 @@ Documented limitations:
 - Experimental performance measurements are workload-specific.
 
 Next: Pull request, merge and post-merge verification.
+
+## Lesson 5.1 - Final Integration Checkpoint
+
+Date: 2026-12-14
+
+Status: Technically completed, merged and independently verified.
+
+- Pull request: #13.
+- Final feature commit: 02dd6dbedfe3357280af9512c7963c1d6950ea46.
+- Merge commit: 0a0507f8fde2b2faf2862e788377f1c8e19d3a08.
+- Regular merge preserving all eight sublesson commits.
+- Six changed files, 1354 insertions, zero deletions.
+- Independent remote merge verification passed.
+- Remote feature and merged tree hashes identical.
+- Local main synchronized with remote main.
+- Local feature and merged tree comparison passed.
+- Pre-merge regression: 2040/2040 passed in 82.91 seconds.
+- Post-merge regression: 2040/2040 passed in 80.27 seconds.
+- Cross-browser regression: 51/51 passed in 44.04 seconds.
+- Chromium, Firefox and WebKit: 17/17 each.
+- Dependency integrity passed.
+- Twenty-one permanent regression tests introduced.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking framework defects identified.
+- Formal knowledge assessment deferred under course policy.
+
+Current baseline: 2040 passing regression tests.
+
+Next: Lesson 5.2 - Application Under Test.
