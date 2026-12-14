@@ -7323,3 +7323,52 @@ Status: Technically completed locally. Remote verification follows push.
 - No outstanding blocking framework defects identified.
 
 Next: Lesson 5.1.8 - Integration and Regression Verification.
+
+## Lesson 5.1.8 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge integration gate passed.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: 6f191043d5497c1c4d553e754a886771d187d01c.
+- Original main baseline: 2019 passing tests.
+- Seven sublesson commits independently verified remotely.
+- Pre-checkpoint branch diff: six files, 1256 insertions.
+- Expected source and documentation changes confirmed.
+- Git whitespace validation passed.
+- Cross-browser regression: 51/51 passed in 44.04 seconds.
+  - Chromium: 17/17.
+  - Firefox: 17/17.
+  - WebKit: 17/17.
+- Cross-browser coverage includes smoke, context isolation
+  and navigation tests.
+- Independently launched lifecycle and configuration tests
+  excluded from the browser parametrization matrix.
+- Complete project regression: 2040/2040 passed
+  in 82.91 seconds.
+- Compilation of exercises and tests passed.
+- Dependency integrity passed.
+- All verification exit codes: 0.
+- Working tree clean after verification.
+- Twenty-one new permanent regression tests:
+  - Browser lifecycle: 5.
+  - Browser context isolation: 6.
+  - Browser navigation: 10.
+- Reusable loopback HTTP server fixture introduced.
+- Synchronous Playwright retained as the primary API.
+- Plugin-managed fixture ownership established.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking framework defects identified.
+
+Documented limitations:
+
+- Duplicate context keywords in pytest-playwright 0.10.0.
+- Immediate same-page recovery after network failure is
+  not guaranteed.
+- Clean Codegen termination and detailed visual Trace Viewer
+  inspection not independently verified.
+- Experimental performance measurements are workload-specific.
+
+Next: Pull request, merge and post-merge verification.
