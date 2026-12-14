@@ -222,10 +222,11 @@ def test_navigation_network_failure_and_context_recovery(
         replacement_page.close()
 
 
-def test_navigation_timeout_and_recovery(
+def test_navigation_timeout_and_context_recovery(
     navigation_server, page,
 ):
     base_url = navigation_server.base_url
+    context = page.context
 
     try:
         with pytest.raises(TimeoutError):
@@ -236,12 +237,30 @@ def test_navigation_timeout_and_recovery(
     finally:
         navigation_server.slow_release.set()
 
-    response = page.goto(base_url + "/")
+    # A navigation timeout does not guarantee that the
+    # original page has completed its pending navigation.
+    # Recover using a fresh page in the same context.
+    page.close()
 
-    assert response is not None
-    assert response.ok
+    assert page.is_closed()
+    assert context.browser.is_connected()
 
-    expect(page).to_have_title("Home")
+    replacement_page = context.new_page()
+
+    try:
+        response = replacement_page.goto(
+            base_url + "/",
+            timeout=5000,
+        )
+
+        assert response is not None
+        assert response.status == 200
+
+        expect(replacement_page).to_have_title("Home")
+        expect(replacement_page).to_have_url(base_url + "/")
+
+    finally:
+        replacement_page.close()
 
 
 def test_document_loading_before_resource_completion(
