@@ -1,0 +1,36 @@
+﻿cases:
+  - id: empty
+    quantity: ""
+    expected: "Quantity is required"
+
+  - id: below-minimum
+    quantity: "0"
+    expected: "Quantity must be between 1 and 100"
+
+  - id: minimum
+    quantity: "1"
+    expected: "Accepted: 1"
+
+  - id: typical
+    quantity: "50"
+    expected: "Accepted: 50"
+
+  - id: maximum
+    quantity: "100"
+    expected: "Accepted: 100"
+
+  - id: above-maximum
+    quantity: "101"
+    expected: "Quantity must be between 1 and 100"
+
+  - id: negative
+    quantity: "-1"
+    expected: "Quantity must be between 1 and 100"
+
+  - id: fractional
+    quantity: "1.5"
+    expected: "Quantity must be a whole number"
+
+  - id: nonnumeric
+    quantity: "abc"
+    expected: "Quantity must be a whole number"

@@ -8117,3 +8117,148 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 5.9.
+
+## Lesson 5.9.1 - Parallel Execution and Worker Isolation
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.9.
+- Starting baseline: c4d2779.
+- Added pinned pytest-xdist 3.9.0 and execnet 2.1.2.
+- Both dependencies are MIT licensed.
+- Host resources: eight logical CPUs and 7.7 GB RAM.
+- Sequential browser matrix: 24/24 in 38.90 seconds.
+- Two-worker browser matrix: 24/24 in 44.94 seconds.
+- Browser matrix execution time increased by 15.5 percent.
+- Two known WebKit diagnostic warnings reproduced.
+- Full two-worker regression: 2094/2094 in 78.46 seconds.
+- Previous sequential baseline: 136.27 seconds.
+- Preliminary full regression speedup: 1.74x.
+- Preliminary execution time reduction: 42.4 percent.
+- Sequential comparison predates xdist installation.
+- Exact resource contention and startup costs unmeasured.
+- GAD parallel execution guard rejected distributed
+  execution as expected.
+- Sequential execution remains the default.
+- Two-worker execution supported for default regression.
+- GAD execution remains strictly sequential.
+- Four-worker execution deferred due to available RAM.
+- Dependency integrity and whitespace validation passed.
+- No new permanent tests.
+- No Codex usage.
+- Inventory unchanged: 2094 default and 17 GAD tests,
+  totaling 2111 unique tests.
+
+Next: Lesson 5.9.2 - Parameterized and Data-Driven UI Testing.
+
+## Lesson 5.9.2 - Parameterized and Data-Driven UI Testing
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.9.
+- Starting commit: 9d12106.
+- Added tests/data/ui_quantity_cases.yaml.
+- Added tests/test_playwright_data_driven.py.
+- Reused existing strict YAML parser.
+- Nine permanent parameterized UI regression cases.
+- Covered equivalence partitions and quantity boundaries.
+- Verified validation messages and resulting UI state.
+- Rejected submissions created no inventory entries.
+- Verified unique case IDs and deterministic collection.
+- Default collection: 9/9 in 0.06 seconds.
+- Two-worker cross-browser matrix: 27/27 in 20.42 seconds.
+- Chromium, Firefox and WebKit: 9/9 each.
+- Separate sequential browser matrix not executed.
+- Compilation and dependency integrity passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Dataset loader remains local to the test module.
+- Server-side validation remains outside this exercise.
+- Expected inventory: 2103 default and 17 GAD tests,
+  totaling 2120 unique tests.
+- Full regression deferred to Lesson 5.9.4.
+
+Next: Lesson 5.9.3 - Flaky-Test Prevention and Execution Optimization.
+
+## Lesson 5.9.3 - Flaky-Test Prevention and Execution Optimization
+
+Date: 2026-12-14
+
+Status: Stability verification completed.
+
+- Branch: feature/lesson-5.9.
+- Starting commit: 2e98714.
+- Selected four timing-sensitive browser scenarios.
+- Exercised navigation failure recovery, navigation timeout
+  recovery, delayed resource loading and retrying assertions.
+- Three repeated two-worker cross-browser matrices.
+- Run 1: 12/12 in 19.50 seconds.
+- Run 2: 12/12 in 21.76 seconds.
+- Run 3: 12/12 in 16.74 seconds.
+- Combined stability verification: 36/36 in 58.00 seconds.
+- No observed intermittent failures.
+- Firefox setup and navigation durations varied.
+- Exact causes of execution-time variation remain unmeasured.
+- Synchronization audit found no wait_for_timeout,
+  time.sleep or networkidle matches in the inspected paths.
+- One intentional forced-click demonstration retained.
+- No automatic retries introduced.
+- No implementation corrections required.
+- No new dependencies or permanent tests.
+- No Codex usage.
+- Repeated successful execution does not prove absence
+  of flakiness.
+- Expected inventory unchanged: 2103 default and
+  17 GAD tests, totaling 2120 unique tests.
+
+Next: Lesson 5.9.4 - Integration and Regression Verification.
+
+## Lesson 5.9.4 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.9.
+- Starting baseline: c4d2779.
+- Pre-checkpoint feature commit: 3abbdaa.
+- Three sublesson commits independently verified.
+- Five changed files, 305 insertions and zero deletions.
+- Added pytest-xdist 3.9.0 and execnet 2.1.2.
+- Added nine permanent data-driven UI regression cases.
+- Sequential regression: 2103/2103 in 113.67 seconds.
+- Parallel regression: 2103/2103 in 74.39 seconds.
+- Two-worker execution saved 39.28 seconds.
+- Measured time reduction: 34.6 percent.
+- Measured speedup: 1.53x.
+- Sequential GAD regression: 17/17 in 49.89 seconds.
+- Combined inventory: 2120 unique tests.
+- Data-driven cross-browser matrix: 27/27.
+- Repeated stability verification: 36/36.
+- GAD distributed execution guard verified.
+- Synchronization and execution-duration audits completed.
+- Sequential execution remains the default.
+- Two-worker execution recommended for large regressions.
+- GAD execution remains strictly sequential.
+- Compilation, dependency integrity and whitespace passed.
+- Independent source and remote comparison reviews passed.
+- No automatic retries introduced.
+- No Codex usage throughout Lesson 5.9.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- Performance measurements are single-run comparisons.
+- Four-worker execution remains untested.
+- Repeated execution cannot prove absence of flakiness.
+- Data-driven UI validation uses a synthetic frontend.
+- Expected-state assertions depend on the expected message.
+- Existing GAD defects and WebKit limitations remain unchanged.
+- Full GAD cross-browser matrix not repeated in this lesson.
+
+Next: Remote verification, pull request, regular merge
+and post-merge verification.

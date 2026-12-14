@@ -630,3 +630,24 @@ not a framework dependency.
 ## Project status
 
 Under active development.
+
+## Parallel test execution
+
+The default regression supports local process-based parallel
+execution using pytest-xdist.
+
+```powershell
+python -m pytest -n 2 --dist load -q
+```
+
+Sequential execution remains the default.
+
+For small browser test matrices, sequential execution may be
+faster because worker and browser startup introduce overhead.
+
+The GAD integration suite must run sequentially because its
+disposable environment and dataset restoration are shared
+within the session. Its fixture rejects distributed execution.
+
+Worker counts should be selected according to available RAM,
+CPU capacity and measured execution performance.
