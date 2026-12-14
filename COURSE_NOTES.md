@@ -7941,3 +7941,32 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 5.6 - Page Object Model and Test Architecture.
+
+## Lesson 5.6.1 - Page Object Model Foundations
+
+Date: 2026-12-14
+
+- Before the refactor, both article search tests owned navigation,
+  locators, and response waits. `ArticlesPage` now composes a caller-owned
+  Playwright `Page` and centralizes those interactions. Fixtures still
+  own disposable GAD and browser context lifecycles.
+- `goto()` opens the list directly. `open_from_home()` uses the real
+  home-page link and checks the list URL. `search(query)` returns the
+  matched Playwright `Response`. `article_card()` and `article_link()`
+  return locators for assertions and actions in the tests.
+- The shared GET matcher still requires HTTP 200, the request method,
+  scheme, host and port, exact path, and one matching value per requested
+  query key. Additional query keys are allowed.
+- The tests retain the initial visibility checks and explicit assertions
+  about the search payload, rendered results, and destination article.
+  A matched response synchronizes the network request. Rendering is
+  checked separately with Playwright assertions.
+- The page object covers the article list and search. Pagination, Book
+  Shop, and article detail interactions remain in their existing tests.
+  The exercise introduces one concrete page class using composition.
+- The official guide and Israeli curricula describe POM alongside locator
+  reuse and test structure. This exercise applies it to the existing GAD
+  flows with the current Playwright and Pytest setup.
+  [Playwright Python page object models](https://playwright.dev/python/docs/pom)
+  [John Bryce QA and automation program](https://edu.matrix.co.il/qa/qa-automation-ai-course/)
+  [Automation College QA and automation syllabus](https://automation.co.il/courses/qa-ai-course-lp/)

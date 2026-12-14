@@ -7629,3 +7629,23 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 5.6 - Page Object Model and Test Architecture.
+
+## Lesson 5.6.1 - Page Object Model Foundations
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally on `feature/lesson-5.6`.
+Starting commit `340e386`. Changes are uncommitted.
+
+- Added a fixture-independent `ArticlesPage` that wraps an existing
+  Playwright `Page` and handles article list navigation, search response
+  synchronization, and card and link selectors.
+- Extracted the GET response matcher unchanged. Migrated the two article
+  search scenarios while retaining their test IDs, initial-results
+  checks, and explicit business assertions.
+- Both scenarios passed on Chromium, Firefox, and WebKit (6/6 in
+  35.35 seconds). Compilation, dependency integrity, and whitespace passed.
+- Disposable cleanup verified. The healthy development container kept
+  its identity, start time, and seven database hashes.
+- Inventory remains 2086 default tests and 13 GAD tests (2099 unique).
+  Full regression remains deferred to Lesson 5.6.4.

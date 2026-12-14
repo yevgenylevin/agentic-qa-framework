@@ -1,20 +1,12 @@
 import re
-from urllib.parse import SplitResult, parse_qs, urlsplit
+from urllib.parse import urlsplit
 
-from playwright.sync_api import Response, expect
+from playwright.sync_api import expect
+
+from exercises.gad.pages.articles import ArticlesPage
+from exercises.gad.responses import matches_get as _matches_get
 
 ARTICLE_TITLE = "Myth: Testing is only for finding bugs"
-
-
-def _matches_get(response: Response, origin: SplitResult, path: str, **query: str) -> bool:
-    url = urlsplit(response.request.url)
-    params = parse_qs(url.query)
-    return (
-        response.request.method == "GET"
-        and response.status == 200
-        and (url.scheme, url.netloc, url.path) == (origin.scheme, origin.netloc, path)
-        and all(params.get(name) == [value] for name, value in query.items())
-    )
 
 
 def test_application_is_available_at_pinned_version(gad_environment):
@@ -53,24 +45,16 @@ def test_synthetic_reader_has_a_working_bearer_session(synthetic_account):
 
 
 def test_guest_can_search_and_open_an_article(guest_page):
-    guest_page.goto("/", wait_until="domcontentloaded")
-    guest_page.get_by_role("link").filter(
-        has=guest_page.get_by_role("heading", name="Articles", exact=True)
-    ).click()
-    expect(guest_page).to_have_url(re.compile(r"/articles\.html$"))
-    origin = urlsplit(guest_page.url)
-    other_article = guest_page.get_by_role("link", name="Myth: Testing can be done by anyone", exact=True)
+    articles = ArticlesPage(guest_page)
+    articles.open_from_home()
+    other_article = articles.article_link("Myth: Testing can be done by anyone")
     expect(other_article).to_be_visible()
 
-    guest_page.get_by_test_id("search-input").fill(ARTICLE_TITLE)
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/articles", q=ARTICLE_TITLE)
-    ) as search:
-        guest_page.get_by_test_id("search-button").click()
-    (result,) = [entry for entry in search.value.json() if entry["title"] == ARTICLE_TITLE]
+    response = articles.search(ARTICLE_TITLE)
+    (result,) = [entry for entry in response.json() if entry["title"] == ARTICLE_TITLE]
     article_id = result["id"]
-    card = guest_page.get_by_test_id(f"article-{article_id}")
-    article = card.get_by_role("link", name=ARTICLE_TITLE, exact=True)
+    card = articles.article_card(article_id)
+    article = articles.article_link(ARTICLE_TITLE, article_id=article_id)
     expect(card).to_have_count(1)
     expect(article).to_be_visible()
     expect(other_article).to_have_count(0)
@@ -156,35 +140,14 @@ def test_guest_can_browse_books_and_must_sign_in_to_view_orders(guest_page):
 
 
 def test_guest_article_search_returns_no_results(guest_page):
-    guest_page.goto("/articles.html", wait_until="domcontentloaded")
-    origin = urlsplit(guest_page.url)
+    articles = ArticlesPage(guest_page)
+    articles.goto()
+    articles.search(ARTICLE_TITLE)
 
-    search_input = guest_page.get_by_test_id("search-input")
-    search_button = guest_page.get_by_test_id("search-button")
-
-    search_input.fill(ARTICLE_TITLE)
-
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/articles", q=ARTICLE_TITLE)
-    ):
-        search_button.click()
-
-    article = guest_page.get_by_role(
-        "link", name=ARTICLE_TITLE, exact=True
-    )
+    article = articles.article_link(ARTICLE_TITLE)
     expect(article).to_be_visible()
 
-    search_term = "qa-nonexistent-article-938271"
-
-    search_input.fill(search_term)
-
-    with guest_page.expect_response(
-        lambda response: _matches_get(response, origin, "/api/articles", q=search_term)
-    ) as response_info:
-        search_button.click()
-
-    response = response_info.value
-
+    response = articles.search("qa-nonexistent-article-938271")
     assert response.json() == []
     expect(article).not_to_be_visible()
 
