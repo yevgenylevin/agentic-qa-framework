@@ -7621,3 +7621,31 @@ Date: 2026-12-14
 - All eight locator scenarios passed on each browser engine. The
   Firefox rerun outside the sandbox resolved page-creation crashes
   seen in the initial targeted run. No locator changes were needed.
+
+## Lesson 5.3.2 - Practical GAD Locator Strategies
+
+Date: 2026-12-14
+
+- Home and Book Shop dashboard links include icon text and, on the
+  home page, descriptions. Scope each link by its exact child heading
+  to avoid matching icon-only sidebar links or descriptive link names.
+- Filtered article responses provide the record ID. Use that identity
+  to scope the exact title link to its `article-{id}` card and verify
+  the destination ID. Use test IDs for the search and sort controls.
+- Scope Book Shop interactions to `#books-container .book-card` and
+  filter by exact title heading. Wait for the search and sort requests
+  and verify the visible order before clicking the selected card. Use
+  `#book-details-placeholder` for the resulting heading and cover.
+- Follow the Orders sign-in link and verify its return destination.
+  Scope the login form by its heading. The credential fields have
+  placeholders but no associated labels or test IDs. The checkbox
+  and submit control support role and name matching.
+- Confirmed accessibility limitation on the pinned GAD build. The
+  clickable catalog title is exposed as a heading and cannot receive
+  focus directly. Alternative keyboard paths were outside the check.
+  Existing business-rule hypotheses remain unverified.
+- Kept the accelerated approach through one new catalog scenario and
+  extensions of the existing guest smoke tests. The suite reuses the
+  disposable environment and keeps default regression independent of GAD.
+- All four browser scenarios passed on Chromium, Firefox, and WebKit.
+  The full targeted GAD matrix passed 16/16, including four cases run once.

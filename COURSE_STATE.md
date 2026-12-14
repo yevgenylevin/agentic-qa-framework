@@ -7225,3 +7225,30 @@ Status: Implemented and verified locally. Changes are uncommitted.
   targeted verification while preserving established regression gates.
   Portfolio completion and agentic QA capabilities remain the priorities.
 - No outstanding code defects identified in the targeted cases.
+
+## Lesson 5.3.2 - Practical GAD Locator Strategies
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally. Changes are uncommitted.
+
+- Branch `feature/lesson-5.3`, starting commit `faaf702`.
+- Inspected live navigation, article cards, catalog, search and sort
+  controls, and the login form using disposable GAD v2.9.0.
+- Strengthened the existing article search and Orders sign-in smoke
+  coverage with exact headings, record identity, and scoped actions.
+- Added one catalog scenario for search, sorting, and opening the
+  intended book after reordering. Reused the guest fixture and the
+  filtered response matcher across browser scenarios.
+- Confirmed that the clickable book title is a heading that cannot
+  receive focus directly. Recorded this accessibility limitation
+  separately from unverified business-rule hypotheses.
+- GAD integration matrix passed 16/16 in 49.88 seconds. Four browser
+  scenarios passed on Chromium, Firefox, and WebKit, and four API or
+  infrastructure scenarios ran once. No framework failures observed.
+- Compilation, dependency integrity, and Git whitespace checks passed.
+  No new dependencies or fixture changes. Full regression deferred to 5.3.3.
+- No disposable containers remained. The development container kept
+  its identity, start time, and main database hash, and dbcheck was OK.
+- Collection verified 2072 default tests and eight separate GAD tests,
+  for 2080 unique tests.
