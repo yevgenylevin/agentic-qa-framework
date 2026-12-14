@@ -8362,3 +8362,42 @@ Status: Implemented and verified locally.
   totaling 2122 unique tests.
 
 Next: Lesson 5.10.3 - Multi-User Business Workflows.
+
+## Lesson 5.10.3 - Multi-User Business Workflows
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.10.
+- Starting commit: afab337.
+- Three implementation files changed.
+- 175 insertions and 37 deletions before checkpoint.
+- Introduced shared test-scoped account ownership.
+- ExitStack manages independent browser and API sessions.
+- Resources close before one final dataset restoration.
+- Existing authenticated_gad interface preserved.
+- Independent authenticated browser identities verified.
+- Non-owner edit, title-edit and delete controls hidden.
+- Unauthorized PUT and DELETE returned HTTP 401.
+- Complete API record and database fingerprint unchanged.
+- Authorized UI modification returned HTTP 200.
+- Article identity and ownership preserved.
+- Cross-user state consistency verified after reload.
+- Cross-browser matrix: 3/3 in 33.20 seconds.
+- Existing affected Chromium scenarios: 6/6 across runs.
+- Corrected browser response-body race after publication.
+- Creation status retained; article ID retrieved independently.
+- Dataset restoration and disposable cleanup succeeded.
+- Development container identity, start time, health
+  and seven database hashes remained unchanged.
+- Independent source review passed.
+- Compilation, dependency integrity and whitespace passed.
+- No new dependencies or authorization defects observed.
+- One Codex implementation task.
+- Partial provisioning failure cleanup reviewed structurally.
+- Explicit failure injection remains untested.
+- Expected inventory: 2103 default and 20 GAD tests,
+  totaling 2123 unique tests.
+
+Next: Lesson 5.10.4 - Final Integration and Regression.

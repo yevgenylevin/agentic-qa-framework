@@ -1,15 +1,16 @@
 import secrets
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
-from dataclasses import dataclass
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 from uuid import uuid4
 
 import pytest
 from playwright.sync_api import Browser, BrowserContext, Error, Page, Response, Route, StorageState, expect
 
+from exercises.api_testing.http_client import HttpClient
 from exercises.file_handling.secret_value import SecretValue
-from exercises.gad.accounts import SyntheticAccount, provision_account
+from exercises.gad.accounts import SyntheticAccount, authenticate_api, provision_account
 from exercises.gad.dataset import DefaultDataset
 from exercises.gad.environment import DisposableGad
 from exercises.gad.pages.registration import RegistrationPage
@@ -20,6 +21,12 @@ class AuthenticatedGad:
     page: Page
     user_id: int
     email: SecretValue
+
+
+@dataclass(frozen=True)
+class AuthenticatedGadAccount:
+    browser: AuthenticatedGad
+    client: HttpClient = field(repr=False, compare=False)
 
 
 @pytest.fixture(scope="session")
@@ -95,40 +102,72 @@ def register_user(
     return submit
 
 
-@pytest.fixture
-def authenticated_gad(gad_browser_context, gad_dataset: DefaultDataset) -> Iterator[AuthenticatedGad]:
-    """Own a synthetic account and its API-assisted browser login for one test."""
+@contextmanager
+def _open_authenticated_browser(
+    gad_browser_context, environment: DisposableGad,
+) -> Iterator[tuple[AuthenticatedGad, SecretValue]]:
     email = SecretValue(f"qa-browser-{uuid4().hex}@example.invalid")
     password = SecretValue(secrets.token_urlsafe(24))
+    with gad_browser_context() as context:
+        page = context.new_page()
+        registration = RegistrationPage(page, environment.base_url).register(
+            first_name="Synthetic", last_name="Interactions", email=email.reveal(), password=password,
+        )
+        assert registration.status == 201
+        # The response can echo the password. Inspect only the ID.
+        user_id = registration.json()["id"]
+        assert type(user_id) is int
+
+        # GAD's login CSP causes WebKit to upgrade the form POST to HTTPS.
+        # Use the same server login handler without changing the HTTP guard.
+        try:
+            login = page.request.post(
+                "/process_login",
+                form={"username": email.reveal(), "password": password.reveal()},
+                max_redirects=0,
+            )
+        except Error:
+            raise AssertionError("Synthetic login request failed") from None
+        status = login.status
+        redirected_to_welcome = login.headers.get("location") == "/welcome"
+        login.dispose()
+        assert status == 302
+        assert redirected_to_welcome, "Synthetic login did not redirect to /welcome"
+        page.goto("/welcome", wait_until="domcontentloaded")
+        expect(page.get_by_test_id("hello")).to_have_text(f"Hi {email.reveal()}!")
+        yield AuthenticatedGad(page, user_id, email), password
+
+
+@pytest.fixture
+def _gad_account_scope(gad_dataset: DefaultDataset) -> Iterator[ExitStack]:
+    """Close all browser and API sessions before restoring the test-owned dataset."""
     gad_dataset.begin_mutation()
     try:
-        with gad_browser_context() as context:
-            page = context.new_page()
-            registration = RegistrationPage(page, gad_dataset.environment.base_url).register(
-                first_name="Synthetic", last_name="Interactions", email=email.reveal(), password=password,
-            )
-            assert registration.status == 201
-            # The response can echo the password. Inspect only the ID.
-            user_id = registration.json()["id"]
-            assert type(user_id) is int
-
-            # GAD's login CSP causes WebKit to upgrade the form POST to HTTPS.
-            # Use the same server login handler without changing the HTTP guard.
-            try:
-                login = page.request.post(
-                    "/process_login",
-                    form={"username": email.reveal(), "password": password.reveal()},
-                    max_redirects=0,
-                )
-            except Error:
-                raise AssertionError("Synthetic login request failed") from None
-            status = login.status
-            redirected_to_welcome = login.headers.get("location") == "/welcome"
-            login.dispose()
-            assert status == 302
-            assert redirected_to_welcome, "Synthetic login did not redirect to /welcome"
-            page.goto("/welcome", wait_until="domcontentloaded")
-            expect(page.get_by_test_id("hello")).to_have_text(f"Hi {email.reveal()}!")
-            yield AuthenticatedGad(page, user_id, email)
+        with ExitStack() as sessions:
+            yield sessions
     finally:
         gad_dataset.restore()
+
+
+@pytest.fixture
+def authenticated_gad(gad_browser_context, gad_environment, _gad_account_scope: ExitStack) -> AuthenticatedGad:
+    user, _ = _gad_account_scope.enter_context(_open_authenticated_browser(gad_browser_context, gad_environment))
+    return user
+
+
+@pytest.fixture
+def authenticated_gad_accounts(
+    gad_browser_context, gad_environment, _gad_account_scope: ExitStack,
+) -> Callable[[], AuthenticatedGadAccount]:
+    def provision() -> AuthenticatedGadAccount:
+        user, password = _gad_account_scope.enter_context(
+            _open_authenticated_browser(gad_browser_context, gad_environment)
+        )
+        with gad_environment.client() as public:
+            authorization = authenticate_api(public, user.email, password)
+        client = _gad_account_scope.enter_context(gad_environment.client(authorization))
+        with client.get("/api/login") as response:
+            assert response.status_code == 200
+        return AuthenticatedGadAccount(user, client)
+
+    return provision

@@ -157,7 +157,11 @@ def test_author_can_publish_update_and_soft_delete_article(authenticated_gad, ga
         articles.open_creation_form()
         creation = articles.publish(title, body)
         assert creation.status == 201
-        article_id = creation.json()["id"]
+        # The publish redirect can invalidate the browser's response body.
+        with reader.get("/api/articles", params={"title": title}) as response:
+            assert response.status_code == 200
+            (published_by_title,) = response.json()
+        article_id = published_by_title["id"]
         assert type(article_id) is int
 
         article_url = detail.url_pattern(article_id, allow_creation_message=True)
@@ -219,3 +223,97 @@ def test_author_can_publish_update_and_soft_delete_article(authenticated_gad, ga
         assert search.json() == []
         expect(page.get_by_test_id("no-results")).to_have_text("No data")
         expect(articles.article_card(article_id)).to_have_count(0)
+
+
+def test_article_ownership_is_enforced_across_authenticated_users(authenticated_gad_accounts, gad_environment):
+    author = authenticated_gad_accounts()
+    other = authenticated_gad_accounts()
+    assert author.browser.user_id != other.browser.user_id
+    assert author.browser.page.context is not other.browser.page.context
+    assert author.client is not other.client
+
+    for user in (author.browser, other.browser):
+        expect(user.page.get_by_test_id("hello")).to_have_text(f"Hi {user.email.reveal()}!")
+
+    suffix = uuid4().hex
+    title = f"QA shared article {suffix}"
+    body = "Synthetic article written by the first user."
+    updated_title = f"QA shared article revised {suffix}"
+    updated_body = "The original author updated this synthetic article."
+
+    author_page = author.browser.page
+    other_page = other.browser.page
+    articles = ArticlesPage(author_page)
+    author_detail = ArticleDetailPage(author_page)
+    other_detail = ArticleDetailPage(other_page)
+    controls = ("edit", "article-title-edit", "delete")
+
+    articles.goto()
+    articles.open_creation_form()
+    creation = articles.publish(title, body)
+    assert creation.status == 201
+
+    with gad_environment.client() as reader:
+        # The publish redirect can invalidate the browser's response body.
+        with reader.get("/api/articles", params={"title": title}) as response:
+            assert response.status_code == 200
+            (original,) = response.json()
+        article_id = original["id"]
+        assert type(article_id) is int
+        assert original["title"] == title
+        assert original["body"] == body
+        assert original["user_id"] == author.browser.user_id
+        article_path = f"/api/articles/{article_id}"
+
+        expect(author_page).to_have_url(author_detail.url_pattern(article_id, allow_creation_message=True))
+        expect(author_detail.title).to_have_text(title)
+        for control in controls:
+            expect(author_page.get_by_test_id(control)).to_be_visible()
+
+        other_page.goto(f"/article.html?id={article_id}", wait_until="domcontentloaded")
+        expect(other_page).to_have_url(other_detail.url_pattern(article_id))
+        expect(other_detail.title).to_have_text(title)
+        expect(other_detail.body).to_have_text(body)
+        for control in controls:
+            expect(other_page.get_by_test_id(control)).to_be_hidden()
+
+        before_rejections = gad_environment.database_fingerprint(timeout=5)
+        attempted_update = {
+            "title": f"QA unauthorized revision {suffix}",
+            "body": "The second user attempted to replace this content.",
+            "user_id": original["user_id"],
+            "date": original["date"],
+            "image": original["image"],
+        }
+        with other.client.put(article_path, json=attempted_update) as response:
+            assert response.status_code == 401
+        with other.client.delete(article_path) as response:
+            assert response.status_code == 401
+        with reader.get(article_path) as response:
+            assert response.status_code == 200
+            assert response.json() == original
+        assert gad_environment.database_fingerprint(timeout=5) == before_rejections
+
+        author_detail.open_editor()
+        assert author_detail.update(article_id, updated_title, updated_body).status == 200
+        expect(author_detail.title).to_have_text(updated_title)
+        expect(author_detail.body).to_have_text(updated_body)
+
+        with reader.get(article_path) as response:
+            assert response.status_code == 200
+            updated = response.json()
+        assert updated["id"] == article_id
+        assert updated["user_id"] == author.browser.user_id
+        assert updated["title"] == updated_title
+        assert updated["body"] == updated_body
+
+    other_page.reload(wait_until="domcontentloaded")
+    expect(other_page).to_have_url(other_detail.url_pattern(article_id))
+    expect(other_detail.title).to_have_text(updated_title)
+    expect(other_detail.body).to_have_text(updated_body)
+    for control in controls:
+        expect(other_page.get_by_test_id(control)).to_be_hidden()
+
+    for user in (author.browser, other.browser):
+        user.page.goto("/welcome", wait_until="domcontentloaded")
+        expect(user.page.get_by_test_id("hello")).to_have_text(f"Hi {user.email.reveal()}!")
