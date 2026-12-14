@@ -157,3 +157,8 @@ def file_database_client(tmp_path: Path) -> Iterator[DatabaseClient]:
     settings = {"database": {"path": str(tmp_path / "inventory.sqlite3"), "create_if_missing": True}}
     with create_database_client(settings) as client:
         yield client
+
+
+@pytest.fixture
+def live_http_server():
+    return _serve_api

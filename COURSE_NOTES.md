@@ -7002,3 +7002,373 @@ design and implementation, with coding-agent delegation of
 non-core application development.
 
 Lesson 5 has not started.
+
+## Lesson 5.1.1 - Playwright Architecture
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: 7525f783635cfa7a0d38c29275e8bca99e9d8578.
+- Previous full regression baseline: 2019 passing tests.
+- Python 3.12.1 and Playwright 1.65.3 verified.
+- Dependency integrity passed.
+- Existing headed Chromium smoke test passed.
+- Playwright, BrowserType, Browser, BrowserContext and Page
+  architecture explained.
+- Manual synchronous browser lifecycle explored.
+- Browser, context and page resource ownership verified.
+- Exploratory lifecycle observations: 12/12 verified.
+- Automated lifecycle experiment: 5/5 scenarios passed.
+- TargetClosedError observed and handled through the public
+  Playwright Error interface.
+- Headed and headless execution exercised.
+- Function-scoped browser fixture and guaranteed cleanup
+  implemented.
+- Added tests/test_playwright_lifecycle.py.
+- Five new permanent lifecycle regression tests.
+- Combined targeted regression: 6/6 passed in 4.46 seconds.
+- Regression exit code: 0.
+- Expected full regression count: 2024.
+- No new dependencies.
+- No coding-agent invocations.
+- No blocking technical defects identified.
+- Full regression deferred until the lesson integration gate.
+
+Next: Lesson 5.1.2 - Browser Engines and Launch Configuration.
+
+## Lesson 5.1.2 - Browser Engines and Launch Configuration
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: 0d5f68d85fd4c8e6fb5092d98171ff9011d8c757.
+- Chromium, Firefox and WebKit engine differences explained.
+- Browser engines versus commercial browser distributions
+  discussed.
+- Browser, context and page configuration levels distinguished.
+- Browser startup, interaction, navigation and assertion
+  timeouts distinguished.
+- Firefox and WebKit browser binaries installed.
+- Chromium version: 159.0.8154.6.
+- Firefox version: 159.0.
+- WebKit version: 27.2.
+- Existing smoke test executed across all three engines.
+- Cross-browser regression: 3/3 passed in 5.17 seconds.
+- Manual browser engine verification: 3/3 passed.
+- Browser executable paths and user-agent strings inspected.
+- User-agent identification limitations explained.
+- Active Playwright package and CLI version: 1.65.3.
+- Browser inventory reports 1.65.2 in a shared browser cache.
+  Exact cause unconfirmed; no operational failure observed.
+- Existing unified configuration architecture reviewed.
+- Configuration-driven browser execution: 3/3 passed.
+- Environment-based engine selection and timeout conversion
+  verified for Chromium, Firefox and WebKit.
+- Configured interaction timeouts: 5000, 10000 and 15000 ms.
+- Browser startup and resource cleanup verified.
+- Browser channels and custom launch options discussed but
+  not exercised.
+- Actual timeout enforcement deferred to synchronization testing.
+- No redundant configuration infrastructure introduced.
+- No production code changes.
+- No new permanent tests or Python dependencies.
+- Expected full regression count remains 2024.
+- No coding-agent invocations.
+- No blocking technical defects identified.
+
+Next: Lesson 5.1.3 - Browser Contexts and Test Isolation.
+
+## Lesson 5.1.3 - Browser Contexts and Test Isolation
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: 99d886b28ccca294f17fac24482d001ee31f91b3.
+- Cookies, local storage and session storage explained.
+- Same-origin state sharing and context isolation explored.
+- Storage persistence after reload and page replacement verified.
+- Fresh context storage isolation verified.
+- Manual storage experiment: 18/18 observations verified.
+- Synthetic authentication-state leakage reproduced.
+- RED-GREEN isolation experiment: 4/4 scenarios verified.
+- Playwright web-first assertion diagnostics investigated.
+- Browser-state isolation distinguished from backend isolation.
+- Genuine execution-order-dependent framework defect identified
+  in the Lesson 5.1.1 lifecycle fixture.
+- RED regression: 1 passed, 5 setup errors, exit code 1.
+- Root cause: duplicate synchronous Playwright runtime
+  initialization within an active asyncio event loop.
+- Corrected fixture to reuse the plugin-managed Playwright
+  runtime while retaining independently launched browsers.
+- Removed UTF-8 BOM from the lifecycle test file.
+- GREEN smoke-first regression: 6/6 passed in 2.83 seconds.
+- GREEN lifecycle-first regression: 6/6 passed in 2.66 seconds.
+- Configuration integration regression: 7/7 passed in 2.89 seconds.
+- Introduced the pytest-playwright new_context fixture.
+- Added tests/test_playwright_isolation.py.
+- Six permanent browser-state isolation regression tests.
+- Corrected a source-generation escaping defect that caused
+  a Python syntax error and Pytest collection failure.
+- Final combined targeted regression: 13/13 passed in 4.76 seconds.
+- Regression and compilation exit codes: 0.
+- Expected full regression count: 2030.
+- Permanent isolation tests verified on Chromium.
+- Synthetic authentication does not represent production
+  authentication security testing.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking technical defects identified.
+- Full regression deferred until the lesson integration gate.
+
+Next: Lesson 5.1.4 - Pages, Navigation and Lifecycle.
+
+## Lesson 5.1.4 - Pages, Navigation and Lifecycle
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: df3bc461fa656e549b84eaec671547c13c211a94.
+- Navigation milestones and application readiness explained.
+- HTTP error responses distinguished from navigation exceptions.
+- HTTP 200, 404 and 500 response handling verified.
+- Initial synthetic redirect experiment exposed a request
+  interception limitation and DNS resolution failure.
+- Replaced synthetic redirect infrastructure with a real
+  loopback HTTP server.
+- HTTP 302 redirect chain and final HTTP 200 verified.
+- Browser history, back, forward and reload behavior verified.
+- Corrected navigation experiment: 8/8 scenarios passed.
+- Advanced navigation experiment: 6/6 scenarios passed.
+- Network failure and navigation timeout exceptions investigated.
+- Observed continued backend processing after browser timeout.
+- DOMContentLoaded and complete resource loading distinguished.
+- Popup event handling, ownership and closure verified.
+- Reused existing HTTP server lifecycle infrastructure.
+- Added live_http_server fixture to tests/conftest.py.
+- Added tests/test_playwright_navigation.py.
+- Introduced controlled threading.Event synchronization
+  instead of fixed server-side delays in permanent tests.
+- Initial combined regression: 22 passed, 1 failed.
+- Identified Chromium internal error-page navigation race.
+- Related upstream reference: microsoft/playwright#35944.
+- Corrected network failure test to verify requestfailed
+  events and recover through a replacement page in the
+  existing browser context.
+- Immediate same-page network failure recovery is not
+  guaranteed or covered by the corrected regression.
+- Cross-browser network failure recovery: 3/3 passed
+  in 6.35 seconds.
+- Final combined Playwright regression: 23/23 passed
+  in 11.92 seconds.
+- Regression and compilation exit codes: 0.
+- Ten new permanent regression tests.
+- Expected full regression count: 2040.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking technical defects identified.
+- Full regression deferred until the lesson integration gate.
+
+Next: Lesson 5.1.5 - Synchronous versus Asynchronous Execution.
+
+## Lesson 5.1.5 - Synchronous versus Asynchronous Execution
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: c5c63a6d45879a01b27c497868a38bf4925a6c57.
+- Synchronous and asynchronous Playwright APIs explained.
+- Coroutines, await, event loops, concurrency and parallelism
+  distinguished.
+- Python execution experiment: 3/3 scenarios passed.
+  - Synchronous sequential: 3.003 seconds.
+  - Asynchronous sequential: 3.031 seconds.
+  - Asynchronous concurrent: 1.014 seconds.
+  - Observed concurrent speedup: 2.99x.
+- Playwright execution experiment: 3/3 scenarios passed.
+- Nine browser navigations verified.
+  - Synchronous sequential: 3.246 seconds.
+  - Asynchronous sequential: 3.108 seconds.
+  - Asynchronous concurrent: 1.099 seconds.
+  - Observed concurrent speedup: 2.83x.
+- Used isolated browser contexts and a threaded loopback server.
+- Experimental performance measurements are workload-specific.
+- Runtime ownership experiment: 4/4 scenarios passed.
+- Windows ProactorEventLoop observed.
+- Synchronous initialization inside a running asyncio loop
+  correctly rejected.
+- Asynchronous initialization inside the loop verified.
+- Synchronous API operational after event loop termination.
+- Root cause of the Lesson 5.1.3 runtime defect independently
+  demonstrated.
+- All experiment exit codes: 0.
+- Retain synchronous Playwright as the primary framework API.
+- Introduce asynchronous workloads only when justified.
+- Process-based parallel test execution deferred to a later module.
+- No permanent tests added for exploratory execution experiments.
+- Expected full regression count remains 2040.
+- No production or test source changes.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking technical defects identified.
+
+Next: Lesson 5.1.6 - Pytest Integration and Fixture Lifecycle.
+
+## Lesson 5.1.6 - Pytest Integration and Fixture Lifecycle
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: e4fd1e4664f24e621a6a474754210a0ab897dd58.
+- Inspected installed pytest-playwright 0.10.0 fixture source.
+- Session-scoped runtime and browser ownership confirmed.
+- Function-scoped context and page lifecycle confirmed.
+- Plugin-managed artifact recording lifecycle investigated.
+- Fixture setup and teardown ordering observed using --setup-show.
+- Fixture lifecycle experiment: 3/3 passed in 2.33 seconds.
+- Browser reuse and independent context identities verified.
+- Cookie isolation and automatic context cleanup verified.
+- All tracked contexts closed before browser teardown.
+- Confirmed duplicate-keyword limitation in new_context when
+  explicit factory arguments conflict with inherited options.
+- Configuration precedence experiment: 6/6 passed
+  in 2.77 seconds.
+- Extended plugin defaults through fixture overriding.
+- Per-test marker overrides and configuration inheritance verified.
+- Session defaults preserved after per-test overrides.
+- Command-line launch configuration verified.
+- Indirect launch parametrization verified.
+- Browser recreation after session-scoped parameter changes
+  observed.
+- Combined temporary fixture regression: 9/9 passed.
+- All experiment exit codes: 0.
+- Temporary experiment source removed automatically.
+- Git working tree clean after experiments.
+
+Framework fixture conventions:
+
+- Prefer plugin-managed page, context and new_context fixtures.
+- Reuse the plugin-managed Playwright runtime.
+- Explicitly own independently launched browsers and contexts.
+- Preserve plugin defaults and artifact-management lifecycle.
+- Extend browser_context_args for project-wide context settings.
+- Use markers for per-test context overrides.
+- Avoid conflicting inherited and explicit context keywords.
+- Use plugin CLI options for normal browser selection.
+- Reserve indirect launch parametrization for justified scenarios.
+- Do not patch third-party plugin internals.
+- Defer application-specific configuration integration until
+  concrete application requirements are established.
+
+- No permanent tests added for third-party fixture experiments.
+- Expected full regression count remains 2040.
+- No production or test source changes.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking technical defects identified.
+
+Next: Lesson 5.1.7 - Inspector, Code Generation and Debugging.
+
+## Lesson 5.1.7 - Inspector, Code Generation and Debugging
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: 789c5e2d2627b8f1744d8e0b5f90585ba6696c03.
+- Headed Chromium and Playwright Inspector launched.
+- Interactive page.pause breakpoints demonstrated.
+- Both breakpoints resumed successfully.
+- Automated login workflow and expected status verified.
+- Inspector experiment exit code: 0.
+- Detailed locator picking and individual step-over operations
+  not independently confirmed.
+- Codegen exercised against a temporary local HTML application.
+- Python Pytest interaction code generated.
+- Semantic locators, redundant operations, unused imports,
+  missing assertions and non-portable navigation reviewed.
+- Codegen process returned exit code -1 on a subsequent run.
+- Clean Codegen termination not independently verified.
+- Deliberate synthetic application defect introduced.
+- Expected username validation assertion passed.
+- Incorrect welcome message assertion failed as intended.
+- RED phase: 1 failed in 4.82 seconds, exit code 1.
+- Locator resolution, retry diagnostics and ARIA snapshot reviewed.
+- Failure screenshot generated: 8042 bytes.
+- Trace archive generated: 24637 bytes.
+- Video recording generated: 37081 bytes.
+- Trace Viewer usage discussed; detailed visual inspection
+  not independently verified.
+- Application defect corrected without changing assertions.
+- GREEN phase: 1 passed in 1.42 seconds, exit code 0.
+- Failure-only diagnostic artifact retention verified.
+- RED artifacts preserved separately from GREEN output.
+- Experimental source and artifacts kept outside repository.
+- No permanent tests added.
+- Expected full regression count remains 2040.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking framework defects identified.
+
+Next: Lesson 5.1.8 - Integration and Regression Verification.
+
+## Lesson 5.1.8 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge integration gate passed.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: 6f191043d5497c1c4d553e754a886771d187d01c.
+- Original main baseline: 2019 passing tests.
+- Seven sublesson commits independently verified remotely.
+- Pre-checkpoint branch diff: six files, 1256 insertions.
+- Expected source and documentation changes confirmed.
+- Git whitespace validation passed.
+- Cross-browser regression: 51/51 passed in 44.04 seconds.
+  - Chromium: 17/17.
+  - Firefox: 17/17.
+  - WebKit: 17/17.
+- Cross-browser coverage includes smoke, context isolation
+  and navigation tests.
+- Independently launched lifecycle and configuration tests
+  excluded from the browser parametrization matrix.
+- Complete project regression: 2040/2040 passed
+  in 82.91 seconds.
+- Compilation of exercises and tests passed.
+- Dependency integrity passed.
+- All verification exit codes: 0.
+- Working tree clean after verification.
+- Twenty-one new permanent regression tests:
+  - Browser lifecycle: 5.
+  - Browser context isolation: 6.
+  - Browser navigation: 10.
+- Reusable loopback HTTP server fixture introduced.
+- Synchronous Playwright retained as the primary API.
+- Plugin-managed fixture ownership established.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking framework defects identified.
+
+Documented limitations:
+
+- Duplicate context keywords in pytest-playwright 0.10.0.
+- Immediate same-page recovery after network failure is
+  not guaranteed.
+- Clean Codegen termination and detailed visual Trace Viewer
+  inspection not independently verified.
+- Experimental performance measurements are workload-specific.
+
+Next: Pull request, merge and post-merge verification.
