@@ -8401,3 +8401,48 @@ Status: Implemented and verified locally.
   totaling 2123 unique tests.
 
 Next: Lesson 5.10.4 - Final Integration and Regression.
+
+## Lesson 5.10.4 - Final Integration and Regression
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.10.
+- Starting baseline: d8037ac.
+- Pre-checkpoint feature commit: fa715fd.
+- Three implementation commits independently verified.
+- Six changed files before final documentation.
+- 548 insertions and 41 deletions before final documentation.
+- Added three permanent GAD business workflow scenarios.
+- API-driven preparation and UI verification completed.
+- Complete UI-driven article lifecycle verified.
+- Multi-user authorization and state consistency verified.
+- Shared account mutation ownership implemented.
+- ExitStack-based resource management implemented.
+- Publication response-body race corrected.
+- Full default regression: 2103/2103 in 68.79 seconds.
+- Full GAD cross-browser matrix: 52/52 in 208.18 seconds.
+- Combined inventory: 2123 unique tests.
+- Chromium, Firefox and WebKit verified.
+- Compilation and dependency integrity passed.
+- Independent source and remote comparison reviews passed.
+- Git whitespace validation passed.
+- Portfolio README updated with Chapter 5 coverage.
+- No new dependencies.
+- Two Codex implementation tasks throughout Lesson 5.10.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- Article deletion coverage establishes public invisibility,
+  not physical removal.
+- Multi-user authorization coverage is limited to the
+  tested article ownership operations.
+- Partial provisioning failure cleanup was reviewed
+  structurally but not explicitly fault-injected.
+- Existing GAD defects and WebKit limitations remain.
+- Complete diagnostic credential redaction remains unverified.
+
+Next: Remote verification, pull request, regular merge,
+post-merge verification and formal Chapter 5 completion.
