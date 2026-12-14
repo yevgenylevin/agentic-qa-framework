@@ -8185,3 +8185,50 @@ Date: 2026-12-14
   snapshots are written to disk. Authentication assertions avoid dumping
   cookies, response headers, or tokens. Complete credential redaction
   remains unverified.
+
+## Lesson 5.7.4 - Integration and Regression
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.7.
+- Starting baseline: bb03632.
+- Pre-checkpoint feature commit: 5df6fbe.
+- Three implementation commits independently verified.
+- Six changed files, 758 insertions and 64 deletions.
+- Three new synthetic authentication regression tests.
+- One new GAD authentication characterization test.
+- Reusable guarded browser and authenticated fixtures.
+- Function-scoped authentication and dataset ownership.
+- In-memory storage state restoration verified.
+- Synthetic server-side session invalidation verified.
+- GAD logout revocation gap characterized.
+- WebKit login CSP incompatibility investigated.
+- API-assisted GAD authentication retained.
+- Final synthetic cross-browser matrix: 9/9 in 29.83 seconds.
+- Full GAD matrix: 34/34 in 125.86 seconds.
+- Subsequent authenticated fixture regression: 9/9
+  in 52.49 seconds.
+- Full default regression: 2089/2089 in 122.85 seconds.
+- Combined inventory: 2103 unique tests.
+- Compilation, dependency integrity and whitespace passed.
+- Independent source reviews passed.
+- Disposable cleanup and development isolation verified.
+- No new dependencies.
+- One Codex-assisted sublesson.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- GAD registration password exposure remains.
+- GAD logout does not immediately revoke tested credentials.
+- Native WebKit login remains incompatible with the HTTP guard.
+- WebKit Set-Cookie inspection and SameSite metadata
+  discrepancies remain unresolved.
+- Complete diagnostic credential redaction remains unverified.
+- Token expiration, HTTPS Secure cookie behavior and actual
+  cross-site SameSite enforcement remain unverified.
+
+Next: Remote verification, pull request, regular merge
+and post-merge verification.
