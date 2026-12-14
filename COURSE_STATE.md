@@ -7836,3 +7836,32 @@ Status: Implemented and verified locally.
 - Full regression deferred to Lesson 5.7.4.
 
 Next: Lesson 5.7.3 - Practical GAD Authentication.
+
+## Lesson 5.7.3 - Practical GAD Authentication
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally on `feature/lesson-5.7`.
+Starting commit `b9a2aa4`. Changes are uncommitted for review.
+
+- GAD's login CSP contains `upgrade-insecure-requests`. Chromium sent
+  the HTTP form POST and reached `/welcome`. WebKit upgraded the POST
+  and scripts to HTTPS, which the local HTTP guard blocked. API-assisted
+  login remains explicit and uses GAD's real login handler.
+- The function-scoped authenticated fixture owns the synthetic browser
+  account and closes its guarded context before restoring the seed.
+  Registration, account deletion, article, and independent API assertions
+  remain in place.
+- One new scenario verifies in-memory state restoration, anonymous
+  isolation, and logout. Logout cleared the seven auth cookies, while the
+  pre-logout bearer still received HTTP 200 and its snapshot still restored
+  access. The password echo and logout revocation gap remain in pinned GAD.
+- Full GAD matrix passed 34/34 in 125.86 seconds (30 browser executions
+  and four browser-independent executions). After tightening the login
+  diagnostics, all nine executions using the authenticated fixture passed
+  in 52.49 seconds. Compilation, `pip check`, and Git whitespace passed.
+- No disposable containers remained. The healthy development container
+  retained its identity, start time, and seven database hashes.
+- Collected 2089 default and 14 GAD tests (2103 unique). Full default
+  regression remains deferred to Lesson 5.7.4. Complete redaction and
+  session expiration remain unverified.

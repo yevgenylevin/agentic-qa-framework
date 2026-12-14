@@ -8155,3 +8155,33 @@ Status: Implemented and verified locally.
 - Full regression deferred to Lesson 5.7.4.
 
 Next: Lesson 5.7.3 - Practical GAD Authentication.
+
+## Lesson 5.7.3 - Practical GAD Authentication
+
+Date: 2026-12-14
+
+- Pinned GAD served the login form over HTTP with a valid, enabled POST
+  to `/process_login`. Its login response includes CSP
+  `upgrade-insecure-requests`. Chromium sent the POST over HTTP and
+  received 302, then `/welcome` returned 200. WebKit requested HTTPS
+  for the POST and login scripts. The HTTP-only guard blocked those
+  requests, leaving WebKit on the login page without a POST response.
+- The authenticated fixture uses GAD's login POST through the browser
+  context request client on all engines. The probe received 302 and a
+  working welcome page in WebKit. This setup covers authenticated
+  behavior while the native WebKit form remains inaccessible under the
+  local HTTP policy.
+- Guest, authenticated, anonymous control, and restored contexts share
+  the local-only guard. Service workers and WebSockets stay blocked.
+  The authenticated fixture closes its context before restoring the seed.
+- The in-memory snapshot restored the synthetic identity. An independent
+  anonymous context redirected to login. Logout cleared all seven auth
+  cookies in the restored context, and that context became anonymous.
+- The same pre-logout bearer still received HTTP 200 from an independent
+  `/api/login` request, and the saved state still restored browser access.
+  This confirms a logout revocation gap in pinned GAD. The test records
+  current behavior and does not establish token lifetime.
+- The registration password echo remains a known GAD defect. No auth
+  snapshots are written to disk. Authentication assertions avoid dumping
+  cookies, response headers, or tokens. Complete credential redaction
+  remains unverified.
