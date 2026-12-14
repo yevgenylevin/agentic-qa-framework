@@ -1,6 +1,6 @@
 import re
 from collections.abc import Callable
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from playwright.sync_api import Locator, Page, Response, expect
 
@@ -30,6 +30,19 @@ class ArticlesPage:
 
     def search(self, query: str) -> Response:
         return self._search.submit(query)
+
+    def open_creation_form(self) -> None:
+        self._page.get_by_role("button", name="Add Article", exact=True).click()
+
+    def publish(self, title: str, body: str) -> Response:
+        self._page.get_by_test_id("title-input").fill(title)
+        self._page.get_by_test_id("body-text").fill(body)
+        endpoint = urljoin(self._page.url, "/api/articles")
+        with self._page.expect_response(
+            lambda response: response.request.method == "POST" and response.url == endpoint
+        ) as creation:
+            self._page.get_by_test_id("save").click()
+        return creation.value
 
     def article_card(self, article_id: int) -> Locator:
         return self._page.get_by_test_id(f"article-{article_id}")

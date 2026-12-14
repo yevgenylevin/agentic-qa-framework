@@ -56,7 +56,8 @@ def _register(client: HttpClient, email: SecretValue, password: SecretValue) -> 
     return user_id
 
 
-def _authenticate(client: HttpClient, email: SecretValue, password: SecretValue) -> BearerTokenAuthStrategy:
+def authenticate_api(client: HttpClient, email: SecretValue, password: SecretValue) -> BearerTokenAuthStrategy:
+    """Exchange synthetic credentials for an in-memory bearer authentication strategy."""
     try:
         return BearerTokenAuthStrategy(SecretValue(
             _request(client, "POST", "/api/login", 200, lambda: {
@@ -96,7 +97,7 @@ def provision_account(dataset: DefaultDataset) -> Iterator[SyntheticAccount]:
         password = SecretValue(secrets.token_urlsafe(24))
         with environment.client() as public:
             user_id = _register(public, email, password)
-            authorization = _authenticate(public, email, password)
+            authorization = authenticate_api(public, email, password)
         with environment.client(authorization) as authenticated:
             _request(authenticated, "GET", "/api/login", 200)
             environment.verify_ownership()

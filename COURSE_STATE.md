@@ -8299,3 +8299,150 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 5.10 - End-to-End Business Workflows.
+
+## Lesson 5.10.1 - API-Driven Preparation and UI Verification
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.10.
+- Starting baseline: d8037ac.
+- Added integration_tests/gad/test_business_workflows.py.
+- Reused existing synthetic account, browser context,
+  HTTP client, page objects and dataset restoration.
+- Authenticated API article creation and modification verified.
+- Anonymous UI search and article rendering verified.
+- Independent API reads verified content and ownership.
+- Record identity, owner and creation date preserved.
+- Database fingerprint changes verified.
+- UI reload and search consistency after modification verified.
+- Chromium: 1/1 in 15.58 seconds.
+- Firefox and WebKit: 2/2 in 26.05 seconds.
+- Combined cross-browser verification: 3/3.
+- Compilation and dependency integrity passed.
+- No new dependencies or Codex usage.
+- Direct database field inspection remains outside this test.
+- Expected inventory: 2103 default and 18 GAD tests,
+  totaling 2121 unique tests.
+
+Next: Lesson 5.10.2 - Complete Article Lifecycle.
+
+## Lesson 5.10.2 - Complete Article Lifecycle
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.10.
+- Starting commit: 345568a.
+- Extended ArticlesPage and ArticleDetailPage.
+- Added one complete article lifecycle regression.
+- Three implementation files changed.
+- 135 insertions and five deletions before checkpoint.
+- UI-driven creation, modification and deletion verified.
+- Exact POST 201, PUT 200 and DELETE 200 responses verified.
+- Independent API reads confirmed content, identity and owner.
+- Deletion dismissal preserved UI, API record and fingerprint.
+- Confirmed deletion removed public API and search visibility.
+- Public article retrieval returned HTTP 404.
+- Cross-browser matrix: 3/3 in 45.97 seconds.
+- Chromium, Firefox and WebKit passed.
+- Dataset restoration and disposable cleanup succeeded.
+- Development container identity, start time, health
+  and seven database hashes remained unchanged.
+- Independent source review passed.
+- Compilation, dependency integrity and whitespace passed.
+- Existing 5.10.1 scenario preserved.
+- No new dependencies or application defects observed.
+- One Codex implementation task.
+- Physical deletion and related records remain unverified.
+- Absence of a DELETE request on dismissal not explicitly tested.
+- Expected inventory: 2103 default and 19 GAD tests,
+  totaling 2122 unique tests.
+
+Next: Lesson 5.10.3 - Multi-User Business Workflows.
+
+## Lesson 5.10.3 - Multi-User Business Workflows
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.10.
+- Starting commit: afab337.
+- Three implementation files changed.
+- 175 insertions and 37 deletions before checkpoint.
+- Introduced shared test-scoped account ownership.
+- ExitStack manages independent browser and API sessions.
+- Resources close before one final dataset restoration.
+- Existing authenticated_gad interface preserved.
+- Independent authenticated browser identities verified.
+- Non-owner edit, title-edit and delete controls hidden.
+- Unauthorized PUT and DELETE returned HTTP 401.
+- Complete API record and database fingerprint unchanged.
+- Authorized UI modification returned HTTP 200.
+- Article identity and ownership preserved.
+- Cross-user state consistency verified after reload.
+- Cross-browser matrix: 3/3 in 33.20 seconds.
+- Existing affected Chromium scenarios: 6/6 across runs.
+- Corrected browser response-body race after publication.
+- Creation status retained; article ID retrieved independently.
+- Dataset restoration and disposable cleanup succeeded.
+- Development container identity, start time, health
+  and seven database hashes remained unchanged.
+- Independent source review passed.
+- Compilation, dependency integrity and whitespace passed.
+- No new dependencies or authorization defects observed.
+- One Codex implementation task.
+- Partial provisioning failure cleanup reviewed structurally.
+- Explicit failure injection remains untested.
+- Expected inventory: 2103 default and 20 GAD tests,
+  totaling 2123 unique tests.
+
+Next: Lesson 5.10.4 - Final Integration and Regression.
+
+## Lesson 5.10.4 - Final Integration and Regression
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.10.
+- Starting baseline: d8037ac.
+- Pre-checkpoint feature commit: fa715fd.
+- Three implementation commits independently verified.
+- Six changed files before final documentation.
+- 548 insertions and 41 deletions before final documentation.
+- Added three permanent GAD business workflow scenarios.
+- API-driven preparation and UI verification completed.
+- Complete UI-driven article lifecycle verified.
+- Multi-user authorization and state consistency verified.
+- Shared account mutation ownership implemented.
+- ExitStack-based resource management implemented.
+- Publication response-body race corrected.
+- Full default regression: 2103/2103 in 68.79 seconds.
+- Full GAD cross-browser matrix: 52/52 in 208.18 seconds.
+- Combined inventory: 2123 unique tests.
+- Chromium, Firefox and WebKit verified.
+- Compilation and dependency integrity passed.
+- Independent source and remote comparison reviews passed.
+- Git whitespace validation passed.
+- Portfolio README updated with Chapter 5 coverage.
+- No new dependencies.
+- Two Codex implementation tasks throughout Lesson 5.10.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- Article deletion coverage establishes public invisibility,
+  not physical removal.
+- Multi-user authorization coverage is limited to the
+  tested article ownership operations.
+- Partial provisioning failure cleanup was reviewed
+  structurally but not explicitly fault-injected.
+- Existing GAD defects and WebKit limitations remain.
+- Complete diagnostic credential redaction remains unverified.
+
+Next: Remote verification, pull request, regular merge,
+post-merge verification and formal Chapter 5 completion.

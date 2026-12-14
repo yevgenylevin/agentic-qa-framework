@@ -651,3 +651,72 @@ within the session. Its fixture rejects distributed execution.
 
 Worker counts should be selected according to available RAM,
 CPU capacity and measured execution performance.
+
+## Playwright UI and Cross-Layer Business Testing
+
+The framework provides Python-based Playwright automation
+using Pytest fixtures and reusable page objects.
+
+Implemented coverage includes:
+
+- Browser, context and session isolation.
+- Semantic locators and condition-based synchronization.
+- Advanced interactions, dialogs, uploads and downloads.
+- Page Object Model architecture.
+- Authentication and browser storage state.
+- Network interception and controlled failure simulation.
+- Data-driven UI validation.
+- Cross-browser execution and stability verification.
+- End-to-end article lifecycle workflows.
+- API-driven preparation and independent backend verification.
+- Multi-user authorization and cross-user state consistency.
+
+### GAD integration environment
+
+The integration suite targets the pinned GAD v2.9.0
+application in an independently owned disposable Docker
+container.
+
+Synthetic accounts and controlled dataset restoration
+provide repeatable business workflows without modifying
+the development application instance.
+
+Browser and API resources are managed through context
+managers and ExitStack. Multiple authenticated identities
+can participate in one test-owned mutation scope.
+
+UI permission restrictions and backend authorization
+are verified independently.
+
+### Execution
+
+Default regression:
+
+```powershell
+python -m pytest -n 2 --dist load -q
+```
+
+GAD integration regression:
+
+```powershell
+python -m pytest integration_tests/gad -n 0 -q
+```
+
+Complete GAD cross-browser matrix:
+
+```powershell
+python -m pytest integration_tests/gad --browser chromium --browser firefox --browser webkit -n 0 -q
+```
+
+GAD execution must remain sequential.
+
+### Verified Chapter 5 baseline
+
+- 2103 default regression tests.
+- 20 unique GAD integration tests.
+- 2123 total unique tests.
+- 52 successful GAD cross-browser test executions.
+- Chromium, Firefox and WebKit verified.
+
+Known application defects and browser-specific limitations
+are documented in COURSE_STATE.md.
