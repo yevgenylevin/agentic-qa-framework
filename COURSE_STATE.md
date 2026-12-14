@@ -6355,3 +6355,38 @@ design and implementation, with coding-agent delegation of
 non-core application development.
 
 Lesson 5 has not started.
+
+## Lesson 5.1.1 - Playwright Architecture
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: 7525f783635cfa7a0d38c29275e8bca99e9d8578.
+- Previous full regression baseline: 2019 passing tests.
+- Python 3.12.1 and Playwright 1.65.3 verified.
+- Dependency integrity passed.
+- Existing headed Chromium smoke test passed.
+- Playwright, BrowserType, Browser, BrowserContext and Page
+  architecture explained.
+- Manual synchronous browser lifecycle explored.
+- Browser, context and page resource ownership verified.
+- Exploratory lifecycle observations: 12/12 verified.
+- Automated lifecycle experiment: 5/5 scenarios passed.
+- TargetClosedError observed and handled through the public
+  Playwright Error interface.
+- Headed and headless execution exercised.
+- Function-scoped browser fixture and guaranteed cleanup
+  implemented.
+- Added tests/test_playwright_lifecycle.py.
+- Five new permanent lifecycle regression tests.
+- Combined targeted regression: 6/6 passed in 4.46 seconds.
+- Regression exit code: 0.
+- Expected full regression count: 2024.
+- No new dependencies.
+- No coding-agent invocations.
+- No blocking technical defects identified.
+- Full regression deferred until the lesson integration gate.
+
+Next: Lesson 5.1.2 - Browser Engines and Launch Configuration.
