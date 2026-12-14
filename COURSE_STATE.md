@@ -7327,3 +7327,27 @@ Current baseline:
 - 2080 unique tests in total.
 
 Next: Lesson 5.4 - Actions, Assertions and Synchronization.
+
+## Lesson 5.4.1 - Playwright Actions, Assertions and Automatic Waiting
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally. Changes are uncommitted.
+
+- Branch `feature/lesson-5.4`, starting commit `517d969`.
+- Added seven offline scenarios in `tests/test_playwright_actions.py`
+  using deterministic HTML and the existing synchronous page fixture.
+- Covered keyboard, pointer and selection actions, actionability,
+  trial and forced clicks, web-first assertions, explicit wait states,
+  and bounded failures with unchanged business state.
+- Verified that a completed action can lead to a business rejection.
+  Verified that forcing a click can deliver it to the overlay.
+- Targeted action and locator matrix passed 45/45 in 41.33 seconds.
+  All seven new scenarios and eight existing locator scenarios passed
+  in Chromium, Firefox, and WebKit.
+- Compilation, dependency integrity, and Git whitespace checks passed.
+  No dependency or fixture changes. No GAD execution or full regression.
+- Collection verified 2079 default tests and eight separate GAD tests,
+  for 2087 unique cases. Full regression remains deferred to 5.4.3.
+- No outstanding defects in the targeted cases. Advanced interactions
+  remain deferred to Lesson 5.5.

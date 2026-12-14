@@ -7700,3 +7700,33 @@ Current baseline:
 - 2080 unique tests in total.
 
 Next: Lesson 5.4 - Actions, Assertions and Synchronization.
+
+## Lesson 5.4.1 - Playwright Actions, Assertions and Automatic Waiting
+
+Date: 2026-12-14
+
+- Use `fill()` and `clear()` for text changes. Use `press()` for a
+  shortcut and `press_sequentially()` when the application observes
+  individual key events. Verify the resulting value or preview.
+- Scope checkbox, radio, select, hover, and pointer actions to the
+  intended controls. Verify status changes as well as control state.
+- Actionability is specific to the action. Click checks visibility,
+  stability, enabled state, and whether the target receives pointer
+  events. Fill waits for an editable field. A trial click checks
+  readiness without clicking. A forced click can land on an overlay.
+- A one-time text read captures a snapshot. Web-first assertions retry
+  for the desired result. Use explicit locator wait states to separate
+  attachment from visibility and hiding from removal. Failed actions
+  or waits raise Playwright `TimeoutError`; a timed-out `expect()`
+  raises `AssertionError`.
+- Verify business outcomes independently of completed actions. The
+  offline reservation click was recorded, and the application still
+  rejected the reservation without creating a confirmation.
+- Continue accelerated development with offline fixtures, risk-based
+  checks, and targeted verification. Portfolio completion and future
+  agentic QA remain the priorities. Preserve existing regression gates.
+- Reviewed the published John Bryce syllabus and official Playwright
+  guidance on actionability and input.
+  [John Bryce Playwright Fundamentals](https://www.johnbryce.co.il/catalog/professionals-courses/playwright-fundamentals/)
+  [Playwright actionability](https://playwright.dev/python/docs/actionability)
+  [Playwright actions](https://playwright.dev/python/docs/input)
