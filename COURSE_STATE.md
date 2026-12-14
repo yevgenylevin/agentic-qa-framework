@@ -8081,3 +8081,39 @@ Known limitations:
 
 Next: Remote verification, pull request, regular merge
 and post-merge verification.
+
+## Lesson 5.8 - Final Integration Checkpoint
+
+Date: 2026-12-14
+
+Status: Completed, merged and verified.
+
+- Pull request: #21.
+- Final feature commit: ea6327a.
+- Merge commit: 243827d.
+- Regular merge preserving all four sublesson commits.
+- Four changed files, 745 insertions and zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree: c86e66f35de3b957e4a235c34e9512843b09f14c.
+- Pre-merge regression: 2094/2094 in 162.74 seconds.
+- Post-merge regression: 2094/2094 in 136.27 seconds.
+- Synthetic cross-browser matrix: 15/15.
+- Full GAD cross-browser matrix: 43/43.
+- Separate GAD inventory: 17 tests.
+- Combined inventory: 2111 unique tests.
+- Eight new permanent network testing cases.
+- Network observation, interception and mocking verified.
+- HTTP and transport failure recovery verified.
+- GAD stale search results and missing error feedback documented.
+- Exact interception scope and network guard preserved.
+- Dependency integrity passed.
+- Two manual implementation sublessons.
+- One Codex implementation task.
+- No new dependencies.
+- No outstanding blocking framework findings.
+- Known application defects and diagnostic limitations retained.
+- Active branch: main.
+
+Next: Lesson 5.9.
