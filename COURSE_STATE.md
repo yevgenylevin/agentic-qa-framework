@@ -7979,3 +7979,33 @@ Status: Implemented and verified locally.
 - Full regression deferred to Lesson 5.8.4.
 
 Next: Lesson 5.8.2 - API Mocking and Network Failure Simulation.
+
+## Lesson 5.8.2 - API Mocking and Network Failure Simulation
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.8.
+- Starting commit: 6d49536.
+- Extended tests/test_playwright_network.py.
+- Added three permanent regression cases.
+- Implemented explicit HTTP and network error handling
+  in the synthetic application.
+- Verified mocked HTTP 201 and HTTP 503 responses.
+- Distinguished HTTP errors from transport failures.
+- Verified requestfinished and requestfailed behavior.
+- Independently verified backend isolation during mocking.
+- Verified same-page recovery after interception removal.
+- Combined cross-browser verification: 15/15 in 30.66 seconds.
+- Chromium, Firefox and WebKit: 5/5 each.
+- Compilation, dependency integrity and whitespace passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Malformed response bodies and partial response failures
+  remain outside the current coverage.
+- Expected inventory: 2094 default and 14 GAD tests,
+  totaling 2108 unique tests.
+- Full regression deferred to Lesson 5.8.4.
+
+Next: Lesson 5.8.3 - Practical GAD Network Testing and Debugging.

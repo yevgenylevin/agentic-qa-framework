@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from flask import Flask, jsonify, request
 from playwright.sync_api import expect
 
@@ -17,27 +17,43 @@ def network_server(live_http_server):
             <script>
                 document.querySelector("#submit")
                     .addEventListener("click", async () => {
-                        const response = await fetch(
-                            "/api/items",
-                            {
-                                method: "POST",
-                                headers: {
-                                    "Content-Type":
-                                        "application/json"
-                                },
-                                body: JSON.stringify({
-                                    name: "Keyboard",
-                                    quantity: 2
-                                })
-                            }
+                        const status = document.querySelector(
+                            '[role="status"]'
                         );
+
+                        status.textContent = "Submitting";
+
+                        let response;
+
+                        try {
+                            response = await fetch(
+                                "/api/items",
+                                {
+                                    method: "POST",
+                                    headers: {
+                                        "Content-Type":
+                                            "application/json"
+                                    },
+                                    body: JSON.stringify({
+                                        name: "Keyboard",
+                                        quantity: 2
+                                    })
+                                }
+                            );
+                        } catch {
+                            status.textContent = "Network error";
+                            return;
+                        }
 
                         const data = await response.json();
 
-                        document.querySelector(
-                            '[role="status"]'
-                        ).textContent =
-                            data.message;
+                        if (!response.ok) {
+                            status.textContent =
+                                `HTTP error ${response.status}: ${data.message}`;
+                            return;
+                        }
+
+                        status.textContent = data.message;
                     });
             </script>
         """
@@ -215,3 +231,189 @@ def test_intercept_modify_and_restore_request(
         },
         "source": None,
     }
+
+
+@pytest.mark.parametrize(
+    "status, message, expected_ui",
+    [
+        (201, "Mocked creation", "Mocked creation"),
+        (
+            503,
+            "Service unavailable",
+            "HTTP error 503: Service unavailable",
+        ),
+    ],
+    ids=["mocked-success", "http-error"],
+)
+def test_mock_api_response(
+    page, network_server, status, message, expected_ui,
+):
+    base_url, received = network_server
+    endpoint = f"{base_url}/api/items"
+
+    intercepted = []
+    failures = []
+
+    def mock_response(route):
+        intercepted.append({
+            "method": route.request.method,
+            "payload": route.request.post_data_json,
+        })
+
+        route.fulfill(
+            status=status,
+            json={"message": message},
+        )
+
+    def record_failure(req):
+        if req.url == endpoint:
+            failures.append(req.failure)
+
+    page.goto(base_url)
+    page.on("requestfailed", record_failure)
+    page.route(endpoint, mock_response)
+
+    try:
+        with page.expect_request_finished(
+            lambda req: req.url == endpoint
+            and req.method == "POST"
+        ) as finished:
+            with page.expect_response(
+                lambda response: response.url == endpoint
+                and response.request.method == "POST"
+            ) as captured:
+                page.get_by_role(
+                    "button", name="Submit"
+                ).click()
+
+        response = captured.value
+
+        assert response.status == status
+        assert response.ok is (status == 201)
+        assert response.json() == {"message": message}
+        assert finished.value.failure is None
+
+        expect(page.get_by_role("status")).to_have_text(
+            expected_ui
+        )
+
+        assert intercepted == [{
+            "method": "POST",
+            "payload": {
+                "name": "Keyboard",
+                "quantity": 2,
+            },
+        }]
+
+        assert failures == []
+
+        # Mocked requests must not reach the backend.
+        assert received == []
+
+    finally:
+        page.unroute(endpoint, mock_response)
+        page.remove_listener(
+            "requestfailed", record_failure
+        )
+
+
+def test_network_failure_and_recovery(
+    page, network_server,
+):
+    base_url, received = network_server
+    endpoint = f"{base_url}/api/items"
+
+    events = []
+    intercepted = []
+
+    def record_request(req):
+        if req.url == endpoint:
+            events.append("request")
+
+    def record_response(response):
+        if response.url == endpoint:
+            events.append("response")
+
+    def record_finished(req):
+        if req.url == endpoint:
+            events.append("finished")
+
+    def record_failed(req):
+        if req.url == endpoint:
+            events.append("failed")
+
+    def abort_request(route):
+        intercepted.append(route.request.method)
+        route.abort("failed")
+
+    page.goto(base_url)
+
+    page.on("request", record_request)
+    page.on("response", record_response)
+    page.on("requestfinished", record_finished)
+    page.on("requestfailed", record_failed)
+
+    page.route(endpoint, abort_request)
+
+    try:
+        with page.expect_event(
+            "requestfailed",
+            predicate=lambda req: req.url == endpoint
+            and req.method == "POST",
+        ) as failed:
+            page.get_by_role(
+                "button", name="Submit"
+            ).click()
+
+        req = failed.value
+
+        assert req.failure
+        assert req.response() is None
+
+        expect(page.get_by_role("status")).to_have_text(
+            "Network error"
+        )
+
+        assert events == ["request", "failed"]
+        assert intercepted == ["POST"]
+        assert received == []
+
+    finally:
+        page.unroute(endpoint, abort_request)
+
+    events.clear()
+
+    # Explicit user retry on the same page.
+    with page.expect_request_finished(
+        lambda req: req.url == endpoint
+        and req.method == "POST"
+    ):
+        with page.expect_response(
+            lambda response: response.url == endpoint
+            and response.request.method == "POST"
+        ) as recovered:
+            page.get_by_role(
+                "button", name="Submit"
+            ).click()
+
+    assert recovered.value.status == 201
+
+    expect(page.get_by_role("status")).to_have_text(
+        "Created"
+    )
+
+    assert events == [
+        "request",
+        "response",
+        "finished",
+    ]
+
+    assert intercepted == ["POST"]
+
+    assert received == [{
+        "payload": {
+            "name": "Keyboard",
+            "quantity": 2,
+        },
+        "source": None,
+    }]
