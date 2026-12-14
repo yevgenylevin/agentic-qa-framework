@@ -8078,3 +8078,44 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 5.7 - Authentication and Browser State Management.
+
+## Lesson 5.7.1 - Server-Side Sessions and Cookie Behavior
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.7.
+- Starting baseline: bb03632.
+- Reused existing loopback HTTP server infrastructure.
+- Added tests/test_playwright_server_sessions.py.
+- Two permanent synthetic authentication scenarios.
+- Verified server-issued cookie attributes, HttpOnly
+  behavior, path enforcement and authenticated requests.
+- Verified logout removes the browser cookie and
+  invalidates the server-side session.
+- Previously copied session cookies were rejected after
+  server-side invalidation.
+- Initial matrix: 5/6 in 15.56 seconds.
+- WebKit reported SameSite=None instead of Lax.
+- Second matrix: 5/6 in 17.89 seconds.
+- WebKit response inspection did not expose Set-Cookie.
+- Introduced independent server-generated header verification.
+- Retained strict behavioral assertions across all engines.
+- Final matrix: 6/6 in 18.03 seconds, two warnings.
+- Chromium, Firefox and WebKit: 2/2 each.
+- WebKit returned zero Set-Cookie headers through response
+  inspection and reported SameSite=None.
+- Root causes and actual cross-site SameSite enforcement
+  remain unverified.
+- Diagnostic warnings contain no session identifiers.
+- Complete diagnostic credential redaction remains unverified.
+- HTTPS Secure cookie behavior and session expiration
+  were not exercised.
+- Compilation, dependency integrity and whitespace passed.
+- No new dependencies or coding-agent invocations.
+- Expected inventory: 2088 default and 13 GAD tests,
+  totaling 2101 unique tests.
+- Full regression deferred to Lesson 5.7.4.
+
+Next: Lesson 5.7.2 - Storage State and Authenticated Fixtures.
