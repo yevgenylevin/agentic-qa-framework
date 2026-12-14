@@ -7860,3 +7860,37 @@ Date: 2026-12-14
 - Verify drag-and-drop through resulting business state.
 - Cross-browser verification: 12/12.
 - Manual implementation without Codex.
+
+## Lesson 5.5.3 - Practical GAD Advanced Interactions
+
+Date: 2026-12-14
+
+- Profile self-deletion checks the native confirmation, preserves the
+  account and database fingerprint on dismissal, and verifies account
+  removal and return to login on acceptance.
+- Article import rejects a non-JSON file selected through the chooser
+  without creating an article or changing the database fingerprint.
+  Dropping synthetic JSON creates an article with the expected author
+  and content. The JSON export matches the independently read article.
+- The Tools page opens local Swagger UI in a new tab. Its iframe
+  executes a same-origin article lookup and renders the expected
+  response while leaving the original tab on Tools.
+- With the local HTTP guard active, WebKit could not submit the login
+  form or load the Welcome page scripts. Test setup uses GAD's login
+  handler through the browser context's request client. The profile
+  page provides the self-deletion control.
+- The separate Files upload workflow is disabled by default. Book Shop
+  cover submission and BugHatch board transitions were outside the
+  exercised roles and workflows. External links and practice pages
+  were excluded.
+- The known registration password exposure remains. No additional
+  application defect was confirmed in the exercised workflows.
+- An initial failure snapshot exposed disposable synthetic
+  passwords. Login setup was changed to use the browser
+  context's request client rather than the login form.
+- Complete credential redaction across failure diagnostics
+  has not been established.
+- Future reporting, tracing and agentic execution must
+  prevent credential exposure in diagnostic artifacts.
+- The WebKit login limitation remains unresolved.
+  API-assisted authentication does not verify the login UI.

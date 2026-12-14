@@ -7538,3 +7538,25 @@ Status: Implemented and verified locally.
 - Full regression deferred to Lesson 5.5.4.
 
 Next: Lesson 5.5.3 - Practical GAD Advanced Interactions.
+
+## Lesson 5.5.3 - Practical GAD Advanced Interactions
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally on `feature/lesson-5.5`.
+Starting commit `fc08ae3`. Changes are uncommitted.
+
+- Added three GAD v2.9.0 scenarios for profile self-deletion,
+  article import and JSON export, and the local Swagger popup and iframe.
+- Dismissal and rejected file selection preserved the database
+  fingerprint. Independent API reads verified deletion, publication,
+  and export content.
+- The Files module remains disabled by default. WebKit's local HTTP
+  limitations and the existing registration password exposure are
+  recorded in `COURSE_NOTES.md`.
+- Chromium, Firefox and WebKit matrix passed 31/31 in 95.90 seconds.
+  Compilation, dependency integrity, and Git whitespace passed.
+- No disposable containers remained. The healthy development container
+  retained its identity, start time and seven database fingerprints.
+- Inventory is 2086 default tests and 13 GAD tests, or 2099 unique tests.
+  Full default regression remains deferred to Lesson 5.5.4.
