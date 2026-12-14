@@ -7222,3 +7222,60 @@ Status: Technically completed locally. Remote verification follows push.
 - No outstanding blocking technical defects identified.
 
 Next: Lesson 5.1.6 - Pytest Integration and Fixture Lifecycle.
+
+## Lesson 5.1.6 - Pytest Integration and Fixture Lifecycle
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: e4fd1e4664f24e621a6a474754210a0ab897dd58.
+- Inspected installed pytest-playwright 0.10.0 fixture source.
+- Session-scoped runtime and browser ownership confirmed.
+- Function-scoped context and page lifecycle confirmed.
+- Plugin-managed artifact recording lifecycle investigated.
+- Fixture setup and teardown ordering observed using --setup-show.
+- Fixture lifecycle experiment: 3/3 passed in 2.33 seconds.
+- Browser reuse and independent context identities verified.
+- Cookie isolation and automatic context cleanup verified.
+- All tracked contexts closed before browser teardown.
+- Confirmed duplicate-keyword limitation in new_context when
+  explicit factory arguments conflict with inherited options.
+- Configuration precedence experiment: 6/6 passed
+  in 2.77 seconds.
+- Extended plugin defaults through fixture overriding.
+- Per-test marker overrides and configuration inheritance verified.
+- Session defaults preserved after per-test overrides.
+- Command-line launch configuration verified.
+- Indirect launch parametrization verified.
+- Browser recreation after session-scoped parameter changes
+  observed.
+- Combined temporary fixture regression: 9/9 passed.
+- All experiment exit codes: 0.
+- Temporary experiment source removed automatically.
+- Git working tree clean after experiments.
+
+Framework fixture conventions:
+
+- Prefer plugin-managed page, context and new_context fixtures.
+- Reuse the plugin-managed Playwright runtime.
+- Explicitly own independently launched browsers and contexts.
+- Preserve plugin defaults and artifact-management lifecycle.
+- Extend browser_context_args for project-wide context settings.
+- Use markers for per-test context overrides.
+- Avoid conflicting inherited and explicit context keywords.
+- Use plugin CLI options for normal browser selection.
+- Reserve indirect launch parametrization for justified scenarios.
+- Do not patch third-party plugin internals.
+- Defer application-specific configuration integration until
+  concrete application requirements are established.
+
+- No permanent tests added for third-party fixture experiments.
+- Expected full regression count remains 2040.
+- No production or test source changes.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking technical defects identified.
+
+Next: Lesson 5.1.7 - Inspector, Code Generation and Debugging.
