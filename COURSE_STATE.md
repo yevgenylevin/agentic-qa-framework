@@ -6480,3 +6480,53 @@ Status: Technically completed locally. Remote verification follows push.
 - Full regression deferred until the lesson integration gate.
 
 Next: Lesson 5.1.4 - Pages, Navigation and Lifecycle.
+
+## Lesson 5.1.4 - Pages, Navigation and Lifecycle
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: df3bc461fa656e549b84eaec671547c13c211a94.
+- Navigation milestones and application readiness explained.
+- HTTP error responses distinguished from navigation exceptions.
+- HTTP 200, 404 and 500 response handling verified.
+- Initial synthetic redirect experiment exposed a request
+  interception limitation and DNS resolution failure.
+- Replaced synthetic redirect infrastructure with a real
+  loopback HTTP server.
+- HTTP 302 redirect chain and final HTTP 200 verified.
+- Browser history, back, forward and reload behavior verified.
+- Corrected navigation experiment: 8/8 scenarios passed.
+- Advanced navigation experiment: 6/6 scenarios passed.
+- Network failure and navigation timeout exceptions investigated.
+- Observed continued backend processing after browser timeout.
+- DOMContentLoaded and complete resource loading distinguished.
+- Popup event handling, ownership and closure verified.
+- Reused existing HTTP server lifecycle infrastructure.
+- Added live_http_server fixture to tests/conftest.py.
+- Added tests/test_playwright_navigation.py.
+- Introduced controlled threading.Event synchronization
+  instead of fixed server-side delays in permanent tests.
+- Initial combined regression: 22 passed, 1 failed.
+- Identified Chromium internal error-page navigation race.
+- Related upstream reference: microsoft/playwright#35944.
+- Corrected network failure test to verify requestfailed
+  events and recover through a replacement page in the
+  existing browser context.
+- Immediate same-page network failure recovery is not
+  guaranteed or covered by the corrected regression.
+- Cross-browser network failure recovery: 3/3 passed
+  in 6.35 seconds.
+- Final combined Playwright regression: 23/23 passed
+  in 11.92 seconds.
+- Regression and compilation exit codes: 0.
+- Ten new permanent regression tests.
+- Expected full regression count: 2040.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking technical defects identified.
+- Full regression deferred until the lesson integration gate.
+
+Next: Lesson 5.1.5 - Synchronous versus Asynchronous Execution.
