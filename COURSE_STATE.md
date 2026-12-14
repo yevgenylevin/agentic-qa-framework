@@ -8216,3 +8216,49 @@ Status: Stability verification completed.
   17 GAD tests, totaling 2120 unique tests.
 
 Next: Lesson 5.9.4 - Integration and Regression Verification.
+
+## Lesson 5.9.4 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.9.
+- Starting baseline: c4d2779.
+- Pre-checkpoint feature commit: 3abbdaa.
+- Three sublesson commits independently verified.
+- Five changed files, 305 insertions and zero deletions.
+- Added pytest-xdist 3.9.0 and execnet 2.1.2.
+- Added nine permanent data-driven UI regression cases.
+- Sequential regression: 2103/2103 in 113.67 seconds.
+- Parallel regression: 2103/2103 in 74.39 seconds.
+- Two-worker execution saved 39.28 seconds.
+- Measured time reduction: 34.6 percent.
+- Measured speedup: 1.53x.
+- Sequential GAD regression: 17/17 in 49.89 seconds.
+- Combined inventory: 2120 unique tests.
+- Data-driven cross-browser matrix: 27/27.
+- Repeated stability verification: 36/36.
+- GAD distributed execution guard verified.
+- Synchronization and execution-duration audits completed.
+- Sequential execution remains the default.
+- Two-worker execution recommended for large regressions.
+- GAD execution remains strictly sequential.
+- Compilation, dependency integrity and whitespace passed.
+- Independent source and remote comparison reviews passed.
+- No automatic retries introduced.
+- No Codex usage throughout Lesson 5.9.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- Performance measurements are single-run comparisons.
+- Four-worker execution remains untested.
+- Repeated execution cannot prove absence of flakiness.
+- Data-driven UI validation uses a synthetic frontend.
+- Expected-state assertions depend on the expected message.
+- Existing GAD defects and WebKit limitations remain unchanged.
+- Full GAD cross-browser matrix not repeated in this lesson.
+
+Next: Remote verification, pull request, regular merge
+and post-merge verification.
