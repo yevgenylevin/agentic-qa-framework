@@ -6859,3 +6859,74 @@ Status: Technically completed locally. Remote verification follows push.
 - No outstanding blocking infrastructure defects identified.
 
 Next: Lesson 5.2.3 - Application Architecture and Functional Exploration.
+
+## Lesson 5.2.3 - Application Architecture and Functional Exploration
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 26e8a15.
+- GAD v2.9.0 deployment verified healthy.
+- Packaged upstream source revision:
+  4de3bb9742ebe4c332d1b3f43c0e97d06e2ed08b.
+- Inspected application dependencies, directory structure,
+  entry point, routing and database organization.
+- Identified Express, JSON Server, LowDB, JWT, WebSocket,
+  feature flags and configurable defect infrastructure.
+- Main and module-specific JSON databases identified.
+- Seven predefined database datasets identified.
+- Packaged GPL v3 license conflicts with ISC package metadata.
+- Application remains a separate external dependency.
+- Swagger UI availability verified.
+- OpenAPI specification: 3.0.1.
+- API specification version: 1.3.3.
+- Documented API paths: 136.
+- Read-only API exploration: 12/12 requests completed.
+- Ten HTTP 200 responses, one HTTP 201 and one HTTP 401.
+- Observed baseline: 59 articles, 227 comments and 77 books.
+- Preliminary user, article, comment and book entity
+  relationships established.
+- Referential integrity enforcement remains unverified.
+- Identified state-changing operations exposed through GET.
+- Delegated representative functional exploration to Codex.
+- Used synchronous Python Playwright and isolated
+  Chromium browser contexts.
+- Guest article search, reading and comment navigation verified.
+- Guest Book Shop search and book details verified.
+- Authentication restrictions observed for protected Book Shop
+  functionality.
+- Login and registration interfaces mapped.
+- Five negative login scenarios explored.
+- Login failures consistently returned HTTP 302 followed
+  by a generic invalid-credentials message.
+- Representative Practice Pages explored:
+  semantic locators, dynamic elements, multi-step forms,
+  alerts, iframes, uploads and drag-and-drop.
+- Book Shop Business Requirements page identified.
+- Documented and inferred business workflows distinguished
+  from directly observed behavior.
+- Potential data integrity finding: seeded comment predates
+  its parent article.
+- Potential usability finding: empty login lacks
+  field-specific guidance.
+- API semantics anomaly: restoration list returns HTTP 201.
+- Initial Book Shop JavaScript error attributed to an
+  experimental network restriction and excluded from findings
+  after successful corrected repetitions.
+- No confirmed functional defects established.
+- Codex reported retaining 20 temporary screenshots.
+- Screenshot contents not independently reviewed by ChatGPT.
+- Temporary scripts removed and browser contexts closed.
+- No business records modified, as reported.
+- Successful authentication, registration submission,
+  session persistence, authenticated roles and write
+  authorization remain unverified.
+- No permanent application or test source changes.
+- No new dependencies or permanent regression tests.
+- One Codex exploratory task completed.
+- Expected full regression count remains 2040.
+- No outstanding blocking framework defects identified.
+
+Next: Lesson 5.2.4 - Browser DevTools.

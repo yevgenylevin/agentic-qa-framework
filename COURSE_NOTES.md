@@ -7441,3 +7441,25 @@ Date: 2026-12-14
 - Document destructive container recreation explicitly.
 - Preserve application availability independence for
   existing framework regression tests.
+
+## Lesson 5.2.3 - Application Architecture and Functional Exploration
+
+Date: 2026-12-14
+
+- Established a gray-box architectural and functional model
+  of the external application.
+- Distinguished declared dependencies from verified behavior.
+- Distinguished application version from API specification version.
+- Identified preliminary business entity relationships.
+- Documented potential anomalies without prematurely
+  classifying them as confirmed defects.
+- HTTP method alone does not establish operation safety.
+- Future agentic execution requires explicit operation permissions.
+- Delegated repetitive exploratory browser execution to Codex.
+- Retained human review of findings and testing decisions.
+- Distinguished application defects from test-induced failures.
+- Identified existing Practice Pages for subsequent
+  Playwright learning and automation.
+- Identified Book Shop Business Requirements as a source
+  for requirements-based test design.
+- Preserve explicit documentation of unverified scenarios.
