@@ -7970,3 +7970,23 @@ Date: 2026-12-14
   [Playwright Python page object models](https://playwright.dev/python/docs/pom)
   [John Bryce QA and automation program](https://edu.matrix.co.il/qa/qa-automation-ai-course/)
   [Automation College QA and automation syllabus](https://automation.co.il/courses/qa-ai-course-lp/)
+
+## Lesson 5.6.2 - Reusable Components and Workflows
+
+Date: 2026-12-14
+
+- Articles and Books share `search-input`, `search-button`, and the
+  same GET response contract with a `q` parameter. Both page objects
+  compose `SearchControls` and supply their own API path.
+- `BooksPage` owns catalog navigation and selectors. It waits for the
+  matching query and ascending title sort or the selected book's exact
+  details endpoint. Tests check the independently sorted titles, selected
+  card identity, and rendered detail heading and image.
+- Pagination stays in `ArticlesPage` because it has one consumer.
+  Page-size selection matches page 1. Next and Previous match the
+  expected page and size supplied by the test, with the article list's
+  date-descending order. Initial counts, distinct article IDs, and
+  restored titles remain explicit test assertions.
+- Page objects accept a fixture-owned `Page` and return native Playwright
+  responses and locators. The response matcher and the existing
+  `ArticlesPage` interface retain their behavior.

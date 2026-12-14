@@ -7649,3 +7649,23 @@ Starting commit `340e386`. Changes are uncommitted.
   its identity, start time, and seven database hashes.
 - Inventory remains 2086 default tests and 13 GAD tests (2099 unique).
   Full regression remains deferred to Lesson 5.6.4.
+
+## Lesson 5.6.2 - Reusable Components and Workflows
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally on `feature/lesson-5.6`.
+Starting commit `cb71382`. Changes are uncommitted.
+
+- `ArticlesPage` and the new `BooksPage` compose shared GAD search
+  controls. Catalog sorting and details stay in `BooksPage`. Pagination
+  stays in `ArticlesPage` as its sole consumer.
+- Refactored catalog sorting and article pagination with the original
+  assertions and request correlation. Existing search scenarios use
+  the same `ArticlesPage` public methods.
+- Four scenarios passed on Chromium, Firefox, and WebKit (12/12 in
+  59.83 seconds). Compilation, dependency integrity, and whitespace passed.
+- Disposable cleanup verified. The healthy development instance retained
+  its container identity, start time, and seven database hashes.
+- Inventory remains 2086 default tests and 13 GAD tests (2099 unique).
+  Full regression remains deferred to Lesson 5.6.4.
