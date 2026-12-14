@@ -7591,3 +7591,33 @@ Current baseline:
 - Three browser engines verified.
 
 Next: Lesson 5.3.
+
+## Lesson 5.3.1 - Playwright Locator Strategies
+
+Date: 2026-12-14
+
+- Prefer semantic locators for user-facing behavior and test IDs for
+  explicit automation contracts. Use short CSS or relative XPath when
+  the scenario depends on DOM structure.
+- Role matching uses accessible names. A visually present element can
+  be excluded from the accessibility tree, and `include_hidden` does
+  not make a hidden match visible. Exact text still normalizes whitespace.
+- Scope actions with chaining and `has`, `has_not`, `has_text`, and
+  `has_not_text`. Single-element actions are strict, while `count()`
+  supports multiple matches. Reordering can change the target of a
+  positional locator while a locator keyed to product identity stays stable.
+- A locator resolves again after node replacement. An `ElementHandle`
+  retains the original node. Restore `data-testid` after changing the
+  shared Playwright selector configuration.
+- Accelerate Playwright implementation with compact, risk-based
+  exercises, existing fixtures, web-first assertions, and targeted
+  verification. Keep human review and the established regression gates.
+  Prioritize portfolio completion and agentic QA capabilities.
+- Reviewed the published John Bryce syllabus and official Playwright
+  locator and handle guidance.
+  [John Bryce Playwright Fundamentals](https://www.johnbryce.co.il/wp-content/uploads/2024/09/5485-Playwright-Fundamentals-1.pdf)
+  [Playwright locators](https://playwright.dev/python/docs/locators)
+  [Playwright handles](https://playwright.dev/python/docs/handles)
+- All eight locator scenarios passed on each browser engine. The
+  Firefox rerun outside the sandbox resolved page-creation crashes
+  seen in the initial targeted run. No locator changes were needed.

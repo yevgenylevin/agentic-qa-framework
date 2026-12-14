@@ -7200,3 +7200,28 @@ Current baseline:
 - Three browser engines verified.
 
 Next: Lesson 5.3.
+
+## Lesson 5.3.1 - Playwright Locator Strategies
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally. Changes are uncommitted.
+
+- Branch `feature/lesson-5.3`, starting commit `6f99fdd`.
+- Added eight offline scenarios in `tests/test_playwright_locators.py`
+  using existing synchronous Playwright fixtures and deterministic HTML.
+- Covered semantic, CSS and relative XPath selectors, text matching,
+  chaining and filters, strictness and positional selection, DOM
+  replacement, visibility, accessible names, and test-ID configuration.
+- All 24 new browser-specific executions passed across Chromium,
+  Firefox and WebKit. The targeted Playwright regression passed all
+  78 cases across two runs. The first run passed 54 cases, and Firefox
+  crashed during page creation in 24 cases. The Firefox-only rerun
+  outside the sandbox passed 24/24 in 44.62 seconds.
+- Python compilation, dependency integrity and Git whitespace checks
+  passed. No dependencies added. No GAD or full regression run.
+- Expected inventory is 2072 default tests and seven separate GAD tests.
+- Accelerated Playwright work uses compact, risk-based exercises and
+  targeted verification while preserving established regression gates.
+  Portfolio completion and agentic QA capabilities remain the priorities.
+- No outstanding code defects identified in the targeted cases.
