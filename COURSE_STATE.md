@@ -8009,3 +8009,28 @@ Status: Implemented and verified locally.
 - Full regression deferred to Lesson 5.8.4.
 
 Next: Lesson 5.8.3 - Practical GAD Network Testing and Debugging.
+
+## Lesson 5.8.3 - Practical GAD Network Testing and Debugging
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally on `feature/lesson-5.8`.
+Starting commit `c144c29`. Changes are uncommitted.
+
+- Added three disposable GAD article search scenarios. The mock verifies
+  the exact request and rendered record, then restores genuine results.
+  An independent API read and database fingerprint check confirm that
+  the synthetic record was not persisted.
+- HTTP 503 completes with an HTTP response. A transport abort emits
+  `requestfailed` without a response. Both characterize the pinned
+  application defect of stale results and no error feedback. The same
+  explicit search action recovers on the original page after unroute.
+- Initial targeted matrix passed 7/9 in 87.00 seconds. WebKit reports
+  generic Playwright page errors. The final tests observe browser
+  `unhandledrejection` to verify the underlying error consistently.
+- The complete Chromium, Firefox, and WebKit matrix passed 43/43 in
+  117.82 seconds. Compilation, `pip check`, and Git whitespace passed.
+- No disposable containers remained. Development container identity,
+  start time, health, and seven database hashes matched the baseline.
+- Collected 2094 default and 17 GAD tests (2111 unique). Full default
+  regression remains deferred to Lesson 5.8.4.
