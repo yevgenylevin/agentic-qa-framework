@@ -7402,3 +7402,156 @@ Status: Technically completed, merged and independently verified.
 Current baseline: 2040 passing regression tests.
 
 Next: Lesson 5.2 - Application Under Test.
+
+## Lesson 5.2.1 - Application Evaluation and Selection
+
+Date: 2026-12-14
+
+- Selected GAD v2.9.0 as the external application under test.
+- Prioritize Practice Pages, Articles and Book Shop.
+- Reserve configurable defects for controlled testing and
+  future agentic AI evaluation.
+- Container running state does not guarantee application readiness.
+- HTTP success alone does not establish business-level health.
+- Distinguish manifest, configuration and filesystem layer digests.
+- Pin external application images by published digest.
+- Bind intentionally defective applications to localhost.
+- Investigate health endpoint behavior after legitimate
+  database mutations before establishing permanent healthchecks.
+- Avoid unnecessary port exposure and infrastructure changes.
+- Preserve independence of the existing regression suite.
+- Prefer adapting existing applications over developing
+  unrelated application functionality from scratch.
+
+## Lesson 5.2.2 - Local Deployment and Version Pinning
+
+Date: 2026-12-14
+
+- Declarative, digest-pinned Docker Compose deployment.
+- Automated HTTP readiness using native healthchecks.
+- Container identity and port ownership must be verified
+  alongside endpoint responses.
+- Distinguished Docker command exit codes from application
+  process exit codes.
+- Investigated port allocation failure and recovered
+  without unnecessary configuration changes.
+- Verified stop/start, restart and complete recreation.
+- Container lifecycle is distinct from application data lifecycle.
+- Avoid fixed startup sleeps and unnecessary restart policies.
+- Document destructive container recreation explicitly.
+- Preserve application availability independence for
+  existing framework regression tests.
+
+## Lesson 5.2.3 - Application Architecture and Functional Exploration
+
+Date: 2026-12-14
+
+- Established a gray-box architectural and functional model
+  of the external application.
+- Distinguished declared dependencies from verified behavior.
+- Distinguished application version from API specification version.
+- Identified preliminary business entity relationships.
+- Documented potential anomalies without prematurely
+  classifying them as confirmed defects.
+- HTTP method alone does not establish operation safety.
+- Future agentic execution requires explicit operation permissions.
+- Delegated repetitive exploratory browser execution to Codex.
+- Retained human review of findings and testing decisions.
+- Distinguished application defects from test-induced failures.
+- Identified existing Practice Pages for subsequent
+  Playwright learning and automation.
+- Identified Book Shop Business Requirements as a source
+  for requirements-based test design.
+- Preserve explicit documentation of unverified scenarios.
+
+## Lesson 5.2.4 - Browser DevTools
+
+Date: 2026-12-14
+
+- Prefer explicit stable automation identifiers where appropriate.
+- Locator uniqueness does not guarantee locator stability.
+- HTML attributes and live DOM properties may differ.
+- Use input_value or to_have_value for current input contents.
+- Inspect network requests to understand frontend-backend
+  integration and synchronization requirements.
+- Verify UI actions against underlying API parameters.
+- Distinguish cookies, Local Storage and Session Storage.
+- JavaScript cannot inspect HttpOnly cookies.
+- Playwright storage_state does not capture Session Storage.
+- Distinguish browser JavaScript from Python API execution.
+- Collect console messages, page errors, request failures
+  and HTTP errors independently.
+- HTTP error responses are not transport failures.
+- Diagnostic observation windows determine evidence coverage.
+- Distinguish experimental errors from application defects.
+
+## Lesson 5.2.5 - Requirements, Risk Analysis and Test Design
+
+Date: 2026-12-14
+
+- Static requirements review is a testing activity.
+- Requirement priority and business risk are distinct.
+- Apply equivalence partitions and boundary values to input validation.
+- Use decision tables for interacting business conditions.
+- Test valid, invalid and same-state transition scenarios.
+- Numeric role identifiers do not establish bitmask semantics.
+- UI restrictions do not establish server-side authorization.
+- Prioritize cross-account access and transactional integrity.
+- Verify rejected operations do not introduce unintended side effects.
+- Distinguish observed implementation from normative requirements.
+- Do not silently convert implementation defects into test expectations.
+- Maintain requirements traceability independently of test execution.
+- Prefer API coverage for detailed business rules and representative
+  UI coverage for user journeys and browser-specific behavior.
+- Permanent initial test design: tools/gad/TEST_DESIGN.md.
+
+## Lesson 5.2.6 - Test Data Management and Environment Isolation
+
+Date: 2026-12-14
+
+- Browser context isolation does not isolate server-side state.
+- Use dedicated disposable environments for destructive tests.
+- Verify environment ownership before mutation.
+- Restoration response may precede database persistence.
+- Use bounded state verification rather than fixed sleeps.
+- Distinguish byte equality, logical equality and business state.
+- Health endpoints do not establish complete data integrity.
+- Select datasets according to scenario preconditions.
+- Provision synthetic accounts after restoration.
+- Do not reuse authentication state across database resets.
+- Main database restoration does not reset all module databases.
+- Never expose credentials in diagnostic output.
+- Remove only infrastructure owned by the test run.
+- Permanent isolation policy: tools/gad/TEST_DATA.md.
+
+## Lesson 5.2.7 - Framework Integration and Initial Smoke Tests
+
+Date: 2026-12-14
+
+- Separate application-specific adapters from generic framework code.
+- Reuse HTTP clients and authentication strategies.
+- Verify Docker daemon locality and container ownership.
+- Bind lifecycle commands to the verified Docker endpoint.
+- Fail closed when environment ownership cannot be established.
+- Disable automatic retries for destructive GET operations.
+- Sanitize native transport exceptions containing sensitive data.
+- Separate default regression from external integration tests.
+- Use bounded polling for asynchronously provisioned accounts.
+- Synchronize browser actions with precise API response predicates.
+- Combine backend assertions with web-first UI assertions.
+- Verify stale results disappear after negative searches.
+- Preserve independent source review and targeted correction gates.
+
+## Lesson 5.2.8 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+- GAD v2.9.0 successfully integrated as an external AUT.
+- Default regression remains independent of GAD availability.
+- Disposable environments support reproducible integration testing.
+- Cross-browser verification covers Chromium, Firefox and WebKit.
+- Requirements, risk analysis and test data policies documented.
+- Full regression: 2064 passing tests.
+- Separate GAD integration inventory: seven tests.
+- Preserve planned business-rule coverage and unresolved findings
+  for subsequent lessons.

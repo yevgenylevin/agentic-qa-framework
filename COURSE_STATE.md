@@ -6755,3 +6755,412 @@ Status: Technically completed, merged and independently verified.
 Current baseline: 2040 passing regression tests.
 
 Next: Lesson 5.2 - Application Under Test.
+
+## Lesson 5.2.1 - Application Evaluation and Selection
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: b20d74c.
+- Previous full regression baseline: 2040 passing tests.
+- Evaluated GAD, Toolshop and RealWorld Conduit.
+- Selected GAD as the external application under test.
+- Application version: 2.9.0.
+- Upstream repository:
+  https://github.com/jaktestowac/gad-gui-api-demo
+- Docker Engine 28.5.2 verified.
+- Docker Compose 2.40.3 verified.
+- Linux/amd64 image compatibility verified.
+- Published image digest verified:
+  sha256:99a12df54e28e8730bcc3c154e8409c7c141799e0634d85b37918ab56e2f015a
+- Temporary container: qa-gad-evaluation.
+- Localhost-only port binding: 127.0.0.1:3000.
+- Application homepage visually verified.
+- Six application modules identified.
+- Initial HTTP request failed during application startup.
+- Subsequent homepage request returned HTTP 200.
+- Startup readiness distinguished from container running state.
+- Health endpoint /api/health/dbcheck returned HTTP 200.
+- Health response status OK and result.isOk true.
+- Database structure and integrity checks passed.
+- No missing tables, missing keys or invalid objects reported.
+- Container running with zero restarts.
+- No built-in Docker healthcheck or image labels provided.
+- Additional WebSocket listener on port 3010 observed.
+- WebSocket port not published to host.
+- Existing Jenkins and Kubernetes infrastructure left unchanged.
+- Application source will remain an external dependency.
+- Permanent deployment will use an immutable image digest.
+- Readiness polling will replace arbitrary startup delays.
+- Health endpoint behavior after data mutations remains
+  to be investigated.
+- Existing regression suite must remain independent of GAD.
+- No production or test source changes.
+- No new permanent tests.
+- No new dependencies.
+- No coding-agent invocations.
+- Expected full regression count remains 2040.
+- No blocking technical defects identified.
+
+Next: Lesson 5.2.2 - Local Deployment and Version Pinning.
+
+## Lesson 5.2.2 - Local Deployment and Version Pinning
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 60770b7.
+- Created tools/gad/compose.yaml and tools/gad/README.md.
+- Dedicated Compose project: agentic-qa-gad.
+- Service: gad.
+- GAD v2.9.0 pinned by immutable image digest.
+- Linux/amd64 platform explicitly configured.
+- Localhost-only port binding preserved.
+- Native Docker healthcheck implemented using Node.js HTTP.
+- Internal Node.js runtime: v20.20.2.
+- Healthcheck interval: 5 seconds.
+- Individual healthcheck timeout: 3 seconds.
+- Healthcheck retries: 5.
+- Initialization grace period: 60 seconds.
+- Compose readiness timeout: 120 seconds.
+- Automatic restart disabled.
+- Static Compose configuration validation passed.
+- Initial deployment failed because the evaluation
+  container occupied port 3000.
+- HTTP 200 from the previous container demonstrated
+  misleading endpoint validation.
+- Port ownership independently verified.
+- Evaluation container and failed deployment removed.
+- Corrected deployment succeeded without configuration changes.
+- Successful fresh deployment durations: 15.12 and 14.89 seconds.
+- Stop/start lifecycle verified.
+- Running-container restart verified.
+- Container identity preserved across stop/start and restart.
+- Complete recreation verified with changed container identity.
+- Immutable image reference preserved across recreation.
+- Unsupported start --wait option identified and corrected.
+- Docker stop returned exit code 0.
+- Container shutdown returned exit code 1 with npm SIGTERM.
+- No OOM termination or Docker runtime error reported.
+- Subsequent startup and health recovery passed.
+- Graceful shutdown and application data preservation
+  not independently verified.
+- No persistent storage mounts configured.
+- Last verified application state: running and healthy.
+- Healthcheck verifies HTTP availability, not complete
+  functional or database correctness.
+- No new Python dependencies or permanent regression tests.
+- No coding-agent invocations.
+- Expected full regression count remains 2040.
+- No outstanding blocking infrastructure defects identified.
+
+Next: Lesson 5.2.3 - Application Architecture and Functional Exploration.
+
+## Lesson 5.2.3 - Application Architecture and Functional Exploration
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 26e8a15.
+- GAD v2.9.0 deployment verified healthy.
+- Packaged upstream source revision:
+  4de3bb9742ebe4c332d1b3f43c0e97d06e2ed08b.
+- Inspected application dependencies, directory structure,
+  entry point, routing and database organization.
+- Identified Express, JSON Server, LowDB, JWT, WebSocket,
+  feature flags and configurable defect infrastructure.
+- Main and module-specific JSON databases identified.
+- Seven predefined database datasets identified.
+- Packaged GPL v3 license conflicts with ISC package metadata.
+- Application remains a separate external dependency.
+- Swagger UI availability verified.
+- OpenAPI specification: 3.0.1.
+- API specification version: 1.3.3.
+- Documented API paths: 136.
+- Read-only API exploration: 12/12 requests completed.
+- Ten HTTP 200 responses, one HTTP 201 and one HTTP 401.
+- Observed baseline: 59 articles, 227 comments and 77 books.
+- Preliminary user, article, comment and book entity
+  relationships established.
+- Referential integrity enforcement remains unverified.
+- Identified state-changing operations exposed through GET.
+- Delegated representative functional exploration to Codex.
+- Used synchronous Python Playwright and isolated
+  Chromium browser contexts.
+- Guest article search, reading and comment navigation verified.
+- Guest Book Shop search and book details verified.
+- Authentication restrictions observed for protected Book Shop
+  functionality.
+- Login and registration interfaces mapped.
+- Five negative login scenarios explored.
+- Login failures consistently returned HTTP 302 followed
+  by a generic invalid-credentials message.
+- Representative Practice Pages explored:
+  semantic locators, dynamic elements, multi-step forms,
+  alerts, iframes, uploads and drag-and-drop.
+- Book Shop Business Requirements page identified.
+- Documented and inferred business workflows distinguished
+  from directly observed behavior.
+- Potential data integrity finding: seeded comment predates
+  its parent article.
+- Potential usability finding: empty login lacks
+  field-specific guidance.
+- API semantics anomaly: restoration list returns HTTP 201.
+- Initial Book Shop JavaScript error attributed to an
+  experimental network restriction and excluded from findings
+  after successful corrected repetitions.
+- No confirmed functional defects established.
+- Codex reported retaining 20 temporary screenshots.
+- Screenshot contents not independently reviewed by ChatGPT.
+- Temporary scripts removed and browser contexts closed.
+- No business records modified, as reported.
+- Successful authentication, registration submission,
+  session persistence, authenticated roles and write
+  authorization remain unverified.
+- No permanent application or test source changes.
+- No new dependencies or permanent regression tests.
+- One Codex exploratory task completed.
+- Expected full regression count remains 2040.
+- No outstanding blocking framework defects identified.
+
+Next: Lesson 5.2.4 - Browser DevTools.
+
+## Lesson 5.2.4 - Browser DevTools
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 4d5aa45.
+- Performed interactive browser DevTools experiments.
+- Inspected Articles search input and its HTML attributes.
+- Identified two input elements with distinct test identifiers:
+  search-input and title-input.
+- Compared five CSS selectors.
+- Four specific search selectors matched exactly one element.
+- Generic input selector matched two elements.
+- Distinguished locator uniqueness from stability.
+- Verified HTML value attribute and defaultValue remained
+  empty while the live DOM value contained Testing.
+- Corrected experimental JavaScript ReferenceError.
+- Inspected seven successful Fetch/XHR requests.
+- Identified separate article and author retrieval requests.
+- Observed five feature configuration requests.
+- Verified server-side search and pagination request parameters.
+- Page size: 6.
+- Sort field: date.
+- Sort direction: DESC.
+- Search parameter: q=Testing.
+- Verified pagination changed _page from 1 to 2 while
+  preserving other query parameters.
+- Inspected six returned article records.
+- All six IDs unique and dates sorted descending.
+- Search term present in title or body of all six records.
+- Exact search field coverage and case sensitivity
+  remain to be independently verified.
+- Second-page response contents not independently verified.
+- Guest Local Storage and Session Storage empty
+  before and after reload.
+- No JavaScript-readable cookies observed before reload.
+- Corrected distinction between browser JavaScript
+  and Python Playwright API execution contexts.
+- Executed temporary automated Chromium diagnostics.
+- Search test identifier matched exactly one element.
+- Browser context contained zero cookies.
+- Local Storage and Session Storage contained zero keys.
+- Zero console messages, JavaScript exceptions,
+  failed network requests and HTTP errors captured.
+- Diagnostic results limited to initial navigation snapshot.
+- IndexedDB and authenticated storage behavior unverified.
+- Browser resources closed.
+- No permanent source or test changes.
+- No new dependencies or coding-agent invocations.
+- Expected full regression count remains 2040.
+- No outstanding blocking framework defects identified.
+
+Next: Lesson 5.2.5 - Requirements, Risk Analysis and Test Design.
+
+## Lesson 5.2.5 - Requirements, Risk Analysis and Test Design
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: f145e71.
+- Extracted 20 published Book Shop requirement groups.
+- Identified 10 high, 5 medium and 5 low declared priorities.
+- Performed static requirements review and ambiguity analysis.
+- Established provisional risk scoring using impact and likelihood.
+- Applied equivalence partitioning and boundary value analysis.
+- Designed customer order creation decision table.
+- Retrieved order statuses, roles, authors and genres.
+- All four reference-data requests returned HTTP 200.
+- Identified seven order states and six configured transitions.
+- Identified 43 unconfigured state pairs including seven same-state pairs.
+- Delegated read-only implementation investigation to Codex.
+- Role identifiers reported as ordinary IDs, not bitmask flags.
+- Implementation defines active orders as new orders.
+- Identified differing customer, coordinator and admin behavior.
+- Reviewed payment, coupon, inventory and cost implementation.
+- Identified ten additional source-supported defect hypotheses.
+- Prioritized cross-account access and transactional integrity.
+- Created tools/gad/TEST_DESIGN.md.
+- Established initial traceability for all 20 requirement groups.
+- Distinguished normative requirements from implementation-derived
+  characterization scenarios.
+- Defined proposed API, UI and integration testing coverage.
+- No authenticated business operations exercised.
+- No business-record mutations performed.
+- No confirmed runtime defects established by source investigation.
+- Codex source findings reviewed but not independently reproduced.
+- No new dependencies or permanent regression tests.
+- One Codex investigation task completed in this sublesson.
+- Cumulative Lesson 5.2 Codex tasks: two.
+- Expected full regression count remains 2040.
+- No outstanding blocking framework defects identified.
+
+Next: Lesson 5.2.6 - Test Data Management and Environment Isolation.
+
+## Lesson 5.2.6 - Test Data Management and Environment Isolation
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 9094fab.
+- Established database fingerprints and restoration inventory.
+- Identified seven supported restoration operations.
+- Delegated isolated environment investigation to Codex.
+- Disposable GAD instance used localhost port 3002.
+- Existing development instance on port 3000 preserved.
+- Verified all seven restoration operations.
+- All seven settled datasets matched their seed logically.
+- All datasets contained 27 collections.
+- Default dataset reproduced across two settled restorations.
+- Identified asynchronous restoration persistence behavior.
+- Bounded fingerprint verification resolved transient mismatches.
+- Main restoration replaces the entire configured main database.
+- Separate module database hashes remained unchanged.
+- Default selected as the standard Book Shop dataset.
+- Tiny contains missing references and expected field keys.
+- Empty lacks Book Shop reference data.
+- Database health does not establish baseline equality.
+- Synthetic user registration and bearer authentication verified.
+- Book Shop account creation and default reader role verified.
+- Created and independently retrieved one synthetic order.
+- Default restoration removed all three synthetic records.
+- Previous token and fresh login returned HTTP 401 after restore.
+- Registration response included a password field requiring review.
+- Development container identity and database hashes preserved.
+- Disposable container removed and port released.
+- Existing development instance remained healthy.
+- Staff role provisioning and authenticated browser storage
+  remain unverified.
+- Concurrent writes and active module mutation cleanup unverified.
+- Created tools/gad/TEST_DATA.md.
+- Established disposable environment and fixture readiness policy.
+- No permanent framework or regression test changes.
+- No new dependencies.
+- One Codex investigation task completed in this sublesson.
+- Cumulative Lesson 5.2 Codex tasks: three.
+- Expected full regression count remains 2040.
+- No outstanding blocking framework defects identified.
+
+Next: Lesson 5.2.7 - Framework Integration and Initial Smoke Tests.
+
+## Lesson 5.2.7 - Framework Integration and Initial Smoke Tests
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 5f2e6a6.
+- Implemented reusable GAD integration package.
+- Implemented disposable Docker environment management.
+- Implemented container ownership and local daemon safeguards.
+- Implemented default dataset verification and restoration.
+- Implemented synthetic reader provisioning.
+- Reused existing HTTP client and bearer authentication.
+- Implemented isolated pytest integration fixtures.
+- Preserved default regression independence from Docker.
+- Implemented six initial integration smoke tests.
+- Initial infrastructure verification: 17/17 passed.
+- Initial Chromium smoke verification: 6/6 passed.
+- Independent source review identified four findings.
+- Corrected Docker daemon identity verification.
+- Corrected fail-closed dataset readiness handling.
+- Corrected native HTTP exception sanitization.
+- Corrected browser search response synchronization.
+- Independent correction review passed.
+- Final infrastructure verification: 24/24 passed.
+- Corrected initial Chromium smoke suite: 6/6 passed.
+- Completed guided negative article search exercise.
+- Verified empty API response and disappearance of stale UI results.
+- Targeted negative search test: 1/1 passed in 7.72 seconds.
+- No fixed browser sleeps introduced.
+- Development GAD instance preserved during agent verification.
+- No new dependencies.
+- Staff provisioning and concurrent execution remain unverified.
+- Live Unix socket execution remains unverified.
+- Two Codex implementation and correction tasks completed.
+- Cumulative Lesson 5.2 Codex tasks: five.
+- Expected default regression count: 2064.
+- Separate GAD smoke test count: seven.
+- Expected combined test inventory: 2071.
+- No outstanding blocking implementation findings.
+
+Next: Lesson 5.2.8 - Integration and Regression Verification.
+
+## Lesson 5.2.8 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.2.
+- Starting baseline: b20d74c.
+- Pre-checkpoint feature commit: 863762f.
+- Seven preceding sublesson commits preserved.
+- Pre-checkpoint change inventory:
+  13 files, 2158 insertions, zero deletions.
+- Dependency integrity passed.
+- Python compilation passed.
+- Full regression: 2064/2064 passed in 103.59 seconds.
+- Previous regression baseline: 2040.
+- Added 24 Docker-independent infrastructure tests.
+- Added seven separate GAD integration smoke tests.
+- Chromium smoke suite: 7/7 passed in 16.58 seconds.
+- Firefox and WebKit suite: 10/10 passed in 36.42 seconds.
+- Four browser-independent integration tests.
+- Three browser-dependent scenarios verified across all
+  three browser engines.
+- Nine successful browser-specific executions.
+- Combined unique test inventory: 2071.
+- Independent implementation and correction reviews passed.
+- All four implementation review findings resolved.
+- Git whitespace validation passed.
+- Disposable container cleanup verified.
+- Development GAD remains healthy.
+- No new dependencies.
+- Cumulative Lesson 5.2 Codex tasks: five.
+- No outstanding blocking implementation findings.
+
+Remaining limitations:
+- Authenticated browser workflows remain unverified.
+- Staff-role provisioning remains unverified at runtime.
+- Concurrent GAD execution remains unsupported.
+- Live Linux Unix socket execution remains unverified.
+- Detailed Book Shop business-rule tests remain planned.
+
+Next: Remote checkpoint verification, pull request,
+regular merge and post-merge verification.
