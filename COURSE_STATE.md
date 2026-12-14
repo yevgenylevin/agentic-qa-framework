@@ -7327,3 +7327,104 @@ Current baseline:
 - 2080 unique tests in total.
 
 Next: Lesson 5.4 - Actions, Assertions and Synchronization.
+
+## Lesson 5.4.1 - Playwright Actions, Assertions and Automatic Waiting
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally. Changes are uncommitted.
+
+- Branch `feature/lesson-5.4`, starting commit `517d969`.
+- Added seven offline scenarios in `tests/test_playwright_actions.py`
+  using deterministic HTML and the existing synchronous page fixture.
+- Covered keyboard, pointer and selection actions, actionability,
+  trial and forced clicks, web-first assertions, explicit wait states,
+  and bounded failures with unchanged business state.
+- Verified that a completed action can lead to a business rejection.
+  Verified that forcing a click can deliver it to the overlay.
+- Targeted action and locator matrix passed 45/45 in 41.33 seconds.
+  All seven new scenarios and eight existing locator scenarios passed
+  in Chromium, Firefox, and WebKit.
+- Compilation, dependency integrity, and Git whitespace checks passed.
+  No dependency or fixture changes. No GAD execution or full regression.
+- Collection verified 2079 default tests and eight separate GAD tests,
+  for 2087 unique cases. Full regression remains deferred to 5.4.3.
+- No outstanding defects in the targeted cases. Advanced interactions
+  remain deferred to Lesson 5.5.
+
+## Lesson 5.4.2 - Practical GAD Interactions and Synchronization
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally. Changes are uncommitted.
+
+- Branch `feature/lesson-5.4`, starting commit `872d6f6`.
+- Inspected the live registration form and article pager in disposable
+  GAD v2.9.0. Added synthetic registration and article pagination
+  scenarios using the existing fixtures.
+- Registration waits for avatar selection, correlates the submitted
+  form with its POST, and verifies HTTP 201 and the success UI. A
+  duplicate returns HTTP 409. The user ID and database hash remained
+  unchanged after rejection. The fixture dataset was restored on exit.
+- Pagination checks the request parameters, distinct adjacent page IDs,
+  and the rendered titles on both Next and Previous. The existing
+  article search now waits for initial results before submitting.
+- Confirmed application defect. Successful registration echoes the
+  submitted password. The probe logged only the boolean comparison.
+- Initial matrix recorded 18 passing cases and four test failures.
+  Three were caused by a pre-registration lookup expecting HTTP 200
+  when GAD returns 404 for a missing user. One WebKit article-search
+  response wait timed out. The exact cause remains unconfirmed.
+- Final matrix passed 22/22 in 83.44 seconds. Six browser scenarios
+  passed on Chromium, Firefox, and WebKit, and four other cases ran once.
+- Compilation, dependency integrity, and Git whitespace passed. No
+  infrastructure changes or new dependencies. No full regression run.
+- Development GAD retained its identity, start time, and database hash.
+  Its dbcheck returned HTTP 200 OK. No disposable containers remained.
+- Collection verified 2079 default tests and ten separate GAD tests,
+  for 2089 unique cases. Full regression remains deferred to 5.4.3.
+
+## Lesson 5.4.3 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.4.
+- Starting baseline: 517d969.
+- Pre-checkpoint feature commit: 1b8b710.
+- Two implementation commits independently verified remotely.
+- Five changed files, 517 insertions and one deletion.
+- Independent source reviews passed.
+- Full regression: 2079/2079 passed in 107.77 seconds.
+- Previous default regression baseline: 2072.
+- Seven new default regression tests.
+- Two additional GAD integration tests.
+- Ten separate GAD integration tests.
+- Combined unique test inventory: 2089.
+- Targeted action and locator matrix: 45/45 in 41.33 seconds.
+- Final GAD integration matrix: 22/22 in 83.44 seconds.
+- Chromium, Firefox and WebKit verification passed.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- Disposable environment cleanup verified.
+- Development GAD environment preserved.
+- No new dependencies.
+- Two Codex implementation tasks completed.
+- No outstanding blocking framework findings.
+
+Known limitations and findings:
+
+- Confirmed GAD registration password exposure defect.
+- Initial missing-user lookup assumption corrected.
+- Initial WebKit search timeout root cause remains unconfirmed.
+- Pagination verifies API-to-UI consistency, not independent
+  backend ordering correctness.
+- Database fingerprints establish observed persisted state,
+  not the absence of transient writes.
+- Future diagnostic infrastructure must protect credentials
+  potentially captured in browser artifacts.
+
+Next: Remote checkpoint verification, pull request,
+regular merge and post-merge verification.

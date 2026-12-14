@@ -59,6 +59,8 @@ def test_guest_can_search_and_open_an_article(guest_page):
     ).click()
     expect(guest_page).to_have_url(re.compile(r"/articles\.html$"))
     origin = urlsplit(guest_page.url)
+    other_article = guest_page.get_by_role("link", name="Myth: Testing can be done by anyone", exact=True)
+    expect(other_article).to_be_visible()
 
     guest_page.get_by_test_id("search-input").fill(ARTICLE_TITLE)
     with guest_page.expect_response(
@@ -71,7 +73,7 @@ def test_guest_can_search_and_open_an_article(guest_page):
     article = card.get_by_role("link", name=ARTICLE_TITLE, exact=True)
     expect(card).to_have_count(1)
     expect(article).to_be_visible()
-    expect(guest_page.get_by_role("link", name="Myth: Testing can be done by anyone", exact=True)).to_have_count(0)
+    expect(other_article).to_have_count(0)
     article.click()
     expect(guest_page).to_have_url(re.compile(rf"/article\.html\?id={article_id}$"))
     expect(guest_page.get_by_text(ARTICLE_TITLE, exact=True)).to_be_visible()
@@ -185,3 +187,43 @@ def test_guest_article_search_returns_no_results(guest_page):
 
     assert response.json() == []
     expect(article).not_to_be_visible()
+
+
+def test_guest_article_pagination_preserves_page_size_and_rendered_results(guest_page):
+    guest_page.goto("/articles.html", wait_until="domcontentloaded")
+    origin = urlsplit(guest_page.url)
+    titles = guest_page.get_by_test_id(re.compile(r"^article-\d+-title$"))
+    current_page = guest_page.get_by_test_id("current-page")
+    per_page = guest_page.get_by_test_id("per-page-select")
+    expect(titles).to_have_count(6)
+    expect(current_page).to_have_text("1")
+
+    pagination = {"_limit": "3", "_sort": "date", "_order": "DESC"}
+    with guest_page.expect_response(
+        lambda response: _matches_get(response, origin, "/api/articles", _page="1", **pagination)
+    ) as first:
+        per_page.select_option("3")
+    first_articles = first.value.json()
+    assert len(first_articles) == 3
+    first_titles = [article["title"] for article in first_articles]
+    expect(titles).to_have_text(first_titles)
+
+    with guest_page.expect_response(
+        lambda response: _matches_get(response, origin, "/api/articles", _page="2", **pagination)
+    ) as second:
+        guest_page.get_by_test_id("next-button").click()
+    second_articles = second.value.json()
+    assert len(second_articles) == 3
+    assert {article["id"] for article in first_articles}.isdisjoint(
+        article["id"] for article in second_articles
+    )
+    expect(current_page).to_have_text("2")
+    expect(titles).to_have_text([article["title"] for article in second_articles])
+
+    with guest_page.expect_response(
+        lambda response: _matches_get(response, origin, "/api/articles", _page="1", **pagination)
+    ):
+        guest_page.get_by_test_id("prev-button").click()
+    expect(current_page).to_have_text("1")
+    expect(per_page).to_have_value("3")
+    expect(titles).to_have_text(first_titles)

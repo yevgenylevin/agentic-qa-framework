@@ -7700,3 +7700,92 @@ Current baseline:
 - 2080 unique tests in total.
 
 Next: Lesson 5.4 - Actions, Assertions and Synchronization.
+
+## Lesson 5.4.1 - Playwright Actions, Assertions and Automatic Waiting
+
+Date: 2026-12-14
+
+- Use `fill()` and `clear()` for text changes. Use `press()` for a
+  shortcut and `press_sequentially()` when the application observes
+  individual key events. Verify the resulting value or preview.
+- Scope checkbox, radio, select, hover, and pointer actions to the
+  intended controls. Verify status changes as well as control state.
+- Actionability is specific to the action. Click checks visibility,
+  stability, enabled state, and whether the target receives pointer
+  events. Fill waits for an editable field. A trial click checks
+  readiness without clicking. A forced click can land on an overlay.
+- A one-time text read captures a snapshot. Web-first assertions retry
+  for the desired result. Use explicit locator wait states to separate
+  attachment from visibility and hiding from removal. Failed actions
+  or waits raise Playwright `TimeoutError`; a timed-out `expect()`
+  raises `AssertionError`.
+- Verify business outcomes independently of completed actions. The
+  offline reservation click was recorded, and the application still
+  rejected the reservation without creating a confirmation.
+- Continue accelerated development with offline fixtures, risk-based
+  checks, and targeted verification. Portfolio completion and future
+  agentic QA remain the priorities. Preserve existing regression gates.
+- Reviewed the published John Bryce syllabus and official Playwright
+  guidance on actionability and input.
+  [John Bryce Playwright Fundamentals](https://www.johnbryce.co.il/catalog/professionals-courses/playwright-fundamentals/)
+  [Playwright actionability](https://playwright.dev/python/docs/actionability)
+  [Playwright actions](https://playwright.dev/python/docs/input)
+
+## Lesson 5.4.2 - Practical GAD Interactions and Synchronization
+
+Date: 2026-12-14
+
+- In the disposable v2.9.0 instance, wait for the registration form's
+  dynamically loaded avatar selection before submitting. Match the
+  same-origin registration POST by its synthetic email and surname.
+  Check HTTP status and the resulting message and submit-button state.
+- A completed duplicate-registration click returns HTTP 409 and leaves
+  the form available for correction. Verify the same user ID via an
+  independent API read and compare the full database fingerprint before
+  and after the rejected submission to detect unintended writes.
+- Match article pagination requests by page, page size, and sort.
+  Verify the rendered page indicator and ordered titles separately from
+  the response. Check that adjacent pages have distinct record IDs and
+  that returning restores the first page's titles.
+- These checks cover synchronization and the observed workflows. API
+  results used to compare rendered titles do not provide an independent
+  oracle for every backend ordering rule.
+- Reuse existing disposable fixtures, keep account creation synthetic,
+  and restore the verified default dataset when the test ends. Keep
+  default regression independent of GAD and defer auth architecture.
+
+### Confirmed GAD defect
+
+- The successful registration response echoes the submitted password.
+  Verified equality against a generated synthetic password in a
+  disposable instance. No password or complete response was logged.
+  The regression checks only the returned record ID.
+
+### Verification observations
+
+- The initial registration check assumed a missing filtered user returned
+  HTTP 200 with an empty list. GAD returned HTTP 404, so the test now
+  records the pre-registration database hash and reads the record after creation.
+- An initial WebKit run timed out waiting for the existing filtered
+  article response. The search test now waits for an unfiltered result
+  before submitting the query. The timeout's exact cause remains unconfirmed.
+- The final GAD matrix passed 22/22 in 83.44 seconds across Chromium,
+  Firefox, and WebKit. Disposable cleanup and the development baseline
+  comparison passed.
+
+## Lesson 5.4.3 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+- Completed accelerated browser actions and synchronization.
+- Distinguish actionability, execution and business outcomes.
+- Avoid automatic forced actions and arbitrary recovery.
+- Prefer web-first assertions and precise response matching.
+- Verify rejected operations using independent state checks.
+- Preserve the confirmed GAD password exposure finding for
+  future agentic defect reporting.
+- Full regression: 2079 passing tests.
+- Separate GAD integration inventory: ten tests.
+- Combined unique inventory: 2089 tests.
+- No outstanding blocking framework findings.
+- Portfolio completion and agentic QA remain the priorities.
