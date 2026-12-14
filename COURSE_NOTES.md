@@ -7177,3 +7177,48 @@ Status: Technically completed locally. Remote verification follows push.
 - Full regression deferred until the lesson integration gate.
 
 Next: Lesson 5.1.5 - Synchronous versus Asynchronous Execution.
+
+## Lesson 5.1.5 - Synchronous versus Asynchronous Execution
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: c5c63a6d45879a01b27c497868a38bf4925a6c57.
+- Synchronous and asynchronous Playwright APIs explained.
+- Coroutines, await, event loops, concurrency and parallelism
+  distinguished.
+- Python execution experiment: 3/3 scenarios passed.
+  - Synchronous sequential: 3.003 seconds.
+  - Asynchronous sequential: 3.031 seconds.
+  - Asynchronous concurrent: 1.014 seconds.
+  - Observed concurrent speedup: 2.99x.
+- Playwright execution experiment: 3/3 scenarios passed.
+- Nine browser navigations verified.
+  - Synchronous sequential: 3.246 seconds.
+  - Asynchronous sequential: 3.108 seconds.
+  - Asynchronous concurrent: 1.099 seconds.
+  - Observed concurrent speedup: 2.83x.
+- Used isolated browser contexts and a threaded loopback server.
+- Experimental performance measurements are workload-specific.
+- Runtime ownership experiment: 4/4 scenarios passed.
+- Windows ProactorEventLoop observed.
+- Synchronous initialization inside a running asyncio loop
+  correctly rejected.
+- Asynchronous initialization inside the loop verified.
+- Synchronous API operational after event loop termination.
+- Root cause of the Lesson 5.1.3 runtime defect independently
+  demonstrated.
+- All experiment exit codes: 0.
+- Retain synchronous Playwright as the primary framework API.
+- Introduce asynchronous workloads only when justified.
+- Process-based parallel test execution deferred to a later module.
+- No permanent tests added for exploratory execution experiments.
+- Expected full regression count remains 2040.
+- No production or test source changes.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking technical defects identified.
+
+Next: Lesson 5.1.6 - Pytest Integration and Fixture Lifecycle.
