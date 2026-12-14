@@ -135,3 +135,87 @@ def test_api_published_article_and_update_are_visible_to_reader(
     expect(
         articles.article_card(article_id)
     ).to_be_visible()
+
+
+def test_author_can_publish_update_and_soft_delete_article(authenticated_gad, gad_environment):
+    suffix = uuid4().hex
+    title = f"QA lifecycle draft {suffix}"
+    body = "Synthetic content for the article lifecycle regression."
+    updated_title = f"QA lifecycle revised {suffix}"
+    updated_body = "Revised synthetic content for the same article."
+
+    page = authenticated_gad.page
+    articles = ArticlesPage(page)
+    detail = ArticleDetailPage(page)
+
+    with gad_environment.client() as reader:
+        with reader.get("/api/articles", params={"title": title}) as response:
+            assert response.status_code == 200
+            assert response.json() == []
+
+        articles.goto()
+        articles.open_creation_form()
+        creation = articles.publish(title, body)
+        assert creation.status == 201
+        article_id = creation.json()["id"]
+        assert type(article_id) is int
+
+        article_url = detail.url_pattern(article_id, allow_creation_message=True)
+        expect(page).to_have_url(article_url)
+        expect(detail.title).to_have_text(title)
+        expect(detail.body).to_have_text(body)
+
+        article_path = f"/api/articles/{article_id}"
+        with reader.get(article_path) as response:
+            assert response.status_code == 200
+            published = response.json()
+        assert published["id"] == article_id
+        assert published["title"] == title
+        assert published["body"] == body
+        assert published["user_id"] == authenticated_gad.user_id
+
+        detail.open_editor()
+        expect(detail.edit_title).to_have_value(title)
+        expect(detail.edit_body).to_have_value(body)
+        update = detail.update(article_id, updated_title, updated_body)
+        assert update.status == 200
+        expect(page).to_have_url(article_url)
+        expect(detail.title).to_have_text(updated_title)
+        expect(detail.body).to_have_text(updated_body)
+
+        with reader.get(article_path) as response:
+            assert response.status_code == 200
+            updated = response.json()
+        assert updated["id"] == article_id
+        assert updated["title"] == updated_title
+        assert updated["body"] == updated_body
+        assert updated["user_id"] == authenticated_gad.user_id
+
+        before_dismissal = gad_environment.database_fingerprint(timeout=5)
+        confirmation = ("confirm", f"Are you sure that you want to delete item #{article_id}?")
+        dismissed = detail.dismiss_deletion()
+        assert (dismissed.type, dismissed.message) == confirmation
+        expect(page).to_have_url(article_url)
+        expect(detail.title).to_have_text(updated_title)
+        expect(detail.body).to_have_text(updated_body)
+        with reader.get(article_path) as response:
+            assert response.status_code == 200
+            assert response.json() == updated
+        assert gad_environment.database_fingerprint(timeout=5) == before_dismissal
+
+        accepted, deletion = detail.confirm_deletion(article_id)
+        assert (accepted.type, accepted.message) == confirmation
+        assert deletion.status == 200
+        expect(page).to_have_url(f"{gad_environment.base_url}/articles.html")
+
+        with reader.get(article_path) as response:
+            assert response.status_code == 404
+        with reader.get("/api/articles", params={"title": updated_title}) as response:
+            assert response.status_code == 200
+            assert response.json() == []
+
+        expect(articles.titles.first).to_be_visible()
+        search = articles.search(updated_title)
+        assert search.json() == []
+        expect(page.get_by_test_id("no-results")).to_have_text("No data")
+        expect(articles.article_card(article_id)).to_have_count(0)

@@ -8327,3 +8327,38 @@ Status: Implemented and verified locally.
   totaling 2121 unique tests.
 
 Next: Lesson 5.10.2 - Complete Article Lifecycle.
+
+## Lesson 5.10.2 - Complete Article Lifecycle
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.10.
+- Starting commit: 345568a.
+- Extended ArticlesPage and ArticleDetailPage.
+- Added one complete article lifecycle regression.
+- Three implementation files changed.
+- 135 insertions and five deletions before checkpoint.
+- UI-driven creation, modification and deletion verified.
+- Exact POST 201, PUT 200 and DELETE 200 responses verified.
+- Independent API reads confirmed content, identity and owner.
+- Deletion dismissal preserved UI, API record and fingerprint.
+- Confirmed deletion removed public API and search visibility.
+- Public article retrieval returned HTTP 404.
+- Cross-browser matrix: 3/3 in 45.97 seconds.
+- Chromium, Firefox and WebKit passed.
+- Dataset restoration and disposable cleanup succeeded.
+- Development container identity, start time, health
+  and seven database hashes remained unchanged.
+- Independent source review passed.
+- Compilation, dependency integrity and whitespace passed.
+- Existing 5.10.1 scenario preserved.
+- No new dependencies or application defects observed.
+- One Codex implementation task.
+- Physical deletion and related records remain unverified.
+- Absence of a DELETE request on dismissal not explicitly tested.
+- Expected inventory: 2103 default and 19 GAD tests,
+  totaling 2122 unique tests.
+
+Next: Lesson 5.10.3 - Multi-User Business Workflows.
