@@ -6434,3 +6434,49 @@ Status: Technically completed locally. Remote verification follows push.
 - No blocking technical defects identified.
 
 Next: Lesson 5.1.3 - Browser Contexts and Test Isolation.
+
+## Lesson 5.1.3 - Browser Contexts and Test Isolation
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: 99d886b28ccca294f17fac24482d001ee31f91b3.
+- Cookies, local storage and session storage explained.
+- Same-origin state sharing and context isolation explored.
+- Storage persistence after reload and page replacement verified.
+- Fresh context storage isolation verified.
+- Manual storage experiment: 18/18 observations verified.
+- Synthetic authentication-state leakage reproduced.
+- RED-GREEN isolation experiment: 4/4 scenarios verified.
+- Playwright web-first assertion diagnostics investigated.
+- Browser-state isolation distinguished from backend isolation.
+- Genuine execution-order-dependent framework defect identified
+  in the Lesson 5.1.1 lifecycle fixture.
+- RED regression: 1 passed, 5 setup errors, exit code 1.
+- Root cause: duplicate synchronous Playwright runtime
+  initialization within an active asyncio event loop.
+- Corrected fixture to reuse the plugin-managed Playwright
+  runtime while retaining independently launched browsers.
+- Removed UTF-8 BOM from the lifecycle test file.
+- GREEN smoke-first regression: 6/6 passed in 2.83 seconds.
+- GREEN lifecycle-first regression: 6/6 passed in 2.66 seconds.
+- Configuration integration regression: 7/7 passed in 2.89 seconds.
+- Introduced the pytest-playwright new_context fixture.
+- Added tests/test_playwright_isolation.py.
+- Six permanent browser-state isolation regression tests.
+- Corrected a source-generation escaping defect that caused
+  a Python syntax error and Pytest collection failure.
+- Final combined targeted regression: 13/13 passed in 4.76 seconds.
+- Regression and compilation exit codes: 0.
+- Expected full regression count: 2030.
+- Permanent isolation tests verified on Chromium.
+- Synthetic authentication does not represent production
+  authentication security testing.
+- No new dependencies.
+- No coding-agent invocations.
+- No outstanding blocking technical defects identified.
+- Full regression deferred until the lesson integration gate.
+
+Next: Lesson 5.1.4 - Pages, Navigation and Lifecycle.

@@ -1,22 +1,21 @@
-﻿import pytest
+import pytest
 
-from playwright.sync_api import Error, sync_playwright
+from playwright.sync_api import Error
 
 
 @pytest.fixture
-def isolated_browser():
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+def isolated_browser(playwright):
+    browser = playwright.chromium.launch(headless=True)
 
-        try:
-            yield browser
-        finally:
-            if browser.is_connected():
-                try:
-                    for context in browser.contexts:
-                        context.close()
-                finally:
-                    browser.close()
+    try:
+        yield browser
+    finally:
+        if browser.is_connected():
+            try:
+                for context in browser.contexts:
+                    context.close()
+            finally:
+                browser.close()
 
 
 def test_browser_resource_hierarchy(isolated_browser):
