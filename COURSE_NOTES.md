@@ -7037,3 +7037,47 @@ Status: Technically completed locally. Remote verification follows push.
 - Full regression deferred until the lesson integration gate.
 
 Next: Lesson 5.1.2 - Browser Engines and Launch Configuration.
+
+## Lesson 5.1.2 - Browser Engines and Launch Configuration
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.1.
+- Starting commit: 0d5f68d85fd4c8e6fb5092d98171ff9011d8c757.
+- Chromium, Firefox and WebKit engine differences explained.
+- Browser engines versus commercial browser distributions
+  discussed.
+- Browser, context and page configuration levels distinguished.
+- Browser startup, interaction, navigation and assertion
+  timeouts distinguished.
+- Firefox and WebKit browser binaries installed.
+- Chromium version: 159.0.8154.6.
+- Firefox version: 159.0.
+- WebKit version: 27.2.
+- Existing smoke test executed across all three engines.
+- Cross-browser regression: 3/3 passed in 5.17 seconds.
+- Manual browser engine verification: 3/3 passed.
+- Browser executable paths and user-agent strings inspected.
+- User-agent identification limitations explained.
+- Active Playwright package and CLI version: 1.65.3.
+- Browser inventory reports 1.65.2 in a shared browser cache.
+  Exact cause unconfirmed; no operational failure observed.
+- Existing unified configuration architecture reviewed.
+- Configuration-driven browser execution: 3/3 passed.
+- Environment-based engine selection and timeout conversion
+  verified for Chromium, Firefox and WebKit.
+- Configured interaction timeouts: 5000, 10000 and 15000 ms.
+- Browser startup and resource cleanup verified.
+- Browser channels and custom launch options discussed but
+  not exercised.
+- Actual timeout enforcement deferred to synchronization testing.
+- No redundant configuration infrastructure introduced.
+- No production code changes.
+- No new permanent tests or Python dependencies.
+- Expected full regression count remains 2024.
+- No coding-agent invocations.
+- No blocking technical defects identified.
+
+Next: Lesson 5.1.3 - Browser Contexts and Test Isolation.
