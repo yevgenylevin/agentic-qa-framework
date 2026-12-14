@@ -7487,3 +7487,27 @@ Status: Completed, merged, corrected and verified.
 - Active branch: main.
 
 Next: Lesson 5.5 - Advanced UI Interactions.
+
+## Lesson 5.5.1 - Dialogs and Iframes
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.5.
+- Starting baseline: 4b077ba.
+- Added tests/test_playwright_advanced_interactions.py.
+- Three deterministic offline browser scenarios.
+- Confirmation acceptance and rejection verify business state.
+- Alert and prompt handling verify dialog metadata and outcomes.
+- Iframe actions verify isolation between parent and child documents.
+- Existing popup lifecycle coverage retained without duplication.
+- Cross-browser verification: 9/9 in 10.14 seconds.
+- Compilation, dependency integrity and source review passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Expected default inventory: 2082 tests.
+- Expected combined inventory: 2092 unique tests.
+- Full regression deferred to Lesson 5.5.4.
+
+Next: Lesson 5.5.2 - Uploads, Downloads and Drag-and-Drop.

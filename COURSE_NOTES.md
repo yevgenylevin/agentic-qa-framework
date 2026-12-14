@@ -7832,3 +7832,17 @@ Status: Completed, merged, corrected and verified.
 - Active branch: main.
 
 Next: Lesson 5.5 - Advanced UI Interactions.
+
+## Lesson 5.5.1 - Dialogs and Iframes
+
+Date: 2026-12-14
+
+- Register dialog handlers before triggering browser actions.
+- Resolve dialogs using accept or dismiss.
+- Verify dialog metadata and resulting application state.
+- Use frame_locator to scope actions to the correct document.
+- Verify unrelated documents remain unchanged.
+- Reuse existing popup lifecycle coverage.
+- Nested and cross-origin frames remain outside current scope.
+- Cross-browser verification: 9/9.
+- Manual implementation without Codex.
