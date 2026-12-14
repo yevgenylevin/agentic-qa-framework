@@ -7789,3 +7789,19 @@ Date: 2026-12-14
 - Combined unique inventory: 2089 tests.
 - No outstanding blocking framework findings.
 - Portfolio completion and agentic QA remain the priorities.
+
+## Navigation Timeout Recovery - Corrective Checkpoint
+
+Date: 2026-12-14
+
+- A navigation timeout does not guarantee cancellation
+  of the pending browser navigation.
+- Reusing the affected page can introduce a navigation race.
+- Recover using a replacement page in the existing context
+  when page-level recovery cannot be guaranteed.
+- Preserve failure evidence rather than hiding instability
+  through retries or increased timeouts.
+- Recovery verification: 9/9.
+- Navigation matrix: 30/30.
+- Full regression: 2079/2079.
+- Relevant to future agentic browser execution and recovery.

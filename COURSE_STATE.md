@@ -7428,3 +7428,35 @@ Known limitations and findings:
 
 Next: Remote checkpoint verification, pull request,
 regular merge and post-merge verification.
+
+## Navigation Timeout Recovery - Corrective Checkpoint
+
+Date: 2026-12-14
+
+Status: Correction implemented and verified locally.
+
+- Branch: fix/navigation-timeout-recovery.
+- Starting merge commit: 6c5e3d6.
+- Lesson 5.4 post-merge regression initially recorded
+  2078 passes and one Chromium navigation failure.
+- Local and remote merge integrity checks passed.
+- Existing Lesson 5.1 timeout recovery test exposed
+  competing navigation operations after timeout.
+- Corrected recovery to use a replacement page within
+  the original browser context.
+- Preserved timeout validation and server synchronization.
+- Explicitly verified browser connectivity, HTTP 200,
+  destination URL, page title and replacement page cleanup.
+- Repeated recovery verification: 9/9 across three runs
+  covering Chromium, Firefox and WebKit.
+- Complete navigation matrix: 30/30 in 58.75 seconds.
+- Full regression: 2079/2079 in 127.78 seconds.
+- Compilation, dependency integrity and whitespace passed.
+- Independent source review passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Test inventory unchanged: 2089 unique tests.
+- Correction implemented manually without Codex.
+- Immediate same-page recovery remains unverified.
+
+Next: Commit, remote verification, corrective PR,
+merge and final Lesson 5.4 closure.
