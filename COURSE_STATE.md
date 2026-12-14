@@ -6755,3 +6755,53 @@ Status: Technically completed, merged and independently verified.
 Current baseline: 2040 passing regression tests.
 
 Next: Lesson 5.2 - Application Under Test.
+
+## Lesson 5.2.1 - Application Evaluation and Selection
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: b20d74c.
+- Previous full regression baseline: 2040 passing tests.
+- Evaluated GAD, Toolshop and RealWorld Conduit.
+- Selected GAD as the external application under test.
+- Application version: 2.9.0.
+- Upstream repository:
+  https://github.com/jaktestowac/gad-gui-api-demo
+- Docker Engine 28.5.2 verified.
+- Docker Compose 2.40.3 verified.
+- Linux/amd64 image compatibility verified.
+- Published image digest verified:
+  sha256:99a12df54e28e8730bcc3c154e8409c7c141799e0634d85b37918ab56e2f015a
+- Temporary container: qa-gad-evaluation.
+- Localhost-only port binding: 127.0.0.1:3000.
+- Application homepage visually verified.
+- Six application modules identified.
+- Initial HTTP request failed during application startup.
+- Subsequent homepage request returned HTTP 200.
+- Startup readiness distinguished from container running state.
+- Health endpoint /api/health/dbcheck returned HTTP 200.
+- Health response status OK and result.isOk true.
+- Database structure and integrity checks passed.
+- No missing tables, missing keys or invalid objects reported.
+- Container running with zero restarts.
+- No built-in Docker healthcheck or image labels provided.
+- Additional WebSocket listener on port 3010 observed.
+- WebSocket port not published to host.
+- Existing Jenkins and Kubernetes infrastructure left unchanged.
+- Application source will remain an external dependency.
+- Permanent deployment will use an immutable image digest.
+- Readiness polling will replace arbitrary startup delays.
+- Health endpoint behavior after data mutations remains
+  to be investigated.
+- Existing regression suite must remain independent of GAD.
+- No production or test source changes.
+- No new permanent tests.
+- No new dependencies.
+- No coding-agent invocations.
+- Expected full regression count remains 2040.
+- No blocking technical defects identified.
+
+Next: Lesson 5.2.2 - Local Deployment and Version Pinning.

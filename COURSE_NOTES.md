@@ -7402,3 +7402,23 @@ Status: Technically completed, merged and independently verified.
 Current baseline: 2040 passing regression tests.
 
 Next: Lesson 5.2 - Application Under Test.
+
+## Lesson 5.2.1 - Application Evaluation and Selection
+
+Date: 2026-12-14
+
+- Selected GAD v2.9.0 as the external application under test.
+- Prioritize Practice Pages, Articles and Book Shop.
+- Reserve configurable defects for controlled testing and
+  future agentic AI evaluation.
+- Container running state does not guarantee application readiness.
+- HTTP success alone does not establish business-level health.
+- Distinguish manifest, configuration and filesystem layer digests.
+- Pin external application images by published digest.
+- Bind intentionally defective applications to localhost.
+- Investigate health endpoint behavior after legitimate
+  database mutations before establishing permanent healthchecks.
+- Avoid unnecessary port exposure and infrastructure changes.
+- Preserve independence of the existing regression suite.
+- Prefer adapting existing applications over developing
+  unrelated application functionality from scratch.
