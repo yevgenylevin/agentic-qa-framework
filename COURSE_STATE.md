@@ -7952,3 +7952,132 @@ End-of-day checkpoint:
 - Preserve the accelerated portfolio-first workflow.
 
 Next: Lesson 5.8 - Network Testing and Debugging.
+
+## Lesson 5.8.1 - Network Observation and Request Interception
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.8.
+- Starting baseline: c5f06ce.
+- Added tests/test_playwright_network.py.
+- Reused existing loopback HTTP server infrastructure.
+- Two permanent synthetic browser network scenarios.
+- Verified request method, JSON payload, response status,
+  response body and request lifecycle event ordering.
+- Independently verified actual server-received payloads.
+- Verified outgoing header modification through interception.
+- Verified normal network behavior after interception removal.
+- Cross-browser verification: 6/6 in 18.08 seconds.
+- Chromium, Firefox and WebKit: 2/2 each.
+- Compilation and dependency integrity passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Expected inventory: 2091 default and 14 GAD tests,
+  totaling 2105 unique tests.
+- Full regression deferred to Lesson 5.8.4.
+
+Next: Lesson 5.8.2 - API Mocking and Network Failure Simulation.
+
+## Lesson 5.8.2 - API Mocking and Network Failure Simulation
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.8.
+- Starting commit: 6d49536.
+- Extended tests/test_playwright_network.py.
+- Added three permanent regression cases.
+- Implemented explicit HTTP and network error handling
+  in the synthetic application.
+- Verified mocked HTTP 201 and HTTP 503 responses.
+- Distinguished HTTP errors from transport failures.
+- Verified requestfinished and requestfailed behavior.
+- Independently verified backend isolation during mocking.
+- Verified same-page recovery after interception removal.
+- Combined cross-browser verification: 15/15 in 30.66 seconds.
+- Chromium, Firefox and WebKit: 5/5 each.
+- Compilation, dependency integrity and whitespace passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Malformed response bodies and partial response failures
+  remain outside the current coverage.
+- Expected inventory: 2094 default and 14 GAD tests,
+  totaling 2108 unique tests.
+- Full regression deferred to Lesson 5.8.4.
+
+Next: Lesson 5.8.3 - Practical GAD Network Testing and Debugging.
+
+## Lesson 5.8.3 - Practical GAD Network Testing and Debugging
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally on `feature/lesson-5.8`.
+Starting commit `c144c29`. Changes are uncommitted.
+
+- Added three disposable GAD article search scenarios. The mock verifies
+  the exact request and rendered record, then restores genuine results.
+  An independent API read and database fingerprint check confirm that
+  the synthetic record was not persisted.
+- HTTP 503 completes with an HTTP response. A transport abort emits
+  `requestfailed` without a response. Both characterize the pinned
+  application defect of stale results and no error feedback. The same
+  explicit search action recovers on the original page after unroute.
+- Initial targeted matrix passed 7/9 in 87.00 seconds. WebKit reports
+  generic Playwright page errors. The final tests observe browser
+  `unhandledrejection` to verify the underlying error consistently.
+- The complete Chromium, Firefox, and WebKit matrix passed 43/43 in
+  117.82 seconds. Compilation, `pip check`, and Git whitespace passed.
+- No disposable containers remained. Development container identity,
+  start time, health, and seven database hashes matched the baseline.
+- Collected 2094 default and 17 GAD tests (2111 unique). Full default
+  regression remains deferred to Lesson 5.8.4.
+
+## Lesson 5.8.4 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.8.
+- Starting baseline: c5f06ce.
+- Pre-checkpoint feature commit: f3b627a.
+- Three implementation commits independently verified.
+- Four changed files, 698 insertions and zero deletions.
+- Independent source reviews passed.
+- Five new default network regression tests.
+- Three new GAD network integration tests.
+- Previous default regression baseline: 2089.
+- Full default regression: 2094/2094 in 162.74 seconds.
+- Separate GAD inventory: 17 tests.
+- Combined inventory: 2111 unique tests.
+- Synthetic cross-browser matrix: 15/15 in 30.66 seconds.
+- Full GAD matrix: 43/43 in 117.82 seconds.
+- Chromium, Firefox and WebKit verification passed.
+- Request lifecycle and header interception verified.
+- Mocked responses and backend isolation verified.
+- HTTP and transport failure distinction verified.
+- Same-page recovery verified.
+- Exact interception scope and network guard preserved.
+- Compilation, dependency integrity and whitespace passed.
+- Disposable cleanup and development isolation verified.
+- Two manual implementation sublessons.
+- One Codex implementation task.
+- No new dependencies.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- GAD search failures leave stale results without feedback.
+- GAD registration password exposure remains.
+- GAD logout credential revocation gap remains.
+- WebKit pageerror reporting differs from other engines.
+- Unhandled rejection observation does not independently
+  correlate errors with individual network requests.
+- Malformed and partial response failures remain untested.
+- Complete diagnostic credential redaction remains unverified.
+
+Next: Remote verification, pull request, regular merge
+and post-merge verification.

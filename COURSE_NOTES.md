@@ -8272,3 +8272,27 @@ End-of-day checkpoint:
 - Preserve the accelerated portfolio-first workflow.
 
 Next: Lesson 5.8 - Network Testing and Debugging.
+
+## Lesson 5.8.3 - Practical GAD Network Testing and Debugging
+
+Date: 2026-12-14
+
+- The pinned article search requests `/api/articles` with `q`, page,
+  limit and date sort parameters. Its success contract is an article
+  array with `X-Total-Count` for pagination. The controlled response
+  exercised the real title and body preview rendering.
+- GAD parses a 503 error object as article data without checking
+  `response.ok`. Rendering throws a `TypeError`. An aborted fetch also
+  rejects without a catch in the search flow. Both leave the previous
+  results on screen with no error alert or empty-results indicator.
+- The 503 request completed and produced an HTTP response. The abort
+  emitted `requestfailed` and produced no HTTP response. The two fault
+  tests characterize the pinned behavior, including its missing feedback.
+- WebKit reports a generic unhandled rejection through Playwright's
+  `pageerror`. The browser's `unhandledrejection` event exposes the
+  underlying `TypeError`, which the tests observe on all three engines.
+- Removing interception and submitting the same search again restored
+  genuine results on the same page for both faults. The mock did not
+  add a persisted article or change the disposable database fingerprint.
+- Interception is scoped to the exact disposable HTTP origin, endpoint,
+  method and query parameters. Other traffic follows the existing guard.
