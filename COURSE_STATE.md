@@ -7252,3 +7252,43 @@ Status: Implemented and verified locally. Changes are uncommitted.
   its identity, start time, and main database hash, and dbcheck was OK.
 - Collection verified 2072 default tests and eight separate GAD tests,
   for 2080 unique tests.
+
+## Lesson 5.3.3 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.3.
+- Starting baseline: 6f99fdd.
+- Pre-checkpoint feature commit: 5d23f1f.
+- Two implementation commits independently verified remotely.
+- Four changed files, 393 insertions and 30 deletions.
+- Independent source reviews passed.
+- Full regression: 2072/2072 passed in 131.78 seconds.
+- Previous default regression baseline: 2064.
+- Eight new default regression tests.
+- One additional GAD integration test.
+- Eight separate GAD integration tests.
+- Combined unique test inventory: 2080.
+- All eight new locator scenarios passed on three browser engines.
+- Targeted Playwright verification: 78/78 across two runs.
+- GAD integration matrix: 16/16 passed in 49.88 seconds.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- No new dependencies.
+- Two Codex implementation tasks completed.
+- No outstanding blocking implementation findings.
+
+Known limitations:
+
+- Initial Firefox sandbox page-creation crashes were resolved
+  by a successful rerun without source changes.
+- Exact crash root cause remains unconfirmed.
+- GAD clickable book headings cannot receive focus directly.
+- API-derived UI expectations do not independently verify
+  backend search correctness.
+
+Next: Remote checkpoint verification, pull request,
+regular merge and post-merge verification.
