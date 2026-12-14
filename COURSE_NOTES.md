@@ -7730,3 +7730,45 @@ Date: 2026-12-14
   [John Bryce Playwright Fundamentals](https://www.johnbryce.co.il/catalog/professionals-courses/playwright-fundamentals/)
   [Playwright actionability](https://playwright.dev/python/docs/actionability)
   [Playwright actions](https://playwright.dev/python/docs/input)
+
+## Lesson 5.4.2 - Practical GAD Interactions and Synchronization
+
+Date: 2026-12-14
+
+- In the disposable v2.9.0 instance, wait for the registration form's
+  dynamically loaded avatar selection before submitting. Match the
+  same-origin registration POST by its synthetic email and surname.
+  Check HTTP status and the resulting message and submit-button state.
+- A completed duplicate-registration click returns HTTP 409 and leaves
+  the form available for correction. Verify the same user ID via an
+  independent API read and compare the full database fingerprint before
+  and after the rejected submission to detect unintended writes.
+- Match article pagination requests by page, page size, and sort.
+  Verify the rendered page indicator and ordered titles separately from
+  the response. Check that adjacent pages have distinct record IDs and
+  that returning restores the first page's titles.
+- These checks cover synchronization and the observed workflows. API
+  results used to compare rendered titles do not provide an independent
+  oracle for every backend ordering rule.
+- Reuse existing disposable fixtures, keep account creation synthetic,
+  and restore the verified default dataset when the test ends. Keep
+  default regression independent of GAD and defer auth architecture.
+
+### Confirmed GAD defect
+
+- The successful registration response echoes the submitted password.
+  Verified equality against a generated synthetic password in a
+  disposable instance. No password or complete response was logged.
+  The regression checks only the returned record ID.
+
+### Verification observations
+
+- The initial registration check assumed a missing filtered user returned
+  HTTP 200 with an empty list. GAD returned HTTP 404, so the test now
+  records the pre-registration database hash and reads the record after creation.
+- An initial WebKit run timed out waiting for the existing filtered
+  article response. The search test now waits for an unfiltered result
+  before submitting the query. The timeout's exact cause remains unconfirmed.
+- The final GAD matrix passed 22/22 in 83.44 seconds across Chromium,
+  Firefox, and WebKit. Disposable cleanup and the development baseline
+  comparison passed.

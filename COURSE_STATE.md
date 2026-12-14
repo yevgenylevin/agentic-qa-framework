@@ -7351,3 +7351,35 @@ Status: Implemented and verified locally. Changes are uncommitted.
   for 2087 unique cases. Full regression remains deferred to 5.4.3.
 - No outstanding defects in the targeted cases. Advanced interactions
   remain deferred to Lesson 5.5.
+
+## Lesson 5.4.2 - Practical GAD Interactions and Synchronization
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally. Changes are uncommitted.
+
+- Branch `feature/lesson-5.4`, starting commit `872d6f6`.
+- Inspected the live registration form and article pager in disposable
+  GAD v2.9.0. Added synthetic registration and article pagination
+  scenarios using the existing fixtures.
+- Registration waits for avatar selection, correlates the submitted
+  form with its POST, and verifies HTTP 201 and the success UI. A
+  duplicate returns HTTP 409. The user ID and database hash remained
+  unchanged after rejection. The fixture dataset was restored on exit.
+- Pagination checks the request parameters, distinct adjacent page IDs,
+  and the rendered titles on both Next and Previous. The existing
+  article search now waits for initial results before submitting.
+- Confirmed application defect. Successful registration echoes the
+  submitted password. The probe logged only the boolean comparison.
+- Initial matrix recorded 18 passing cases and four test failures.
+  Three were caused by a pre-registration lookup expecting HTTP 200
+  when GAD returns 404 for a missing user. One WebKit article-search
+  response wait timed out. The exact cause remains unconfirmed.
+- Final matrix passed 22/22 in 83.44 seconds. Six browser scenarios
+  passed on Chromium, Firefox, and WebKit, and four other cases ran once.
+- Compilation, dependency integrity, and Git whitespace passed. No
+  infrastructure changes or new dependencies. No full regression run.
+- Development GAD retained its identity, start time, and database hash.
+  Its dbcheck returned HTTP 200 OK. No disposable containers remained.
+- Collection verified 2079 default tests and ten separate GAD tests,
+  for 2089 unique cases. Full regression remains deferred to 5.4.3.
