@@ -7952,3 +7952,30 @@ End-of-day checkpoint:
 - Preserve the accelerated portfolio-first workflow.
 
 Next: Lesson 5.8 - Network Testing and Debugging.
+
+## Lesson 5.8.1 - Network Observation and Request Interception
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.8.
+- Starting baseline: c5f06ce.
+- Added tests/test_playwright_network.py.
+- Reused existing loopback HTTP server infrastructure.
+- Two permanent synthetic browser network scenarios.
+- Verified request method, JSON payload, response status,
+  response body and request lifecycle event ordering.
+- Independently verified actual server-received payloads.
+- Verified outgoing header modification through interception.
+- Verified normal network behavior after interception removal.
+- Cross-browser verification: 6/6 in 18.08 seconds.
+- Chromium, Firefox and WebKit: 2/2 each.
+- Compilation and dependency integrity passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Expected inventory: 2091 default and 14 GAD tests,
+  totaling 2105 unique tests.
+- Full regression deferred to Lesson 5.8.4.
+
+Next: Lesson 5.8.2 - API Mocking and Network Failure Simulation.
