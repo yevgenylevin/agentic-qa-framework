@@ -6805,3 +6805,57 @@ Status: Technically completed locally. Remote verification follows push.
 - No blocking technical defects identified.
 
 Next: Lesson 5.2.2 - Local Deployment and Version Pinning.
+
+## Lesson 5.2.2 - Local Deployment and Version Pinning
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 60770b7.
+- Created tools/gad/compose.yaml and tools/gad/README.md.
+- Dedicated Compose project: agentic-qa-gad.
+- Service: gad.
+- GAD v2.9.0 pinned by immutable image digest.
+- Linux/amd64 platform explicitly configured.
+- Localhost-only port binding preserved.
+- Native Docker healthcheck implemented using Node.js HTTP.
+- Internal Node.js runtime: v20.20.2.
+- Healthcheck interval: 5 seconds.
+- Individual healthcheck timeout: 3 seconds.
+- Healthcheck retries: 5.
+- Initialization grace period: 60 seconds.
+- Compose readiness timeout: 120 seconds.
+- Automatic restart disabled.
+- Static Compose configuration validation passed.
+- Initial deployment failed because the evaluation
+  container occupied port 3000.
+- HTTP 200 from the previous container demonstrated
+  misleading endpoint validation.
+- Port ownership independently verified.
+- Evaluation container and failed deployment removed.
+- Corrected deployment succeeded without configuration changes.
+- Successful fresh deployment durations: 15.12 and 14.89 seconds.
+- Stop/start lifecycle verified.
+- Running-container restart verified.
+- Container identity preserved across stop/start and restart.
+- Complete recreation verified with changed container identity.
+- Immutable image reference preserved across recreation.
+- Unsupported start --wait option identified and corrected.
+- Docker stop returned exit code 0.
+- Container shutdown returned exit code 1 with npm SIGTERM.
+- No OOM termination or Docker runtime error reported.
+- Subsequent startup and health recovery passed.
+- Graceful shutdown and application data preservation
+  not independently verified.
+- No persistent storage mounts configured.
+- Last verified application state: running and healthy.
+- Healthcheck verifies HTTP availability, not complete
+  functional or database correctness.
+- No new Python dependencies or permanent regression tests.
+- No coding-agent invocations.
+- Expected full regression count remains 2040.
+- No outstanding blocking infrastructure defects identified.
+
+Next: Lesson 5.2.3 - Application Architecture and Functional Exploration.

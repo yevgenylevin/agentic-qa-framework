@@ -1,0 +1,27 @@
+name: agentic-qa-gad
+
+services:
+  gad:
+    image: jaktestowac/gad@sha256:99a12df54e28e8730bcc3c154e8409c7c141799e0634d85b37918ab56e2f015a
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: "no"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          require('http')
+          .get('http://127.0.0.1:3000/', r => {
+            r.resume();
+            process.exitCode = r.statusCode === 200 ? 0 : 1;
+          })
+          .on('error', () => {
+            process.exitCode = 1;
+          });
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 60s

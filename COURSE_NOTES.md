@@ -7422,3 +7422,22 @@ Date: 2026-12-14
 - Preserve independence of the existing regression suite.
 - Prefer adapting existing applications over developing
   unrelated application functionality from scratch.
+
+## Lesson 5.2.2 - Local Deployment and Version Pinning
+
+Date: 2026-12-14
+
+- Declarative, digest-pinned Docker Compose deployment.
+- Automated HTTP readiness using native healthchecks.
+- Container identity and port ownership must be verified
+  alongside endpoint responses.
+- Distinguished Docker command exit codes from application
+  process exit codes.
+- Investigated port allocation failure and recovered
+  without unnecessary configuration changes.
+- Verified stop/start, restart and complete recreation.
+- Container lifecycle is distinct from application data lifecycle.
+- Avoid fixed startup sleeps and unnecessary restart policies.
+- Document destructive container recreation explicitly.
+- Preserve application availability independence for
+  existing framework regression tests.
