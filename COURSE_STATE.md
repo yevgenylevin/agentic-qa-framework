@@ -7560,3 +7560,43 @@ Starting commit `fc08ae3`. Changes are uncommitted.
   retained its identity, start time and seven database fingerprints.
 - Inventory is 2086 default tests and 13 GAD tests, or 2099 unique tests.
   Full default regression remains deferred to Lesson 5.5.4.
+
+## Lesson 5.5.4 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.5.
+- Starting baseline: 4b077ba.
+- Pre-checkpoint feature commit: bb26e0d.
+- Three implementation commits independently verified remotely.
+- Seven changed files, 777 insertions and 37 deletions.
+- Independent source reviews passed.
+- Full regression: 2086/2086 in 142.19 seconds.
+- Previous default regression baseline: 2079.
+- Seven new default tests and three new GAD tests.
+- Combined inventory: 2099 unique tests.
+- Dialog and iframe matrix: 9/9 in 10.14 seconds.
+- File interaction matrix: 12/12 in 12.12 seconds.
+- Final GAD matrix: 31/31 in 95.90 seconds.
+- Chromium, Firefox and WebKit verification passed.
+- Compilation, dependency integrity and whitespace passed.
+- Disposable environment cleanup verified.
+- Development environment preserved.
+- No new dependencies.
+- Two manual implementation sublessons.
+- One Codex implementation task.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- GAD registration password exposure remains.
+- Complete credential redaction remains unverified.
+- WebKit login UI limitation remains unresolved.
+- API-assisted authentication does not validate the login UI.
+- Nested and cross-origin frames were not exercised.
+- Separate GAD Files module remains disabled by default.
+
+Next: Remote verification, pull request, regular merge
+and post-merge verification.

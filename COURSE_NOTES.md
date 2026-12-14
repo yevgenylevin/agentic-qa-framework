@@ -7894,3 +7894,21 @@ Date: 2026-12-14
   prevent credential exposure in diagnostic artifacts.
 - The WebKit login limitation remains unresolved.
   API-assisted authentication does not verify the login UI.
+
+## Lesson 5.5.4 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+- Completed advanced browser interactions.
+- Covered dialogs, iframes, file selection, downloads,
+  drag-and-drop and practical GAD workflows.
+- Verified business outcomes and rejected operation state.
+- Reused existing popup and disposable environment fixtures.
+- Preserved known security and compatibility limitations.
+- Full regression: 2086/2086.
+- Combined inventory: 2099 unique tests.
+- Two implementation sublessons completed manually.
+- One Codex implementation task completed.
+- No outstanding blocking framework findings.
+
+Next major lesson: Page Object Model and test architecture.
