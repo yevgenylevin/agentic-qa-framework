@@ -8299,3 +8299,31 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 5.10 - End-to-End Business Workflows.
+
+## Lesson 5.10.1 - API-Driven Preparation and UI Verification
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.10.
+- Starting baseline: d8037ac.
+- Added integration_tests/gad/test_business_workflows.py.
+- Reused existing synthetic account, browser context,
+  HTTP client, page objects and dataset restoration.
+- Authenticated API article creation and modification verified.
+- Anonymous UI search and article rendering verified.
+- Independent API reads verified content and ownership.
+- Record identity, owner and creation date preserved.
+- Database fingerprint changes verified.
+- UI reload and search consistency after modification verified.
+- Chromium: 1/1 in 15.58 seconds.
+- Firefox and WebKit: 2/2 in 26.05 seconds.
+- Combined cross-browser verification: 3/3.
+- Compilation and dependency integrity passed.
+- No new dependencies or Codex usage.
+- Direct database field inspection remains outside this test.
+- Expected inventory: 2103 default and 18 GAD tests,
+  totaling 2121 unique tests.
+
+Next: Lesson 5.10.2 - Complete Article Lifecycle.
