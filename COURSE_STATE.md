@@ -7120,3 +7120,47 @@ Status: Technically completed locally. Remote verification follows push.
 - No outstanding blocking implementation findings.
 
 Next: Lesson 5.2.8 - Integration and Regression Verification.
+
+## Lesson 5.2.8 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.2.
+- Starting baseline: b20d74c.
+- Pre-checkpoint feature commit: 863762f.
+- Seven preceding sublesson commits preserved.
+- Pre-checkpoint change inventory:
+  13 files, 2158 insertions, zero deletions.
+- Dependency integrity passed.
+- Python compilation passed.
+- Full regression: 2064/2064 passed in 103.59 seconds.
+- Previous regression baseline: 2040.
+- Added 24 Docker-independent infrastructure tests.
+- Added seven separate GAD integration smoke tests.
+- Chromium smoke suite: 7/7 passed in 16.58 seconds.
+- Firefox and WebKit suite: 10/10 passed in 36.42 seconds.
+- Four browser-independent integration tests.
+- Three browser-dependent scenarios verified across all
+  three browser engines.
+- Nine successful browser-specific executions.
+- Combined unique test inventory: 2071.
+- Independent implementation and correction reviews passed.
+- All four implementation review findings resolved.
+- Git whitespace validation passed.
+- Disposable container cleanup verified.
+- Development GAD remains healthy.
+- No new dependencies.
+- Cumulative Lesson 5.2 Codex tasks: five.
+- No outstanding blocking implementation findings.
+
+Remaining limitations:
+- Authenticated browser workflows remain unverified.
+- Staff-role provisioning remains unverified at runtime.
+- Concurrent GAD execution remains unsupported.
+- Live Linux Unix socket execution remains unverified.
+- Detailed Book Shop business-rule tests remain planned.
+
+Next: Remote checkpoint verification, pull request,
+regular merge and post-merge verification.

@@ -7541,3 +7541,17 @@ Date: 2026-12-14
 - Combine backend assertions with web-first UI assertions.
 - Verify stale results disappear after negative searches.
 - Preserve independent source review and targeted correction gates.
+
+## Lesson 5.2.8 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+- GAD v2.9.0 successfully integrated as an external AUT.
+- Default regression remains independent of GAD availability.
+- Disposable environments support reproducible integration testing.
+- Cross-browser verification covers Chromium, Firefox and WebKit.
+- Requirements, risk analysis and test data policies documented.
+- Full regression: 2064 passing tests.
+- Separate GAD integration inventory: seven tests.
+- Preserve planned business-rule coverage and unresolved findings
+  for subsequent lessons.
