@@ -7511,3 +7511,30 @@ Status: Implemented and verified locally.
 - Full regression deferred to Lesson 5.5.4.
 
 Next: Lesson 5.5.2 - Uploads, Downloads and Drag-and-Drop.
+
+## Lesson 5.5.2 - Uploads, Downloads and Drag-and-Drop
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.5.
+- Starting commit: 91ddb61.
+- Added tests/test_playwright_file_interactions.py.
+- Four deterministic offline browser scenarios.
+- File selection verifies filename, size and exact content.
+- Clearing the input verifies removal of application state.
+- Dynamic file chooser uses a synthetic in-memory payload.
+- Download verifies suggested filename, successful completion
+  and exact downloaded bytes.
+- Drag-and-drop verifies task movement without duplication.
+- Cross-browser verification: 12/12 in 12.12 seconds.
+- Compilation, dependency integrity and source review passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Expected default inventory: 2086 tests.
+- Expected combined inventory: 2096 unique tests.
+- Server-side file validation remains outside current scope.
+- Full regression deferred to Lesson 5.5.4.
+
+Next: Lesson 5.5.3 - Practical GAD Advanced Interactions.

@@ -7846,3 +7846,17 @@ Date: 2026-12-14
 - Nested and cross-origin frames remain outside current scope.
 - Cross-browser verification: 9/9.
 - Manual implementation without Codex.
+
+## Lesson 5.5.2 - Uploads, Downloads and Drag-and-Drop
+
+Date: 2026-12-14
+
+- Use set_input_files for direct file input interactions.
+- Register file chooser and download expectations before
+  triggering their corresponding browser actions.
+- Validate file content rather than filename alone.
+- Use synthetic payloads and isolated temporary paths.
+- Verify downloaded bytes against expected content.
+- Verify drag-and-drop through resulting business state.
+- Cross-browser verification: 12/12.
+- Manual implementation without Codex.
