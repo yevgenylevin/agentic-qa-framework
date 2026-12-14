@@ -7504,3 +7504,22 @@ Date: 2026-12-14
 - Prefer API coverage for detailed business rules and representative
   UI coverage for user journeys and browser-specific behavior.
 - Permanent initial test design: tools/gad/TEST_DESIGN.md.
+
+## Lesson 5.2.6 - Test Data Management and Environment Isolation
+
+Date: 2026-12-14
+
+- Browser context isolation does not isolate server-side state.
+- Use dedicated disposable environments for destructive tests.
+- Verify environment ownership before mutation.
+- Restoration response may precede database persistence.
+- Use bounded state verification rather than fixed sleeps.
+- Distinguish byte equality, logical equality and business state.
+- Health endpoints do not establish complete data integrity.
+- Select datasets according to scenario preconditions.
+- Provision synthetic accounts after restoration.
+- Do not reuse authentication state across database resets.
+- Main database restoration does not reset all module databases.
+- Never expose credentials in diagnostic output.
+- Remove only infrastructure owned by the test run.
+- Permanent isolation policy: tools/gad/TEST_DATA.md.

@@ -7028,3 +7028,51 @@ Status: Technically completed locally. Remote verification follows push.
 - No outstanding blocking framework defects identified.
 
 Next: Lesson 5.2.6 - Test Data Management and Environment Isolation.
+
+## Lesson 5.2.6 - Test Data Management and Environment Isolation
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: 9094fab.
+- Established database fingerprints and restoration inventory.
+- Identified seven supported restoration operations.
+- Delegated isolated environment investigation to Codex.
+- Disposable GAD instance used localhost port 3002.
+- Existing development instance on port 3000 preserved.
+- Verified all seven restoration operations.
+- All seven settled datasets matched their seed logically.
+- All datasets contained 27 collections.
+- Default dataset reproduced across two settled restorations.
+- Identified asynchronous restoration persistence behavior.
+- Bounded fingerprint verification resolved transient mismatches.
+- Main restoration replaces the entire configured main database.
+- Separate module database hashes remained unchanged.
+- Default selected as the standard Book Shop dataset.
+- Tiny contains missing references and expected field keys.
+- Empty lacks Book Shop reference data.
+- Database health does not establish baseline equality.
+- Synthetic user registration and bearer authentication verified.
+- Book Shop account creation and default reader role verified.
+- Created and independently retrieved one synthetic order.
+- Default restoration removed all three synthetic records.
+- Previous token and fresh login returned HTTP 401 after restore.
+- Registration response included a password field requiring review.
+- Development container identity and database hashes preserved.
+- Disposable container removed and port released.
+- Existing development instance remained healthy.
+- Staff role provisioning and authenticated browser storage
+  remain unverified.
+- Concurrent writes and active module mutation cleanup unverified.
+- Created tools/gad/TEST_DATA.md.
+- Established disposable environment and fixture readiness policy.
+- No permanent framework or regression test changes.
+- No new dependencies.
+- One Codex investigation task completed in this sublesson.
+- Cumulative Lesson 5.2 Codex tasks: three.
+- Expected full regression count remains 2040.
+- No outstanding blocking framework defects identified.
+
+Next: Lesson 5.2.7 - Framework Integration and Initial Smoke Tests.
