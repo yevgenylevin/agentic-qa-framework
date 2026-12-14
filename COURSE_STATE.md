@@ -8152,3 +8152,34 @@ Status: Implemented and verified locally.
   totaling 2111 unique tests.
 
 Next: Lesson 5.9.2 - Parameterized and Data-Driven UI Testing.
+
+## Lesson 5.9.2 - Parameterized and Data-Driven UI Testing
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.9.
+- Starting commit: 9d12106.
+- Added tests/data/ui_quantity_cases.yaml.
+- Added tests/test_playwright_data_driven.py.
+- Reused existing strict YAML parser.
+- Nine permanent parameterized UI regression cases.
+- Covered equivalence partitions and quantity boundaries.
+- Verified validation messages and resulting UI state.
+- Rejected submissions created no inventory entries.
+- Verified unique case IDs and deterministic collection.
+- Default collection: 9/9 in 0.06 seconds.
+- Two-worker cross-browser matrix: 27/27 in 20.42 seconds.
+- Chromium, Firefox and WebKit: 9/9 each.
+- Separate sequential browser matrix not executed.
+- Compilation and dependency integrity passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Dataset loader remains local to the test module.
+- Server-side validation remains outside this exercise.
+- Expected inventory: 2103 default and 17 GAD tests,
+  totaling 2120 unique tests.
+- Full regression deferred to Lesson 5.9.4.
+
+Next: Lesson 5.9.3 - Flaky-Test Prevention and Execution Optimization.
