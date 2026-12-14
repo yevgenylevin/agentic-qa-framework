@@ -7200,3 +7200,95 @@ Current baseline:
 - Three browser engines verified.
 
 Next: Lesson 5.3.
+
+## Lesson 5.3.1 - Playwright Locator Strategies
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally. Changes are uncommitted.
+
+- Branch `feature/lesson-5.3`, starting commit `6f99fdd`.
+- Added eight offline scenarios in `tests/test_playwright_locators.py`
+  using existing synchronous Playwright fixtures and deterministic HTML.
+- Covered semantic, CSS and relative XPath selectors, text matching,
+  chaining and filters, strictness and positional selection, DOM
+  replacement, visibility, accessible names, and test-ID configuration.
+- All 24 new browser-specific executions passed across Chromium,
+  Firefox and WebKit. The targeted Playwright regression passed all
+  78 cases across two runs. The first run passed 54 cases, and Firefox
+  crashed during page creation in 24 cases. The Firefox-only rerun
+  outside the sandbox passed 24/24 in 44.62 seconds.
+- Python compilation, dependency integrity and Git whitespace checks
+  passed. No dependencies added. No GAD or full regression run.
+- Expected inventory is 2072 default tests and seven separate GAD tests.
+- Accelerated Playwright work uses compact, risk-based exercises and
+  targeted verification while preserving established regression gates.
+  Portfolio completion and agentic QA capabilities remain the priorities.
+- No outstanding code defects identified in the targeted cases.
+
+## Lesson 5.3.2 - Practical GAD Locator Strategies
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally. Changes are uncommitted.
+
+- Branch `feature/lesson-5.3`, starting commit `faaf702`.
+- Inspected live navigation, article cards, catalog, search and sort
+  controls, and the login form using disposable GAD v2.9.0.
+- Strengthened the existing article search and Orders sign-in smoke
+  coverage with exact headings, record identity, and scoped actions.
+- Added one catalog scenario for search, sorting, and opening the
+  intended book after reordering. Reused the guest fixture and the
+  filtered response matcher across browser scenarios.
+- Confirmed that the clickable book title is a heading that cannot
+  receive focus directly. Recorded this accessibility limitation
+  separately from unverified business-rule hypotheses.
+- GAD integration matrix passed 16/16 in 49.88 seconds. Four browser
+  scenarios passed on Chromium, Firefox, and WebKit, and four API or
+  infrastructure scenarios ran once. No framework failures observed.
+- Compilation, dependency integrity, and Git whitespace checks passed.
+  No new dependencies or fixture changes. Full regression deferred to 5.3.3.
+- No disposable containers remained. The development container kept
+  its identity, start time, and main database hash, and dbcheck was OK.
+- Collection verified 2072 default tests and eight separate GAD tests,
+  for 2080 unique tests.
+
+## Lesson 5.3.3 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.3.
+- Starting baseline: 6f99fdd.
+- Pre-checkpoint feature commit: 5d23f1f.
+- Two implementation commits independently verified remotely.
+- Four changed files, 393 insertions and 30 deletions.
+- Independent source reviews passed.
+- Full regression: 2072/2072 passed in 131.78 seconds.
+- Previous default regression baseline: 2064.
+- Eight new default regression tests.
+- One additional GAD integration test.
+- Eight separate GAD integration tests.
+- Combined unique test inventory: 2080.
+- All eight new locator scenarios passed on three browser engines.
+- Targeted Playwright verification: 78/78 across two runs.
+- GAD integration matrix: 16/16 passed in 49.88 seconds.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- No new dependencies.
+- Two Codex implementation tasks completed.
+- No outstanding blocking implementation findings.
+
+Known limitations:
+
+- Initial Firefox sandbox page-creation crashes were resolved
+  by a successful rerun without source changes.
+- Exact crash root cause remains unconfirmed.
+- GAD clickable book headings cannot receive focus directly.
+- API-derived UI expectations do not independently verify
+  backend search correctness.
+
+Next: Remote checkpoint verification, pull request,
+regular merge and post-merge verification.

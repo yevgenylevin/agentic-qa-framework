@@ -7591,3 +7591,77 @@ Current baseline:
 - Three browser engines verified.
 
 Next: Lesson 5.3.
+
+## Lesson 5.3.1 - Playwright Locator Strategies
+
+Date: 2026-12-14
+
+- Prefer semantic locators for user-facing behavior and test IDs for
+  explicit automation contracts. Use short CSS or relative XPath when
+  the scenario depends on DOM structure.
+- Role matching uses accessible names. A visually present element can
+  be excluded from the accessibility tree, and `include_hidden` does
+  not make a hidden match visible. Exact text still normalizes whitespace.
+- Scope actions with chaining and `has`, `has_not`, `has_text`, and
+  `has_not_text`. Single-element actions are strict, while `count()`
+  supports multiple matches. Reordering can change the target of a
+  positional locator while a locator keyed to product identity stays stable.
+- A locator resolves again after node replacement. An `ElementHandle`
+  retains the original node. Restore `data-testid` after changing the
+  shared Playwright selector configuration.
+- Accelerate Playwright implementation with compact, risk-based
+  exercises, existing fixtures, web-first assertions, and targeted
+  verification. Keep human review and the established regression gates.
+  Prioritize portfolio completion and agentic QA capabilities.
+- Reviewed the published John Bryce syllabus and official Playwright
+  locator and handle guidance.
+  [John Bryce Playwright Fundamentals](https://www.johnbryce.co.il/wp-content/uploads/2024/09/5485-Playwright-Fundamentals-1.pdf)
+  [Playwright locators](https://playwright.dev/python/docs/locators)
+  [Playwright handles](https://playwright.dev/python/docs/handles)
+- All eight locator scenarios passed on each browser engine. The
+  Firefox rerun outside the sandbox resolved page-creation crashes
+  seen in the initial targeted run. No locator changes were needed.
+
+## Lesson 5.3.2 - Practical GAD Locator Strategies
+
+Date: 2026-12-14
+
+- Home and Book Shop dashboard links include icon text and, on the
+  home page, descriptions. Scope each link by its exact child heading
+  to avoid matching icon-only sidebar links or descriptive link names.
+- Filtered article responses provide the record ID. Use that identity
+  to scope the exact title link to its `article-{id}` card and verify
+  the destination ID. Use test IDs for the search and sort controls.
+- Scope Book Shop interactions to `#books-container .book-card` and
+  filter by exact title heading. Wait for the search and sort requests
+  and verify the visible order before clicking the selected card. Use
+  `#book-details-placeholder` for the resulting heading and cover.
+- Follow the Orders sign-in link and verify its return destination.
+  Scope the login form by its heading. The credential fields have
+  placeholders but no associated labels or test IDs. The checkbox
+  and submit control support role and name matching.
+- Confirmed accessibility limitation on the pinned GAD build. The
+  clickable catalog title is exposed as a heading and cannot receive
+  focus directly. Alternative keyboard paths were outside the check.
+  Existing business-rule hypotheses remain unverified.
+- Kept the accelerated approach through one new catalog scenario and
+  extensions of the existing guest smoke tests. The suite reuses the
+  disposable environment and keeps default regression independent of GAD.
+- All four browser scenarios passed on Chromium, Firefox, and WebKit.
+  The full targeted GAD matrix passed 16/16, including four cases run once.
+
+## Lesson 5.3.3 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+- Completed accelerated locator strategy implementation.
+- Prefer semantic and identity-based element identification.
+- Treat ambiguous element matches as explicit failures.
+- Use scoped selectors and precise response synchronization.
+- Preserve separation between UI/API consistency and
+  independent business-rule validation.
+- Full regression: 2072 passing tests.
+- Separate GAD integration inventory: eight tests.
+- Combined unique inventory: 2080 tests.
+- No outstanding blocking implementation findings.
+- Portfolio completion and agentic QA remain the priorities.
