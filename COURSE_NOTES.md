@@ -7484,3 +7484,23 @@ Date: 2026-12-14
 - HTTP error responses are not transport failures.
 - Diagnostic observation windows determine evidence coverage.
 - Distinguish experimental errors from application defects.
+
+## Lesson 5.2.5 - Requirements, Risk Analysis and Test Design
+
+Date: 2026-12-14
+
+- Static requirements review is a testing activity.
+- Requirement priority and business risk are distinct.
+- Apply equivalence partitions and boundary values to input validation.
+- Use decision tables for interacting business conditions.
+- Test valid, invalid and same-state transition scenarios.
+- Numeric role identifiers do not establish bitmask semantics.
+- UI restrictions do not establish server-side authorization.
+- Prioritize cross-account access and transactional integrity.
+- Verify rejected operations do not introduce unintended side effects.
+- Distinguish observed implementation from normative requirements.
+- Do not silently convert implementation defects into test expectations.
+- Maintain requirements traceability independently of test execution.
+- Prefer API coverage for detailed business rules and representative
+  UI coverage for user journeys and browser-specific behavior.
+- Permanent initial test design: tools/gad/TEST_DESIGN.md.

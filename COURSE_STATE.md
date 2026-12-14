@@ -6986,3 +6986,45 @@ Status: Technically completed locally. Remote verification follows push.
 - No outstanding blocking framework defects identified.
 
 Next: Lesson 5.2.5 - Requirements, Risk Analysis and Test Design.
+
+## Lesson 5.2.5 - Requirements, Risk Analysis and Test Design
+
+Date: 2026-12-14
+
+Status: Technically completed locally. Remote verification follows push.
+
+- Branch: feature/lesson-5.2.
+- Starting commit: f145e71.
+- Extracted 20 published Book Shop requirement groups.
+- Identified 10 high, 5 medium and 5 low declared priorities.
+- Performed static requirements review and ambiguity analysis.
+- Established provisional risk scoring using impact and likelihood.
+- Applied equivalence partitioning and boundary value analysis.
+- Designed customer order creation decision table.
+- Retrieved order statuses, roles, authors and genres.
+- All four reference-data requests returned HTTP 200.
+- Identified seven order states and six configured transitions.
+- Identified 43 unconfigured state pairs including seven same-state pairs.
+- Delegated read-only implementation investigation to Codex.
+- Role identifiers reported as ordinary IDs, not bitmask flags.
+- Implementation defines active orders as new orders.
+- Identified differing customer, coordinator and admin behavior.
+- Reviewed payment, coupon, inventory and cost implementation.
+- Identified ten additional source-supported defect hypotheses.
+- Prioritized cross-account access and transactional integrity.
+- Created tools/gad/TEST_DESIGN.md.
+- Established initial traceability for all 20 requirement groups.
+- Distinguished normative requirements from implementation-derived
+  characterization scenarios.
+- Defined proposed API, UI and integration testing coverage.
+- No authenticated business operations exercised.
+- No business-record mutations performed.
+- No confirmed runtime defects established by source investigation.
+- Codex source findings reviewed but not independently reproduced.
+- No new dependencies or permanent regression tests.
+- One Codex investigation task completed in this sublesson.
+- Cumulative Lesson 5.2 Codex tasks: two.
+- Expected full regression count remains 2040.
+- No outstanding blocking framework defects identified.
+
+Next: Lesson 5.2.6 - Test Data Management and Environment Isolation.
