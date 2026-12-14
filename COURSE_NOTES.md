@@ -8119,3 +8119,39 @@ Status: Implemented and verified locally.
 - Full regression deferred to Lesson 5.7.4.
 
 Next: Lesson 5.7.2 - Storage State and Authenticated Fixtures.
+
+## Lesson 5.7.2 - Storage State and Authenticated Fixtures
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.7.
+- Starting commit: 578bbfe.
+- Extended tests/test_playwright_server_sessions.py.
+- Reused existing synthetic authentication server.
+- Introduced function-scoped authenticated_state fixture.
+- Authentication snapshots retained in memory only.
+- Original authenticated context explicitly closed.
+- Verified authenticated context restoration.
+- Verified local storage restoration and session
+  storage exclusion.
+- Independent anonymous context remained unauthorized.
+- Server-side logout invalidated the restored session.
+- Previously captured authentication state was rejected
+  after server-side invalidation.
+- Restored preferences were not treated as authentication.
+- One new permanent regression test.
+- Combined cross-browser regression: 9/9 in 29.83 seconds.
+- Chromium, Firefox and WebKit: 3/3 each.
+- Two existing WebKit diagnostic warnings reproduced.
+- Complete credential redaction remains unverified.
+- IndexedDB, session expiration and cross-browser
+  snapshot transfer were not exercised.
+- Compilation, dependency integrity and whitespace passed.
+- No new dependencies or coding-agent invocations.
+- Expected inventory: 2089 default and 13 GAD tests,
+  totaling 2102 unique tests.
+- Full regression deferred to Lesson 5.7.4.
+
+Next: Lesson 5.7.3 - Practical GAD Authentication.

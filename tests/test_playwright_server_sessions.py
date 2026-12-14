@@ -270,3 +270,105 @@ def test_logout_invalidates_previously_copied_session(
     expect(copied_page.get_by_role("heading")).to_have_text(
         "Unauthorized"
     )
+
+@pytest.fixture
+def authenticated_state(new_context, session_server):
+    context = new_context()
+    page = context.new_page()
+
+    try:
+        start_session(page, session_server)
+
+        page.evaluate("""
+            () => {
+                localStorage.setItem(
+                    "qa_preference", "compact"
+                );
+                sessionStorage.setItem(
+                    "qa_draft", "temporary"
+                );
+            }
+        """)
+
+        # Keep the authentication snapshot in memory.
+        return context.storage_state()
+
+    finally:
+        context.close()
+
+
+def test_storage_state_restoration_and_invalidation(
+    new_context, session_server, authenticated_state,
+):
+    anonymous = new_context()
+    anonymous_page = anonymous.new_page()
+
+    response = anonymous_page.goto(
+        f"{session_server}/account"
+    )
+
+    assert response.status == 401
+
+    assert anonymous_page.evaluate(
+        "() => localStorage.getItem('qa_preference')"
+    ) is None
+
+    restored = new_context(
+        storage_state=authenticated_state
+    )
+
+    restored_page = restored.new_page()
+
+    response = restored_page.goto(
+        f"{session_server}/account"
+    )
+
+    assert response.status == 200
+
+    expect(
+        restored_page.get_by_role("heading")
+    ).to_have_text("Authenticated")
+
+    assert restored_page.evaluate(
+        "() => localStorage.getItem('qa_preference')"
+    ) == "compact"
+
+    assert restored_page.evaluate(
+        "() => sessionStorage.getItem('qa_draft')"
+    ) is None
+
+    # Restoring one context must not authenticate another.
+    response = anonymous_page.reload()
+
+    assert response.status == 401
+
+    restored_page.get_by_role(
+        "button", name="Logout"
+    ).click()
+
+    expect(restored_page).to_have_url(
+        f"{session_server}/"
+    )
+
+    # The original snapshot still exists, but its server
+    # session has been invalidated.
+    stale = new_context(
+        storage_state=authenticated_state
+    )
+
+    stale_page = stale.new_page()
+
+    response = stale_page.goto(
+        f"{session_server}/account"
+    )
+
+    assert response.status == 401
+
+    expect(
+        stale_page.get_by_role("heading")
+    ).to_have_text("Unauthorized")
+
+    # Restored preferences are not proof of authentication.
+    assert stale_page.evaluate(
+        "() => localStorage.getItem('qa_preference')"
+    ) == "compact"
