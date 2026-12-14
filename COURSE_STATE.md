@@ -7383,3 +7383,48 @@ Status: Implemented and verified locally. Changes are uncommitted.
   Its dbcheck returned HTTP 200 OK. No disposable containers remained.
 - Collection verified 2079 default tests and ten separate GAD tests,
   for 2089 unique cases. Full regression remains deferred to 5.4.3.
+
+## Lesson 5.4.3 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.4.
+- Starting baseline: 517d969.
+- Pre-checkpoint feature commit: 1b8b710.
+- Two implementation commits independently verified remotely.
+- Five changed files, 517 insertions and one deletion.
+- Independent source reviews passed.
+- Full regression: 2079/2079 passed in 107.77 seconds.
+- Previous default regression baseline: 2072.
+- Seven new default regression tests.
+- Two additional GAD integration tests.
+- Ten separate GAD integration tests.
+- Combined unique test inventory: 2089.
+- Targeted action and locator matrix: 45/45 in 41.33 seconds.
+- Final GAD integration matrix: 22/22 in 83.44 seconds.
+- Chromium, Firefox and WebKit verification passed.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- Disposable environment cleanup verified.
+- Development GAD environment preserved.
+- No new dependencies.
+- Two Codex implementation tasks completed.
+- No outstanding blocking framework findings.
+
+Known limitations and findings:
+
+- Confirmed GAD registration password exposure defect.
+- Initial missing-user lookup assumption corrected.
+- Initial WebKit search timeout root cause remains unconfirmed.
+- Pagination verifies API-to-UI consistency, not independent
+  backend ordering correctness.
+- Database fingerprints establish observed persisted state,
+  not the absence of transient writes.
+- Future diagnostic infrastructure must protect credentials
+  potentially captured in browser artifacts.
+
+Next: Remote checkpoint verification, pull request,
+regular merge and post-merge verification.

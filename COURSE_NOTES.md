@@ -7772,3 +7772,20 @@ Date: 2026-12-14
 - The final GAD matrix passed 22/22 in 83.44 seconds across Chromium,
   Firefox, and WebKit. Disposable cleanup and the development baseline
   comparison passed.
+
+## Lesson 5.4.3 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+- Completed accelerated browser actions and synchronization.
+- Distinguish actionability, execution and business outcomes.
+- Avoid automatic forced actions and arbitrary recovery.
+- Prefer web-first assertions and precise response matching.
+- Verify rejected operations using independent state checks.
+- Preserve the confirmed GAD password exposure finding for
+  future agentic defect reporting.
+- Full regression: 2079 passing tests.
+- Separate GAD integration inventory: ten tests.
+- Combined unique inventory: 2089 tests.
+- No outstanding blocking framework findings.
+- Portfolio completion and agentic QA remain the priorities.
