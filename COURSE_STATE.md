@@ -7487,3 +7487,116 @@ Status: Completed, merged, corrected and verified.
 - Active branch: main.
 
 Next: Lesson 5.5 - Advanced UI Interactions.
+
+## Lesson 5.5.1 - Dialogs and Iframes
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.5.
+- Starting baseline: 4b077ba.
+- Added tests/test_playwright_advanced_interactions.py.
+- Three deterministic offline browser scenarios.
+- Confirmation acceptance and rejection verify business state.
+- Alert and prompt handling verify dialog metadata and outcomes.
+- Iframe actions verify isolation between parent and child documents.
+- Existing popup lifecycle coverage retained without duplication.
+- Cross-browser verification: 9/9 in 10.14 seconds.
+- Compilation, dependency integrity and source review passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Expected default inventory: 2082 tests.
+- Expected combined inventory: 2092 unique tests.
+- Full regression deferred to Lesson 5.5.4.
+
+Next: Lesson 5.5.2 - Uploads, Downloads and Drag-and-Drop.
+
+## Lesson 5.5.2 - Uploads, Downloads and Drag-and-Drop
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally.
+
+- Branch: feature/lesson-5.5.
+- Starting commit: 91ddb61.
+- Added tests/test_playwright_file_interactions.py.
+- Four deterministic offline browser scenarios.
+- File selection verifies filename, size and exact content.
+- Clearing the input verifies removal of application state.
+- Dynamic file chooser uses a synthetic in-memory payload.
+- Download verifies suggested filename, successful completion
+  and exact downloaded bytes.
+- Drag-and-drop verifies task movement without duplication.
+- Cross-browser verification: 12/12 in 12.12 seconds.
+- Compilation, dependency integrity and source review passed.
+- No new dependencies, fixed sleeps or automatic retries.
+- Implemented manually without Codex.
+- Expected default inventory: 2086 tests.
+- Expected combined inventory: 2096 unique tests.
+- Server-side file validation remains outside current scope.
+- Full regression deferred to Lesson 5.5.4.
+
+Next: Lesson 5.5.3 - Practical GAD Advanced Interactions.
+
+## Lesson 5.5.3 - Practical GAD Advanced Interactions
+
+Date: 2026-12-14
+
+Status: Implemented and verified locally on `feature/lesson-5.5`.
+Starting commit `fc08ae3`. Changes are uncommitted.
+
+- Added three GAD v2.9.0 scenarios for profile self-deletion,
+  article import and JSON export, and the local Swagger popup and iframe.
+- Dismissal and rejected file selection preserved the database
+  fingerprint. Independent API reads verified deletion, publication,
+  and export content.
+- The Files module remains disabled by default. WebKit's local HTTP
+  limitations and the existing registration password exposure are
+  recorded in `COURSE_NOTES.md`.
+- Chromium, Firefox and WebKit matrix passed 31/31 in 95.90 seconds.
+  Compilation, dependency integrity, and Git whitespace passed.
+- No disposable containers remained. The healthy development container
+  retained its identity, start time and seven database fingerprints.
+- Inventory is 2086 default tests and 13 GAD tests, or 2099 unique tests.
+  Full default regression remains deferred to Lesson 5.5.4.
+
+## Lesson 5.5.4 - Integration and Regression Verification
+
+Date: 2026-12-14
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-5.5.
+- Starting baseline: 4b077ba.
+- Pre-checkpoint feature commit: bb26e0d.
+- Three implementation commits independently verified remotely.
+- Seven changed files, 777 insertions and 37 deletions.
+- Independent source reviews passed.
+- Full regression: 2086/2086 in 142.19 seconds.
+- Previous default regression baseline: 2079.
+- Seven new default tests and three new GAD tests.
+- Combined inventory: 2099 unique tests.
+- Dialog and iframe matrix: 9/9 in 10.14 seconds.
+- File interaction matrix: 12/12 in 12.12 seconds.
+- Final GAD matrix: 31/31 in 95.90 seconds.
+- Chromium, Firefox and WebKit verification passed.
+- Compilation, dependency integrity and whitespace passed.
+- Disposable environment cleanup verified.
+- Development environment preserved.
+- No new dependencies.
+- Two manual implementation sublessons.
+- One Codex implementation task.
+- No outstanding blocking framework findings.
+
+Known limitations:
+
+- GAD registration password exposure remains.
+- Complete credential redaction remains unverified.
+- WebKit login UI limitation remains unresolved.
+- API-assisted authentication does not validate the login UI.
+- Nested and cross-origin frames were not exercised.
+- Separate GAD Files module remains disabled by default.
+
+Next: Remote verification, pull request, regular merge
+and post-merge verification.
