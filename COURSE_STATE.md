@@ -9446,3 +9446,38 @@ Status: Pre-merge integration acceptance passed.
 - One cumulative coding-agent task.
 
 Next: Pull request, merge verification and post-merge regression.
+
+## Lesson 6.4 - Final Integration Checkpoint
+
+Date: 2026-12-15
+
+Status: Completed, merged and verified.
+
+- Pull request: #27.
+- Final feature commit:
+  c3ccf071acccc7a604c6e6b340ee47d3dff951b9.
+- Merge commit:
+  4cb891ffaf5c4356a0fc46cf30335e768f0537a0.
+- Regular merge preserving all six sublesson commits.
+- Three changed files, 430 insertions, zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  c38afe4936a79ac10d965298aaaf57b3508603ee.
+- Pre-merge default regression: 2229/2229 in 163.49 seconds.
+- Parallel staging regression: 2229/2229 in 172.56 seconds.
+- GAD cross-browser regression: 52/52 in 145.36 seconds.
+- Post-merge default regression: 2229/2229 in 166.05 seconds.
+- Total integration regression: 6739/6739.
+- Four new permanent architectural regression tests.
+- Fixture dependency direction enforcement implemented.
+- Windows and Ubuntu WSL2 compatibility verified.
+- Existing fixture interfaces and ownership preserved.
+- Interrupted disposable resource successfully recovered.
+- Recovery evidence retained; interruption cause unconfirmed.
+- No production code changes.
+- No new dependencies.
+- One cumulative coding-agent task.
+
+Next: Lesson 6.5 - Test Data Management.
