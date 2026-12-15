@@ -9315,3 +9315,24 @@ Status: Architecture baseline reviewed and documented.
 - No coding-agent invocation.
 
 Next: Lesson 6.4.2 - Fixture Scopes and Isolation Boundaries.
+
+## Lesson 6.4.2 - Fixture Scopes and Isolation Boundaries
+
+Date: 2026-12-15
+
+Status: Runtime verified and documented.
+
+- Starting commit: e775632.
+- Module-scoped mutable fixture experiment:
+  1 passed, 1 intentionally failed in 0.48 seconds.
+- Function-scoped correction: 2/2 in 0.27 seconds.
+- API, database and Playwright regression: 24/24 in 3.90 seconds.
+- Reverse-order API workflow execution: 2/2 in 0.85 seconds.
+- Existing fixture scopes and isolation boundaries retained.
+- Fixture scope and isolation contract documented.
+- No production code changes.
+- No new permanent regression cases or dependencies.
+- Default inventory remains 2225.
+- No coding-agent invocation.
+
+Next: Lesson 6.4.3 - Dependency Injection and Fixture Composition.

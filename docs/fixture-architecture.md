@@ -81,3 +81,32 @@ dependency graph is cycle-free.
 
 Use targeted runtime tests to validate actual scope transitions,
 isolation, failure handling and teardown behavior.
+
+## Fixture scope and isolation contract
+
+Validated on 2026-12-15.
+
+- Choose fixture scope according to resource ownership,
+  mutation risk and isolation requirements.
+- Reuse expensive infrastructure without sharing mutable
+  test-owned state.
+- Keep mutable API applications, clients, database connections
+  and browser contexts function-scoped.
+- Retain module-scoped OpenAPI validation.
+- Preserve session-owned GAD infrastructure and dataset guards.
+- Do not increase fixture scope solely to reduce execution time.
+- Do not depend on test execution order.
+
+A temporary scope experiment reproduced cross-test state
+contamination with a module-scoped mutable list. Changing
+the fixture to function scope resolved the failure without
+modifying either test.
+
+Runtime verification:
+
+- API, database and Playwright regression: 24/24.
+- Reverse-order API workflow execution: 2/2.
+
+Existing fixture scopes are retained. These targeted results
+establish isolation for the exercised scenarios, not every
+possible test ordering.
