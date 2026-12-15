@@ -9038,3 +9038,40 @@ Status: Design and practical experimentation completed.
 - DevOps reference repository unchanged.
 
 Next: Lesson 6.3.2 - Partial Provisioning Failures.
+
+## Lesson 6.3.2 - Partial Provisioning Failures
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and locally verified.
+
+- Starting commit: 1162f47.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Separate ExitStack ownership per provisioning attempt.
+- Successful resource ownership transferred using pop_all().
+- Failed provisioning resources close immediately.
+- Previously completed accounts remain owned by the test.
+- Further provisioning through the same callable is rejected
+  after a failed attempt.
+- Reverse-order resource cleanup verified.
+- Single dataset restoration and readiness verified.
+- Original provisioning exception identity preserved when
+  cleanup and restoration succeed.
+- RED: 4 passed, 1 intentional failure in 0.23 seconds.
+- GREEN: 44/44 passed in 14.01 seconds.
+- Five new permanent regression cases.
+- Four affected GAD tests collected.
+- Live multi-account Chromium integration: 1/1 in 15.05 seconds.
+- Diagnostic capture disabled during live verification.
+- Dependency integrity and compilation passed.
+- Independent source review passed.
+- Whitespace validation passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression deferred to the lesson integration gate.
+- Combined cleanup and restoration failures remain assigned
+  to Lesson 6.3.3.
+- One Codex implementation task.
+
+Next: Lesson 6.3.3 - Cleanup and Restoration Failures.

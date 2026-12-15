@@ -13,7 +13,7 @@ from exercises.file_handling.pytest_configuration import apply_browser_timeout, 
 from exercises.file_handling.secret_value import SecretValue
 from exercises.gad.accounts import SyntheticAccount, authenticate_api, provision_account
 from exercises.gad.dataset import DefaultDataset
-from exercises.gad.environment import DisposableGad
+from exercises.gad.environment import DisposableGad, GadError
 from exercises.gad.pages.registration import RegistrationPage
 
 
@@ -165,15 +165,26 @@ def authenticated_gad(gad_browser_context, gad_environment, _gad_account_scope: 
 def authenticated_gad_accounts(
     gad_browser_context, gad_environment, _gad_account_scope: ExitStack,
 ) -> Callable[[], AuthenticatedGadAccount]:
+    can_provision = True
+
     def provision() -> AuthenticatedGadAccount:
-        user, password = _gad_account_scope.enter_context(
-            _open_authenticated_browser(gad_browser_context, gad_environment)
-        )
-        with gad_environment.client() as public:
-            authorization = authenticate_api(public, user.email, password)
-        client = _gad_account_scope.enter_context(gad_environment.client(authorization))
-        with client.get("/api/login") as response:
-            assert response.status_code == 200
-        return AuthenticatedGadAccount(user, client)
+        nonlocal can_provision
+        if not can_provision:
+            raise GadError("Account provisioning is unavailable after an earlier failure")
+        # A failed attempt may have mutated the shared dataset even after its handles close.
+        can_provision = False
+        with ExitStack() as pending:
+            user, password = pending.enter_context(
+                _open_authenticated_browser(gad_browser_context, gad_environment)
+            )
+            with gad_environment.client() as public:
+                authorization = authenticate_api(public, user.email, password)
+            client = pending.enter_context(gad_environment.client(authorization))
+            with client.get("/api/login") as response:
+                assert response.status_code == 200
+            account = AuthenticatedGadAccount(user, client)
+            _gad_account_scope.enter_context(pending.pop_all())
+        can_provision = True
+        return account
 
     return provision

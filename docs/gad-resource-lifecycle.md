@@ -53,5 +53,28 @@ Pytest yield fixture experiment:
 - Test exception was not injected into the fixture generator.
 - Expected exit code: 1.
 
-Implementation and permanent fault-injection coverage follow
-in Lessons 6.3.2 and 6.3.3.
+## Partial multi-account provisioning
+
+Each call to `authenticated_gad_accounts()` owns its unfinished browser
+and authenticated client in a separate `ExitStack`. The public login
+client closes at the end of authentication. Once the browser and
+authenticated client pass validation, the call transfers their cleanup to
+the test's account scope. Completed accounts close in reverse acquisition
+order at fixture teardown.
+
+If a call fails, it closes its unfinished resources in reverse order
+before returning the provisioning exception when cleanup succeeds.
+If the test catches that exception, previously returned accounts stay
+owned and usable within that test. The helper rejects further provisioning
+in the same test because the failed call may have written to the
+disposable dataset. The dataset remains unready until the fixture closes
+the remaining accounts and attempts its single approved restoration.
+Successful restoration verifies the fingerprint and reference data before
+the next test may use the dataset.
+
+Controlled tests exercise failures during browser setup, API
+authentication, and authenticated-client validation through the real
+fixtures. They also verify ownership of two successfully provisioned
+accounts and the behavior when a caller catches a failure. Combined
+cleanup failures and restoration-failure reporting remain scoped to
+Lesson 6.3.3.

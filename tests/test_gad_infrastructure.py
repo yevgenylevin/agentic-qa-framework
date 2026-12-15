@@ -2,7 +2,7 @@ import json
 import subprocess
 import traceback
 from contextlib import nullcontext
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 from requests import Response
@@ -15,6 +15,12 @@ from exercises.gad import environment as docker_module
 from exercises.gad.accounts import provision_account
 from exercises.gad.dataset import DEFAULT_FINGERPRINT, DEFAULT_RESTORE, DefaultDataset
 from exercises.gad.environment import RUN_LABEL, DisposableGad, GadError
+from integration_tests.gad import conftest as gad_fixtures
+from integration_tests.gad.conftest import (
+    _gad_account_scope,
+    authenticated_gad_accounts,
+    gad_browser_context,
+)
 
 
 CONTAINER_ID = "a" * 64
@@ -365,3 +371,165 @@ def test_native_requests_failure_is_sanitized_during_registration(dataset_double
     display = "".join(traceback.TracebackException.from_exception(caught.value).format())
     assert marker not in str(caught.value) and marker not in display
     dataset.restore.assert_called_once()
+
+
+@pytest.fixture
+def gad_dataset(dataset_double):
+    return dataset_double[0]
+
+
+@pytest.fixture
+def gad_environment(dataset_double):
+    return dataset_double[1]
+
+
+@pytest.fixture
+def browser():
+    return Mock()
+
+
+@pytest.fixture
+def second_account_fault(dataset_double, browser, monkeypatch, failure_phase):
+    dataset, environment, dataset_http = dataset_double
+    dataset.verify()
+    environment.base_url = "http://127.0.0.1:48001"
+    events: list[str] = []
+    problem = GadError(f"synthetic {failure_phase} failure")
+
+    def resource(name):
+        handle = MagicMock()
+
+        def enter(*_):
+            events.append(f"open {name}")
+            return handle
+
+        handle.__enter__.side_effect = enter
+        handle.__exit__.side_effect = lambda *_: events.append(f"close {name}")
+        return handle
+
+    browser_a, browser_b = resource("A browser"), resource("B browser")
+    browser.new_context.side_effect = [browser_a, browser_b]
+    if failure_phase == "browser setup":
+        browser_b.new_page.side_effect = problem
+
+    registration_a, registration_b = Mock(status=201), Mock(status=201)
+    registration_a.json.return_value = {"id": 101}
+    registration_b.json.return_value = {"id": 102}
+    monkeypatch.setattr(gad_fixtures, "RegistrationPage", Mock(side_effect=[
+        Mock(**{"register.return_value": registration_a}),
+        Mock(**{"register.return_value": registration_b}),
+    ]))
+    for context in (browser_a, browser_b):
+        login = Mock(status=302, headers={"location": "/welcome"})
+        context.new_page.return_value.request.post.return_value = login
+    monkeypatch.setattr(gad_fixtures, "expect", Mock())
+
+    public_a, public_b = resource("A public client"), resource("B public client")
+    api_a, api_b = resource("A authenticated client"), resource("B authenticated client")
+    public_a.request.side_effect = lambda *_args, **_kwargs: response(200, {"access_token": "synthetic-a"})
+    public_b.request.side_effect = lambda *_args, **_kwargs: response(200, {"access_token": "synthetic-b"})
+    api_a.get.side_effect = lambda _: response(200, {})
+    api_b.get.side_effect = (
+        problem if failure_phase == "client validation" else lambda _: response(200, {})
+    )
+    if failure_phase == "API authentication":
+        public_b.request.side_effect = problem
+
+    clients = [public_a, api_a]
+    if failure_phase != "browser setup":
+        clients.append(public_b)
+    if failure_phase in {"client validation", "none"}:
+        clients.append(api_b)
+    environment.client.side_effect = [*clients, nullcontext(dataset_http), nullcontext(dataset_http)]
+    dataset_get = dataset_http.get.side_effect
+    dataset_http.get.reset_mock()
+
+    def record_dataset_request(path):
+        if path == DEFAULT_RESTORE:
+            events.append("restore")
+        return dataset_get(path)
+
+    dataset_http.get.side_effect = record_dataset_request
+    return events, problem
+
+
+@pytest.mark.parametrize("failure_phase", ["browser setup", "API authentication", "client validation"])
+def test_partial_multi_account_provisioning_tears_down_before_restore(
+    request, second_account_fault, gad_dataset, dataset_double, failure_phase,
+):
+    events, expected_error = second_account_fault
+    caught_error = None
+
+    def verify_teardown():
+        expected_closures = {
+            "browser setup": ["close B browser"],
+            "API authentication": ["close B public client", "close B browser"],
+            "client validation": ["close B public client", "close B authenticated client", "close B browser"],
+        }
+        assert [event for event in events if not event.startswith("open ")] == [
+            "close A public client", *expected_closures[failure_phase],
+            "close A authenticated client", "close A browser", "restore",
+        ]
+        assert [call.args for call in dataset_double[2].get.call_args_list].count((DEFAULT_RESTORE,)) == 1
+        gad_dataset.require_ready()
+        assert caught_error is expected_error
+
+    request.addfinalizer(verify_teardown)
+    provision = request.getfixturevalue("authenticated_gad_accounts")
+    account_a = provision()
+    assert account_a.browser.user_id == 101
+    with account_a.client.get("/api/login") as account_a_response:
+        assert account_a_response.status_code == 200
+    assert events == ["open A browser", "open A public client", "close A public client", "open A authenticated client"]
+    with pytest.raises(GadError, match=f"synthetic {failure_phase} failure") as caught:
+        provision()
+    caught_error = caught.value
+
+
+@pytest.mark.parametrize("failure_phase", ["client validation"])
+def test_caught_provisioning_failure_closes_incomplete_account_and_blocks_retry(
+    request, second_account_fault, gad_dataset,
+):
+    events, problem = second_account_fault
+    provision = request.getfixturevalue("authenticated_gad_accounts")
+    account_a = provision()
+    with pytest.raises(GadError) as caught:
+        provision()
+    assert caught.value is problem
+    assert [event for event in events if event.startswith("close ")] == [
+        "close A public client", "close B public client",
+        "close B authenticated client", "close B browser",
+    ]
+    assert "restore" not in events
+    assert "close A browser" not in events
+    with account_a.client.get("/api/login") as account_a_response:
+        assert account_a_response.status_code == 200
+    with pytest.raises(GadError, match="readiness"):
+        gad_dataset.require_ready()
+    events_before_retry = events.copy()
+    with pytest.raises(GadError, match="earlier failure"):
+        provision()
+    assert events == events_before_retry
+
+
+@pytest.mark.parametrize("failure_phase", ["none"])
+def test_two_completed_accounts_remain_owned_until_fixture_teardown(
+    request, second_account_fault, gad_dataset,
+):
+    events, _ = second_account_fault
+
+    def verify_teardown():
+        assert events[-5:] == [
+            "close B authenticated client", "close B browser",
+            "close A authenticated client", "close A browser", "restore",
+        ]
+        gad_dataset.require_ready()
+
+    request.addfinalizer(verify_teardown)
+    provision = request.getfixturevalue("authenticated_gad_accounts")
+    account_a, account_b = provision(), provision()
+    assert (account_a.browser.user_id, account_b.browser.user_id) == (101, 102)
+    assert account_a.client is not account_b.client
+    assert [event for event in events if event.startswith("close ")] == [
+        "close A public client", "close B public client",
+    ]
