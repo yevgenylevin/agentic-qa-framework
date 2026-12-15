@@ -8506,3 +8506,27 @@ Status: All ten lessons completed, merged and verified.
   outside the completed chapter.
 
 Next: Chapter 6.
+
+## Lesson 6.1.1 - Architecture Inventory
+
+Date: 2026-12-15
+
+Status: Documentation completed and reviewed.
+
+- Starting QA commit: a386bb4.
+- Active branch: feature/lesson-6.1.
+- DevOps reference commit: 3df260a.
+- DevOps reference repository preserved unchanged.
+- Local DevOps push URL disabled.
+- Permanent cross-repository reuse policy added to AGENTS.md.
+- Architecture inventory: docs/architecture-inventory.md.
+- All 99 referenced source paths validated by Codex.
+- Existing configuration, fixtures, dependencies and execution
+  boundaries documented.
+- DevOps reuse candidates and limitations classified.
+- No executable source changes or new dependencies.
+- Historical default regression baseline: 2103/2103.
+- Regression not repeated for documentation-only changes.
+- One Codex assessment task.
+
+Next: Lesson 6.1.2 - Architectural Gaps and Technical Debt.

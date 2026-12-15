@@ -159,3 +159,34 @@ diagnostics and controlled agentic capabilities.
 - Maintain the current rapid application development workflow.
 - Increase learning depth specifically for core QA technologies.
 - Portfolio completion remains the primary objective.
+
+## Cross-repository reuse policy
+
+Agreed on 2026-12-15, effective from Chapter 6 onward.
+
+Approved read-only implementation reference:
+
+- Remote: https://github.com/yevgenylevin/hello-world-gitops
+- Local: ../hello-world-gitops
+
+Rules:
+
+- Reuse existing QA framework components first.
+- Inspect relevant DevOps implementations before designing
+  equivalent infrastructure.
+- Adapt proven code, configuration and architectural patterns
+  directly into the QA repository where appropriate.
+- Prefer QA-specific implementations when they provide
+  better suitability, reliability or maintainability.
+- Maintain consistent engineering conventions across both
+  portfolios where practical.
+- Include the DevOps reference path in relevant coding-agent
+  implementation prompts.
+- Never modify, commit, push or otherwise alter the DevOps
+  portfolio repository.
+- Do not introduce Git submodules or mandatory cross-repository
+  runtime dependencies.
+- Keep both portfolios independently executable.
+- Document significant reuse decisions and deviations.
+- Preserve existing regression, security, dependency integrity
+  and Git governance requirements.
