@@ -8903,3 +8903,55 @@ Status: Implemented, targeted tests passed and source reviewed.
 - One Codex implementation task.
 
 Next: Lesson 6.2.6 - Final Integration and Regression.
+
+## Lesson 6.2.6 - Final Integration and Regression
+
+Date: 2026-12-15
+
+Status: Pre-merge integration gate passed.
+
+- Active branch: feature/lesson-6.2.
+- Starting main commit: d2bb85b.
+- Verified implementation commit:
+  c2d83c91be991468587e17f537460394ca73411c.
+- Verified implementation tree:
+  ce5d4a667cdec5ae9acf50de8a7e4ec74db72858.
+- Five substantive sublesson commits completed.
+- Fifteen changed files before final checkpoint.
+- Cumulative changes: 1941 insertions, 14 deletions.
+- Independent remote commit and tree verification passed.
+- Dependency integrity and compilation passed.
+- Full default regression: 2191/2191 in 156.38 seconds.
+- Full staging-profile xdist regression with two workers:
+  2191/2191 in 179.04 seconds.
+- Live sequential GAD browser matrix with staging profile:
+  52/52 in 219.32 seconds.
+- Chromium, Firefox and WebKit verified.
+- GAD diagnostic capture explicitly disabled.
+- Live headed Chromium smoke: 1/1 in 6.83 seconds.
+- Outstanding headed-browser verification closed.
+- Docker version: 28.5.2.
+- Total integration gate executions: 4435 passed.
+- Default test inventory increased from 2103 to 2191.
+- Added 88 default-suite test cases.
+- GAD inventory remains 20 cases, with 52 matrix executions.
+- Profile-aware parallel regression completed successfully
+  but was slower than the default sequential invocation.
+- No isolated performance comparison performed.
+- Configuration precedence and execution contract accepted.
+- Safe settings projection accepted.
+- Fixture-owned safety constraints preserved.
+- Existing default and legacy execution behavior retained.
+- No new dependencies.
+- No new diagnostic capture.
+- QA and DevOps working trees clean.
+- DevOps reference unchanged at:
+  3df260acbe84bc0861f15ddace997cd3002974b5.
+- No additional Codex task required for this checkpoint.
+- ARCH-004 configuration implementation accepted.
+- Resource lifecycle risks remain assigned to Lesson 6.3.
+- Credential-bearing diagnostic risks remain assigned
+  to Lessons 6.7 and 6.8.
+
+Next: Pull request, regular merge, post-merge regression
+and final Lesson 6.2 checkpoint.
