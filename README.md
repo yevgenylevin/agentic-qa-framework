@@ -104,6 +104,50 @@ control eligible browser settings while Compose and the disposable fixtures
 own the image, platform, local Docker endpoint checks, dynamic port, request
 routing, browser restrictions, dataset restoration, and cleanup budgets.
 
+### Safe settings projection
+
+Call `get_safe_effective_settings(pytestconfig)` from
+`exercises.file_handling.pytest_configuration` for a fresh, JSON-compatible
+view of the established settings. For example, a staging invocation with two
+xdist workers and an explicitly ordered browser matrix can return:
+
+```json
+{
+  "profile": "staging",
+  "browser_defaults": {
+    "browsers": ["firefox", "chromium", "firefox"],
+    "headless": true,
+    "page_timeout_ms": 30000
+  },
+  "execution": {
+    "mode": "xdist",
+    "initial_worker_count": 2
+  }
+}
+```
+
+These are the complete allowlisted fields:
+
+| Field | Meaning |
+| --- | --- |
+| `profile` | Selected profile name once resolved, or `null`. |
+| `browser_defaults` | Profile-aware defaults after browser and headed overrides, or `null` before resolution and on no-profile runs. `browsers` preserves order and duplicates, `headless` is a Boolean, and `page_timeout_ms` is the default page timeout in milliseconds. |
+| `execution` | `null` before the mode is established. After local collection, including collection-only, `mode` is `sequential` and `initial_worker_count` is zero. In xdist, the controller establishes the initial pool during node setup and workers receive its size before collection. Their established `mode` is `xdist`. |
+
+The initial pool size describes the start of the run. Browser defaults
+describe configuration for managed contexts. Independent browser exercises
+retain their own settings, and the projection records no launch outcomes.
+Requested profile worker values are available separately through
+`get_profile_settings(pytestconfig)`.
+
+The getter uses the existing typed pytest settings in each process. It
+excludes credentials and their references, raw configuration and environment
+data, endpoints, paths, headers, account identifiers, and Docker details.
+It does not print or write anything. Later diagnostic, reporting, CI, and
+controlled agentic integrations can consume it through their own approved
+interfaces. Logs, captures, and other artifacts still require their own
+security controls.
+
 ## API documentation and contract testing
 
 The project includes an OpenAPI 3.1 specification,

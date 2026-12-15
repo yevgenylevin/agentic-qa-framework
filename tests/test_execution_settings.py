@@ -1,3 +1,4 @@
+import json
 from dataclasses import FrozenInstanceError, asdict, replace
 
 import pytest
@@ -10,6 +11,7 @@ from exercises.file_handling.execution_settings import (
     BrowserSettings,
     DefaultSuiteExecution,
     ProfileExecutionSettings,
+    project_safe_effective_settings,
 )
 from exercises.file_handling.unified_configuration_loader import load_unified_configuration
 from exercises.file_handling.yaml_strict_parser import ConfigurationError
@@ -197,3 +199,71 @@ def test_adapter_copies_only_execution_fields_and_does_not_echo_invalid_choices(
     with pytest.raises(ConfigurationError, match="browser name") as error:
         ProfileExecutionSettings.from_configuration(configuration)
     assert sentinel not in str(error.value)
+
+
+def test_safe_projection_has_exact_fields_and_is_independent_of_internal_settings(tmp_path):
+    sentinel = "synthetic_projection_marker"
+    env_file = tmp_path / f"{sentinel}.env"
+    env_file.write_text(f"QA_API_TOKEN={sentinel}_dotenv\n", encoding="utf-8")
+    configuration = load_unified_configuration(
+        "staging",
+        env_path=env_file,
+        process_environment={
+            "QA_API_TOKEN": f"{sentinel}_process",
+            "QA_DATABASE_PATH": str(tmp_path / f"{sentinel}.sqlite3"),
+        },
+        runtime_overrides={
+            "api": {
+                "base_url": f"https://unrelated.invalid/{sentinel}",
+                "authentication": {"mode": "bearer", "credential_name": f"{sentinel}_reference"},
+            },
+            "reporting": {"output_directory": f"{sentinel}_output"},
+        },
+    )
+    profile = ProfileExecutionSettings.from_configuration(configuration)
+    browser = BrowserSettings(("firefox", "chromium", "firefox"), False, 1250)
+    execution = DefaultSuiteExecution(worker_count=2)
+
+    projection = project_safe_effective_settings(
+        profile=profile, browser=browser, execution=execution
+    )
+    expected = {
+        "profile": "staging",
+        "browser_defaults": {
+            "browsers": ["firefox", "chromium", "firefox"],
+            "headless": False,
+            "page_timeout_ms": 1250,
+        },
+        "execution": {"mode": "xdist", "initial_worker_count": 2},
+    }
+
+    assert profile.requested_parallel is True
+    assert profile.requested_max_workers == 4
+    assert projection == expected
+    serialized = json.dumps(projection)
+    assert json.loads(serialized) == expected
+    assert sentinel not in repr(projection)
+    assert sentinel not in serialized
+
+    assert projection["browser_defaults"] is not None
+    assert projection["execution"] is not None
+    projection["browser_defaults"]["browsers"].clear()
+    projection["execution"]["initial_worker_count"] = 99
+    assert browser.browsers == ("firefox", "chromium", "firefox")
+    assert execution.worker_count == 2
+    assert project_safe_effective_settings(
+        profile=profile, browser=browser, execution=execution
+    ) == expected
+
+
+@pytest.mark.parametrize("field", ["profile", "browser", "execution"])
+def test_safe_projection_rejects_unvalidated_inputs_without_echoing_them(field):
+    sentinel = "synthetic_error_marker"
+    inputs = dict.fromkeys(("profile", "browser", "execution"))
+    inputs[field] = {"unapproved": sentinel}
+
+    with pytest.raises(TypeError, match="Expected validated") as error:
+        project_safe_effective_settings(**inputs)
+
+    assert sentinel not in str(error.value)
+    assert sentinel not in repr(error.value)

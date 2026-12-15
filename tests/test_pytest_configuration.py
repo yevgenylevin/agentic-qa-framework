@@ -644,3 +644,111 @@ def test_local_fixtures(
     assert "1 passed" in result.stdout
     assert not dotenv_database.exists()
     assert not ambient_database.exists()
+
+
+@pytest.mark.parametrize("profile_selected", [True, False], ids=["profile", "no-profile"])
+@pytest.mark.parametrize("distributed", [False, True], ids=["sequential", "xdist"])
+def test_safe_projection_agrees_across_pytest_processes(
+    tmp_path, invoke_pytest, profile_selected, distributed
+):
+    sentinel = "synthetic_metadata_marker"
+    env_filename = f"{sentinel}.env"
+    (tmp_path / env_filename).write_text(
+        f"QA_TIMEOUT=5\nQA_API_TOKEN={sentinel}_dotenv\n", encoding="utf-8"
+    )
+    expected = {
+        "profile": "staging" if profile_selected else None,
+        "browser_defaults": {
+            "browsers": ["firefox", "chromium", "firefox"],
+            "headless": False,
+            "page_timeout_ms": 22000,
+        } if profile_selected else None,
+        "execution": {
+            "mode": "xdist" if distributed else "sequential",
+            "initial_worker_count": int(distributed),
+        },
+    }
+    root_hooks = f"""
+import os
+from exercises.file_handling.pytest_configuration import get_safe_effective_settings
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_sessionstart(session):
+    if not hasattr(session.config, "workerinput"):
+        projection = get_safe_effective_settings(session.config)
+        assert projection == {{**{expected!r}, "execution": None}}
+        if {distributed}:
+            os.environ["QA_TIMEOUT"] = "{sentinel}_invalid_worker_timeout"
+            os.environ["QA_BROWSER"] = "{sentinel}_invalid_worker_browser"
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node):
+    assert get_safe_effective_settings(node.config) == {expected!r}
+"""
+    probe = f"""
+import json
+import os
+from exercises.file_handling.pytest_configuration import (
+    get_profile_settings, get_safe_effective_settings,
+)
+
+def test_metadata(pytestconfig):
+    assert hasattr(pytestconfig, "workerinput") is {distributed}
+    if {distributed}:
+        assert os.environ["QA_TIMEOUT"] == "{sentinel}_invalid_worker_timeout"
+    metadata = get_safe_effective_settings(pytestconfig)
+    assert metadata == {expected!r}
+    if {profile_selected}:
+        requested = get_profile_settings(pytestconfig)
+        assert requested.browser.browsers == ("chromium",)
+        assert requested.browser.headless is True
+        assert requested.requested_max_workers == 4
+    serialized = json.dumps(metadata)
+    assert json.loads(serialized) == {expected!r}
+    assert "{sentinel}" not in serialized
+    assert "{sentinel}" not in repr(metadata)
+"""
+    profile_options = (
+        "--qa-profile=staging", "--qa-env-file", env_filename
+    ) if profile_selected else ()
+    worker_options = ("-n", "1") if distributed else ()
+    result = invoke_pytest(
+        probe, *profile_options, *worker_options,
+        "--browser=firefox", "--browser=chromium", "--browser=firefox", "--headed",
+        root_hooks=root_hooks,
+        overrides={"QA_TIMEOUT": "22", "QA_API_TOKEN": f"{sentinel}_process"},
+    )
+
+    output = result.stdout + result.stderr
+    assert result.returncode == pytest.ExitCode.OK, output
+    assert "1 passed" in output
+    assert "initial_worker_count" not in output
+    assert sentinel not in output
+
+
+def test_collection_only_projects_sequential_mode_after_collection(tmp_path, invoke_pytest):
+    (tmp_path / ".env").write_text("QA_TIMEOUT=13\n", encoding="utf-8")
+    root_hooks = """
+from exercises.file_handling.pytest_configuration import get_safe_effective_settings
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_collection_finish(session):
+    yield
+    assert get_safe_effective_settings(session.config) == {
+        "profile": "development",
+        "browser_defaults": {
+            "browsers": ["chromium"], "headless": False, "page_timeout_ms": 13000,
+        },
+        "execution": {"mode": "sequential", "initial_worker_count": 0},
+    }
+"""
+    result = invoke_pytest(
+        "def test_metadata():\n    raise AssertionError('unexpected execution')\n",
+        "--qa-profile=development", "--collect-only", "-n", "2", root_hooks=root_hooks,
+    )
+
+    output = result.stdout + result.stderr
+    assert result.returncode == pytest.ExitCode.OK, output
+    assert "1 test collected" in output
+    assert "bringing up nodes" not in output
+    assert "initial_worker_count" not in output

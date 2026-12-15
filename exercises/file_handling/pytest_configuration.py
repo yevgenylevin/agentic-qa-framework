@@ -16,6 +16,8 @@ from exercises.file_handling.execution_settings import (
     BrowserSettings,
     DefaultSuiteExecution,
     ProfileExecutionSettings,
+    SafeEffectiveSettings,
+    project_safe_effective_settings,
 )
 from exercises.file_handling.unified_configuration_loader import (
     DEFAULT_ENV_PATH,
@@ -68,6 +70,15 @@ def get_effective_browser_settings(config: pytest.Config) -> BrowserSettings | N
 def get_default_suite_execution(config: pytest.Config) -> DefaultSuiteExecution | None:
     """Return the established mode and initial worker pool size, once known."""
     return config.stash.get(_DEFAULT_SUITE_EXECUTION, None)
+
+
+def get_safe_effective_settings(config: pytest.Config) -> SafeEffectiveSettings:
+    """Return fresh JSON-compatible metadata for the settings established so far."""
+    return project_safe_effective_settings(
+        profile=get_profile_settings(config),
+        browser=get_effective_browser_settings(config),
+        execution=get_default_suite_execution(config),
+    )
 
 
 @pytest.hookimpl(optionalhook=True)

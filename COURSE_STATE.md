@@ -8859,3 +8859,47 @@ Status: Implemented, targeted tests passed and source reviewed.
 - One Codex implementation task.
 
 Next: Lesson 6.2.5 - Safe Effective Settings Projection.
+
+## Lesson 6.2.5 - Safe Effective Settings Projection
+
+Date: 2026-12-15
+
+Status: Implemented, targeted tests passed and source reviewed.
+
+- Starting commit: aa3590d.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- Added typed SafeEffectiveSettings, SafeBrowserDefaults
+  and SafeExecutionMode projection schemas.
+- Added project_safe_effective_settings().
+- Added get_safe_effective_settings() pytest interface.
+- Explicit allowlisted field construction implemented.
+- Existing immutable execution settings reused.
+- Fresh JSON-compatible nested output returned.
+- Ordered browser selections and duplicates preserved.
+- Page timeout explicitly represented in milliseconds.
+- Requested and effective settings remain distinct.
+- Unavailable profile-aware settings represented by None.
+- Execution remains unavailable until established.
+- Initial worker pool size distinguished from concurrency.
+- Exact output schema and JSON serialization verified.
+- Projection mutation cannot modify internal settings.
+- Invalid input errors do not echo supplied values.
+- Synthetic credential, URL and filesystem sentinels excluded.
+- Controller and worker projection consistency verified.
+- Conflicting worker-local configuration tested.
+- Sequential, distributed and collection-only behavior tested.
+- No automatic logging, reporting or artifact creation.
+- README.md and COURSE_NOTES.md updated.
+- Targeted regression: 154/154 in 65.35 seconds.
+- Six changed files before checkpoint documentation.
+- Compilation, source review and whitespace checks passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Framework-wide diagnostic security remains assigned
+  to Lessons 6.7 and 6.8.
+- Full regression and live GAD matrix deferred to
+  the final integration gate.
+- One Codex implementation task.
+
+Next: Lesson 6.2.6 - Final Integration and Regression.

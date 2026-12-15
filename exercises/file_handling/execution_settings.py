@@ -1,7 +1,7 @@
 """Typed settings built from resolved configuration without applying them."""
 
 from dataclasses import dataclass
-from typing import Any, Literal, Self
+from typing import Any, Literal, Self, TypedDict
 
 from exercises.file_handling.configuration_constraints import (
     MAX_BROWSER_TIMEOUT_MS,
@@ -89,3 +89,50 @@ class DefaultSuiteExecution:
     @property
     def mode(self) -> Literal["sequential", "xdist"]:
         return "xdist" if self.worker_count else "sequential"
+
+
+class SafeBrowserDefaults(TypedDict):
+    browsers: list[str]
+    headless: bool
+    page_timeout_ms: int
+
+
+class SafeExecutionMode(TypedDict):
+    mode: Literal["sequential", "xdist"]
+    initial_worker_count: int
+
+
+class SafeEffectiveSettings(TypedDict):
+    profile: str | None
+    browser_defaults: SafeBrowserDefaults | None
+    execution: SafeExecutionMode | None
+
+
+def project_safe_effective_settings(
+    *,
+    profile: ProfileExecutionSettings | None,
+    browser: BrowserSettings | None,
+    execution: DefaultSuiteExecution | None,
+) -> SafeEffectiveSettings:
+    """Copy only approved metadata from validated execution settings."""
+    if profile is not None and type(profile) is not ProfileExecutionSettings:
+        raise TypeError("Expected validated profile settings or None.")
+    if browser is not None and type(browser) is not BrowserSettings:
+        raise TypeError("Expected validated browser defaults or None.")
+    if execution is not None and type(execution) is not DefaultSuiteExecution:
+        raise TypeError("Expected validated execution settings or None.")
+    if browser is not None and profile is None:
+        raise ValueError("Profile-aware browser defaults require a selected profile.")
+
+    return {
+        "profile": profile.environment if profile is not None else None,
+        "browser_defaults": {
+            "browsers": list(browser.browsers),
+            "headless": browser.headless,
+            "page_timeout_ms": browser.timeout_ms,
+        } if browser is not None else None,
+        "execution": {
+            "mode": execution.mode,
+            "initial_worker_count": execution.worker_count,
+        } if execution is not None else None,
+    }

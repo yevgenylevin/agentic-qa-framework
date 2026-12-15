@@ -8403,3 +8403,27 @@ capture flags and GAD's password-bearing registration response remain
 separate diagnostic concerns for ARCH-001 and ARCH-002 in Lessons 6.7 and 6.8.
 Partial provisioning and combined cleanup failure handling remain in Lesson
 6.3.
+
+## Lesson 6.2.5 - Safe Effective Settings Projection
+
+`get_safe_effective_settings(pytestconfig)` builds a fresh dictionary from
+the existing typed settings. Its complete schema is `profile`,
+`browser_defaults` with `browsers`, `headless`, and `page_timeout_ms`, and
+`execution` with `mode` and `initial_worker_count`. The
+[README](README.md#safe-settings-projection) includes a JSON example.
+
+Profile-aware defaults become available when the profile is resolved.
+Ordered browser selections can include duplicates. A no-profile run has
+`null` for the profile and its browser defaults. Execution is `null`
+before establishment, then records sequential mode after local collection
+or the initial xdist worker pool. Compare a staging profile's requested
+parallelism with a sequential projection to see the boundary. The
+projection describes established settings and neither measures live worker
+concurrency nor observes actual browser launches.
+
+Only validated typed values enter this projection. Synthetic sentinels in
+credential references, environment inputs, URLs, and paths stay outside the
+projected values, JSON, and errors. The same established settings produce the
+same projection on the xdist controller and workers. The getter does not
+publish metadata or make other diagnostics safe. Lessons 6.7 and 6.8 own
+diagnostic and artifact handling.
