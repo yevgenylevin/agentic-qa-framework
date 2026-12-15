@@ -408,7 +408,9 @@ def gad_environment():
 
 @pytest.fixture(scope="session")
 def gad_dataset():
-    return Mock()
+    dataset = Mock()
+    dataset.owned_resource.side_effect = lambda resource: resource
+    return dataset
 
 @pytest.fixture
 def browser():

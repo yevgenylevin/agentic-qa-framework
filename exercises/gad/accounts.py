@@ -91,14 +91,13 @@ def _wait_for_shop_account(client: HttpClient, user_id: int, shop_id: int) -> No
 def provision_account(dataset: DefaultDataset) -> Iterator[SyntheticAccount]:
     """Own a synthetic account until the verified default seed is restored."""
     environment = dataset.environment
-    dataset.begin_mutation()
-    try:
+    with dataset.mutation():
         email = SecretValue(f"qa-gad-{uuid4().hex}@example.invalid")
         password = SecretValue(secrets.token_urlsafe(24))
-        with environment.client() as public:
+        with dataset.owned_resource(environment.client()) as public:
             user_id = _register(public, email, password)
             authorization = authenticate_api(public, email, password)
-        with environment.client(authorization) as authenticated:
+        with dataset.owned_resource(environment.client(authorization)) as authenticated:
             _request(authenticated, "GET", "/api/login", 200)
             environment.verify_ownership()
             shop_id = _request(authenticated, "POST", "/api/book-shop-accounts", 201, dict).get("id")
@@ -110,5 +109,3 @@ def provision_account(dataset: DefaultDataset) -> Iterator[SyntheticAccount]:
                     or account.get("user_id") != user_id or account.get("role_id") != 2):
                 raise GadError("GAD did not authorize the provisioned Book Shop reader")
             yield SyntheticAccount(user_id, shop_id, 2, authenticated)
-    finally:
-        dataset.restore()

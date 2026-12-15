@@ -21,6 +21,9 @@ A practical QA automation and agentic AI engineering project combining tradition
 
 ## Running tests
 
+See [Environment provisioning](docs/environment-provisioning.md) for Windows and
+Ubuntu 24.04 WSL2 setup, browser installation, and regression commands.
+
 ```powershell
 python -m pytest -v
 ```

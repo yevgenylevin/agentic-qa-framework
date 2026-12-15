@@ -590,7 +590,6 @@ def bearer_strategy():
             "http://127.0.0.1.example.test", {"allow_insecure_loopback": True},
             ValueError, "requires HTTPS",
         ),
-        ("http://[::1]extra", {"allow_insecure_loopback": True}, ValueError, "requires HTTPS"),
         ("https://example.test", {"verify_ssl": False}, ValueError, "verify_ssl=True"),
         (
             "http://127.0.0.1", {"allow_insecure_loopback": True, "verify_ssl": False},
@@ -605,6 +604,19 @@ def test_authenticated_transport_policy_rejects_before_session_creation(
     factory = Mock()
     with pytest.raises(error_type, match=message):
         HttpClient(url, authentication_strategy=bearer_strategy, session_factory=factory, **options)
+    factory.assert_not_called()
+
+
+def test_authenticated_client_rejects_malformed_ipv6_url_before_session_creation(bearer_strategy):
+    factory = Mock()
+    # Python versions may reject this authority during URL parsing or transport validation.
+    with pytest.raises(ValueError):
+        HttpClient(
+            "http://[::1]extra",
+            authentication_strategy=bearer_strategy,
+            allow_insecure_loopback=True,
+            session_factory=factory,
+        )
     factory.assert_not_called()
 
 

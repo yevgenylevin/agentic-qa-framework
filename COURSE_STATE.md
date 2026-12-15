@@ -9011,3 +9011,245 @@ Next: Lesson 6.3 - Environment and Resource Management.
 
 Stopping point: Lesson 6.2 completed.
 Lesson 6.3 not started.
+
+## Lesson 6.3.1 - Resource Lifecycle and Ownership
+
+Date: 2026-12-15
+
+Status: Design and practical experimentation completed.
+
+- Starting commit: 460018d.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Starting regression baseline: 2191 default tests.
+- Python 3.12.1 and Docker 28.5.2 verified.
+- Dependency integrity passed.
+- Existing environment, dataset and account lifecycle reviewed.
+- Partial provisioning failure reproduced experimentally.
+- Reverse-order resource cleanup confirmed.
+- Restoration failure masking reproduced.
+- Pytest setup, call and teardown semantics verified.
+- Intentional pytest result: one failure and one error.
+- Resource lifecycle contract established in
+  docs/gad-resource-lifecycle.md.
+- No production implementation changes.
+- No new permanent tests or dependencies.
+- No coding-agent invocations.
+- DevOps reference repository unchanged.
+
+Next: Lesson 6.3.2 - Partial Provisioning Failures.
+
+## Lesson 6.3.2 - Partial Provisioning Failures
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and locally verified.
+
+- Starting commit: 1162f47.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Separate ExitStack ownership per provisioning attempt.
+- Successful resource ownership transferred using pop_all().
+- Failed provisioning resources close immediately.
+- Previously completed accounts remain owned by the test.
+- Further provisioning through the same callable is rejected
+  after a failed attempt.
+- Reverse-order resource cleanup verified.
+- Single dataset restoration and readiness verified.
+- Original provisioning exception identity preserved when
+  cleanup and restoration succeed.
+- RED: 4 passed, 1 intentional failure in 0.23 seconds.
+- GREEN: 44/44 passed in 14.01 seconds.
+- Five new permanent regression cases.
+- Four affected GAD tests collected.
+- Live multi-account Chromium integration: 1/1 in 15.05 seconds.
+- Diagnostic capture disabled during live verification.
+- Dependency integrity and compilation passed.
+- Independent source review passed.
+- Whitespace validation passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression deferred to the lesson integration gate.
+- Combined cleanup and restoration failures remain assigned
+  to Lesson 6.3.3.
+- One Codex implementation task.
+
+Next: Lesson 6.3.3 - Cleanup and Restoration Failures.
+
+## Lesson 6.3.3 - Cleanup and Restoration Failures
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and locally verified.
+
+- Starting commit: a04031d.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Shared operation and cleanup lifecycle implemented.
+- Original exception identity preserved for single failures.
+- Combined failures preserved through BaseExceptionGroup.
+- Primary failure retained as the first group member.
+- Reverse-order resource cleanup preserved.
+- Remaining cleanup attempts continue after closure failures.
+- Shared dataset mutation and resource ownership implemented.
+- Restoration permission consumed before ownership verification.
+- At most one restoration attempt per mutation.
+- Failed closure or restoration quarantines the dataset.
+- Successful restoration cannot clear existing quarantine.
+- Subsequent verification cannot clear quarantine.
+- API and browser account lifecycle behavior aligned.
+- Registration resources close before dataset restoration.
+- Combined container operation and removal failures preserved.
+- Interruption exception objects preserved.
+- Native pytest call and teardown reporting verified.
+- RED: 1 passed, 9 failed and 1 teardown error in 2.90 seconds.
+- GREEN: 54/54 passed in 11.12 seconds.
+- Ten new permanent regression cases.
+- Default inventory: 2206 tests.
+- GAD inventory: 20 tests.
+- Live Chromium GAD regression: 3/3 in 17.58 seconds.
+- Diagnostic capture disabled during live verification.
+- All eight changed files independently source reviewed.
+- Dependency integrity and compilation passed.
+- Whitespace validation passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression and browser matrix deferred.
+- Comprehensive diagnostic sanitization remains assigned
+  to Lessons 6.7 and 6.8.
+- Abrupt process termination recovery remains assigned
+  to Lesson 6.3.4.
+- One Codex implementation task.
+
+Next: Lesson 6.3.4 - Interrupted Execution and Recovery.
+
+## Lesson 6.3.4 - Interrupted Execution and Recovery
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and locally verified.
+
+- Starting commit: 76311dd.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Atomic recovery record established before container creation.
+- Full container ID recorded before startup.
+- Recovery metadata excluded from Git.
+- Docker endpoint and daemon identity recorded.
+- Read-only recovery inspection implemented.
+- Explicit termination confirmation required for removal.
+- Fresh ownership and isolation verification required.
+- Removal restricted to the verified full container ID.
+- Creation and removal interruption windows covered.
+- Failed or uncertain removal retains recovery evidence.
+- Repeated recovery of absent containers performs no removal.
+- No automatic orphan detection or bulk deletion.
+- Targeted regression: 73/73 in 13.38 seconds.
+- Nineteen new permanent regression cases.
+- Default inventory: 2225 tests.
+- GAD inventory: 20 tests.
+- Live Windows abrupt-termination experiment passed.
+- Dedicated Python owner and launcher termination verified.
+- Same disposable container verified before and after termination.
+- Explicit recovery removal succeeded.
+- Final inspection confirmed container absence.
+- Development container identity, start time and running
+  state preserved.
+- Docker version: 28.5.2.
+- Dependency integrity and compilation passed.
+- Independent source review passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Host-loss durability is not guaranteed.
+- Linux portability remains unverified.
+- Full regression deferred to the lesson integration gate.
+- One Codex implementation task.
+
+Next: Lesson 6.3.5 - Environment Provisioning and Portability.
+
+## Lesson 6.3.5 - Environment Provisioning and Portability
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and runtime verified.
+
+- Starting commit: a7f64ef.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Fresh Windows checkout and virtual environment verified.
+- All 46 pinned dependencies installed.
+- Ubuntu 24.04.5 LTS installed under WSL2.
+- Independent native Linux filesystem checkout established.
+- Linux browser binaries and system libraries provisioned.
+- Docker Desktop WSL integration verified without sudo.
+- Windows Python: 3.12.1.
+- Linux Python: 3.12.3.
+- Windows SQLite: 3.43.1.
+- Linux SQLite: 3.45.1.
+- Docker Engine: 28.5.2.
+- Docker Compose: 2.40.3-desktop.1.
+- Playwright Python package and CLI: 1.65.3.
+- Linux bundled Playwright driver: 1.65.2.
+- Browser revision compatibility verified.
+- Initial Linux regression: 2224 passed, 1 failed in 133.02 seconds.
+- Interpreter-dependent malformed IPv6 URL assertion corrected.
+- HTTP session creation remains prohibited for malformed input.
+- No production code changes.
+- Windows authentication regression: 57/57 in 0.55 seconds.
+- Linux authentication regression: 57/57 in 0.47 seconds.
+- Windows default regression: 2225/2225 in 166.54 seconds.
+- Linux default regression: 2225/2225 in 132.20 seconds.
+- Windows Chromium GAD regression: 20/20 in 73.51 seconds.
+- Linux GAD browser matrix: 52/52 in 161.95 seconds.
+- Live interrupted-process recovery verified on both platforms.
+- Successful final cross-platform regression executions: 4522.
+- Default inventory unchanged at 2225 tests.
+- Environment provisioning guide created and linked.
+- Public repository disclosure boundaries preserved.
+- No new dependencies or paid infrastructure.
+- Windows verification reused existing OS, browser cache and Docker.
+- Native Linux, ARM, containerized runners and hosted CI remain unverified.
+- Host-loss recovery durability remains unverified.
+- Two Codex tasks: portability correction and documentation.
+- Five cumulative coding-agent tasks in Lesson 6.3.
+
+Next: Lesson 6.3.6 - Final Integration and Regression.
+
+## Lesson 6.3.6 - Pre-Merge Integration Checkpoint
+
+Date: 2026-12-15
+
+Status: Integration accepted; merge pending.
+
+- Base main commit: 460018d6dd171415112e31d31ca86ecb1d3d0f20.
+- Verified feature commit: 1c0f37e8ee151f4449c20633b2142ea83620d336.
+- Five preceding sublesson commits preserved.
+- Fifteen changed files before this checkpoint.
+- 1504 insertions and 61 deletions before this checkpoint.
+- Default inventory increased from 2191 to 2225.
+- Thirty-four new permanent regression cases.
+- Sequential regression: 2225/2225 in 163.86 seconds.
+- Two-worker staging regression: 2225/2225 in 174.99 seconds.
+- GAD Chromium, Firefox and WebKit: 52/52 in 144.54 seconds.
+- Total pre-merge integration executions: 4502.
+- Zero integration failures.
+- Diagnostic capture explicitly disabled.
+- Dependency integrity passed.
+- Compilation passed.
+- Branch-level whitespace validation passed.
+- Development container identity and state preserved.
+- DevOps reference unchanged at 3df260a.
+- Windows and Ubuntu WSL2 runtime acceptance established.
+- Interrupted-process recovery verified on both platforms.
+- ARCH-003 lifecycle and recovery acceptance established.
+- ARCH-005 portability evidence established for tested modes.
+- Native Linux hosts, ARM, hosted CI and containerized
+  runners remain unverified.
+- Host-loss recovery durability remains unverified.
+- ARCH-001 and ARCH-002 remain assigned to Lessons 6.7 and 6.8.
+- No new dependencies.
+- No additional infrastructure expenditure.
+- Five coding-agent tasks across Lesson 6.3.
+- No additional coding-agent task for final integration.
+
+Next: Pull request, regular merge and post-merge verification.

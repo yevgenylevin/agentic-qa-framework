@@ -13,7 +13,7 @@ from exercises.file_handling.pytest_configuration import apply_browser_timeout, 
 from exercises.file_handling.secret_value import SecretValue
 from exercises.gad.accounts import SyntheticAccount, authenticate_api, provision_account
 from exercises.gad.dataset import DefaultDataset
-from exercises.gad.environment import DisposableGad
+from exercises.gad.environment import DisposableGad, GadError
 from exercises.gad.pages.registration import RegistrationPage
 
 
@@ -58,7 +58,7 @@ def synthetic_account(gad_dataset: DefaultDataset) -> Iterator[SyntheticAccount]
 
 @pytest.fixture
 def gad_browser_context(
-    browser: Browser, gad_environment: DisposableGad, pytestconfig: pytest.Config
+    browser: Browser, gad_environment: DisposableGad, gad_dataset: DefaultDataset, pytestconfig: pytest.Config
 ):
     origin = urlsplit(gad_environment.base_url).netloc
     settings = get_effective_browser_settings(pytestconfig)
@@ -80,7 +80,7 @@ def gad_browser_context(
             )
         except Error:
             raise AssertionError("Could not create a disposable GAD browser context") from None
-        with context:
+        with gad_dataset.owned_resource(context):
             if settings is not None:
                 apply_browser_timeout(context, settings)
             context.route("**/*", local_requests_only)
@@ -147,12 +147,9 @@ def _open_authenticated_browser(
 @pytest.fixture
 def _gad_account_scope(gad_dataset: DefaultDataset) -> Iterator[ExitStack]:
     """Close all browser and API sessions before restoring the test-owned dataset."""
-    gad_dataset.begin_mutation()
-    try:
+    with gad_dataset.mutation():
         with ExitStack() as sessions:
             yield sessions
-    finally:
-        gad_dataset.restore()
 
 
 @pytest.fixture
@@ -163,17 +160,28 @@ def authenticated_gad(gad_browser_context, gad_environment, _gad_account_scope: 
 
 @pytest.fixture
 def authenticated_gad_accounts(
-    gad_browser_context, gad_environment, _gad_account_scope: ExitStack,
+    gad_browser_context, gad_environment, gad_dataset: DefaultDataset, _gad_account_scope: ExitStack,
 ) -> Callable[[], AuthenticatedGadAccount]:
+    can_provision = True
+
     def provision() -> AuthenticatedGadAccount:
-        user, password = _gad_account_scope.enter_context(
-            _open_authenticated_browser(gad_browser_context, gad_environment)
-        )
-        with gad_environment.client() as public:
-            authorization = authenticate_api(public, user.email, password)
-        client = _gad_account_scope.enter_context(gad_environment.client(authorization))
-        with client.get("/api/login") as response:
-            assert response.status_code == 200
-        return AuthenticatedGadAccount(user, client)
+        nonlocal can_provision
+        if not can_provision:
+            raise GadError("Account provisioning is unavailable after an earlier failure")
+        # A failed attempt may have mutated the shared dataset even after its handles close.
+        can_provision = False
+        with ExitStack() as pending:
+            user, password = pending.enter_context(
+                _open_authenticated_browser(gad_browser_context, gad_environment)
+            )
+            with gad_dataset.owned_resource(gad_environment.client()) as public:
+                authorization = authenticate_api(public, user.email, password)
+            client = pending.enter_context(gad_dataset.owned_resource(gad_environment.client(authorization)))
+            with client.get("/api/login") as response:
+                assert response.status_code == 200
+            account = AuthenticatedGadAccount(user, client)
+            _gad_account_scope.enter_context(pending.pop_all())
+        can_provision = True
+        return account
 
     return provision

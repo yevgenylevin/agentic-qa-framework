@@ -113,6 +113,10 @@ with the start command. Use up --wait after start.
 
 ## Integration smoke suite
 
+See [Environment provisioning](../../docs/environment-provisioning.md) for
+Docker access checks, browser installation, and regression commands on Windows
+and Ubuntu 24.04 WSL2.
+
 Run from the repository root using the project virtual environment.
 
     .\.venv\Scripts\python.exe -m pytest integration_tests/gad --browser chromium -q
@@ -128,3 +132,97 @@ in a fresh browser context. The reader fixture provisions a unique
 account and restores and verifies the default main database on exit.
 Main database restoration does not reset module-local databases.
 The session fixture removes its owned container at teardown.
+
+## Recover one interrupted disposable run
+
+Use the virtual environment from the repository root. Find the run ID
+in the specific record under `.gad-recovery/`. The filename contains the
+run ID. Start with read-only inspection:
+
+```powershell
+python -m exercises.gad.recovery inspect <run-id>
+```
+
+If a container is verified, independently confirm that the owning
+execution has terminated. A name, label, PID, or elapsed time alone is
+insufficient. Supply the full container ID returned by inspection:
+
+```powershell
+python -m exercises.gad.recovery remove <run-id> --container-id <full-id> --confirm-terminated
+```
+
+The command verifies identity and isolation again before removing that
+container. If it reports absence, no removal was attempted. Keep the
+record if Docker fails or the outcome remains uncertain. A pending
+record can outlive an in-flight create, so absence during that window
+does not settle the outcome. Successful explicit recovery also retains
+the record for repeat inspection. This utility applies only to disposable
+test containers.
+
+### Isolated PowerShell interruption experiment
+
+Run in a normal local shell with access to Docker and the pinned image
+already installed. This exercise starts one dedicated Python process
+and waits until it reports a verified disposable instance. The
+experimental marker contains the actual Python PID, which can differ
+from the Windows virtual environment launcher PID.
+
+```powershell
+$python = (Resolve-Path -LiteralPath '.venv/Scripts/python.exe').Path
+docker version --format '{{.Server.Version}}'
+if ($LASTEXITCODE -ne 0) { throw 'Local Docker is unavailable' }
+
+$experimentDir = New-Item -ItemType Directory -Force -Path '.gad-recovery'
+$experimentScript = Join-Path $experimentDir.FullName ("interrupt-" + [guid]::NewGuid() + ".py")
+$experimentMarker = [IO.Path]::ChangeExtension($experimentScript, '.run-id')
+@'
+import json
+import os
+import sys
+from pathlib import Path
+from threading import Event
+
+script = Path(__file__).resolve()
+sys.path.insert(0, str(script.parents[1]))
+from exercises.gad.environment import DisposableGad
+
+with DisposableGad() as gad:
+    script.with_suffix(".run-id").write_text(
+        json.dumps({"run_id": gad.run_id, "owner_pid": os.getpid()}), encoding="ascii"
+    )
+    Event().wait()
+'@ | Set-Content -LiteralPath $experimentScript -Encoding ascii
+
+$launcher = Start-Process -FilePath $python -ArgumentList ('"{0}"' -f $experimentScript) -PassThru -WindowStyle Hidden
+$deadline = (Get-Date).AddSeconds(90)
+while (!(Test-Path -LiteralPath $experimentMarker) -and !$launcher.HasExited -and (Get-Date) -lt $deadline) {
+    Start-Sleep -Milliseconds 250
+}
+if (!(Test-Path -LiteralPath $experimentMarker) -or $launcher.HasExited) { throw 'Dedicated run did not report readiness' }
+$ready = Get-Content -LiteralPath $experimentMarker -Raw | ConvertFrom-Json
+$owner = Get-Process -Id $ready.owner_pid -ErrorAction Stop
+$ownerDetails = Get-CimInstance Win32_Process -Filter "ProcessId = $($owner.Id)"
+if (!$ownerDetails.CommandLine -or !$ownerDetails.CommandLine.Contains($experimentScript)) {
+    throw 'Python process could not be matched to the dedicated script'
+}
+
+$inspection = & $python -m exercises.gad.recovery inspect $ready.run_id
+if ($LASTEXITCODE -ne 0 -or $inspection -notmatch '^Verified container: ([a-f0-9]{64})$') {
+    throw 'Disposable container could not be verified'
+}
+$containerId = $Matches[1]
+Stop-Process -InputObject $owner -Force -ErrorAction Stop
+if (!$owner.WaitForExit(10000) -or !$launcher.WaitForExit(10000)) { throw 'Dedicated execution is still live' }
+
+& $python -m exercises.gad.recovery inspect $ready.run_id
+if ($LASTEXITCODE -ne 0) { throw 'Post-interruption inspection failed' }
+if ((Read-Host 'Type TERMINATED to confirm the dedicated execution ended') -ceq 'TERMINATED') {
+    & $python -m exercises.gad.recovery remove $ready.run_id --container-id $containerId --confirm-terminated
+    if ($LASTEXITCODE -ne 0) { throw 'Recovery failed; inspect the retained evidence' }
+    & $python -m exercises.gad.recovery inspect $ready.run_id
+}
+```
+
+The final inspection should report absence. If any identity or termination
+check fails, stop the experiment and retain the evidence for investigation.
+The experiment leaves its local marker and recovery record for review.
