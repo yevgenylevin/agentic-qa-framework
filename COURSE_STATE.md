@@ -9011,3 +9011,30 @@ Next: Lesson 6.3 - Environment and Resource Management.
 
 Stopping point: Lesson 6.2 completed.
 Lesson 6.3 not started.
+
+## Lesson 6.3.1 - Resource Lifecycle and Ownership
+
+Date: 2026-12-15
+
+Status: Design and practical experimentation completed.
+
+- Starting commit: 460018d.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Starting regression baseline: 2191 default tests.
+- Python 3.12.1 and Docker 28.5.2 verified.
+- Dependency integrity passed.
+- Existing environment, dataset and account lifecycle reviewed.
+- Partial provisioning failure reproduced experimentally.
+- Reverse-order resource cleanup confirmed.
+- Restoration failure masking reproduced.
+- Pytest setup, call and teardown semantics verified.
+- Intentional pytest result: one failure and one error.
+- Resource lifecycle contract established in
+  docs/gad-resource-lifecycle.md.
+- No production implementation changes.
+- No new permanent tests or dependencies.
+- No coding-agent invocations.
+- DevOps reference repository unchanged.
+
+Next: Lesson 6.3.2 - Partial Provisioning Failures.
