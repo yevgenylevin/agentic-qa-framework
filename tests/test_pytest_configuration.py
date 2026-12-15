@@ -80,7 +80,10 @@ def invoke_pytest(tmp_path):
     }
     environment.update(PYTHONPATH=str(REPOSITORY_ROOT), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
 
-    def invoke(source, *arguments, overrides=None, addopts=None, root_hooks="", gad=False):
+    def invoke(
+        source, *arguments, overrides=None, addopts=None, root_hooks="",
+        gad=False, default_source=None, local_fixtures=False,
+    ):
         if root_hooks:
             with (tmp_path / "conftest.py").open("a", encoding="utf-8") as stream:
                 stream.write(root_hooks)
@@ -92,6 +95,10 @@ def invoke_pytest(tmp_path):
             suite = tmp_path / "integration_tests" / "gad"
             suite.mkdir(parents=True)
             shutil.copyfile(REPOSITORY_ROOT / "integration_tests/gad/conftest.py", suite / "conftest.py")
+        if default_source is not None:
+            (tests / "test_default_probe.py").write_text(default_source, encoding="utf-8")
+        if local_fixtures:
+            shutil.copyfile(REPOSITORY_ROOT / "tests/conftest.py", tests / "conftest.py")
         (suite / "test_probe.py").write_text(source, encoding="utf-8")
         return subprocess.run(
             [
@@ -126,7 +133,7 @@ def test_selected_profile_is_frozen_and_keeps_standard_browser_and_worker_option
     probe = f"""
 from dataclasses import FrozenInstanceError
 import pytest
-from exercises.file_handling.pytest_configuration import get_profile_settings
+from exercises.file_handling.pytest_configuration import get_default_suite_execution, get_profile_settings
 
 def test_profile(pytestconfig, browser_name):
     settings = get_profile_settings(pytestconfig)
@@ -136,6 +143,9 @@ def test_profile(pytestconfig, browser_name):
     assert settings.browser.timeout_ms == 22000
     assert (settings.requested_parallel, settings.requested_max_workers) == (True, 4)
     assert hasattr(pytestconfig, "workerinput") is {parallel}
+    execution = get_default_suite_execution(pytestconfig)
+    assert execution.worker_count == int({parallel})
+    assert execution.mode == ("xdist" if {parallel} else "sequential")
     assert browser_name == "webkit"
     assert "synthetic-file-secret" not in repr(settings)
     assert "synthetic-process-secret" not in repr(settings)
@@ -157,12 +167,13 @@ def test_profile(pytestconfig, browser_name):
 def test_legacy_invocation_ignores_ambient_qa_values_and_workspace_dotenv(tmp_path, invoke_pytest):
     (tmp_path / ".env").write_text("QA_TIMEOUT=invalid\n", encoding="utf-8")
     probe = """
-from exercises.file_handling.pytest_configuration import get_profile_settings
+from exercises.file_handling.pytest_configuration import get_default_suite_execution, get_profile_settings
 
 def test_legacy(pytestconfig, browser_name):
     assert get_profile_settings(pytestconfig) is None
     assert browser_name == "firefox"
     assert not hasattr(pytestconfig, "workerinput")
+    assert get_default_suite_execution(pytestconfig).worker_count == 0
 """
     result = invoke_pytest(
         probe, "--browser", "firefox", "-n", "0",
@@ -389,6 +400,7 @@ def test_gad_context_receives_timeout_and_retains_its_restrictions(tmp_path, inv
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
 import pytest
+from exercises.file_handling.pytest_configuration import get_default_suite_execution
 
 @pytest.fixture(scope="session")
 def gad_environment():
@@ -402,7 +414,9 @@ def gad_dataset():
 def browser():
     return MagicMock()
 
-def test_context(gad_browser_context, browser):
+def test_context(gad_browser_context, browser, browser_name, pytestconfig):
+    assert get_default_suite_execution(pytestconfig).mode == "sequential"
+    assert browser_name in {"webkit", "chromium"}
     state = {"cookies": [], "origins": []}
     with gad_browser_context(storage_state=state) as context:
         browser.new_context.assert_called_once_with(
@@ -431,7 +445,202 @@ def test_context(gad_browser_context, browser):
         socket.close.assert_called_once()
     browser.new_context.return_value.__exit__.assert_called_once()
 """
-    result = invoke_pytest(probe, "integration_tests/gad", "--qa-profile=staging", "-n", "0", gad=True)
+    result = invoke_pytest(
+        probe, "integration_tests/gad", "--qa-profile=staging", "-n", "0",
+        "--browser=webkit", "--browser=chromium", gad=True,
+        overrides={"QA_PARALLEL": "true", "QA_GAD_BASE_URL": "https://profile.invalid"},
+    )
+
+    assert result.returncode == pytest.ExitCode.OK, result.stdout + result.stderr
+    assert "2 passed" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("worker_options", "workers"),
+    [
+        ((), 0),
+        (("--dist=load",), 0),
+        (("--dist=no", "--tx=popen"), 0),
+        (("--numprocesses=2", "--dist=no", "--maxprocesses=1"), 1),
+        (("-n", "auto", "--maxprocesses=1"), 1),
+        (("-n", "logical"), 2),
+        (("-d", "--tx=2*popen"), 2),
+    ],
+)
+def test_default_execution_reports_xdist_resolved_worker_pool(invoke_pytest, worker_options, workers):
+    probe = f"""
+from exercises.file_handling.pytest_configuration import get_default_suite_execution
+
+def test_execution(pytestconfig):
+    execution = get_default_suite_execution(pytestconfig)
+    assert execution.worker_count == {workers}
+    assert execution.mode == {"xdist" if workers else "sequential"!r}
+    assert hasattr(pytestconfig, "workerinput") == {bool(workers)}
+"""
+    root_hooks = f"""
+@pytest.hookimpl
+def pytest_sessionfinish(session):
+    from exercises.file_handling.pytest_configuration import get_default_suite_execution
+    assert get_default_suite_execution(session.config).worker_count == {workers}
+"""
+    result = invoke_pytest(
+        probe, *worker_options, root_hooks=root_hooks,
+        overrides={"PYTEST_XDIST_AUTO_NUM_WORKERS": "2", "QA_PARALLEL": "true"},
+    )
 
     assert result.returncode == pytest.ExitCode.OK, result.stdout + result.stderr
     assert "1 passed" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("selection", "worker_options"),
+    [
+        (("integration_tests/gad",), ("-n", "1")),
+        (("integration_tests/gad/test_probe.py::test_gad",), ("-d", "--tx=popen")),
+        (("tests", "integration_tests/gad"), ("-n", "1", "--dist=no")),
+    ],
+    ids=["directory", "single-item", "mixed-with-default"],
+)
+def test_distributed_gad_is_rejected_before_any_selected_fixture_setup(
+    tmp_path, invoke_pytest, selection, worker_options
+):
+    probe = """
+def test_gad(gad_environment):
+    raise AssertionError("GAD body executed")
+"""
+    default_source = """
+from pathlib import Path
+
+def test_local():
+    Path("default-started").touch()
+"""
+    root_hooks = """
+@pytest.hookimpl
+def pytest_sessionstart(session):
+    if hasattr(session.config, "workerinput"):
+        from exercises.gad import environment
+
+        def unexpected_docker():
+            Path("docker-started").touch()
+            raise AssertionError("Docker setup executed")
+
+        environment.DisposableGad = unexpected_docker
+"""
+    result = invoke_pytest(
+        probe, *selection, *worker_options, gad=True, default_source=default_source,
+        root_hooks=root_hooks,
+    )
+
+    output = result.stdout + result.stderr
+    assert result.returncode == pytest.ExitCode.USAGE_ERROR, output
+    assert "GAD tests require sequential execution. Use -n 0." in output
+    assert "GAD body executed" not in output
+    assert not (tmp_path / "docker-started").exists()
+    assert not (tmp_path / "default-started").exists()
+
+
+def test_gad_collect_only_can_show_a_matrix_even_with_worker_options(invoke_pytest):
+    probe = """
+def test_gad(gad_environment, browser_name):
+    raise AssertionError("GAD body executed during collection")
+"""
+    result = invoke_pytest(
+        probe, "integration_tests/gad", "--collect-only", "-n", "2",
+        "--browser=chromium", "--browser=webkit", gad=True,
+    )
+
+    output = result.stdout + result.stderr
+    assert result.returncode == pytest.ExitCode.OK, output
+    assert "test_probe.py::test_gad[chromium]" in output
+    assert "test_probe.py::test_gad[webkit]" in output
+    assert "2 tests collected" in output
+    assert "bringing up nodes" not in output
+
+
+def test_gad_deselected_from_a_mixed_distribution_allows_default_suite(invoke_pytest):
+    result = invoke_pytest(
+        "def test_gad(gad_environment):\n    raise AssertionError('GAD ran')\n",
+        "tests", "integration_tests/gad", "-k", "default_only", "-n", "1", gad=True,
+        default_source="def test_default_only():\n    pass\n",
+    )
+
+    assert result.returncode == pytest.ExitCode.OK, result.stdout + result.stderr
+    assert "1 passed" in result.stdout
+
+
+def test_profile_and_ambient_values_cannot_redirect_local_fixtures(tmp_path, invoke_pytest):
+    dotenv_database = tmp_path / "dotenv.sqlite"
+    ambient_database = tmp_path / "ambient.sqlite"
+    (tmp_path / ".env").write_text(
+        f"QA_DATABASE_PATH={dotenv_database.as_posix()}\n"
+        "QA_DATABASE_CREATE_IF_MISSING=true\nQA_API_TOKEN=synthetic-dotenv-token\n",
+        encoding="utf-8",
+    )
+    netrc = tmp_path / "netrc"
+    netrc.write_text("machine 127.0.0.1 login synthetic-user password synthetic-password\n", encoding="utf-8")
+    probe = """
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import requests
+from exercises.file_handling.pytest_configuration import get_profile_settings
+
+def test_local_fixtures(
+    pytestconfig, monkeypatch, local_api_server, crud_client, persistent_inventory_client,
+    inventory_database_path, inventory_database_observer, memory_database_client,
+    file_database_client, tmp_path,
+):
+    assert get_profile_settings(pytestconfig).environment == "production"
+    send = requests.Session.send
+    seen = []
+
+    def guarded_send(session, request, **kwargs):
+        url = urlsplit(request.url)
+        assert (url.scheme, url.hostname) == ("http", "127.0.0.1")
+        assert url.port not in (None, 3000)
+        assert session.trust_env is False
+        assert not kwargs.get("proxies")
+        assert "Authorization" not in request.headers
+        assert "X-API-Key" not in request.headers
+        seen.append(url.netloc)
+        return send(session, request, **kwargs)
+
+    monkeypatch.setattr(requests.Session, "send", guarded_send)
+    for client in (crud_client, persistent_inventory_client):
+        with client.get("/items") as response:
+            assert response.status_code == 200
+            assert response.json() == []
+
+    assert seen[0] == urlsplit(local_api_server).netloc
+    assert seen[0] != seen[1]
+    assert memory_database_client.connection.execute("PRAGMA database_list").fetchone()[2] == ""
+    assert Path(file_database_client.connection.execute("PRAGMA database_list").fetchone()[2]) == (
+        tmp_path / "inventory.sqlite3"
+    )
+    assert Path(inventory_database_observer.execute("PRAGMA database_list").fetchone()[2]) == (
+        inventory_database_path
+    )
+    assert not Path(os.environ["QA_DATABASE_PATH"]).exists()
+    assert os.environ["HTTP_PROXY"] == "http://127.0.0.1:1"
+    with requests.Session() as unrelated_session:
+        assert unrelated_session.trust_env is True
+"""
+    result = invoke_pytest(
+        probe, "--qa-profile=production", local_fixtures=True,
+        overrides={
+            "QA_DATABASE_PATH": str(ambient_database),
+            "QA_API_TOKEN": "synthetic-process-token",
+            "QA_API_TIMEOUT": "1",
+            "HTTP_PROXY": "http://127.0.0.1:1",
+            "HTTPS_PROXY": "http://127.0.0.1:1",
+            "ALL_PROXY": "http://127.0.0.1:1",
+            "NO_PROXY": "",
+            "NETRC": str(netrc),
+        },
+    )
+
+    assert result.returncode == pytest.ExitCode.OK, result.stdout + result.stderr
+    assert "1 passed" in result.stdout
+    assert not dotenv_database.exists()
+    assert not ambient_database.exists()

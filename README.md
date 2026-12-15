@@ -77,6 +77,32 @@ Plugin-managed contexts and GAD's directly managed contexts apply this page
 policy. The standalone YAML configuration exercise and the explicit browser
 lifecycle exercise still launch and configure their own resources.
 
+### Workers and fixture isolation
+
+Use pytest-xdist's own options to select workers. With no worker selection,
+pytest runs locally. `-n 0` forces local execution. Positive counts,
+`-n auto`, `-n logical`, worker caps, and explicit `--tx` configurations
+retain xdist's rules. A positive `-n` can select load distribution even
+with `--dist no`. Use `-n 0` when sequential execution is required.
+Requested profile parallelism has no effect on worker activation.
+
+`get_default_suite_execution(pytestconfig)` exposes the mode once
+established and the initial resolved worker pool size, rather than a
+requested count or a live concurrency measurement. Local and collection-only
+sessions have zero workers.
+
+Run GAD sequentially, including its browser matrices. The controller checks
+the selected GAD test paths after distributed collection and refuses the run
+before scheduling any tests. The GAD fixture also rejects worker execution.
+Collection-only runs still show the selected matrix without starting Docker.
+
+Deterministic API and SQLite fixtures own their loopback addresses, HTTP
+sessions, and private database paths. Their HTTP clients ignore ambient proxy
+and netrc settings without changing other clients. Configured HTTP, database,
+and CSV consumers retain their separate entry points. For GAD, profiles
+control eligible browser settings while Compose and the disposable fixtures
+own the image, platform, local Docker endpoint checks, dynamic port, request
+routing, browser restrictions, dataset restoration, and cleanup budgets.
 
 ## API documentation and contract testing
 

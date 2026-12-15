@@ -1,7 +1,8 @@
-"""Resolve an explicitly selected QA profile for a pytest invocation."""
+"""Resolve QA profiles and expose pytest execution settings."""
 
+import os
 from argparse import ArgumentTypeError
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
@@ -11,7 +12,11 @@ from playwright.sync_api import BrowserContext, Page
 
 from exercises.file_handling.configuration_constraints import SUPPORTED_ENVIRONMENTS
 from exercises.file_handling.environment_validator import EnvironmentVariableError
-from exercises.file_handling.execution_settings import BrowserSettings, ProfileExecutionSettings
+from exercises.file_handling.execution_settings import (
+    BrowserSettings,
+    DefaultSuiteExecution,
+    ProfileExecutionSettings,
+)
 from exercises.file_handling.unified_configuration_loader import (
     DEFAULT_ENV_PATH,
     load_unified_configuration,
@@ -22,6 +27,7 @@ from exercises.file_handling.yaml_strict_parser import ConfigurationError
 
 _PROFILE_SETTINGS = pytest.StashKey[ProfileExecutionSettings]()
 _EFFECTIVE_BROWSER_SETTINGS = pytest.StashKey[BrowserSettings]()
+_DEFAULT_SUITE_EXECUTION = pytest.StashKey[DefaultSuiteExecution]()
 _WORKER_SETTINGS_KEY = "qa_browser_profile"
 _PROFILE_CHOICES = ", ".join(sorted(SUPPORTED_ENVIRONMENTS))
 
@@ -57,6 +63,24 @@ def get_profile_settings(config: pytest.Config) -> ProfileExecutionSettings | No
 def get_effective_browser_settings(config: pytest.Config) -> BrowserSettings | None:
     """Return the profile-aware browser defaults, if a profile was selected."""
     return config.stash.get(_EFFECTIVE_BROWSER_SETTINGS, None)
+
+
+def get_default_suite_execution(config: pytest.Config) -> DefaultSuiteExecution | None:
+    """Return the established mode and initial worker pool size, once known."""
+    return config.stash.get(_DEFAULT_SUITE_EXECUTION, None)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_setupnodes(config: pytest.Config, specs: Sequence[Any]) -> None:
+    # xdist has already resolved auto/logical, worker caps, and repeated --tx specs.
+    config.stash[_DEFAULT_SUITE_EXECUTION] = DefaultSuiteExecution(worker_count=len(specs))
+
+
+def pytest_collection_finish(session: pytest.Session) -> None:
+    config = session.config
+    # The xdist controller does not collect items. A local session includes --collect-only.
+    if getattr(config, "workerinput", None) is None:
+        config.stash[_DEFAULT_SUITE_EXECUTION] = DefaultSuiteExecution()
 
 
 def apply_browser_timeout(context: BrowserContext, settings: BrowserSettings) -> None:
@@ -126,6 +150,16 @@ def pytest_configure(config: pytest.Config) -> None:
     if config.getoption("help"):
         return
 
+    worker_input = getattr(config, "workerinput", None)
+    if worker_input is not None:
+        try:
+            count = int(os.environ["PYTEST_XDIST_WORKER_COUNT"])
+            if count < 1:
+                raise ValueError
+        except (KeyError, ValueError):
+            raise pytest.UsageError("Invalid worker count from xdist.") from None
+        config.stash[_DEFAULT_SUITE_EXECUTION] = DefaultSuiteExecution(worker_count=count)
+
     profile = config.getoption("qa_profile")
     env_file = config.getoption("qa_env_file")
     if profile is None:
@@ -133,7 +167,6 @@ def pytest_configure(config: pytest.Config) -> None:
             raise pytest.UsageError("--qa-env-file requires --qa-profile.")
         return
 
-    worker_input = getattr(config, "workerinput", None)
     if worker_input is None:
         requested = _load_selected_profile(profile, env_file)
         browser = replace(

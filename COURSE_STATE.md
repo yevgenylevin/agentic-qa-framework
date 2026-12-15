@@ -8813,3 +8813,49 @@ Status: Implemented, source reviewed and locally verified.
 - One Codex implementation task.
 
 Next: Lesson 6.2.4 - Fixture Safety and Configuration Isolation.
+
+## Lesson 6.2.4 - Fixture Safety and Configuration Isolation
+
+Date: 2026-12-15
+
+Status: Implemented, targeted tests passed and source reviewed.
+
+- Starting commit: a715544.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- DefaultSuiteExecution integrated with pytest execution.
+- get_default_suite_execution() exposes established mode
+  and initial resolved worker pool size.
+- Native xdist worker-selection semantics preserved.
+- Auto, logical, worker caps and explicit --tx verified.
+- Profile parallelism cannot activate workers.
+- Controller rejects distributed GAD after collection
+  and before scheduling selected tests.
+- Existing GAD fixture-level guard retained.
+- Directory, individual-item and mixed-suite selection tested.
+- Deselected GAD items do not block valid distribution.
+- Sequential GAD browser matrices preserved.
+- Collection-only behavior preserved.
+- Actual local HTTP fixture isolation verified.
+- Actual private SQLite fixture isolation verified.
+- Conflicting profile, dotenv, proxy and synthetic
+  credential inputs tested.
+- Unrelated HTTP client behavior preserved.
+- Compose-pinned GAD image and platform verified.
+- Controller-authoritative browser snapshot preserved.
+- Existing resource ownership controls retained.
+- Targeted regression: 181/181 in 56.52 seconds.
+- Additional fixture checks: 2/2 in 2.68 seconds.
+- Sequential and explicit xdist smoke checks passed.
+- Six changed files before checkpoint documentation.
+- Compilation, source review and whitespace checks passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- No new diagnostic capture.
+- Live GAD verification deferred to integration gate.
+- Full regression and complete GAD browser matrix deferred.
+- Partial cleanup and diagnostic risks remain assigned
+  to their existing curriculum lessons.
+- One Codex implementation task.
+
+Next: Lesson 6.2.5 - Safe Effective Settings Projection.

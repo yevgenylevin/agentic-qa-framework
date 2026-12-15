@@ -1,12 +1,25 @@
 """Shared pytest configuration for the default and integration suites."""
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
 from playwright.sync_api import BrowserContext
 
 pytest_plugins = ("exercises.file_handling.pytest_configuration",)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_node_collection_finished(node: Any, ids: list[str]) -> None:
+    """Reject selected GAD items on the controller before xdist schedules tests."""
+    gad_directory = Path(__file__).resolve().parent / "integration_tests" / "gad"
+    selected_files = {node_id.split("::", 1)[0] for node_id in ids}
+    if any(
+        (node.config.rootpath / filename).resolve().is_relative_to(gad_directory)
+        for filename in selected_files
+    ):
+        raise pytest.UsageError("GAD tests require sequential execution. Use -n 0.")
 
 
 @pytest.fixture(scope="session")

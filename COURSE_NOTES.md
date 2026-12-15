@@ -8372,3 +8372,34 @@ validate and use that snapshot before collecting, even when local
 configuration inputs differ. Profile parallelism still does not select
 xdist workers. Fixture safety integration and safe diagnostic projection
 remain separate sublessons.
+
+## Lesson 6.2.4 - Fixture Safety and Configuration Isolation
+
+`get_default_suite_execution(config)` exposes local execution after
+collection or the initial worker pool supplied by xdist. It does not
+interpret `-n`, `--tx`, or profile worker hints. In xdist 3.9,
+`-n auto` and `-n logical` resolve through xdist's own worker-count logic,
+including applicable caps. A positive `-n` can select distribution despite
+`--dist no`. With `-n 0` or collection-only, no workers execute tests.
+
+The xdist controller checks the final collected node IDs before scheduling.
+Any selected GAD item makes the distributed invocation a usage error.
+Directory, individual-item, and mixed-suite selections follow the same rule.
+Items deselected before scheduling do not block the remaining default suite.
+The GAD fixture retains its own worker rejection, and serial browser matrices
+remain valid.
+
+Tests exercise the local API and SQLite fixtures with a production profile,
+conflicting dotenv and environment values, proxy settings, and synthetic
+credentials. Fixture-owned HTTP clients stay on generated loopback addresses
+without inheriting proxies or netrc. Private SQLite fixtures keep their own
+paths. GAD retains its Compose-pinned image and platform and its existing
+Docker, port, browser context, and dataset ownership controls. The browser
+snapshot still carries only typed profile and browser settings.
+
+The lesson introduces no diagnostic capture. GAD's directly created contexts
+still bypass the Playwright plugin's context artifact hooks. Existing plugin
+capture flags and GAD's password-bearing registration response remain
+separate diagnostic concerns for ARCH-001 and ARCH-002 in Lessons 6.7 and 6.8.
+Partial provisioning and combined cleanup failure handling remain in Lesson
+6.3.
