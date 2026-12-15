@@ -8342,3 +8342,33 @@ starts workers nor changes browser selection, headed mode, fixture behavior,
 or GAD ownership rules. The existing CSV CLI, HTTP and database consumers,
 and credential resolution retain their existing paths. Browser-option
 mapping and application follow in Lesson 6.2.3.
+
+## Lesson 6.2.3 - Browser Configuration Integration
+
+`get_profile_settings(config)` returns the requested settings.
+`get_effective_browser_settings(config)` returns the frozen
+`BrowserSettings` after applying runtime browser and headed options. A
+profile supplies one browser. Explicit `--browser` values from pytest's
+normal argument sources replace that selection before collection. The
+pinned plugin uses an empty list when omitted and preserves ordered
+duplicates as separate parametrized cases. The profile's headless setting
+controls launches unless `--headed` or an explicit per-launch override
+applies.
+
+The plugin context factory retains its lifecycle and applies the resolved
+timeout to pages created inside each managed context. Playwright Python
+shares the context timeout with its API request client, so setting it per
+page keeps API requests and context-wide waits on their existing budgets.
+Page operations and navigation use the profile value in milliseconds.
+Explicit per-operation timeouts and later page-specific settings still
+take precedence. Assertions retain their own timeouts. GAD applies the
+same page policy and retains loopback routing, blocked service workers and
+WebSockets, in-memory state, and normal teardown. The explicit browser
+lifecycle and standalone YAML configuration exercises remain independent.
+
+An explicitly distributed run now resolves the profile in the controller
+and transports only typed requested and effective settings. Workers
+validate and use that snapshot before collecting, even when local
+configuration inputs differ. Profile parallelism still does not select
+xdist workers. Fixture safety integration and safe diagnostic projection
+remain separate sublessons.

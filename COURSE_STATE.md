@@ -8765,3 +8765,51 @@ Status: Implemented, targeted tests passed and source reviewed.
 - One Codex implementation task.
 
 Next: Lesson 6.2.3 - Browser Configuration Integration.
+
+## Lesson 6.2.3 - Browser Configuration Integration
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and locally verified.
+
+- Starting commit: 011c5cf.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- Profile-driven Playwright browser selection implemented.
+- Effective immutable browser settings exposed through
+  get_effective_browser_settings().
+- Explicit browser options override profile selection.
+- Ordered browser matrices and duplicate selections preserved.
+- Standard pytest argument sources supported.
+- Profile headless preference and explicit headed override
+  integrated with plugin-managed browser launches.
+- Page-level operation and navigation timeouts implemented.
+- API request and context-wide timeout budgets preserved.
+- Explicit per-operation timeout precedence verified.
+- Controller-resolved settings transported to xdist workers.
+- Worker-side snapshot validation implemented.
+- Conflicting worker configuration inputs tested.
+- No credential values transported.
+- Profile parallelism does not activate workers.
+- GAD context timeout integration implemented.
+- GAD routing, service worker, WebSocket and storage-state
+  restrictions preserved.
+- Independent educational browser exercises unchanged.
+- Targeted regression: 132/132 in 40.55 seconds.
+- Chromium and WebKit xdist smoke checks passed in 5.66 seconds.
+- Local Firefox smoke: 1/1 in 7.35 seconds.
+- Local Docker accessibility verified: version 28.5.2.
+- Live sequential GAD with staging profile and Chromium:
+  20/20 in 69.57 seconds.
+- Earlier Codex Firefox and Docker failures did not reproduce
+  in the normal local environment.
+- Six changed files before checkpoint documentation.
+- Compilation, source review and whitespace checks passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression and GAD browser matrix deferred to
+  lesson integration gate.
+- Live headed launch remains independently unverified.
+- One Codex implementation task.
+
+Next: Lesson 6.2.4 - Fixture Safety and Configuration Isolation.

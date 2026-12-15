@@ -2,22 +2,27 @@
 
 from argparse import ArgumentTypeError
 from collections.abc import Mapping
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
 import pytest
+from playwright.sync_api import BrowserContext, Page
 
 from exercises.file_handling.configuration_constraints import SUPPORTED_ENVIRONMENTS
 from exercises.file_handling.environment_validator import EnvironmentVariableError
-from exercises.file_handling.execution_settings import ProfileExecutionSettings
+from exercises.file_handling.execution_settings import BrowserSettings, ProfileExecutionSettings
 from exercises.file_handling.unified_configuration_loader import (
     DEFAULT_ENV_PATH,
     load_unified_configuration,
 )
+from exercises.file_handling.yaml_configuration_validator import require_fields
 from exercises.file_handling.yaml_strict_parser import ConfigurationError
 
 
 _PROFILE_SETTINGS = pytest.StashKey[ProfileExecutionSettings]()
+_EFFECTIVE_BROWSER_SETTINGS = pytest.StashKey[BrowserSettings]()
+_WORKER_SETTINGS_KEY = "qa_browser_profile"
 _PROFILE_CHOICES = ", ".join(sorted(SUPPORTED_ENVIRONMENTS))
 
 
@@ -49,6 +54,58 @@ def get_profile_settings(config: pytest.Config) -> ProfileExecutionSettings | No
     return config.stash.get(_PROFILE_SETTINGS, None)
 
 
+def get_effective_browser_settings(config: pytest.Config) -> BrowserSettings | None:
+    """Return the profile-aware browser defaults, if a profile was selected."""
+    return config.stash.get(_EFFECTIVE_BROWSER_SETTINGS, None)
+
+
+def apply_browser_timeout(context: BrowserContext, settings: BrowserSettings) -> None:
+    """Apply page operation defaults without changing the context's API timeout."""
+    def configure_page(page: Page) -> None:
+        page.set_default_timeout(settings.timeout_ms)
+
+    # In Playwright Python the context timeout is shared with its APIRequestContext.
+    context.on("page", configure_page)
+    for page in context.pages:
+        configure_page(page)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node: Any) -> None:
+    profile = get_profile_settings(node.config)
+    browser = get_effective_browser_settings(node.config)
+    if profile is not None and browser is not None:
+        node.workerinput[_WORKER_SETTINGS_KEY] = {
+            "profile": asdict(profile),
+            "browser": asdict(browser),
+        }
+
+
+def _read_worker_settings(
+    payload: Any, selected_profile: str
+) -> tuple[ProfileExecutionSettings, BrowserSettings]:
+    try:
+        require_fields(payload, {"profile", "browser"}, "worker settings")
+        profile = payload["profile"]
+        require_fields(
+            profile,
+            {"environment", "browser", "requested_parallel", "requested_max_workers"},
+            "worker profile",
+        )
+        requested = ProfileExecutionSettings(
+            environment=profile["environment"],
+            browser=BrowserSettings(**profile["browser"]),
+            requested_parallel=profile["requested_parallel"],
+            requested_max_workers=profile["requested_max_workers"],
+        )
+        browser = BrowserSettings(**payload["browser"])
+        if requested.environment != selected_profile:
+            raise ConfigurationError("Worker profile selection differs from controller")
+    except (ConfigurationError, TypeError):
+        raise pytest.UsageError("Missing or invalid QA settings from the xdist controller.") from None
+    return requested, browser
+
+
 def pytest_addoption(parser: pytest.Parser) -> None:
     group = parser.getgroup("QA profiles")
     group.addoption(
@@ -76,10 +133,29 @@ def pytest_configure(config: pytest.Config) -> None:
             raise pytest.UsageError("--qa-env-file requires --qa-profile.")
         return
 
+    worker_input = getattr(config, "workerinput", None)
+    if worker_input is None:
+        requested = _load_selected_profile(profile, env_file)
+        browser = replace(
+            requested.browser,
+            browsers=tuple(config.getoption("browser", default=()) or requested.browser.browsers),
+            headless=requested.browser.headless and not config.getoption("headed", default=False),
+        )
+    else:
+        requested, browser = _read_worker_settings(worker_input.get(_WORKER_SETTINGS_KEY), profile)
+
+    config.stash[_PROFILE_SETTINGS] = requested
+    config.stash[_EFFECTIVE_BROWSER_SETTINGS] = browser
+    # The plugin consumes the parsed list in its own collection and matrix hook.
+    if hasattr(config.option, "browser"):
+        config.option.browser = list(browser.browsers)
+
+
+def _load_selected_profile(profile: str, env_file: Path | None) -> ProfileExecutionSettings:
     try:
         if env_file is not None and not env_file.is_file():
             raise pytest.UsageError("--qa-env-file must name an existing file.")
-        settings = resolve_profile_settings(
+        return resolve_profile_settings(
             profile, env_file=DEFAULT_ENV_PATH if env_file is None else env_file
         )
     except EnvironmentVariableError as error:
@@ -92,5 +168,3 @@ def pytest_configure(config: pytest.Config) -> None:
         ) from None
     except OSError:
         raise pytest.UsageError("Could not access --qa-env-file.") from None
-
-    config.stash[_PROFILE_SETTINGS] = settings

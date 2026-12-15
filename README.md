@@ -46,11 +46,36 @@ timeout and explicit `browser.timeout` runtime overrides use milliseconds.
 
 Suite code can call `get_profile_settings(pytestconfig)` from
 `exercises.file_handling.pytest_configuration` to read the frozen requested
-settings or receive `None` for a regular invocation. The profile is resolved
-before collection, once in each pytest process. xdist still requires its
-usual worker options, and GAD still runs sequentially. Existing Playwright
-options control the browser until the profile-to-browser integration in
-Lesson 6.2.3.
+settings, and `get_effective_browser_settings(pytestconfig)` for the browser
+defaults after runtime options. Both return `None` without a QA profile.
+The xdist controller resolves the profile before collection and sends a
+validated snapshot of the typed settings to explicitly requested workers.
+GAD remains sequential.
+
+With a profile, pytest uses its browser unless pytest receives
+`--browser` values from the command line, pytest `addopts`, or
+`PYTEST_ADDOPTS`. Explicit selections replace the profile browser as a
+group, even for `--browser chromium`. The Playwright plugin keeps their order
+and parametrizes every occurrence, including duplicates with distinct case
+IDs. For example:
+
+```powershell
+python -m pytest tests/test_playwright_isolation.py --qa-profile staging --qa-env-file .env.example --browser chromium --browser firefox -q
+```
+
+Profile `browser.headless` controls plugin-managed launches unless
+`--headed` is supplied. Existing explicit launch options on individual
+fixtures or calls still apply. To request headless through a profile, set
+`QA_HEADLESS=true` and omit `--headed`. The profile timeout applies to
+operations and navigation on pages created in a managed context.
+Explicit operation timeouts and page-specific overrides still work.
+Playwright shares its context timeout with API requests, so the fixture
+applies the setting per page at the context boundary. Context-wide waits,
+API requests, and assertions retain their own timeouts.
+
+Plugin-managed contexts and GAD's directly managed contexts apply this page
+policy. The standalone YAML configuration exercise and the explicit browser
+lifecycle exercise still launch and configure their own resources.
 
 
 ## API documentation and contract testing

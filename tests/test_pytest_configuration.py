@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from exercises.file_handling.pytest_configuration import resolve_profile_settings
+from exercises.file_handling.pytest_configuration import _read_worker_settings, resolve_profile_settings
 from exercises.file_handling.yaml_strict_parser import ConfigurationError
 
 
@@ -64,8 +64,10 @@ def invoke_pytest(tmp_path):
     (tmp_path / "conftest.py").write_text(
         root_conftest
         + "\nfrom pathlib import Path\n"
-        "from exercises.file_handling import pytest_configuration\n"
-        "pytest_configuration.DEFAULT_ENV_PATH = Path(__file__).with_name('.env')\n",
+        "\n@pytest.hookimpl(tryfirst=True)\n"
+        "def pytest_configure(config):\n"
+        "    from exercises.file_handling import pytest_configuration\n"
+        "    pytest_configuration.DEFAULT_ENV_PATH = Path(__file__).with_name('.env')\n",
         encoding="utf-8",
     )
     shutil.copyfile(REPOSITORY_ROOT / "pytest.ini", tmp_path / "pytest.ini")
@@ -78,8 +80,19 @@ def invoke_pytest(tmp_path):
     }
     environment.update(PYTHONPATH=str(REPOSITORY_ROOT), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
 
-    def invoke(source, *arguments, overrides=None):
-        (tests / "test_probe.py").write_text(source, encoding="utf-8")
+    def invoke(source, *arguments, overrides=None, addopts=None, root_hooks="", gad=False):
+        if root_hooks:
+            with (tmp_path / "conftest.py").open("a", encoding="utf-8") as stream:
+                stream.write(root_hooks)
+        if addopts is not None:
+            with (tmp_path / "pytest.ini").open("a", encoding="utf-8") as stream:
+                stream.write(f"\naddopts = {addopts}\n")
+        suite = tests
+        if gad:
+            suite = tmp_path / "integration_tests" / "gad"
+            suite.mkdir(parents=True)
+            shutil.copyfile(REPOSITORY_ROOT / "integration_tests/gad/conftest.py", suite / "conftest.py")
+        (suite / "test_probe.py").write_text(source, encoding="utf-8")
         return subprocess.run(
             [
                 sys.executable,
@@ -95,7 +108,7 @@ def invoke_pytest(tmp_path):
             capture_output=True,
             text=True,
             encoding="utf-8",
-            timeout=30,
+            timeout=60,
             check=False,
         )
 
@@ -212,3 +225,213 @@ def test_help_lists_qa_options_without_resolving_the_profile(invoke_pytest):
     assert result.returncode == pytest.ExitCode.OK, result.stdout + result.stderr
     assert "--qa-profile=PROFILE" in result.stdout
     assert "--qa-env-file=PATH" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("args", "addopts", "extra_environment", "expected"),
+    [
+        ((), None, {}, ["firefox"]),
+        (("--browser", "chromium"), None, {}, ["chromium"]),
+        (("--browser", "webkit"), None, {}, ["webkit"]),
+        (
+            ("--browser", "firefox"),
+            "--browser webkit",
+            {"PYTEST_ADDOPTS": "--browser chromium"},
+            ["webkit", "chromium", "firefox"],
+        ),
+        (("--browser", "firefox", "--browser", "firefox"), None, {}, ["firefox0", "firefox1"]),
+    ],
+)
+def test_parsed_browser_selection_controls_collection(
+    tmp_path, invoke_pytest, args, addopts, extra_environment, expected
+):
+    (tmp_path / ".env").write_text("QA_BROWSER=firefox\n", encoding="utf-8")
+    result = invoke_pytest(
+        "def test_browser(page):\n    pass\n",
+        "--qa-profile=staging", "--collect-only", *args,
+        overrides=extra_environment, addopts=addopts,
+    )
+
+    assert result.returncode == pytest.ExitCode.OK, result.stdout + result.stderr
+    node_ids = [line for line in result.stdout.splitlines() if "::test_browser" in line]
+    assert node_ids == [f"tests/test_probe.py::test_browser[{browser}]" for browser in expected]
+
+
+@pytest.mark.parametrize(
+    ("profile", "args", "headless"),
+    [("development", (), False), ("production", (), True), ("production", ("--headed",), False)],
+)
+def test_profile_and_cli_headless_preference_reach_the_launch_call(invoke_pytest, profile, args, headless):
+    probe = f"""
+from unittest.mock import Mock
+from playwright.sync_api import BrowserType
+import pytest
+
+@pytest.fixture(scope="session", autouse=True)
+def record_launch():
+    launch = Mock()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(BrowserType, "launch", launch)
+        yield launch
+
+def test_launch(browser, record_launch):
+    assert record_launch.call_args.kwargs["headless"] is {headless}
+    assert record_launch.call_args.kwargs["slow_mo"] == 25
+"""
+    result = invoke_pytest(probe, "--qa-profile", profile, "--slowmo", "25", *args)
+
+    assert result.returncode == pytest.ExitCode.OK, result.stdout + result.stderr
+    assert "1 passed" in result.stdout
+
+
+def test_real_browser_worker_uses_controller_snapshot_and_context_timeout(tmp_path, invoke_pytest):
+    (tmp_path / ".env").write_text(
+        "QA_BROWSER=firefox\nQA_TIMEOUT=1\nQA_API_TOKEN=synthetic-dotenv-secret\n",
+        encoding="utf-8",
+    )
+    root_hooks = """
+import os
+import pytest
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_sessionstart(session):
+    if not hasattr(session.config, "workerinput"):
+        # Workers inherit invalid inputs after the controller resolves its profile.
+        os.environ["QA_TIMEOUT"] = "invalid-on-worker"
+        os.environ["QA_BROWSER"] = "invalid-on-worker"
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_configure_node(node):
+    yield
+    snapshot = node.workerinput["qa_browser_profile"]
+    assert set(snapshot) == {"profile", "browser"}
+    assert set(snapshot["profile"]) == {
+        "environment", "browser", "requested_parallel", "requested_max_workers",
+    }
+    assert set(snapshot["browser"]) == {"browsers", "headless", "timeout_ms"}
+    assert "synthetic-dotenv-secret" not in repr(snapshot)
+    assert "synthetic-process-secret" not in repr(snapshot)
+"""
+    probe = """
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from time import sleep
+import pytest
+from playwright.sync_api import TimeoutError
+from exercises.file_handling.pytest_configuration import (
+    get_effective_browser_settings, get_profile_settings,
+)
+
+class SlowResponse(BaseHTTPRequestHandler):
+    def do_GET(self):
+        sleep(1.25)
+        self.send_response(204)
+        self.end_headers()
+
+def test_browser(pytestconfig, browser, browser_name, page):
+    assert hasattr(pytestconfig, "workerinput")
+    assert os.environ["QA_TIMEOUT"] == "invalid-on-worker"
+    assert get_profile_settings(pytestconfig).browser.browsers == ("firefox",)
+    settings = get_effective_browser_settings(pytestconfig)
+    assert settings.browsers == ("chromium",)
+    assert settings.headless is True
+    assert settings.timeout_ms == 1000
+    assert browser.browser_type.name == browser_name
+    page.set_content("<main><h1>Browser profile</h1></main>")
+    assert page.locator("h1").text_content() == "Browser profile"
+    with pytest.raises(TimeoutError, match="Timeout 1000ms exceeded"):
+        page.locator("#absent").wait_for()
+    with pytest.raises(TimeoutError, match="Timeout 50ms exceeded"):
+        page.locator("#absent").wait_for(timeout=50)
+    with ThreadingHTTPServer(("127.0.0.1", 0), SlowResponse) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            response = page.request.get(f"http://127.0.0.1:{server.server_port}/")
+            assert response.status == 204
+            response.dispose()
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
+    page.route("http://127.0.0.1:1/paused", lambda route: None)
+    with pytest.raises(TimeoutError, match="Timeout 1000ms exceeded"):
+        page.goto("http://127.0.0.1:1/paused")
+"""
+    result = invoke_pytest(
+        probe,
+        "--qa-profile=staging", "--browser=chromium", "-n", "1", "--dist", "load",
+        root_hooks=root_hooks, overrides={"QA_API_TOKEN": "synthetic-process-secret"},
+    )
+
+    assert result.returncode == pytest.ExitCode.OK, result.stdout + result.stderr
+    assert "1 passed" in result.stdout
+
+
+def test_worker_rejects_invalid_serialized_timeout():
+    selection = {"browsers": ("chromium",), "headless": True, "timeout_ms": 1000}
+    payload = {
+        "profile": {
+            "environment": "staging",
+            "browser": selection,
+            "requested_parallel": True,
+            "requested_max_workers": 4,
+        },
+        "browser": {**selection, "timeout_ms": True},
+    }
+    with pytest.raises(pytest.UsageError, match="invalid QA settings from the xdist controller"):
+        _read_worker_settings(payload, "staging")
+
+
+def test_gad_context_receives_timeout_and_retains_its_restrictions(tmp_path, invoke_pytest):
+    (tmp_path / ".env").write_text("QA_TIMEOUT=2\n", encoding="utf-8")
+    probe = """
+from types import SimpleNamespace
+from unittest.mock import MagicMock, Mock
+import pytest
+
+@pytest.fixture(scope="session")
+def gad_environment():
+    return SimpleNamespace(base_url="http://127.0.0.1:49823")
+
+@pytest.fixture(scope="session")
+def gad_dataset():
+    return Mock()
+
+@pytest.fixture
+def browser():
+    return MagicMock()
+
+def test_context(gad_browser_context, browser):
+    state = {"cookies": [], "origins": []}
+    with gad_browser_context(storage_state=state) as context:
+        browser.new_context.assert_called_once_with(
+            base_url="http://127.0.0.1:49823", service_workers="block", storage_state=state,
+        )
+        event, configure_page = context.on.call_args.args
+        assert event == "page"
+        page = Mock()
+        configure_page(page)
+        page.set_default_timeout.assert_called_once_with(2000)
+        context.set_default_timeout.assert_not_called()
+        pattern, route_request = context.route.call_args.args
+        assert pattern == "**/*"
+        local = Mock()
+        local.request.url = "http://127.0.0.1:49823/ready"
+        route_request(local)
+        local.continue_.assert_called_once()
+        unrelated = Mock()
+        unrelated.request.url = "http://127.0.0.1:49824/ready"
+        route_request(unrelated)
+        unrelated.abort.assert_called_once()
+        pattern, route_socket = context.route_web_socket.call_args.args
+        assert pattern == "**/*"
+        socket = Mock()
+        route_socket(socket)
+        socket.close.assert_called_once()
+    browser.new_context.return_value.__exit__.assert_called_once()
+"""
+    result = invoke_pytest(probe, "integration_tests/gad", "--qa-profile=staging", "-n", "0", gad=True)
+
+    assert result.returncode == pytest.ExitCode.OK, result.stdout + result.stderr
+    assert "1 passed" in result.stdout
