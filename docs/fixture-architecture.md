@@ -136,3 +136,19 @@ Runtime verification:
 
 Existing fixture composition is retained. No implementation
 changes were justified by the observed results.
+
+## Direct import regression check
+
+`tests/test_architecture_boundaries.py` parses Python files recursively under
+`exercises/` using the standard-library AST. It reports imports from the
+top-level `tests` and `integration_tests` packages and imports with an exact
+`conftest` component, including qualified modules and `from` imports that name
+`conftest` as a possible submodule. Relative imports are resolved from the
+source file's package under `exercises/`. Failures list the repository-relative
+path, line number and import name.
+
+The check covers static `import` and `from` statements. Dynamic imports such
+as `importlib.import_module()` and `__import__()`, runtime re-exports and
+complete dependency-cycle detection are outside its scope. The intentional
+fixture imports in `tests/test_gad_infrastructure.py` are outside the scanned
+tree.

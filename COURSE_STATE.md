@@ -9359,3 +9359,31 @@ Status: Runtime verified and documented.
 - No coding-agent invocation.
 
 Next: Lesson 6.4.4 - API, Database and Browser Fixture Consistency.
+
+## Lesson 6.4.4 - API, Database and Browser Fixture Consistency
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and runtime verified.
+
+- Starting commit: 693b0ea.
+- API and database configuration isolation verified.
+- GAD browser configuration and safety restrictions verified.
+- Configuration regression: 2/2 in 3.60 seconds.
+- Live Chromium GAD smoke regression: 9/9 in 18.88 seconds.
+- Added tests/test_architecture_boundaries.py.
+- Standard-library AST-based dependency direction enforcement.
+- Absolute, relative, aliased and multiline imports covered.
+- Repository-relative violation diagnostics implemented.
+- Four new permanent regression cases: 4/4 in 0.29 seconds.
+- Default inventory increased from 2225 to 2229.
+- Collection: 2229 in 1.25 seconds.
+- Compilation passed for 304 Python files.
+- Independent source review passed.
+- Static analysis limitations documented.
+- Existing fixture interfaces and scopes preserved.
+- Intentional GAD fault-test fixture imports retained.
+- No production code changes or new dependencies.
+- One Codex implementation task.
+
+Next: Lesson 6.4.5 - Worker Isolation and Cross-Platform Compatibility.
