@@ -18,13 +18,18 @@ from exercises.api_testing.http_client import HttpClient
 from exercises.api_testing.http_exceptions import HttpTransportError
 from exercises.api_testing.retry_policy import RetryPolicy
 from exercises.file_handling.yaml_strict_parser import parse_configuration
+from exercises.structured_data.json_atomic_write import write_json_atomic
 
 
 COMPOSE_PATH = Path(__file__).resolve().parents[2] / "tools" / "gad" / "compose.yaml"
+RECOVERY_DIRECTORY = COMPOSE_PATH.parents[2] / ".gad-recovery"
 RUN_LABEL = "agentic-qa.gad.run"
 CONTAINER_PORT = "3000/tcp"
 LOCALHOST = "127.0.0.1"
 _CONTAINER_ID = re.compile(r"[0-9a-f]{64}")
+_IMAGE_ID = re.compile(r"sha256:[0-9a-f]{64}")
+_RUN_ID = re.compile(r"[0-9a-f]{32}")
+_DAEMON_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9:-]{0,127}")
 _LOCAL_DOCKER_ENDPOINT = re.compile(
     r"unix:///(?!/)[^\s?#\\]+|npipe:////\./pipe/[A-Za-z0-9_.-]+"
 )
@@ -75,12 +80,35 @@ class DisposableGad:
         if not re.fullmatch(r"[a-z0-9./_-]+@sha256:[0-9a-f]{64}", self.image):
             raise GadError("GAD Compose image must be pinned by SHA-256 digest")
         self.run_id = uuid4().hex
-        self.name = f"agentic-qa-gad-smoke-{self.run_id}"
         self._id: str | None = None
         self._image_id: str | None = None
+        self._daemon_id: str | None = None
         self._port: int | None = None
         self._docker_host: str | None = None
         self._docker_env: dict[str, str] = {}
+
+    @property
+    def name(self) -> str:
+        return f"agentic-qa-gad-smoke-{self.run_id}"
+
+    @property
+    def _recovery_path(self) -> Path:
+        return RECOVERY_DIRECTORY / f"{self.run_id}.json"
+
+    def _write_recovery_record(self) -> None:
+        try:
+            self._recovery_path.parent.mkdir(exist_ok=True)
+            write_json_atomic(self._recovery_path, {
+                "run_id": self.run_id,
+                "docker_endpoint": self._docker_host,
+                "daemon_id": self._daemon_id,
+                "image": self.image,
+                "image_id": self._image_id,
+                "platform": self.platform,
+                "container_id": self._id,
+            })
+        except OSError:
+            raise GadError("Could not persist GAD recovery evidence") from None
 
     @property
     def base_url(self) -> str:
@@ -140,6 +168,12 @@ class DisposableGad:
             pass
         raise GadError(f"Docker returned invalid {kind} inspection data")
 
+    def _docker_daemon_id(self) -> str:
+        identifier = self._docker("info", "--format", "{{.ID}}")
+        if not identifier or not _DAEMON_ID.fullmatch(identifier):
+            raise GadError("Docker daemon identity could not be verified")
+        return identifier
+
     def _owned(self, *, missing_ok: bool = False) -> dict | None:
         record = self._inspect("container", self._id or self.name, missing_ok=missing_ok)
         if record is None:
@@ -159,7 +193,13 @@ class DisposableGad:
         record = self._owned()
         if self._id is None or record is None:
             raise GadError("Disposable GAD has no verified container ID")
+        self._port = self._verify_isolation(record)
+
+    def _verify_isolation(self, record: dict, *, allow_stopped: bool = False) -> int | None:
         config, host = record["Config"], record["HostConfig"]
+        state = record["State"]
+        running = state.get("Running") is True
+        stopped = allow_stopped and state.get("Running") is False and state.get("Status") in ("created", "exited")
         if record.get("Image") != self._image_id or config.get("Image") != self.image:
             raise GadError("Disposable GAD image does not match the Compose pin")
         if (
@@ -168,7 +208,7 @@ class DisposableGad:
             or host.get("NetworkMode") != "bridge"
             or host.get("PublishAllPorts") is not False
             or host.get("RestartPolicy", {}).get("Name") != "no"
-            or record.get("State", {}).get("Running") is not True
+            or not (running or stopped)
         ):
             raise GadError("Disposable GAD has unexpected storage, network, or lifecycle settings")
         bindings = host.get("PortBindings") or {}
@@ -176,10 +216,15 @@ class DisposableGad:
             port: targets for port, targets in (record["NetworkSettings"].get("Ports") or {}).items()
             if targets
         }
-        if set(bindings) != {CONTAINER_PORT} or set(published) != {CONTAINER_PORT}:
+        if set(bindings) != {CONTAINER_PORT} or (published and set(published) != {CONTAINER_PORT}):
             raise GadError("Disposable GAD must publish only its HTTP port")
-        requested, actual = bindings[CONTAINER_PORT], published[CONTAINER_PORT]
-        if len(requested) != 1 or len(actual) != 1 or any(
+        requested = bindings[CONTAINER_PORT]
+        if len(requested) != 1 or requested[0].get("HostIp") != LOCALHOST:
+            raise GadError("Disposable GAD port must be bound exclusively to 127.0.0.1")
+        if stopped and not published and requested[0].get("HostPort") in ("", "0"):
+            return None
+        actual = published.get(CONTAINER_PORT, [])
+        if len(actual) != 1 or any(
             entry.get("HostIp") != LOCALHOST for entry in (requested[0], actual[0])
         ):
             raise GadError("Disposable GAD port must be bound exclusively to 127.0.0.1")
@@ -191,7 +236,7 @@ class DisposableGad:
             or self._port not in (None, int(port))
         ):
             raise GadError("Disposable GAD has an unexpected or reserved host port")
-        self._port = int(port)
+        return int(port)
 
     def client(self, auth: AuthenticationStrategy | None = None) -> HttpClient:
         def local_session() -> requests.Session:
@@ -237,7 +282,15 @@ class DisposableGad:
             raise GadError(f"Pinned GAD image inspection failed. Ensure Docker is running and the Compose image is installed. {error}") from None
         if image is None or f"{image.get('Os')}/{image.get('Architecture')}" != self.platform:
             raise GadError("Installed GAD image does not match the Compose platform")
-        self._image_id = image["Id"]
+        image_id = image.get("Id")
+        if not isinstance(image_id, str) or not _IMAGE_ID.fullmatch(image_id):
+            raise GadError("Pinned GAD image ID could not be verified")
+        self._image_id = image_id
+        self._daemon_id = self._docker_daemon_id()
+        # Record the exact intended identity before Docker can create anything.
+        if self._recovery_path.exists():
+            raise GadError("GAD recovery evidence already exists for this run")
+        self._write_recovery_record()
         try:
             container_id = self._docker(
                 "create", "--name", self.name, "--label", f"{RUN_LABEL}={self.run_id}",
@@ -247,6 +300,7 @@ class DisposableGad:
             if container_id is None or not _CONTAINER_ID.fullmatch(container_id):
                 raise GadError("Docker create did not return a valid container ID")
             self._id = container_id
+            self._write_recovery_record()
             self._owned()
             self._docker("start", container_id)
             self.verify_ownership()
@@ -260,7 +314,12 @@ class DisposableGad:
         try:
             record = self._owned(missing_ok=True)
             if record is not None:
-                self._docker("rm", "--force", record["Id"], missing_ok=True)
+                removed = self._docker("rm", "--force", record["Id"], missing_ok=True)
+                if removed is not None:
+                    try:
+                        self._recovery_path.unlink(missing_ok=True)
+                    except OSError:
+                        raise GadError("Container removed but GAD recovery evidence could not be cleared") from None
         except BaseException as cleanup_error:
             if error is None:
                 raise

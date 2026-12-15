@@ -18,6 +18,7 @@ from exercises.gad import environment as docker_module
 from exercises.gad.accounts import provision_account
 from exercises.gad.dataset import DEFAULT_FINGERPRINT, DEFAULT_RESTORE, DefaultDataset
 from exercises.gad.environment import RUN_LABEL, DisposableGad, GadError
+from exercises.gad.recovery import inspect_run, main as recovery_main, remove_run
 from integration_tests.gad import conftest as gad_fixtures
 from integration_tests.gad.conftest import (
     _gad_account_scope,
@@ -29,6 +30,7 @@ from integration_tests.gad.conftest import (
 CONTAINER_ID = "a" * 64
 IMAGE_ID = "sha256:" + "b" * 64
 LOCAL_PIPE = "npipe:////./pipe/dockerDesktopLinuxEngine"
+DAEMON_ID = "synthetic-docker-daemon"
 
 
 @pytest.fixture
@@ -48,11 +50,18 @@ class DockerDouble:
     def __init__(self, environment):
         self.commands = []
         self.endpoint = LOCAL_PIPE
+        self.daemon_id = DAEMON_ID
         self.bound_endpoints = []
         self.context_env = None
         self.present = False
         self.start_error = False
         self.create_timeout = False
+        self.create_pending = False
+        self.remove_failure = False
+        self.remove_timeout_after_removal = False
+        self.record_path = environment._recovery_path
+        self.pending_record = None
+        self.container_name = environment.name
         self.record = {
             "Id": CONTAINER_ID,
             "Name": f"/{environment.name}",
@@ -60,6 +69,7 @@ class DockerDouble:
             "Config": {"Image": environment.image, "Labels": {RUN_LABEL: environment.run_id}},
             "HostConfig": {
                 "ReadonlyRootfs": False, "PublishAllPorts": False, "NetworkMode": "bridge",
+                "Privileged": False,
                 "RestartPolicy": {"Name": "no"},
                 "PortBindings": {"3000/tcp": [{"HostIp": "127.0.0.1", "HostPort": ""}]},
             },
@@ -67,7 +77,7 @@ class DockerDouble:
                 "3000/tcp": [{"HostIp": "127.0.0.1", "HostPort": "48001"}], "3010/tcp": None,
             }},
             "Mounts": [],
-            "State": {"Running": True},
+            "State": {"Running": True, "Status": "running"},
         }
 
     def run(self, command, *, timeout, **options):
@@ -83,17 +93,24 @@ class DockerDouble:
         command = [command[0], *command[3:]]
         self.commands.append(command[1:])
         operation = command[1]
+        if operation == "info":
+            assert command[2:] == ["--format", "{{.ID}}"]
+            return subprocess.CompletedProcess(command, 0, self.daemon_id, "")
         if operation == "inspect":
             if command[3] == "image":
                 return subprocess.CompletedProcess(command, 0, json.dumps([
                     {"Id": IMAGE_ID, "Os": "linux", "Architecture": "amd64"},
                 ]), "")
-            if not self.present:
+            if not self.present or command[4] not in (CONTAINER_ID, self.container_name):
                 return subprocess.CompletedProcess(command, 1, "", "Error: No such object: test")
             return subprocess.CompletedProcess(command, 0, json.dumps([self.record]), "")
         if operation == "create":
             assert "127.0.0.1::3000/tcp" in command
             assert "--restart=no" in command and "--pull=never" in command
+            self.pending_record = json.loads(self.record_path.read_text(encoding="utf-8"))
+            assert self.pending_record["container_id"] is None
+            if self.create_pending:
+                raise subprocess.TimeoutExpired(command, timeout)
             self.present = True
             if self.create_timeout:
                 raise subprocess.TimeoutExpired(command, timeout)
@@ -102,12 +119,17 @@ class DockerDouble:
             return subprocess.CompletedProcess(command, 1, "", "daemon detail")
         if operation == "rm":
             assert command[2:] == ["--force", CONTAINER_ID]
+            if self.remove_failure:
+                return subprocess.CompletedProcess(command, 1, "", "removal failed")
             self.present = False
+            if self.remove_timeout_after_removal:
+                raise subprocess.TimeoutExpired(command, timeout)
         return subprocess.CompletedProcess(command, 0, CONTAINER_ID, "")
 
 
 @pytest.fixture
-def managed_environment(monkeypatch):
+def managed_environment(monkeypatch, tmp_path):
+    monkeypatch.setattr(docker_module, "RECOVERY_DIRECTORY", tmp_path / "recovery")
     environment = DisposableGad()
     docker = DockerDouble(environment)
     monkeypatch.setattr(docker_module.subprocess, "run", docker.run)
@@ -130,8 +152,19 @@ def test_owned_container_is_cleaned_after_fixture_exception(managed_environment)
     with pytest.raises(RuntimeError, match="fixture failure"):
         with environment:
             assert environment.base_url == "http://127.0.0.1:48001"
+            stored = json.loads(docker.record_path.read_text(encoding="utf-8"))
+            assert stored == {
+                "run_id": environment.run_id,
+                "docker_endpoint": LOCAL_PIPE,
+                "daemon_id": DAEMON_ID,
+                "image": environment.image,
+                "image_id": IMAGE_ID,
+                "platform": environment.platform,
+                "container_id": CONTAINER_ID,
+            }
             raise RuntimeError("fixture failure")
     assert not docker.present
+    assert not docker.record_path.exists()
 
 
 def test_disposable_gad_image_and_platform_come_from_compose(monkeypatch):
@@ -232,6 +265,139 @@ def test_readiness_timeout_is_bounded_and_cleans_up(managed_environment, fake_cl
         pytest.fail("unready environment was used")
     assert fake_clock.now == 60
     assert not docker.present
+
+
+@pytest.fixture
+def interrupted_gad(managed_environment):
+    environment, docker, _ = managed_environment
+    # The daemon double stays live while Python teardown is deliberately skipped.
+    environment.__enter__()
+    return environment, docker
+
+
+def test_recovery_inspects_read_only_then_removes_explicit_full_id(interrupted_gad, monkeypatch, capsys):
+    environment, docker = interrupted_gad
+    original_record = docker.record_path.read_bytes()
+    docker.commands.clear()
+    monkeypatch.setattr(sys, "argv", ["recovery", "inspect", environment.run_id])
+    assert recovery_main() == 0
+    assert capsys.readouterr().out == f"Verified container: {CONTAINER_ID}\n"
+    assert docker.record_path.read_bytes() == original_record
+    assert docker.present
+    assert all(command[0] in {"inspect", "info"} for command in docker.commands)
+
+    with pytest.raises(GadError, match="owning execution"):
+        remove_run(environment.run_id, CONTAINER_ID, confirmed_terminated=False)
+    assert not any(command[0] == "rm" for command in docker.commands)
+
+    assert remove_run(environment.run_id, CONTAINER_ID, confirmed_terminated=True)
+    assert docker.commands[-1] == ["rm", "--force", CONTAINER_ID]
+    assert docker.record_path.read_bytes() == original_record
+    assert inspect_run(environment.run_id) is None
+    assert not remove_run(environment.run_id, CONTAINER_ID, confirmed_terminated=True)
+    assert docker.commands.count(["rm", "--force", CONTAINER_ID]) == 1
+
+
+@pytest.mark.parametrize("content", [None, "not JSON", '{"run_id":"one","run_id":"two"}', '{}'])
+def test_recovery_refuses_missing_or_malformed_record_before_docker(managed_environment, content):
+    environment, docker, _ = managed_environment
+    if content is not None:
+        docker.record_path.parent.mkdir()
+        docker.record_path.write_text(content, encoding="utf-8")
+    with pytest.raises(GadError, match="recovery record"):
+        inspect_run(environment.run_id)
+    assert docker.context_env is None
+
+
+@pytest.mark.parametrize(
+    "mismatch", ["id", "name", "label", "image", "endpoint", "daemon", "port", "compose", "mount"],
+)
+def test_recovery_rejects_modified_ownership_or_isolation(interrupted_gad, mismatch):
+    environment, docker = interrupted_gad
+    changes = {
+        "id": (docker.record, "Id", "d" * 64),
+        "name": (docker.record, "Name", "/unrelated"),
+        "label": (docker.record["Config"]["Labels"], RUN_LABEL, "e" * 32),
+        "image": (docker.record["Config"], "Image", "unrelated"),
+        "port": (docker.record["NetworkSettings"]["Ports"]["3000/tcp"][0], "HostPort", "3000"),
+        "compose": (docker.record["Config"]["Labels"], "com.docker.compose.project", "agentic-qa-gad"),
+        "mount": (docker.record, "Mounts", [{"Type": "bind"}]),
+    }
+    if mismatch == "endpoint":
+        docker.endpoint = "unix:///some-other/docker.sock"
+    elif mismatch == "daemon":
+        docker.daemon_id = "another-daemon"
+    else:
+        target, key, value = changes[mismatch]
+        target[key] = value
+    before = docker.record_path.read_bytes()
+
+    with pytest.raises(GadError):
+        remove_run(environment.run_id, CONTAINER_ID, confirmed_terminated=True)
+
+    assert docker.present
+    assert docker.record_path.read_bytes() == before
+    assert not any(command[0] == "rm" for command in docker.commands)
+
+
+def test_recovery_refuses_a_replacement_at_the_recorded_name(interrupted_gad):
+    environment, docker = interrupted_gad
+    record = json.loads(docker.record_path.read_text(encoding="utf-8"))
+    record["container_id"] = "c" * 64
+    docker.record_path.write_text(json.dumps(record), encoding="utf-8")
+    with pytest.raises(GadError, match="name now exists"):
+        remove_run(environment.run_id, "c" * 64, confirmed_terminated=True)
+    assert docker.present
+    assert not any(command[0] == "rm" for command in docker.commands)
+
+
+def test_missing_precreate_evidence_blocks_container_creation(managed_environment, monkeypatch):
+    environment, docker, _ = managed_environment
+    monkeypatch.setattr(docker_module, "write_json_atomic", Mock(side_effect=OSError))
+    with pytest.raises(GadError, match="persist GAD recovery evidence"):
+        environment.__enter__()
+    assert not any(command[0] in ("create", "rm") for command in docker.commands)
+    assert not docker.record_path.exists()
+
+
+def test_create_timeout_with_no_visible_container_retains_pending_evidence(managed_environment):
+    environment, docker, _ = managed_environment
+    docker.create_pending = True
+    with pytest.raises(GadError, match="create timed out"):
+        environment.__enter__()
+    assert inspect_run(environment.run_id) is None
+    assert json.loads(docker.record_path.read_text(encoding="utf-8"))["container_id"] is None
+    assert not any(command[0] == "rm" for command in docker.commands)
+
+
+def test_recovery_resolves_create_window_and_records_id_before_uncertain_removal(interrupted_gad):
+    environment, docker = interrupted_gad
+    # The create was accepted, but the original process never recorded its ID or started it.
+    docker.record_path.write_text(json.dumps(docker.pending_record), encoding="utf-8")
+    docker.record["State"] = {"Running": False, "Status": "created"}
+    docker.record["NetworkSettings"]["Ports"] = {}
+    assert inspect_run(environment.run_id) == CONTAINER_ID
+    with pytest.raises(GadError, match="changed since"):
+        remove_run(environment.run_id, "c" * 64, confirmed_terminated=True)
+
+    docker.remove_failure = True
+    with pytest.raises(GadError, match="rm failed"):
+        remove_run(environment.run_id, CONTAINER_ID, confirmed_terminated=True)
+    assert docker.present
+    assert json.loads(docker.record_path.read_text(encoding="utf-8"))["container_id"] == CONTAINER_ID
+    assert docker.commands.count(["rm", "--force", CONTAINER_ID]) == 1
+
+
+def test_normal_remove_timeout_after_daemon_removal_keeps_evidence(managed_environment):
+    environment, docker, _ = managed_environment
+    docker.remove_timeout_after_removal = True
+    with pytest.raises(GadError, match="rm timed out"), environment:
+        pass
+    assert not docker.present
+    assert docker.record_path.is_file()
+    assert inspect_run(environment.run_id) is None
+    assert not remove_run(environment.run_id, CONTAINER_ID, confirmed_terminated=True)
+    assert docker.commands.count(["rm", "--force", CONTAINER_ID]) == 1
 
 
 @pytest.fixture

@@ -9122,3 +9122,47 @@ Status: Implemented, source reviewed and locally verified.
 - One Codex implementation task.
 
 Next: Lesson 6.3.4 - Interrupted Execution and Recovery.
+
+## Lesson 6.3.4 - Interrupted Execution and Recovery
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and locally verified.
+
+- Starting commit: 76311dd.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Atomic recovery record established before container creation.
+- Full container ID recorded before startup.
+- Recovery metadata excluded from Git.
+- Docker endpoint and daemon identity recorded.
+- Read-only recovery inspection implemented.
+- Explicit termination confirmation required for removal.
+- Fresh ownership and isolation verification required.
+- Removal restricted to the verified full container ID.
+- Creation and removal interruption windows covered.
+- Failed or uncertain removal retains recovery evidence.
+- Repeated recovery of absent containers performs no removal.
+- No automatic orphan detection or bulk deletion.
+- Targeted regression: 73/73 in 13.38 seconds.
+- Nineteen new permanent regression cases.
+- Default inventory: 2225 tests.
+- GAD inventory: 20 tests.
+- Live Windows abrupt-termination experiment passed.
+- Dedicated Python owner and launcher termination verified.
+- Same disposable container verified before and after termination.
+- Explicit recovery removal succeeded.
+- Final inspection confirmed container absence.
+- Development container identity, start time and running
+  state preserved.
+- Docker version: 28.5.2.
+- Dependency integrity and compilation passed.
+- Independent source review passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Host-loss durability is not guaranteed.
+- Linux portability remains unverified.
+- Full regression deferred to the lesson integration gate.
+- One Codex implementation task.
+
+Next: Lesson 6.3.5 - Environment Provisioning and Portability.

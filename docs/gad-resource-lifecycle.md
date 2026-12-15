@@ -110,5 +110,42 @@ Pytest reports call failures and fixture teardown errors in their native
 phases. A provisioning failure can carry its immediate closure failures
 in the setup or call phase. A separate fixture teardown error can carry
 both closure and restoration failures. The lifecycle uses no custom
-reporting hooks. Interrupted-process recovery and diagnostic publication
-remain outside this contract.
+reporting hooks. Diagnostic publication remains outside this contract.
+
+## Interrupted execution and explicit recovery
+
+`DisposableGad` atomically records the random run ID, local Docker endpoint,
+daemon ID, Compose image and platform, and installed image ID under
+`.gad-recovery/<run-id>.json`. The name and label are derived from the run ID.
+The full container ID starts as JSON `null` and is recorded before startup.
+The ignored directory contains no credentials, storage state, HTTP traffic,
+or database contents. Keep its records on the same trusted checkout and
+Docker installation. They are local ownership evidence, not tamper-proof
+records or proof that a process has exited.
+
+| Interruption window | Result |
+| --- | --- |
+| Before the initial record is written | Docker creation has yet to be issued. A missing record prevents recovery. |
+| After the initial record, while creation is pending | Inspection uses only the exact generated name and verifies the candidate against the remaining evidence. If no container is visible, the record stays in place because a create request could finish later. |
+| After Docker creates the container, before the ID is recorded | Inspection can supply the full ID if the name, run label, image, daemon and isolation all match. The confirmed recovery command persists this ID before attempting removal. |
+| After the ID is recorded | Inspection requires the same full ID and rejects renames and replacement containers. A created, running, or exited container must still meet its corresponding loopback and storage checks. |
+| While normal removal runs | Normal teardown clears the record only after Docker reports successful removal. A failed or interrupted removal leaves the record for another read-only inspection. |
+
+The operator inspects one run, verifies independently that its owning
+execution has terminated, then explicitly confirms removal with the
+inspected full ID. Removal rechecks the recorded endpoint and daemon,
+then freshly inspects the exact container. It refuses ambiguous identity,
+Compose-managed containers, and isolation mismatches. It makes a single
+removal attempt by full ID. Repeated requests for an absent container
+perform no removal. The recovery command keeps the record even after
+success so absence can be checked again. A record removed by normal
+teardown yields a missing-evidence refusal.
+
+Atomic replacement protects readers from partially written JSON during
+ordinary process interruption. It provides no guarantee after storage or
+host loss. A changed Compose image pin, Docker reset, missing record, or
+inconclusive inspection requires separate operator investigation. Avoid
+concurrent Docker changes while recovering a run. Recovery uses no
+automatic abandonment inference, startup scan, bulk removal, or retry.
+Host portability acceptance remains separate. See the
+[operator commands and isolated experiment](../tools/gad/README.md#recover-one-interrupted-disposable-run).
