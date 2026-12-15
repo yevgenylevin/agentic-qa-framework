@@ -25,6 +25,128 @@ A practical QA automation and agentic AI engineering project combining tradition
 python -m pytest -v
 ```
 
+### Opt-in QA profiles
+
+```powershell
+python -m pytest --qa-profile development --collect-only -q
+python -m pytest integration_tests/gad --qa-profile staging --qa-env-file .env.example -n 0 --collect-only -q
+```
+
+Select `development`, `staging`, or `production` explicitly with
+`--qa-profile`. A selected profile reads the workspace `.env` by default if
+it exists. Use `--qa-env-file PATH` to select an existing dotenv file.
+Relative paths start at the invocation directory. Without a profile, pytest
+keeps its usual behavior and skips the QA dotenv file and ambient QA
+overrides.
+
+The existing loader resolves base YAML, selected environment YAML, dotenv,
+process environment, and explicit programmatic runtime overrides in that
+order. `QA_TIMEOUT` uses seconds in the environment. The resolved browser
+timeout and explicit `browser.timeout` runtime overrides use milliseconds.
+
+Suite code can call `get_profile_settings(pytestconfig)` from
+`exercises.file_handling.pytest_configuration` to read the frozen requested
+settings, and `get_effective_browser_settings(pytestconfig)` for the browser
+defaults after runtime options. Both return `None` without a QA profile.
+The xdist controller resolves the profile before collection and sends a
+validated snapshot of the typed settings to explicitly requested workers.
+GAD remains sequential.
+
+With a profile, pytest uses its browser unless pytest receives
+`--browser` values from the command line, pytest `addopts`, or
+`PYTEST_ADDOPTS`. Explicit selections replace the profile browser as a
+group, even for `--browser chromium`. The Playwright plugin keeps their order
+and parametrizes every occurrence, including duplicates with distinct case
+IDs. For example:
+
+```powershell
+python -m pytest tests/test_playwright_isolation.py --qa-profile staging --qa-env-file .env.example --browser chromium --browser firefox -q
+```
+
+Profile `browser.headless` controls plugin-managed launches unless
+`--headed` is supplied. Existing explicit launch options on individual
+fixtures or calls still apply. To request headless through a profile, set
+`QA_HEADLESS=true` and omit `--headed`. The profile timeout applies to
+operations and navigation on pages created in a managed context.
+Explicit operation timeouts and page-specific overrides still work.
+Playwright shares its context timeout with API requests, so the fixture
+applies the setting per page at the context boundary. Context-wide waits,
+API requests, and assertions retain their own timeouts.
+
+Plugin-managed contexts and GAD's directly managed contexts apply this page
+policy. The standalone YAML configuration exercise and the explicit browser
+lifecycle exercise still launch and configure their own resources.
+
+### Workers and fixture isolation
+
+Use pytest-xdist's own options to select workers. With no worker selection,
+pytest runs locally. `-n 0` forces local execution. Positive counts,
+`-n auto`, `-n logical`, worker caps, and explicit `--tx` configurations
+retain xdist's rules. A positive `-n` can select load distribution even
+with `--dist no`. Use `-n 0` when sequential execution is required.
+Requested profile parallelism has no effect on worker activation.
+
+`get_default_suite_execution(pytestconfig)` exposes the mode once
+established and the initial resolved worker pool size, rather than a
+requested count or a live concurrency measurement. Local and collection-only
+sessions have zero workers.
+
+Run GAD sequentially, including its browser matrices. The controller checks
+the selected GAD test paths after distributed collection and refuses the run
+before scheduling any tests. The GAD fixture also rejects worker execution.
+Collection-only runs still show the selected matrix without starting Docker.
+
+Deterministic API and SQLite fixtures own their loopback addresses, HTTP
+sessions, and private database paths. Their HTTP clients ignore ambient proxy
+and netrc settings without changing other clients. Configured HTTP, database,
+and CSV consumers retain their separate entry points. For GAD, profiles
+control eligible browser settings while Compose and the disposable fixtures
+own the image, platform, local Docker endpoint checks, dynamic port, request
+routing, browser restrictions, dataset restoration, and cleanup budgets.
+
+### Safe settings projection
+
+Call `get_safe_effective_settings(pytestconfig)` from
+`exercises.file_handling.pytest_configuration` for a fresh, JSON-compatible
+view of the established settings. For example, a staging invocation with two
+xdist workers and an explicitly ordered browser matrix can return:
+
+```json
+{
+  "profile": "staging",
+  "browser_defaults": {
+    "browsers": ["firefox", "chromium", "firefox"],
+    "headless": true,
+    "page_timeout_ms": 30000
+  },
+  "execution": {
+    "mode": "xdist",
+    "initial_worker_count": 2
+  }
+}
+```
+
+These are the complete allowlisted fields:
+
+| Field | Meaning |
+| --- | --- |
+| `profile` | Selected profile name once resolved, or `null`. |
+| `browser_defaults` | Profile-aware defaults after browser and headed overrides, or `null` before resolution and on no-profile runs. `browsers` preserves order and duplicates, `headless` is a Boolean, and `page_timeout_ms` is the default page timeout in milliseconds. |
+| `execution` | `null` before the mode is established. After local collection, including collection-only, `mode` is `sequential` and `initial_worker_count` is zero. In xdist, the controller establishes the initial pool during node setup and workers receive its size before collection. Their established `mode` is `xdist`. |
+
+The initial pool size describes the start of the run. Browser defaults
+describe configuration for managed contexts. Independent browser exercises
+retain their own settings, and the projection records no launch outcomes.
+Requested profile worker values are available separately through
+`get_profile_settings(pytestconfig)`.
+
+The getter uses the existing typed pytest settings in each process. It
+excludes credentials and their references, raw configuration and environment
+data, endpoints, paths, headers, account identifiers, and Docker details.
+It does not print or write anything. Later diagnostic, reporting, CI, and
+controlled agentic integrations can consume it through their own approved
+interfaces. Logs, captures, and other artifacts still require their own
+security controls.
 
 ## API documentation and contract testing
 

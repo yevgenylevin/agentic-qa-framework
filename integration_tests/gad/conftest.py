@@ -9,6 +9,7 @@ import pytest
 from playwright.sync_api import Browser, BrowserContext, Error, Page, Response, Route, StorageState, expect
 
 from exercises.api_testing.http_client import HttpClient
+from exercises.file_handling.pytest_configuration import apply_browser_timeout, get_effective_browser_settings
 from exercises.file_handling.secret_value import SecretValue
 from exercises.gad.accounts import SyntheticAccount, authenticate_api, provision_account
 from exercises.gad.dataset import DefaultDataset
@@ -56,8 +57,11 @@ def synthetic_account(gad_dataset: DefaultDataset) -> Iterator[SyntheticAccount]
 
 
 @pytest.fixture
-def gad_browser_context(browser: Browser, gad_environment: DisposableGad):
+def gad_browser_context(
+    browser: Browser, gad_environment: DisposableGad, pytestconfig: pytest.Config
+):
     origin = urlsplit(gad_environment.base_url).netloc
+    settings = get_effective_browser_settings(pytestconfig)
 
     def local_requests_only(route: Route) -> None:
         url = urlsplit(route.request.url)
@@ -77,6 +81,8 @@ def gad_browser_context(browser: Browser, gad_environment: DisposableGad):
         except Error:
             raise AssertionError("Could not create a disposable GAD browser context") from None
         with context:
+            if settings is not None:
+                apply_browser_timeout(context, settings)
             context.route("**/*", local_requests_only)
             context.route_web_socket("**/*", lambda socket: socket.close())
             yield context

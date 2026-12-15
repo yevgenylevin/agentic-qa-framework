@@ -1,5 +1,6 @@
 
 import re
+from collections.abc import Set
 from ipaddress import ip_address
 from typing import Any
 from urllib.parse import urlsplit
@@ -17,6 +18,8 @@ from exercises.file_handling.configuration_constraints import (
     MAX_BROWSER_TIMEOUT_MS,
     MIN_RETRIES,
     MAX_RETRIES,
+    SUPPORTED_BROWSERS,
+    SUPPORTED_ENVIRONMENTS,
     validate_database_path,
     validate_database_timeout,
 )
@@ -160,7 +163,7 @@ def validate_api_authentication_configuration(
 
 def require_choice(
     value: Any,
-    allowed: set[str],
+    allowed: Set[str],
     path: str
 ) -> None:
 
@@ -329,7 +332,7 @@ def validate_configuration(configuration: dict) -> None:
 
     require_choice(
         configuration["environment"],
-        {"development", "staging", "production"},
+        SUPPORTED_ENVIRONMENTS,
         "environment"
     )
 
@@ -343,7 +346,7 @@ def validate_configuration(configuration: dict) -> None:
 
     require_choice(
         browser["name"],
-        {"chromium", "firefox", "webkit"},
+        SUPPORTED_BROWSERS,
         "browser.name"
     )
 

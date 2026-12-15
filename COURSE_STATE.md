@@ -8688,3 +8688,270 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 6.2 - Centralized Configuration Management.
+
+## Lesson 6.2.1 - Execution Settings Contract and Typed Model
+
+Date: 2026-12-15
+
+Status: Implemented, targeted tests passed and source reviewed.
+
+- Starting commit: d2bb85b.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- Added execution_settings.py.
+- Added test_execution_settings.py.
+- Introduced frozen, slotted settings models:
+  BrowserSettings, ProfileExecutionSettings and
+  DefaultSuiteExecution.
+- Existing unified configuration loader preserved.
+- Shared supported browser and environment choices centralized.
+- Existing validation mechanisms reused.
+- Browser timeout milliseconds preserved without double conversion.
+- Invalid Boolean values rejected for integer fields.
+- Requested profile parallelism separated from explicit
+  worker selection.
+- Immutable configuration snapshots established.
+- Credential-bearing and unrelated configuration excluded.
+- Existing pytest, GAD, HTTP, database and CSV behavior retained.
+- DevOps environment separation patterns reviewed.
+- No Helm configuration copied.
+- Eight changed files before checkpoint documentation.
+- Seven changed Python files compiled.
+- Targeted regression: 250/250 in 7.67 seconds.
+- Source review and whitespace validation passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression deferred to lesson integration gate.
+- One Codex implementation task.
+
+Next: Lesson 6.2.2 - Configuration Precedence and CLI Integration.
+
+## Lesson 6.2.2 - Configuration Precedence and CLI Integration
+
+Date: 2026-12-15
+
+Status: Implemented, targeted tests passed and source reviewed.
+
+- Starting commit: edf8bec.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- Added shared root conftest.py.
+- Added pytest_configuration.py.
+- Added test_pytest_configuration.py.
+- Introduced explicit --qa-profile and --qa-env-file options.
+- Existing five-layer configuration loader reused.
+- Typed immutable profile settings exposed through pytest stash.
+- Profile resolution performed before collection.
+- Help and collection-only behavior verified.
+- No-profile invocations preserve existing execution behavior.
+- Explicit runtime override adapter established.
+- Existing timeout units and validation preserved.
+- Configuration errors handled without raw input disclosure.
+- Legacy and explicit xdist smoke checks passed.
+- Profile parallelism does not activate workers.
+- Controller and workers currently resolve settings independently.
+- Cross-process consistency requires further verification
+  before effective browser integration in Lesson 6.2.3.
+- Browser and GAD resource behavior unchanged.
+- CSV CLI compatibility preserved.
+- README.md and COURSE_NOTES.md updated.
+- Targeted regression: 183/183 in 17.68 seconds.
+- Default collection: 2157 tests.
+- GAD collection: 20 tests without Docker startup.
+- Compilation, source review and whitespace checks passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression deferred to lesson integration gate.
+- One Codex implementation task.
+
+Next: Lesson 6.2.3 - Browser Configuration Integration.
+
+## Lesson 6.2.3 - Browser Configuration Integration
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and locally verified.
+
+- Starting commit: 011c5cf.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- Profile-driven Playwright browser selection implemented.
+- Effective immutable browser settings exposed through
+  get_effective_browser_settings().
+- Explicit browser options override profile selection.
+- Ordered browser matrices and duplicate selections preserved.
+- Standard pytest argument sources supported.
+- Profile headless preference and explicit headed override
+  integrated with plugin-managed browser launches.
+- Page-level operation and navigation timeouts implemented.
+- API request and context-wide timeout budgets preserved.
+- Explicit per-operation timeout precedence verified.
+- Controller-resolved settings transported to xdist workers.
+- Worker-side snapshot validation implemented.
+- Conflicting worker configuration inputs tested.
+- No credential values transported.
+- Profile parallelism does not activate workers.
+- GAD context timeout integration implemented.
+- GAD routing, service worker, WebSocket and storage-state
+  restrictions preserved.
+- Independent educational browser exercises unchanged.
+- Targeted regression: 132/132 in 40.55 seconds.
+- Chromium and WebKit xdist smoke checks passed in 5.66 seconds.
+- Local Firefox smoke: 1/1 in 7.35 seconds.
+- Local Docker accessibility verified: version 28.5.2.
+- Live sequential GAD with staging profile and Chromium:
+  20/20 in 69.57 seconds.
+- Earlier Codex Firefox and Docker failures did not reproduce
+  in the normal local environment.
+- Six changed files before checkpoint documentation.
+- Compilation, source review and whitespace checks passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression and GAD browser matrix deferred to
+  lesson integration gate.
+- Live headed launch remains independently unverified.
+- One Codex implementation task.
+
+Next: Lesson 6.2.4 - Fixture Safety and Configuration Isolation.
+
+## Lesson 6.2.4 - Fixture Safety and Configuration Isolation
+
+Date: 2026-12-15
+
+Status: Implemented, targeted tests passed and source reviewed.
+
+- Starting commit: a715544.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- DefaultSuiteExecution integrated with pytest execution.
+- get_default_suite_execution() exposes established mode
+  and initial resolved worker pool size.
+- Native xdist worker-selection semantics preserved.
+- Auto, logical, worker caps and explicit --tx verified.
+- Profile parallelism cannot activate workers.
+- Controller rejects distributed GAD after collection
+  and before scheduling selected tests.
+- Existing GAD fixture-level guard retained.
+- Directory, individual-item and mixed-suite selection tested.
+- Deselected GAD items do not block valid distribution.
+- Sequential GAD browser matrices preserved.
+- Collection-only behavior preserved.
+- Actual local HTTP fixture isolation verified.
+- Actual private SQLite fixture isolation verified.
+- Conflicting profile, dotenv, proxy and synthetic
+  credential inputs tested.
+- Unrelated HTTP client behavior preserved.
+- Compose-pinned GAD image and platform verified.
+- Controller-authoritative browser snapshot preserved.
+- Existing resource ownership controls retained.
+- Targeted regression: 181/181 in 56.52 seconds.
+- Additional fixture checks: 2/2 in 2.68 seconds.
+- Sequential and explicit xdist smoke checks passed.
+- Six changed files before checkpoint documentation.
+- Compilation, source review and whitespace checks passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- No new diagnostic capture.
+- Live GAD verification deferred to integration gate.
+- Full regression and complete GAD browser matrix deferred.
+- Partial cleanup and diagnostic risks remain assigned
+  to their existing curriculum lessons.
+- One Codex implementation task.
+
+Next: Lesson 6.2.5 - Safe Effective Settings Projection.
+
+## Lesson 6.2.5 - Safe Effective Settings Projection
+
+Date: 2026-12-15
+
+Status: Implemented, targeted tests passed and source reviewed.
+
+- Starting commit: aa3590d.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- Added typed SafeEffectiveSettings, SafeBrowserDefaults
+  and SafeExecutionMode projection schemas.
+- Added project_safe_effective_settings().
+- Added get_safe_effective_settings() pytest interface.
+- Explicit allowlisted field construction implemented.
+- Existing immutable execution settings reused.
+- Fresh JSON-compatible nested output returned.
+- Ordered browser selections and duplicates preserved.
+- Page timeout explicitly represented in milliseconds.
+- Requested and effective settings remain distinct.
+- Unavailable profile-aware settings represented by None.
+- Execution remains unavailable until established.
+- Initial worker pool size distinguished from concurrency.
+- Exact output schema and JSON serialization verified.
+- Projection mutation cannot modify internal settings.
+- Invalid input errors do not echo supplied values.
+- Synthetic credential, URL and filesystem sentinels excluded.
+- Controller and worker projection consistency verified.
+- Conflicting worker-local configuration tested.
+- Sequential, distributed and collection-only behavior tested.
+- No automatic logging, reporting or artifact creation.
+- README.md and COURSE_NOTES.md updated.
+- Targeted regression: 154/154 in 65.35 seconds.
+- Six changed files before checkpoint documentation.
+- Compilation, source review and whitespace checks passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Framework-wide diagnostic security remains assigned
+  to Lessons 6.7 and 6.8.
+- Full regression and live GAD matrix deferred to
+  the final integration gate.
+- One Codex implementation task.
+
+Next: Lesson 6.2.6 - Final Integration and Regression.
+
+## Lesson 6.2.6 - Final Integration and Regression
+
+Date: 2026-12-15
+
+Status: Pre-merge integration gate passed.
+
+- Active branch: feature/lesson-6.2.
+- Starting main commit: d2bb85b.
+- Verified implementation commit:
+  c2d83c91be991468587e17f537460394ca73411c.
+- Verified implementation tree:
+  ce5d4a667cdec5ae9acf50de8a7e4ec74db72858.
+- Five substantive sublesson commits completed.
+- Fifteen changed files before final checkpoint.
+- Cumulative changes: 1941 insertions, 14 deletions.
+- Independent remote commit and tree verification passed.
+- Dependency integrity and compilation passed.
+- Full default regression: 2191/2191 in 156.38 seconds.
+- Full staging-profile xdist regression with two workers:
+  2191/2191 in 179.04 seconds.
+- Live sequential GAD browser matrix with staging profile:
+  52/52 in 219.32 seconds.
+- Chromium, Firefox and WebKit verified.
+- GAD diagnostic capture explicitly disabled.
+- Live headed Chromium smoke: 1/1 in 6.83 seconds.
+- Outstanding headed-browser verification closed.
+- Docker version: 28.5.2.
+- Total integration gate executions: 4435 passed.
+- Default test inventory increased from 2103 to 2191.
+- Added 88 default-suite test cases.
+- GAD inventory remains 20 cases, with 52 matrix executions.
+- Profile-aware parallel regression completed successfully
+  but was slower than the default sequential invocation.
+- No isolated performance comparison performed.
+- Configuration precedence and execution contract accepted.
+- Safe settings projection accepted.
+- Fixture-owned safety constraints preserved.
+- Existing default and legacy execution behavior retained.
+- No new dependencies.
+- No new diagnostic capture.
+- QA and DevOps working trees clean.
+- DevOps reference unchanged at:
+  3df260acbe84bc0861f15ddace997cd3002974b5.
+- No additional Codex task required for this checkpoint.
+- ARCH-004 configuration implementation accepted.
+- Resource lifecycle risks remain assigned to Lesson 6.3.
+- Credential-bearing diagnostic risks remain assigned
+  to Lessons 6.7 and 6.8.
+
+Next: Pull request, regular merge, post-merge regression
+and final Lesson 6.2 checkpoint.

@@ -8296,3 +8296,134 @@ Date: 2026-12-14
   add a persisted article or change the disposable database fingerprint.
 - Interception is scoped to the exact disposable HTTP origin, endpoint,
   method and query parameters. Other traffic follows the existing guard.
+
+## Lesson 6.2.1 - Execution Settings Contract and Typed Model
+
+`ProfileExecutionSettings.from_configuration(configuration)` reads the
+dictionary returned by the existing loader and copies the selected environment,
+browser preferences, and requested parallelism into a frozen settings object.
+`BrowserSettings` stores an ordered tuple of browser names, a headless flag,
+and an integer timeout in milliseconds. The current YAML schema supplies one
+browser. `QA_TIMEOUT` is converted from seconds by the environment adapter
+before the model is built.
+
+Inspect the staging profile to see the ownership boundary in practice.
+`requested_parallel` is true and `requested_max_workers` is four.
+`DefaultSuiteExecution()` represents sequential execution with zero xdist
+workers. Only an explicitly selected positive worker count represents xdist
+execution, including a single worker. Constructing either object starts no
+workers or browsers.
+
+The model copies only execution settings. Credentials still use the credential
+loader, and GAD resource and execution guards remain fixture-owned. Existing
+HTTP, database, CSV, and pytest consumers still use their current entry points.
+CLI, browser and fixture integration, and safe diagnostic projection belong to
+later sublessons.
+
+## Lesson 6.2.2 - Configuration Precedence and CLI Integration
+
+The root pytest entry point registers `--qa-profile` and `--qa-env-file` for
+both the default and explicit GAD suites. Profile selection is opt-in. A custom
+dotenv path requires a selected profile and an existing file. Help displays
+the options without resolving a profile. Collection-only runs validate a
+selected profile before collecting tests.
+
+`resolve_profile_settings(..., runtime_overrides=...)` forwards explicit
+programmatic overrides to the existing loader. The layers remain base YAML,
+environment YAML, dotenv, process environment, then runtime overrides.
+For example, a process value of `QA_TIMEOUT=22` resolves to 22000 ms.
+An explicit runtime value of `browser.timeout=333` resolves to 333 ms.
+Omitting an override preserves the lower-layer value.
+
+`get_profile_settings(config)` returns the frozen profile stored on that
+pytest process or `None` without opt-in. Each xdist process resolves once
+from its available inputs. A profile expresses requested settings. It neither
+starts workers nor changes browser selection, headed mode, fixture behavior,
+or GAD ownership rules. The existing CSV CLI, HTTP and database consumers,
+and credential resolution retain their existing paths. Browser-option
+mapping and application follow in Lesson 6.2.3.
+
+## Lesson 6.2.3 - Browser Configuration Integration
+
+`get_profile_settings(config)` returns the requested settings.
+`get_effective_browser_settings(config)` returns the frozen
+`BrowserSettings` after applying runtime browser and headed options. A
+profile supplies one browser. Explicit `--browser` values from pytest's
+normal argument sources replace that selection before collection. The
+pinned plugin uses an empty list when omitted and preserves ordered
+duplicates as separate parametrized cases. The profile's headless setting
+controls launches unless `--headed` or an explicit per-launch override
+applies.
+
+The plugin context factory retains its lifecycle and applies the resolved
+timeout to pages created inside each managed context. Playwright Python
+shares the context timeout with its API request client, so setting it per
+page keeps API requests and context-wide waits on their existing budgets.
+Page operations and navigation use the profile value in milliseconds.
+Explicit per-operation timeouts and later page-specific settings still
+take precedence. Assertions retain their own timeouts. GAD applies the
+same page policy and retains loopback routing, blocked service workers and
+WebSockets, in-memory state, and normal teardown. The explicit browser
+lifecycle and standalone YAML configuration exercises remain independent.
+
+An explicitly distributed run now resolves the profile in the controller
+and transports only typed requested and effective settings. Workers
+validate and use that snapshot before collecting, even when local
+configuration inputs differ. Profile parallelism still does not select
+xdist workers. Fixture safety integration and safe diagnostic projection
+remain separate sublessons.
+
+## Lesson 6.2.4 - Fixture Safety and Configuration Isolation
+
+`get_default_suite_execution(config)` exposes local execution after
+collection or the initial worker pool supplied by xdist. It does not
+interpret `-n`, `--tx`, or profile worker hints. In xdist 3.9,
+`-n auto` and `-n logical` resolve through xdist's own worker-count logic,
+including applicable caps. A positive `-n` can select distribution despite
+`--dist no`. With `-n 0` or collection-only, no workers execute tests.
+
+The xdist controller checks the final collected node IDs before scheduling.
+Any selected GAD item makes the distributed invocation a usage error.
+Directory, individual-item, and mixed-suite selections follow the same rule.
+Items deselected before scheduling do not block the remaining default suite.
+The GAD fixture retains its own worker rejection, and serial browser matrices
+remain valid.
+
+Tests exercise the local API and SQLite fixtures with a production profile,
+conflicting dotenv and environment values, proxy settings, and synthetic
+credentials. Fixture-owned HTTP clients stay on generated loopback addresses
+without inheriting proxies or netrc. Private SQLite fixtures keep their own
+paths. GAD retains its Compose-pinned image and platform and its existing
+Docker, port, browser context, and dataset ownership controls. The browser
+snapshot still carries only typed profile and browser settings.
+
+The lesson introduces no diagnostic capture. GAD's directly created contexts
+still bypass the Playwright plugin's context artifact hooks. Existing plugin
+capture flags and GAD's password-bearing registration response remain
+separate diagnostic concerns for ARCH-001 and ARCH-002 in Lessons 6.7 and 6.8.
+Partial provisioning and combined cleanup failure handling remain in Lesson
+6.3.
+
+## Lesson 6.2.5 - Safe Effective Settings Projection
+
+`get_safe_effective_settings(pytestconfig)` builds a fresh dictionary from
+the existing typed settings. Its complete schema is `profile`,
+`browser_defaults` with `browsers`, `headless`, and `page_timeout_ms`, and
+`execution` with `mode` and `initial_worker_count`. The
+[README](README.md#safe-settings-projection) includes a JSON example.
+
+Profile-aware defaults become available when the profile is resolved.
+Ordered browser selections can include duplicates. A no-profile run has
+`null` for the profile and its browser defaults. Execution is `null`
+before establishment, then records sequential mode after local collection
+or the initial xdist worker pool. Compare a staging profile's requested
+parallelism with a sequential projection to see the boundary. The
+projection describes established settings and neither measures live worker
+concurrency nor observes actual browser launches.
+
+Only validated typed values enter this projection. Synthetic sentinels in
+credential references, environment inputs, URLs, and paths stay outside the
+projected values, JSON, and errors. The same established settings produce the
+same projection on the xdist controller and workers. The getter does not
+publish metadata or make other diagnostics safe. Lessons 6.7 and 6.8 own
+diagnostic and artifact handling.

@@ -18,6 +18,7 @@ from exercises.file_handling.configuration_constraints import (
     MIN_RETRIES,
     MAX_RETRIES,
     MAX_DATABASE_TIMEOUT_SECONDS,
+    SUPPORTED_BROWSERS,
     validate_database_path,
 )
 
@@ -61,7 +62,7 @@ def build_environment_overrides(
             validate_choice(
                 name,
                 value,
-                {"chromium", "firefox", "webkit"},
+                SUPPORTED_BROWSERS,
             )
 
         elif name in {

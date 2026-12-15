@@ -10,6 +10,7 @@ from requests.exceptions import TooManyRedirects
 
 from exercises.api_testing.authentication import BearerTokenAuthStrategy
 from exercises.api_testing.http_exceptions import HttpTransportError
+from exercises.file_handling.yaml_strict_parser import parse_configuration
 from exercises.gad import environment as docker_module
 from exercises.gad.accounts import provision_account
 from exercises.gad.dataset import DEFAULT_FINGERPRINT, DEFAULT_RESTORE, DefaultDataset
@@ -122,6 +123,19 @@ def test_owned_container_is_cleaned_after_fixture_exception(managed_environment)
             assert environment.base_url == "http://127.0.0.1:48001"
             raise RuntimeError("fixture failure")
     assert not docker.present
+
+
+def test_disposable_gad_image_and_platform_come_from_compose(monkeypatch):
+    monkeypatch.setenv("QA_GAD_IMAGE", "synthetic.invalid/gad:other")
+    monkeypatch.setenv("QA_GAD_PLATFORM", "linux/arm64")
+    service = parse_configuration(
+        docker_module.COMPOSE_PATH.read_text(encoding="utf-8")
+    )["services"]["gad"]
+
+    environment = DisposableGad()
+
+    assert environment.image == service["image"]
+    assert environment.platform == service["platform"]
 
 
 @pytest.mark.parametrize("endpoint,override", [

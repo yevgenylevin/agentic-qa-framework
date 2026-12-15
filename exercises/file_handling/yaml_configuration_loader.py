@@ -1,7 +1,10 @@
 from pathlib import Path
 from typing import Any
 
-from exercises.file_handling.configuration_constraints import resolve_database_path
+from exercises.file_handling.configuration_constraints import (
+    SUPPORTED_ENVIRONMENTS,
+    resolve_database_path,
+)
 from exercises.file_handling.yaml_strict_parser import (
     ConfigurationError,
     parse_configuration
@@ -21,12 +24,6 @@ BASE_CONFIG_PATH = (
     / "config"
     / "qa_config.yaml"
 )
-
-SUPPORTED_ENVIRONMENTS = frozenset({
-    "development",
-    "staging",
-    "production"
-})
 
 
 def read_configuration_file(
