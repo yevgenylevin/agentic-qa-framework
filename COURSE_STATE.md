@@ -8587,3 +8587,35 @@ Status: Documentation completed and reviewed.
 - One Codex architecture task.
 
 Next: Lesson 6.1.4 - Incremental Migration Strategy.
+
+## Lesson 6.1.4 - Incremental Migration Strategy
+
+Date: 2026-12-15
+
+Status: Documentation completed and reviewed.
+
+- Starting commit: 1804724.
+- Active branch: feature/lesson-6.1.
+- DevOps reference commit: 3df260a.
+- Migration plan: docs/architecture-migration-plan.md.
+- All eight architectural findings assigned primary owners.
+- All nine remaining Chapter 6 lessons mapped.
+- 54 referenced source paths validated.
+- Implementation dependencies and acceptance criteria defined.
+- Mandatory security gate between Lessons 6.7 and 6.8.
+- Compatibility and rollback strategies established.
+- Risk-based targeted verification and full integration
+  regression gates preserved.
+- Specific DevOps reference paths identified for future reuse.
+- Linux support remains subject to execution evidence.
+- Interrupted-run recovery remains separately scoped.
+- GAD sequential execution preserved.
+- DevOps reference repository unchanged.
+- No executable changes or new dependencies.
+- Historical default regression: 2103/2103.
+- Historical sequential GAD regression: 20/20.
+- Historical GAD browser matrix: 52/52 executions.
+- Regression not repeated for documentation-only changes.
+- One Codex architecture task.
+
+Next: Lesson 6.1.5 - Final Integration and Verification.
