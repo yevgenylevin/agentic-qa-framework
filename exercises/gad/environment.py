@@ -4,7 +4,8 @@ import json
 import os
 import re
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from time import monotonic, sleep
 from typing import Self
@@ -34,6 +35,24 @@ _DOCKER_CONNECTION_OVERRIDES = {
 
 class GadError(RuntimeError):
     """A GAD setup, operation, or cleanup failure with safe diagnostic text."""
+
+
+@contextmanager
+def finish_gad_operation(cleanup: Callable[[], None], failure_message: str) -> Iterator[None]:
+    """Run cleanup once, retaining the original exceptions if both stages fail."""
+    primary: BaseException | None = None
+    try:
+        yield
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        try:
+            cleanup()
+        except BaseException as error:
+            if primary is None:
+                raise
+            raise BaseExceptionGroup(failure_message, [primary, error]) from None
 
 
 def wait_until(check: Callable[[float], bool], timeout: float, failure: str) -> None:
@@ -242,10 +261,12 @@ class DisposableGad:
             record = self._owned(missing_ok=True)
             if record is not None:
                 self._docker("rm", "--force", record["Id"], missing_ok=True)
-        except GadError as cleanup_error:
+        except BaseException as cleanup_error:
             if error is None:
                 raise
-            error.add_note(f"GAD cleanup for {self.name}: {cleanup_error}")
+            raise BaseExceptionGroup(
+                "GAD operation and container cleanup failed", [error, cleanup_error]
+            ) from None
         finally:
             self._port = None
 

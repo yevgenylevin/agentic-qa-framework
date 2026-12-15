@@ -1,7 +1,10 @@
 """Check the pinned default seed and serialize mutations and restoration."""
 
+from collections.abc import Iterator
+from contextlib import AbstractContextManager, ExitStack, contextmanager
+
 from exercises.api_testing.http_exceptions import HttpTransportError
-from exercises.gad.environment import DisposableGad, GadError, wait_until
+from exercises.gad.environment import DisposableGad, GadError, finish_gad_operation, wait_until
 
 
 DEFAULT_FINGERPRINT = "b4feb5cad6f23c3c6230715468641f660b97799eeaf624c8f3970a1b33a5a336"
@@ -20,20 +23,23 @@ class DefaultDataset:
         self.environment = environment
         self._ready = False
         self._may_restore = False
+        self._quarantined = False
 
     def require_ready(self) -> None:
         if not self._ready:
             raise GadError("GAD default dataset readiness has not been established")
 
     def verify(self) -> None:
-        self._ready = self._may_restore = False
+        if self._may_restore:
+            raise GadError("Cannot verify GAD readiness during an active mutation")
+        self._ready = False
         self.environment.verify_ownership()
 
         def matches_default(remaining: float) -> bool:
             return self.environment.database_fingerprint(min(5, remaining)) == DEFAULT_FINGERPRINT
 
         wait_until(matches_default, 30, "GAD default database fingerprint did not settle")
-        with self.environment.client() as client:
+        with self.owned_resource(self.environment.client()) as client:
             for path, (count, ids) in _REFERENCES.items():
                 try:
                     with client.get(path) as response:
@@ -46,7 +52,33 @@ class DefaultDataset:
                 except (HttpTransportError, ValueError):
                     pass
                 raise GadError(f"GAD required reference data failed validation for {path}")
-        self._ready = self._may_restore = True
+        self._ready = not self._quarantined
+
+    def _quarantine(self) -> None:
+        self._quarantined = True
+        self._ready = False
+
+    @contextmanager
+    def owned_resource[Resource](self, resource: AbstractContextManager[Resource]) -> Iterator[Resource]:
+        """Own a GAD browser context or client and quarantine on a failed close."""
+        resources = ExitStack()
+        acquired = resources.enter_context(resource)
+
+        def close() -> None:
+            try:
+                resources.close()
+            except BaseException:
+                self._quarantine()
+                raise
+
+        with finish_gad_operation(close, "GAD operation and resource closure failed"):
+            yield acquired
+
+    @contextmanager
+    def mutation(self) -> Iterator[None]:
+        self.begin_mutation()
+        with finish_gad_operation(self.restore, "GAD operation and dataset restoration failed"):
+            yield
 
     def begin_mutation(self) -> None:
         self.require_ready()
@@ -61,12 +93,17 @@ class DefaultDataset:
         if not self._may_restore:
             raise GadError("Restoration requires a previously verified disposable dataset")
         self._ready = self._may_restore = False
-        self.environment.verify_ownership()
         try:
-            with self.environment.client() as client, client.get(path) as response:
-                status = response.status_code
-        except HttpTransportError:
-            raise GadError("GAD restore transport failed; verify state before any further action") from None
-        if status != 201:
-            raise GadError(f"GAD restore returned HTTP {status}, expected 201")
-        self.verify()
+            self.environment.verify_ownership()
+            with self.owned_resource(self.environment.client()) as client:
+                try:
+                    with client.get(path) as response:
+                        status = response.status_code
+                except HttpTransportError:
+                    raise GadError("GAD restore transport failed; verify state before any further action") from None
+            if status != 201:
+                raise GadError(f"GAD restore returned HTTP {status}, expected 201")
+            self.verify()
+        except BaseException:
+            self._quarantine()
+            raise

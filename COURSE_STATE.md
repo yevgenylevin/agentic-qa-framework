@@ -9075,3 +9075,50 @@ Status: Implemented, source reviewed and locally verified.
 - One Codex implementation task.
 
 Next: Lesson 6.3.3 - Cleanup and Restoration Failures.
+
+## Lesson 6.3.3 - Cleanup and Restoration Failures
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and locally verified.
+
+- Starting commit: a04031d.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Shared operation and cleanup lifecycle implemented.
+- Original exception identity preserved for single failures.
+- Combined failures preserved through BaseExceptionGroup.
+- Primary failure retained as the first group member.
+- Reverse-order resource cleanup preserved.
+- Remaining cleanup attempts continue after closure failures.
+- Shared dataset mutation and resource ownership implemented.
+- Restoration permission consumed before ownership verification.
+- At most one restoration attempt per mutation.
+- Failed closure or restoration quarantines the dataset.
+- Successful restoration cannot clear existing quarantine.
+- Subsequent verification cannot clear quarantine.
+- API and browser account lifecycle behavior aligned.
+- Registration resources close before dataset restoration.
+- Combined container operation and removal failures preserved.
+- Interruption exception objects preserved.
+- Native pytest call and teardown reporting verified.
+- RED: 1 passed, 9 failed and 1 teardown error in 2.90 seconds.
+- GREEN: 54/54 passed in 11.12 seconds.
+- Ten new permanent regression cases.
+- Default inventory: 2206 tests.
+- GAD inventory: 20 tests.
+- Live Chromium GAD regression: 3/3 in 17.58 seconds.
+- Diagnostic capture disabled during live verification.
+- All eight changed files independently source reviewed.
+- Dependency integrity and compilation passed.
+- Whitespace validation passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression and browser matrix deferred.
+- Comprehensive diagnostic sanitization remains assigned
+  to Lessons 6.7 and 6.8.
+- Abrupt process termination recovery remains assigned
+  to Lesson 6.3.4.
+- One Codex implementation task.
+
+Next: Lesson 6.3.4 - Interrupted Execution and Recovery.

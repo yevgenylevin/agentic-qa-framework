@@ -1,7 +1,10 @@
 import json
+import os
 import subprocess
+import sys
 import traceback
 from contextlib import nullcontext
+from pathlib import Path
 from unittest.mock import MagicMock, Mock
 
 import pytest
@@ -202,8 +205,13 @@ def test_environment_rejects_unsafe_inspection_before_http(managed_environment, 
 def test_unsafe_ownership_blocks_cleanup(managed_environment):
     environment, docker, http = managed_environment
     docker.record["Config"]["Labels"][RUN_LABEL] = "another run"
-    with pytest.raises(GadError, match="ownership"), environment:
+    with pytest.raises(ExceptionGroup) as caught, environment:
         pytest.fail("unowned environment was used")
+    assert len(caught.value.exceptions) == 2
+    assert all(
+        isinstance(error, GadError) and "ownership" in str(error)
+        for error in caught.value.exceptions
+    )
     assert not any(command[0] in ("start", "rm") for command in docker.commands)
     http.get.assert_not_called()
 
@@ -259,6 +267,7 @@ def test_restore_refuses_unverified_dataset_or_unapproved_path(dataset_double):
 def test_restore_checks_ownership_before_destructive_get(dataset_double):
     dataset, environment, http = dataset_double
     dataset.verify()
+    dataset.begin_mutation()
     http.get.reset_mock()
     environment.verify_ownership.side_effect = GadError("ownership failed")
     with pytest.raises(GadError, match="ownership"):
@@ -299,6 +308,7 @@ def test_restore_polls_persistence_without_repeating_the_get(dataset_double, fak
 def test_restore_transport_failure_prevents_further_mutations(dataset_double):
     dataset, _, http = dataset_double
     dataset.verify()
+    dataset.begin_mutation()
     http.get.reset_mock(side_effect=True)
     http.get.side_effect = HttpTransportError("timeout")
     with pytest.raises(GadError, match="restore transport"):
@@ -389,12 +399,13 @@ def browser():
 
 
 @pytest.fixture
-def second_account_fault(dataset_double, browser, monkeypatch, failure_phase):
+def second_account_fault(request, dataset_double, browser, monkeypatch, failure_phase):
     dataset, environment, dataset_http = dataset_double
     dataset.verify()
     environment.base_url = "http://127.0.0.1:48001"
     events: list[str] = []
     problem = GadError(f"synthetic {failure_phase} failure")
+    failing_closures = getattr(request, "param", ())
 
     def resource(name):
         handle = MagicMock()
@@ -404,7 +415,12 @@ def second_account_fault(dataset_double, browser, monkeypatch, failure_phase):
             return handle
 
         handle.__enter__.side_effect = enter
-        handle.__exit__.side_effect = lambda *_: events.append(f"close {name}")
+        def close(*_):
+            events.append(f"close {name}")
+            if name in failing_closures:
+                raise RuntimeError(f"synthetic close of {name}")
+
+        handle.__exit__.side_effect = close
         return handle
 
     browser_a, browser_b = resource("A browser"), resource("B browser")
@@ -533,3 +549,197 @@ def test_two_completed_accounts_remain_owned_until_fixture_teardown(
     assert [event for event in events if event.startswith("close ")] == [
         "close A public client", "close B public client",
     ]
+
+
+def failure_leaves(error):
+    if isinstance(error, BaseExceptionGroup):
+        return [leaf for member in error.exceptions for leaf in failure_leaves(member)]
+    return [error]
+
+
+@pytest.mark.parametrize(
+    ("primary_fails", "close_fails", "restore_fails"),
+    [(False, True, False), (True, True, False), (True, False, True), (True, True, True)],
+    ids=["close-only", "primary-and-close", "primary-and-restore", "primary-close-and-restore"],
+)
+def test_single_account_preserves_failures_after_cleanup_and_restore(
+    dataset_double, primary_fails, close_fails, restore_fails,
+):
+    dataset, environment, http = dataset_double
+    dataset.verify()
+    events = []
+    primary = GadError("synthetic provisioning failure")
+    closed = RuntimeError("synthetic account client closure failed")
+    public, authenticated = MagicMock(), MagicMock()
+    public.__enter__.return_value = public
+    public.__exit__.return_value = False
+    public.request.side_effect = [
+        response(201, {"id": 50}), response(200, {"access_token": "synthetic-account-token"}),
+    ]
+    authenticated.__enter__.return_value = authenticated
+    authenticated.request.side_effect = [
+        response(200, {}), response(201, {"id": 6}),
+        response(200, {"id": 6, "user_id": 50, "role_id": 2}),
+    ]
+    if primary_fails:
+        authenticated.request.side_effect = primary
+    authenticated.get.return_value = response(200, {"id": 6, "user_id": 50})
+
+    def close(*_):
+        events.append("close account client")
+        if close_fails:
+            raise closed
+
+    authenticated.__exit__.side_effect = close
+    environment.client.side_effect = [public, authenticated, nullcontext(http), nullcontext(http)]
+    dataset_get = http.get.side_effect
+    http.get.reset_mock()
+
+    def restore(path):
+        if path == DEFAULT_RESTORE:
+            events.append("restore")
+            if restore_fails:
+                raise HttpTransportError("synthetic network failure")
+        return dataset_get(path)
+
+    http.get.side_effect = restore
+    with pytest.raises((GadError, RuntimeError, ExceptionGroup)) as caught:
+        with provision_account(dataset):
+            assert not primary_fails
+
+    leaves = failure_leaves(caught.value)
+    expected = []
+    if primary_fails:
+        expected.append(primary)
+    if close_fails:
+        expected.append(closed)
+    if restore_fails:
+        assert isinstance(leaves[-1], GadError)
+        assert "restore transport failed" in str(leaves[-1])
+        expected.append(leaves[-1])
+    assert leaves == expected
+    assert events == ["close account client", "restore"]
+    with pytest.raises(GadError, match="readiness"):
+        dataset.require_ready()
+    assert [call.args for call in http.get.call_args_list].count((DEFAULT_RESTORE,)) == 1
+
+
+@pytest.mark.parametrize("failure_phase", ["client validation"])
+@pytest.mark.parametrize("second_account_fault", [("B authenticated client", "B browser")], indirect=True)
+def test_caught_multi_account_failure_keeps_both_close_errors_and_quarantines_dataset(
+    request, second_account_fault, gad_dataset,
+):
+    events, primary = second_account_fault
+
+    def verify_teardown():
+        assert events[-5:] == [
+            "close B authenticated client", "close B browser",
+            "close A authenticated client", "close A browser", "restore",
+        ]
+        with pytest.raises(GadError, match="readiness"):
+            gad_dataset.require_ready()
+
+    request.addfinalizer(verify_teardown)
+    provision = request.getfixturevalue("authenticated_gad_accounts")
+    provision()
+    with pytest.raises(ExceptionGroup) as caught:
+        provision()
+    leaves = failure_leaves(caught.value)
+    assert leaves[0] is primary
+    assert [str(error) for error in leaves[1:]] == [
+        "synthetic close of B authenticated client", "synthetic close of B browser",
+    ]
+
+
+def test_successful_restore_consumes_mutation_permission(dataset_double):
+    dataset, _, http = dataset_double
+    dataset.verify()
+    dataset.begin_mutation()
+    dataset.restore()
+    dataset.require_ready()
+    with pytest.raises(GadError, match="restoration|Restoration"):
+        dataset.restore()
+    assert [call.args for call in http.get.call_args_list].count((DEFAULT_RESTORE,)) == 1
+
+
+def test_failed_restore_verification_keeps_dataset_unready_after_later_verification(
+    dataset_double, fake_clock,
+):
+    dataset, environment, http = dataset_double
+    dataset.verify()
+    dataset.begin_mutation()
+    environment.database_fingerprint.return_value = "wrong seed"
+    with pytest.raises(GadError, match="fingerprint"):
+        dataset.restore()
+    environment.database_fingerprint.return_value = DEFAULT_FINGERPRINT
+    dataset.verify()
+    with pytest.raises(GadError, match="readiness"):
+        dataset.begin_mutation()
+    assert [call.args for call in http.get.call_args_list].count((DEFAULT_RESTORE,)) == 1
+
+
+@pytest.mark.parametrize("removal_error", [RuntimeError, KeyboardInterrupt])
+def test_disposable_gad_preserves_operation_and_unexpected_removal_failure(
+    managed_environment, monkeypatch, removal_error,
+):
+    environment, docker, _ = managed_environment
+    original_docker = environment._docker
+    primary = GadError("synthetic operation failure")
+    secondary = removal_error("synthetic removal failure")
+
+    def fail_removal(*args, **kwargs):
+        if args[0] == "rm":
+            assert args == ("rm", "--force", CONTAINER_ID)
+            assert docker.commands[-1] == ["inspect", "--type", "container", CONTAINER_ID]
+            raise secondary
+        return original_docker(*args, **kwargs)
+
+    monkeypatch.setattr(environment, "_docker", fail_removal)
+    with pytest.raises(BaseExceptionGroup) as caught:
+        with environment:
+            raise primary
+    assert failure_leaves(caught.value) == [primary, secondary]
+    if removal_error is KeyboardInterrupt:
+        assert not isinstance(caught.value, Exception)
+
+
+def test_pytest_reports_call_failure_and_combined_teardown_error(tmp_path):
+    probe = tmp_path / "test_lifecycle_probe.py"
+    probe.write_text(
+        """
+import pytest
+from test_gad_infrastructure import (
+    _gad_account_scope, authenticated_gad_accounts, browser, dataset_double,
+    gad_browser_context, gad_dataset, gad_environment, second_account_fault,
+)
+from exercises.api_testing.http_exceptions import HttpTransportError
+
+@pytest.mark.parametrize("failure_phase", ["none"])
+@pytest.mark.parametrize("second_account_fault", [("A browser",)], indirect=True)
+def test_lifecycle(request, second_account_fault, dataset_double):
+    provision = request.getfixturevalue("authenticated_gad_accounts")
+    provision()
+    provision()
+    dataset_double[2].get.side_effect = HttpTransportError("synthetic network failure")
+    pytest.fail("synthetic call failure")
+""",
+        encoding="utf-8",
+    )
+    tests_directory = Path(__file__).resolve().parent
+    environment = {
+        name: value for name, value in os.environ.items()
+        if not name.upper().startswith(("PYTEST_", "QA_"))
+    }
+    environment["PYTHONPATH"] = os.pathsep.join(map(str, (tests_directory.parent, tests_directory)))
+    environment["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", probe.name],
+        cwd=tmp_path, env=environment, capture_output=True, text=True, timeout=30,
+    )
+
+    assert result.returncode == pytest.ExitCode.TESTS_FAILED, result.stdout + result.stderr
+    assert "1 failed, 1 error" in result.stdout
+    assert "synthetic call failure" in result.stdout
+    assert "GAD operation and dataset restoration failed" in result.stdout
+    assert "synthetic close of A browser" in result.stdout
+    assert "restore transport failed" in result.stdout

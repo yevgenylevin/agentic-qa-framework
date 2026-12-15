@@ -75,6 +75,40 @@ the next test may use the dataset.
 Controlled tests exercise failures during browser setup, API
 authentication, and authenticated-client validation through the real
 fixtures. They also verify ownership of two successfully provisioned
-accounts and the behavior when a caller catches a failure. Combined
-cleanup failures and restoration-failure reporting remain scoped to
-Lesson 6.3.3.
+accounts and the behavior when a caller catches a failure.
+
+## Cleanup and restoration failures
+
+GAD-owned browser contexts and HTTP clients register their close operations
+on acquisition. The account stacks still transfer ownership on successful
+provisioning and attempt remaining closures in reverse order. Registration
+also closes its browser context and API client inside the mutation scope,
+before restoring the dataset.
+
+A single failure propagates as its original exception. When an operation and
+its cleanup both fail, a Python 3.12 `BaseExceptionGroup` retains both original
+exceptions, with the operation first. Additional closure or restoration
+failures stay visible as members at their respective cleanup boundaries.
+An interruption such as `KeyboardInterrupt` remains a `BaseException` and
+keeps a combined group outside ordinary `except Exception` handling.
+Chaining alone left the last cleanup error as the raised exception.
+`add_note()` can add context but cannot retain a secondary exception as a
+separate exception object. Group messages use fixed text and leave original
+tracebacks and exception messages intact. The Docker manager groups removal
+failures with startup or operation failures under the same policy.
+
+A verified mutation grants one attempt at the allowlisted restore endpoint.
+The attempt consumes permission before rechecking ownership and making the
+request. Teardown can make that approved attempt after a closure failure.
+Successful restoration verifies the main database fingerprint and reference
+data. Failed resource closure or restoration quarantines the dataset for the
+remaining disposable session, so later verification cannot make it eligible
+for reuse. This also holds when a caller catches a failed provisioning
+attempt. A fresh disposable environment is required to continue safely.
+
+Pytest reports call failures and fixture teardown errors in their native
+phases. A provisioning failure can carry its immediate closure failures
+in the setup or call phase. A separate fixture teardown error can carry
+both closure and restoration failures. The lifecycle uses no custom
+reporting hooks. Interrupted-process recovery and diagnostic publication
+remain outside this contract.
