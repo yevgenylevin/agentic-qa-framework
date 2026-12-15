@@ -8530,3 +8530,28 @@ Status: Documentation completed and reviewed.
 - One Codex assessment task.
 
 Next: Lesson 6.1.2 - Architectural Gaps and Technical Debt.
+
+## Lesson 6.1.2 - Architectural Gaps and Technical Debt
+
+Date: 2026-12-15
+
+Status: Documentation completed and reviewed.
+
+- Starting commit: b18f068.
+- Active branch: feature/lesson-6.1.
+- DevOps reference commit: 3df260a.
+- Architecture gap analysis: docs/architecture-gap-analysis.md.
+- Eight technical debt findings: ARCH-001 through ARCH-008.
+- Critical: 0; high: 2; medium: 4; low: 1; deferred: 1.
+- 43 source paths and 52 Python symbol references validated.
+- No module-level import cycles detected across 197 modules.
+- Credential protection and diagnostic consistency prioritized.
+- Existing GAD sequential execution constraint preserved.
+- Existing framework and DevOps reuse candidates identified.
+- DevOps reference repository unchanged.
+- No executable changes or new dependencies.
+- Historical default regression baseline: 2103/2103.
+- Regression not repeated for documentation-only changes.
+- One Codex assessment task.
+
+Next: Lesson 6.1.3 - Target Architecture and Dependency Boundaries.
