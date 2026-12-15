@@ -152,3 +152,30 @@ as `importlib.import_module()` and `__import__()`, runtime re-exports and
 complete dependency-cycle detection are outside its scope. The intentional
 fixture imports in `tests/test_gad_infrastructure.py` are outside the scanned
 tree.
+
+## Worker isolation and cross-platform compatibility
+
+Validated on 2026-12-15 at commit a4d2c93.
+
+- Session-scoped fixtures are cached independently per xdist worker.
+- Process isolation does not guarantee external resource isolation.
+- Default tests support explicit parallel execution.
+- GAD remains sequential because it shares mutable infrastructure.
+- Preserve controller-resolved settings across worker processes.
+- Preserve worker rejection before GAD resource provisioning.
+
+A temporary two-worker experiment using --dist=each verified
+one session fixture initialization per worker and four successful
+test executions across two independent processes.
+
+Cross-platform verification:
+
+- Windows architecture and worker regression: 12/12.
+- Ubuntu WSL2 architecture and worker regression: 12/12.
+- Ubuntu WSL2 live Chromium GAD smoke: 9/9.
+
+Existing fixture composition and worker restrictions are retained.
+The established provisioning environments were reused.
+
+Native Linux hosts, ARM, hosted CI and containerized runners
+remain outside the verified platform scope.

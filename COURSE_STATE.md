@@ -9387,3 +9387,29 @@ Status: Implemented, source reviewed and runtime verified.
 - One Codex implementation task.
 
 Next: Lesson 6.4.5 - Worker Isolation and Cross-Platform Compatibility.
+
+## Lesson 6.4.5 - Worker Isolation and Cross-Platform Compatibility
+
+Date: 2026-12-15
+
+Status: Runtime verified and documented.
+
+- Starting commit: a4d2c93.
+- Two-worker session fixture experiment: 4/4 in 1.60 seconds.
+- Independent worker processes and fixture caches verified.
+- Windows architecture and worker regression:
+  12/12 in 20.50 seconds.
+- Ubuntu WSL2 architecture and worker regression:
+  12/12 in 15.62 seconds.
+- Ubuntu WSL2 live Chromium GAD smoke:
+  9/9 in 20.89 seconds.
+- Existing provisioning environments reused.
+- Controller settings propagation and GAD worker rejection verified.
+- Existing fixture scopes and execution restrictions retained.
+- No production code changes or new permanent regression cases.
+- Default inventory remains 2229.
+- No new dependencies or infrastructure expenditure.
+- No additional coding-agent invocation.
+- One cumulative coding-agent task in Lesson 6.4.
+
+Next: Lesson 6.4.6 - Final Integration and Regression.
