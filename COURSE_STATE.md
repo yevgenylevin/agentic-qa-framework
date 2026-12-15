@@ -8955,3 +8955,59 @@ Status: Pre-merge integration gate passed.
 
 Next: Pull request, regular merge, post-merge regression
 and final Lesson 6.2 checkpoint.
+
+## Lesson 6.2 - Final Integration Checkpoint
+
+Date: 2026-12-15
+
+Status: Completed, merged and verified.
+
+- Pull request: #25.
+- Final feature commit:
+  a460191823e874f31d6807a1e785165c34fe2a51.
+- Merge commit:
+  e15f4f0e0ec24be4787e40e27b2d445b07d862c3.
+- Regular merge preserving all six sublesson commits.
+- Fifteen changed files, 1993 insertions, 14 deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  3d56194cbe6261b58dc6c0a3a612e3ddba62cdeb.
+- Pre-merge default regression:
+  2191/2191 in 156.38 seconds.
+- Profile-aware xdist regression:
+  2191/2191 in 179.04 seconds.
+- Live GAD cross-browser matrix:
+  52/52 in 219.32 seconds.
+- Live headed Chromium:
+  1/1 in 6.83 seconds.
+- Post-merge default regression:
+  2191/2191 in 158.29 seconds.
+- Total integration and post-merge executions:
+  6626 passed, zero failures.
+- Default inventory increased by 88 test cases.
+- Current inventory: 2191 default and 20 GAD cases.
+- Complete GAD matrix: 52 executions.
+- Dependency integrity and compilation passed.
+- Whitespace validation passed.
+- No new dependencies.
+- Five Codex implementation tasks.
+- Typed immutable execution settings completed.
+- Configuration precedence and CLI integration completed.
+- Profile-aware Playwright execution completed.
+- Controller-authoritative worker settings completed.
+- Fixture safety and configuration isolation completed.
+- Safe effective settings projection completed.
+- ARCH-004 configuration contract accepted.
+- ARCH-003 and ARCH-005 remain assigned to Lesson 6.3.
+- ARCH-001 and ARCH-002 retain their diagnostic
+  and reporting lesson ownership.
+- DevOps reference unchanged at:
+  3df260acbe84bc0861f15ddace997cd3002974b5.
+- QA and DevOps working trees clean.
+
+Next: Lesson 6.3 - Environment and Resource Management.
+
+Stopping point: Lesson 6.2 completed.
+Lesson 6.3 not started.
