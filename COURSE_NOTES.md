@@ -8296,3 +8296,26 @@ Date: 2026-12-14
   add a persisted article or change the disposable database fingerprint.
 - Interception is scoped to the exact disposable HTTP origin, endpoint,
   method and query parameters. Other traffic follows the existing guard.
+
+## Lesson 6.2.1 - Execution Settings Contract and Typed Model
+
+`ProfileExecutionSettings.from_configuration(configuration)` reads the
+dictionary returned by the existing loader and copies the selected environment,
+browser preferences, and requested parallelism into a frozen settings object.
+`BrowserSettings` stores an ordered tuple of browser names, a headless flag,
+and an integer timeout in milliseconds. The current YAML schema supplies one
+browser. `QA_TIMEOUT` is converted from seconds by the environment adapter
+before the model is built.
+
+Inspect the staging profile to see the ownership boundary in practice.
+`requested_parallel` is true and `requested_max_workers` is four.
+`DefaultSuiteExecution()` represents sequential execution with zero xdist
+workers. Only an explicitly selected positive worker count represents xdist
+execution, including a single worker. Constructing either object starts no
+workers or browsers.
+
+The model copies only execution settings. Credentials still use the credential
+loader, and GAD resource and execution guards remain fixture-owned. Existing
+HTTP, database, CSV, and pytest consumers still use their current entry points.
+CLI, browser and fixture integration, and safe diagnostic projection belong to
+later sublessons.

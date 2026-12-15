@@ -2,6 +2,10 @@
 from pathlib import Path
 
 
+SUPPORTED_ENVIRONMENTS = frozenset({"development", "staging", "production"})
+SUPPORTED_BROWSERS = frozenset({"chromium", "firefox", "webkit"})
+
+
 # Browser timeout constraints
 
 MILLISECONDS_PER_SECOND = 1000

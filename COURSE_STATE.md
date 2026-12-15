@@ -8688,3 +8688,40 @@ Status: Completed, merged and verified.
 - Active branch: main.
 
 Next: Lesson 6.2 - Centralized Configuration Management.
+
+## Lesson 6.2.1 - Execution Settings Contract and Typed Model
+
+Date: 2026-12-15
+
+Status: Implemented, targeted tests passed and source reviewed.
+
+- Starting commit: d2bb85b.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- Added execution_settings.py.
+- Added test_execution_settings.py.
+- Introduced frozen, slotted settings models:
+  BrowserSettings, ProfileExecutionSettings and
+  DefaultSuiteExecution.
+- Existing unified configuration loader preserved.
+- Shared supported browser and environment choices centralized.
+- Existing validation mechanisms reused.
+- Browser timeout milliseconds preserved without double conversion.
+- Invalid Boolean values rejected for integer fields.
+- Requested profile parallelism separated from explicit
+  worker selection.
+- Immutable configuration snapshots established.
+- Credential-bearing and unrelated configuration excluded.
+- Existing pytest, GAD, HTTP, database and CSV behavior retained.
+- DevOps environment separation patterns reviewed.
+- No Helm configuration copied.
+- Eight changed files before checkpoint documentation.
+- Seven changed Python files compiled.
+- Targeted regression: 250/250 in 7.67 seconds.
+- Source review and whitespace validation passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression deferred to lesson integration gate.
+- One Codex implementation task.
+
+Next: Lesson 6.2.2 - Configuration Precedence and CLI Integration.

@@ -1,5 +1,6 @@
 import os
 import math
+from collections.abc import Set
 
 class EnvironmentVariableError(ValueError):
     """Raised when an environment variable is missing or invalid."""
@@ -86,7 +87,7 @@ def validate_range(
 def validate_choice(
     name: str,
     value: str,
-    allowed_values: set[str],
+    allowed_values: Set[str],
 ) -> None:
 
     if value not in allowed_values:
