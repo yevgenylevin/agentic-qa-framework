@@ -110,3 +110,29 @@ Runtime verification:
 Existing fixture scopes are retained. These targeted results
 establish isolation for the exercised scenarios, not every
 possible test ordering.
+
+## Dependency injection and fixture composition
+
+Validated on 2026-12-15.
+
+- Use native pytest dependency resolution and fixture caching.
+- Inject dependencies at the fixture composition boundary.
+- Keep reusable components independent of pytest fixture imports.
+- Preserve explicit HTTP session and authentication injection.
+- Reuse existing configured database factories.
+- Keep resource ownership with the appropriate lifecycle component.
+- Close dependent resources before their dependencies.
+- Preserve ExitStack ownership transfer and partial failure handling.
+- Avoid introducing a separate dependency injection framework.
+
+A temporary experiment demonstrated shared dependency identity
+within a test, independent state between tests and reverse-order
+teardown.
+
+Runtime verification:
+
+- Dependency injection experiment: 2/2.
+- Authentication and GAD infrastructure regression: 116/116.
+
+Existing fixture composition is retained. No implementation
+changes were justified by the observed results.

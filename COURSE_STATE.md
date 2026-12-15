@@ -9336,3 +9336,26 @@ Status: Runtime verified and documented.
 - No coding-agent invocation.
 
 Next: Lesson 6.4.3 - Dependency Injection and Fixture Composition.
+
+## Lesson 6.4.3 - Dependency Injection and Fixture Composition
+
+Date: 2026-12-15
+
+Status: Runtime verified and documented.
+
+- Starting commit: fc3a07a.
+- Dependency injection experiment: 2/2 in 0.18 seconds.
+- Fixture caching and dependency identity verified.
+- Independent function-scoped state verified.
+- Reverse-order teardown verified.
+- HTTP, database and GAD composition boundaries reviewed.
+- Authentication and GAD infrastructure regression:
+  116/116 in 3.54 seconds.
+- Existing dependency injection mechanisms retained.
+- No additional dependency injection framework required.
+- No production code changes.
+- No new permanent regression cases or dependencies.
+- Default inventory remains 2225.
+- No coding-agent invocation.
+
+Next: Lesson 6.4.4 - API, Database and Browser Fixture Consistency.
