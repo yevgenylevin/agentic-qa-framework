@@ -8619,3 +8619,39 @@ Status: Documentation completed and reviewed.
 - One Codex architecture task.
 
 Next: Lesson 6.1.5 - Final Integration and Verification.
+
+## Lesson 6.1.5 - Architecture Integration Checkpoint
+
+Date: 2026-12-15
+
+Status: Pre-merge technical acceptance completed.
+
+- Active branch: feature/lesson-6.1.
+- Starting lesson commit: a386bb4.
+- Last architecture implementation commit: 3e15c45.
+- Four preceding sublesson commits preserved.
+- Six changed documentation files.
+- 557 insertions, zero deletions before this checkpoint.
+- Architecture inventory reviewed.
+- Eight architectural findings documented.
+- Target architecture accepted.
+- Incremental migration plan accepted.
+- All nine remaining Chapter 6 lessons mapped.
+- Cross-repository reuse policy established.
+- Mandatory credential protection gate established.
+- Pre-merge default regression: 2103/2103 in 147.51 seconds.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- No executable changes or new dependencies.
+- Historical sequential GAD regression: 20/20.
+- Historical GAD browser matrix: 52/52 executions.
+- GAD regression not repeated for documentation-only changes.
+- DevOps reference remains unchanged at 3df260a.
+- DevOps working tree clean and push URL disabled.
+- Four Codex assessment and architecture tasks in Lesson 6.1.
+- Final integration verification performed without Codex.
+- Proposed architecture capabilities remain subject to
+  implementation and runtime acceptance.
+
+Next: Lesson 6.1 pull request and merge verification.
