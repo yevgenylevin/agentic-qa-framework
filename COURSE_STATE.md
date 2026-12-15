@@ -8506,3 +8506,152 @@ Status: All ten lessons completed, merged and verified.
   outside the completed chapter.
 
 Next: Chapter 6.
+
+## Lesson 6.1.1 - Architecture Inventory
+
+Date: 2026-12-15
+
+Status: Documentation completed and reviewed.
+
+- Starting QA commit: a386bb4.
+- Active branch: feature/lesson-6.1.
+- DevOps reference commit: 3df260a.
+- DevOps reference repository preserved unchanged.
+- Local DevOps push URL disabled.
+- Permanent cross-repository reuse policy added to AGENTS.md.
+- Architecture inventory: docs/architecture-inventory.md.
+- All 99 referenced source paths validated by Codex.
+- Existing configuration, fixtures, dependencies and execution
+  boundaries documented.
+- DevOps reuse candidates and limitations classified.
+- No executable source changes or new dependencies.
+- Historical default regression baseline: 2103/2103.
+- Regression not repeated for documentation-only changes.
+- One Codex assessment task.
+
+Next: Lesson 6.1.2 - Architectural Gaps and Technical Debt.
+
+## Lesson 6.1.2 - Architectural Gaps and Technical Debt
+
+Date: 2026-12-15
+
+Status: Documentation completed and reviewed.
+
+- Starting commit: b18f068.
+- Active branch: feature/lesson-6.1.
+- DevOps reference commit: 3df260a.
+- Architecture gap analysis: docs/architecture-gap-analysis.md.
+- Eight technical debt findings: ARCH-001 through ARCH-008.
+- Critical: 0; high: 2; medium: 4; low: 1; deferred: 1.
+- 43 source paths and 52 Python symbol references validated.
+- No module-level import cycles detected across 197 modules.
+- Credential protection and diagnostic consistency prioritized.
+- Existing GAD sequential execution constraint preserved.
+- Existing framework and DevOps reuse candidates identified.
+- DevOps reference repository unchanged.
+- No executable changes or new dependencies.
+- Historical default regression baseline: 2103/2103.
+- Regression not repeated for documentation-only changes.
+- One Codex assessment task.
+
+Next: Lesson 6.1.3 - Target Architecture and Dependency Boundaries.
+
+## Lesson 6.1.3 - Target Architecture and Dependency Boundaries
+
+Date: 2026-12-15
+
+Status: Documentation completed and reviewed.
+
+- Starting commit: 1cf67c0.
+- Active branch: feature/lesson-6.1.
+- DevOps reference commit: 3df260a.
+- Target architecture: docs/target-architecture.md.
+- All eight architectural findings mapped to acceptance criteria.
+- 45 referenced paths and 30 Python symbol references validated.
+- Logical responsibility and dependency boundaries established.
+- Existing configuration precedence preserved.
+- Deterministic fixture behavior and safety controls preserved.
+- Default opt-in parallelism and sequential GAD execution retained.
+- Windows verified baseline; Linux proposed validation target.
+- Resource ownership and failure cleanup contract defined.
+- Phase-aware diagnostic and artifact ownership contract defined.
+- Credential-bearing captures restricted by default.
+- Proposed diagnostic retention: seven days normal, 24 hours
+  private opt-in local captures.
+- Future CI/CD and agentic execution contracts established.
+- DevOps adaptation decisions documented.
+- DevOps reference repository unchanged.
+- No executable changes or new dependencies.
+- Historical default regression baseline: 2103/2103.
+- Regression not repeated for documentation-only changes.
+- One Codex architecture task.
+
+Next: Lesson 6.1.4 - Incremental Migration Strategy.
+
+## Lesson 6.1.4 - Incremental Migration Strategy
+
+Date: 2026-12-15
+
+Status: Documentation completed and reviewed.
+
+- Starting commit: 1804724.
+- Active branch: feature/lesson-6.1.
+- DevOps reference commit: 3df260a.
+- Migration plan: docs/architecture-migration-plan.md.
+- All eight architectural findings assigned primary owners.
+- All nine remaining Chapter 6 lessons mapped.
+- 54 referenced source paths validated.
+- Implementation dependencies and acceptance criteria defined.
+- Mandatory security gate between Lessons 6.7 and 6.8.
+- Compatibility and rollback strategies established.
+- Risk-based targeted verification and full integration
+  regression gates preserved.
+- Specific DevOps reference paths identified for future reuse.
+- Linux support remains subject to execution evidence.
+- Interrupted-run recovery remains separately scoped.
+- GAD sequential execution preserved.
+- DevOps reference repository unchanged.
+- No executable changes or new dependencies.
+- Historical default regression: 2103/2103.
+- Historical sequential GAD regression: 20/20.
+- Historical GAD browser matrix: 52/52 executions.
+- Regression not repeated for documentation-only changes.
+- One Codex architecture task.
+
+Next: Lesson 6.1.5 - Final Integration and Verification.
+
+## Lesson 6.1.5 - Architecture Integration Checkpoint
+
+Date: 2026-12-15
+
+Status: Pre-merge technical acceptance completed.
+
+- Active branch: feature/lesson-6.1.
+- Starting lesson commit: a386bb4.
+- Last architecture implementation commit: 3e15c45.
+- Four preceding sublesson commits preserved.
+- Six changed documentation files.
+- 557 insertions, zero deletions before this checkpoint.
+- Architecture inventory reviewed.
+- Eight architectural findings documented.
+- Target architecture accepted.
+- Incremental migration plan accepted.
+- All nine remaining Chapter 6 lessons mapped.
+- Cross-repository reuse policy established.
+- Mandatory credential protection gate established.
+- Pre-merge default regression: 2103/2103 in 147.51 seconds.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- No executable changes or new dependencies.
+- Historical sequential GAD regression: 20/20.
+- Historical GAD browser matrix: 52/52 executions.
+- GAD regression not repeated for documentation-only changes.
+- DevOps reference remains unchanged at 3df260a.
+- DevOps working tree clean and push URL disabled.
+- Four Codex assessment and architecture tasks in Lesson 6.1.
+- Final integration verification performed without Codex.
+- Proposed architecture capabilities remain subject to
+  implementation and runtime acceptance.
+
+Next: Lesson 6.1 pull request and merge verification.
