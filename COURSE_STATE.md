@@ -8555,3 +8555,35 @@ Status: Documentation completed and reviewed.
 - One Codex assessment task.
 
 Next: Lesson 6.1.3 - Target Architecture and Dependency Boundaries.
+
+## Lesson 6.1.3 - Target Architecture and Dependency Boundaries
+
+Date: 2026-12-15
+
+Status: Documentation completed and reviewed.
+
+- Starting commit: 1cf67c0.
+- Active branch: feature/lesson-6.1.
+- DevOps reference commit: 3df260a.
+- Target architecture: docs/target-architecture.md.
+- All eight architectural findings mapped to acceptance criteria.
+- 45 referenced paths and 30 Python symbol references validated.
+- Logical responsibility and dependency boundaries established.
+- Existing configuration precedence preserved.
+- Deterministic fixture behavior and safety controls preserved.
+- Default opt-in parallelism and sequential GAD execution retained.
+- Windows verified baseline; Linux proposed validation target.
+- Resource ownership and failure cleanup contract defined.
+- Phase-aware diagnostic and artifact ownership contract defined.
+- Credential-bearing captures restricted by default.
+- Proposed diagnostic retention: seven days normal, 24 hours
+  private opt-in local captures.
+- Future CI/CD and agentic execution contracts established.
+- DevOps adaptation decisions documented.
+- DevOps reference repository unchanged.
+- No executable changes or new dependencies.
+- Historical default regression baseline: 2103/2103.
+- Regression not repeated for documentation-only changes.
+- One Codex architecture task.
+
+Next: Lesson 6.1.4 - Incremental Migration Strategy.
