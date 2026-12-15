@@ -25,6 +25,33 @@ A practical QA automation and agentic AI engineering project combining tradition
 python -m pytest -v
 ```
 
+### Opt-in QA profiles
+
+```powershell
+python -m pytest --qa-profile development --collect-only -q
+python -m pytest integration_tests/gad --qa-profile staging --qa-env-file .env.example -n 0 --collect-only -q
+```
+
+Select `development`, `staging`, or `production` explicitly with
+`--qa-profile`. A selected profile reads the workspace `.env` by default if
+it exists. Use `--qa-env-file PATH` to select an existing dotenv file.
+Relative paths start at the invocation directory. Without a profile, pytest
+keeps its usual behavior and skips the QA dotenv file and ambient QA
+overrides.
+
+The existing loader resolves base YAML, selected environment YAML, dotenv,
+process environment, and explicit programmatic runtime overrides in that
+order. `QA_TIMEOUT` uses seconds in the environment. The resolved browser
+timeout and explicit `browser.timeout` runtime overrides use milliseconds.
+
+Suite code can call `get_profile_settings(pytestconfig)` from
+`exercises.file_handling.pytest_configuration` to read the frozen requested
+settings or receive `None` for a regular invocation. The profile is resolved
+before collection, once in each pytest process. xdist still requires its
+usual worker options, and GAD still runs sequentially. Existing Playwright
+options control the browser until the profile-to-browser integration in
+Lesson 6.2.3.
+
 
 ## API documentation and contract testing
 

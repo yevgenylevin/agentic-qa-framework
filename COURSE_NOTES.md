@@ -8319,3 +8319,26 @@ loader, and GAD resource and execution guards remain fixture-owned. Existing
 HTTP, database, CSV, and pytest consumers still use their current entry points.
 CLI, browser and fixture integration, and safe diagnostic projection belong to
 later sublessons.
+
+## Lesson 6.2.2 - Configuration Precedence and CLI Integration
+
+The root pytest entry point registers `--qa-profile` and `--qa-env-file` for
+both the default and explicit GAD suites. Profile selection is opt-in. A custom
+dotenv path requires a selected profile and an existing file. Help displays
+the options without resolving a profile. Collection-only runs validate a
+selected profile before collecting tests.
+
+`resolve_profile_settings(..., runtime_overrides=...)` forwards explicit
+programmatic overrides to the existing loader. The layers remain base YAML,
+environment YAML, dotenv, process environment, then runtime overrides.
+For example, a process value of `QA_TIMEOUT=22` resolves to 22000 ms.
+An explicit runtime value of `browser.timeout=333` resolves to 333 ms.
+Omitting an override preserves the lower-layer value.
+
+`get_profile_settings(config)` returns the frozen profile stored on that
+pytest process or `None` without opt-in. Each xdist process resolves once
+from its available inputs. A profile expresses requested settings. It neither
+starts workers nor changes browser selection, headed mode, fixture behavior,
+or GAD ownership rules. The existing CSV CLI, HTTP and database consumers,
+and credential resolution retain their existing paths. Browser-option
+mapping and application follow in Lesson 6.2.3.

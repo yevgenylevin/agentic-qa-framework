@@ -8725,3 +8725,43 @@ Status: Implemented, targeted tests passed and source reviewed.
 - One Codex implementation task.
 
 Next: Lesson 6.2.2 - Configuration Precedence and CLI Integration.
+
+## Lesson 6.2.2 - Configuration Precedence and CLI Integration
+
+Date: 2026-12-15
+
+Status: Implemented, targeted tests passed and source reviewed.
+
+- Starting commit: edf8bec.
+- Active branch: feature/lesson-6.2.
+- DevOps reference commit: 3df260a.
+- Added shared root conftest.py.
+- Added pytest_configuration.py.
+- Added test_pytest_configuration.py.
+- Introduced explicit --qa-profile and --qa-env-file options.
+- Existing five-layer configuration loader reused.
+- Typed immutable profile settings exposed through pytest stash.
+- Profile resolution performed before collection.
+- Help and collection-only behavior verified.
+- No-profile invocations preserve existing execution behavior.
+- Explicit runtime override adapter established.
+- Existing timeout units and validation preserved.
+- Configuration errors handled without raw input disclosure.
+- Legacy and explicit xdist smoke checks passed.
+- Profile parallelism does not activate workers.
+- Controller and workers currently resolve settings independently.
+- Cross-process consistency requires further verification
+  before effective browser integration in Lesson 6.2.3.
+- Browser and GAD resource behavior unchanged.
+- CSV CLI compatibility preserved.
+- README.md and COURSE_NOTES.md updated.
+- Targeted regression: 183/183 in 17.68 seconds.
+- Default collection: 2157 tests.
+- GAD collection: 20 tests without Docker startup.
+- Compilation, source review and whitespace checks passed.
+- No new dependencies.
+- DevOps reference repository unchanged.
+- Full regression deferred to lesson integration gate.
+- One Codex implementation task.
+
+Next: Lesson 6.2.3 - Browser Configuration Integration.
