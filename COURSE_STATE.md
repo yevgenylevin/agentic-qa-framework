@@ -9214,3 +9214,42 @@ Status: Implemented, source reviewed and runtime verified.
 - Five cumulative coding-agent tasks in Lesson 6.3.
 
 Next: Lesson 6.3.6 - Final Integration and Regression.
+
+## Lesson 6.3.6 - Pre-Merge Integration Checkpoint
+
+Date: 2026-12-15
+
+Status: Integration accepted; merge pending.
+
+- Base main commit: 460018d6dd171415112e31d31ca86ecb1d3d0f20.
+- Verified feature commit: 1c0f37e8ee151f4449c20633b2142ea83620d336.
+- Five preceding sublesson commits preserved.
+- Fifteen changed files before this checkpoint.
+- 1504 insertions and 61 deletions before this checkpoint.
+- Default inventory increased from 2191 to 2225.
+- Thirty-four new permanent regression cases.
+- Sequential regression: 2225/2225 in 163.86 seconds.
+- Two-worker staging regression: 2225/2225 in 174.99 seconds.
+- GAD Chromium, Firefox and WebKit: 52/52 in 144.54 seconds.
+- Total pre-merge integration executions: 4502.
+- Zero integration failures.
+- Diagnostic capture explicitly disabled.
+- Dependency integrity passed.
+- Compilation passed.
+- Branch-level whitespace validation passed.
+- Development container identity and state preserved.
+- DevOps reference unchanged at 3df260a.
+- Windows and Ubuntu WSL2 runtime acceptance established.
+- Interrupted-process recovery verified on both platforms.
+- ARCH-003 lifecycle and recovery acceptance established.
+- ARCH-005 portability evidence established for tested modes.
+- Native Linux hosts, ARM, hosted CI and containerized
+  runners remain unverified.
+- Host-loss recovery durability remains unverified.
+- ARCH-001 and ARCH-002 remain assigned to Lessons 6.7 and 6.8.
+- No new dependencies.
+- No additional infrastructure expenditure.
+- Five coding-agent tasks across Lesson 6.3.
+- No additional coding-agent task for final integration.
+
+Next: Pull request, regular merge and post-merge verification.
