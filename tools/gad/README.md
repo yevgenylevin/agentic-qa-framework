@@ -113,6 +113,10 @@ with the start command. Use up --wait after start.
 
 ## Integration smoke suite
 
+See [Environment provisioning](../../docs/environment-provisioning.md) for
+Docker access checks, browser installation, and regression commands on Windows
+and Ubuntu 24.04 WSL2.
+
 Run from the repository root using the project virtual environment.
 
     .\.venv\Scripts\python.exe -m pytest integration_tests/gad --browser chromium -q

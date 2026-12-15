@@ -9166,3 +9166,51 @@ Status: Implemented, source reviewed and locally verified.
 - One Codex implementation task.
 
 Next: Lesson 6.3.5 - Environment Provisioning and Portability.
+
+## Lesson 6.3.5 - Environment Provisioning and Portability
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and runtime verified.
+
+- Starting commit: a7f64ef.
+- Active branch: feature/lesson-6.3.
+- DevOps reference commit: 3df260a.
+- Fresh Windows checkout and virtual environment verified.
+- All 46 pinned dependencies installed.
+- Ubuntu 24.04.5 LTS installed under WSL2.
+- Independent native Linux filesystem checkout established.
+- Linux browser binaries and system libraries provisioned.
+- Docker Desktop WSL integration verified without sudo.
+- Windows Python: 3.12.1.
+- Linux Python: 3.12.3.
+- Windows SQLite: 3.43.1.
+- Linux SQLite: 3.45.1.
+- Docker Engine: 28.5.2.
+- Docker Compose: 2.40.3-desktop.1.
+- Playwright Python package and CLI: 1.65.3.
+- Linux bundled Playwright driver: 1.65.2.
+- Browser revision compatibility verified.
+- Initial Linux regression: 2224 passed, 1 failed in 133.02 seconds.
+- Interpreter-dependent malformed IPv6 URL assertion corrected.
+- HTTP session creation remains prohibited for malformed input.
+- No production code changes.
+- Windows authentication regression: 57/57 in 0.55 seconds.
+- Linux authentication regression: 57/57 in 0.47 seconds.
+- Windows default regression: 2225/2225 in 166.54 seconds.
+- Linux default regression: 2225/2225 in 132.20 seconds.
+- Windows Chromium GAD regression: 20/20 in 73.51 seconds.
+- Linux GAD browser matrix: 52/52 in 161.95 seconds.
+- Live interrupted-process recovery verified on both platforms.
+- Successful final cross-platform regression executions: 4522.
+- Default inventory unchanged at 2225 tests.
+- Environment provisioning guide created and linked.
+- Public repository disclosure boundaries preserved.
+- No new dependencies or paid infrastructure.
+- Windows verification reused existing OS, browser cache and Docker.
+- Native Linux, ARM, containerized runners and hosted CI remain unverified.
+- Host-loss recovery durability remains unverified.
+- Two Codex tasks: portability correction and documentation.
+- Five cumulative coding-agent tasks in Lesson 6.3.
+
+Next: Lesson 6.3.6 - Final Integration and Regression.
