@@ -9413,3 +9413,36 @@ Status: Runtime verified and documented.
 - One cumulative coding-agent task in Lesson 6.4.
 
 Next: Lesson 6.4.6 - Final Integration and Regression.
+
+## Lesson 6.4.6 - Final Integration and Regression
+
+Date: 2026-12-15
+
+Status: Pre-merge integration acceptance passed.
+
+- Starting commit: ff92cf6.
+- Default sequential regression: 2229/2229 in 163.49 seconds.
+- Parallel staging regression: 2229/2229 in 172.56 seconds.
+- GAD cross-browser regression: 52/52 in 145.36 seconds.
+- Total pre-merge regression: 4510/4510.
+- Combined regression runtime: 481.41 seconds.
+- Chromium, Firefox and WebKit verified.
+- Trace, video and screenshot capture disabled.
+- Python compilation passed.
+- Dependency integrity passed.
+- Git whitespace validation passed.
+- Windows and Ubuntu WSL2 fixture contracts verified.
+- Four permanent architectural regression tests added.
+- Existing fixture interfaces, scopes and ownership preserved.
+- Pre-existing interrupted disposable container identified.
+- Recovery ownership verified using the retained record.
+- Explicit full-ID recovery removal succeeded.
+- All three inspected recovery records report absent containers.
+- Recovery evidence retained.
+- Development container left untouched and stopped.
+- Original interruption cause not established.
+- DevOps reference repository unchanged at 3df260a.
+- No production code changes or new dependencies.
+- One cumulative coding-agent task.
+
+Next: Pull request, merge verification and post-merge regression.
