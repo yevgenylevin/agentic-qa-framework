@@ -8655,3 +8655,36 @@ Status: Pre-merge technical acceptance completed.
   implementation and runtime acceptance.
 
 Next: Lesson 6.1 pull request and merge verification.
+
+## Lesson 6.1 - Final Integration Checkpoint
+
+Date: 2026-12-15
+
+Status: Completed, merged and verified.
+
+- Pull request: #24.
+- Final feature commit: f6a853e.
+- Merge commit: 44a75a3.
+- Regular merge preserving all five sublesson commits.
+- Six changed files, 593 insertions, zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree: cabf5a7127d0d98f8f708e8faaf5f676c6a71870.
+- Pre-merge default regression: 2103/2103 in 147.51 seconds.
+- Post-merge default regression: 2103/2103 in 125.87 seconds.
+- Historical sequential GAD regression: 20/20.
+- Historical GAD browser matrix: 52/52 executions.
+- Compilation and dependency integrity passed.
+- Architecture inventory, gap analysis, target architecture
+  and migration plan completed.
+- Eight architectural findings assigned implementation owners.
+- Permanent cross-repository reuse policy established.
+- DevOps reference remains unchanged at 3df260a.
+- Four Codex tasks used throughout Lesson 6.1.
+- No executable changes or new dependencies.
+- Proposed capabilities remain subject to implementation
+  and runtime verification.
+- Active branch: main.
+
+Next: Lesson 6.2 - Centralized Configuration Management.
