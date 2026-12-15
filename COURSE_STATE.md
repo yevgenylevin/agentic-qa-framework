@@ -9290,3 +9290,28 @@ Status: Completed, merged and verified.
 - Five coding-agent tasks across Lesson 6.3.
 
 Next: Lesson 6.4 - Fixture Architecture and Dependency Management.
+
+## Lesson 6.4.1 - Fixture Inventory and Dependency Mapping
+
+Date: 2026-12-15
+
+Status: Architecture baseline reviewed and documented.
+
+- Starting commit: d42a51a.
+- Active branch: feature/lesson-6.4.
+- Reviewed root, default and GAD conftest implementations.
+- Twenty-four shared fixture definitions inventoried.
+- Default collection: 2225 in 0.92 seconds.
+- GAD matrix collection: 52 in 0.03 seconds.
+- No direct core-to-test imports found by initial static search.
+- Intentional cross-suite fault-test fixture imports reviewed.
+- Representative fixture dependencies inspected.
+- Playwright and GAD setup and teardown plans reviewed.
+- Lazy GAD browser initialization confirmed in the execution plan.
+- Existing resource ownership and isolation boundaries retained.
+- Fixture architecture documented in docs/fixture-architecture.md.
+- No production code changes.
+- No new dependencies or permanent regression cases.
+- No coding-agent invocation.
+
+Next: Lesson 6.4.2 - Fixture Scopes and Isolation Boundaries.
