@@ -9290,3 +9290,159 @@ Status: Completed, merged and verified.
 - Five coding-agent tasks across Lesson 6.3.
 
 Next: Lesson 6.4 - Fixture Architecture and Dependency Management.
+
+## Lesson 6.4.1 - Fixture Inventory and Dependency Mapping
+
+Date: 2026-12-15
+
+Status: Architecture baseline reviewed and documented.
+
+- Starting commit: d42a51a.
+- Active branch: feature/lesson-6.4.
+- Reviewed root, default and GAD conftest implementations.
+- Twenty-four shared fixture definitions inventoried.
+- Default collection: 2225 in 0.92 seconds.
+- GAD matrix collection: 52 in 0.03 seconds.
+- No direct core-to-test imports found by initial static search.
+- Intentional cross-suite fault-test fixture imports reviewed.
+- Representative fixture dependencies inspected.
+- Playwright and GAD setup and teardown plans reviewed.
+- Lazy GAD browser initialization confirmed in the execution plan.
+- Existing resource ownership and isolation boundaries retained.
+- Fixture architecture documented in docs/fixture-architecture.md.
+- No production code changes.
+- No new dependencies or permanent regression cases.
+- No coding-agent invocation.
+
+Next: Lesson 6.4.2 - Fixture Scopes and Isolation Boundaries.
+
+## Lesson 6.4.2 - Fixture Scopes and Isolation Boundaries
+
+Date: 2026-12-15
+
+Status: Runtime verified and documented.
+
+- Starting commit: e775632.
+- Module-scoped mutable fixture experiment:
+  1 passed, 1 intentionally failed in 0.48 seconds.
+- Function-scoped correction: 2/2 in 0.27 seconds.
+- API, database and Playwright regression: 24/24 in 3.90 seconds.
+- Reverse-order API workflow execution: 2/2 in 0.85 seconds.
+- Existing fixture scopes and isolation boundaries retained.
+- Fixture scope and isolation contract documented.
+- No production code changes.
+- No new permanent regression cases or dependencies.
+- Default inventory remains 2225.
+- No coding-agent invocation.
+
+Next: Lesson 6.4.3 - Dependency Injection and Fixture Composition.
+
+## Lesson 6.4.3 - Dependency Injection and Fixture Composition
+
+Date: 2026-12-15
+
+Status: Runtime verified and documented.
+
+- Starting commit: fc3a07a.
+- Dependency injection experiment: 2/2 in 0.18 seconds.
+- Fixture caching and dependency identity verified.
+- Independent function-scoped state verified.
+- Reverse-order teardown verified.
+- HTTP, database and GAD composition boundaries reviewed.
+- Authentication and GAD infrastructure regression:
+  116/116 in 3.54 seconds.
+- Existing dependency injection mechanisms retained.
+- No additional dependency injection framework required.
+- No production code changes.
+- No new permanent regression cases or dependencies.
+- Default inventory remains 2225.
+- No coding-agent invocation.
+
+Next: Lesson 6.4.4 - API, Database and Browser Fixture Consistency.
+
+## Lesson 6.4.4 - API, Database and Browser Fixture Consistency
+
+Date: 2026-12-15
+
+Status: Implemented, source reviewed and runtime verified.
+
+- Starting commit: 693b0ea.
+- API and database configuration isolation verified.
+- GAD browser configuration and safety restrictions verified.
+- Configuration regression: 2/2 in 3.60 seconds.
+- Live Chromium GAD smoke regression: 9/9 in 18.88 seconds.
+- Added tests/test_architecture_boundaries.py.
+- Standard-library AST-based dependency direction enforcement.
+- Absolute, relative, aliased and multiline imports covered.
+- Repository-relative violation diagnostics implemented.
+- Four new permanent regression cases: 4/4 in 0.29 seconds.
+- Default inventory increased from 2225 to 2229.
+- Collection: 2229 in 1.25 seconds.
+- Compilation passed for 304 Python files.
+- Independent source review passed.
+- Static analysis limitations documented.
+- Existing fixture interfaces and scopes preserved.
+- Intentional GAD fault-test fixture imports retained.
+- No production code changes or new dependencies.
+- One Codex implementation task.
+
+Next: Lesson 6.4.5 - Worker Isolation and Cross-Platform Compatibility.
+
+## Lesson 6.4.5 - Worker Isolation and Cross-Platform Compatibility
+
+Date: 2026-12-15
+
+Status: Runtime verified and documented.
+
+- Starting commit: a4d2c93.
+- Two-worker session fixture experiment: 4/4 in 1.60 seconds.
+- Independent worker processes and fixture caches verified.
+- Windows architecture and worker regression:
+  12/12 in 20.50 seconds.
+- Ubuntu WSL2 architecture and worker regression:
+  12/12 in 15.62 seconds.
+- Ubuntu WSL2 live Chromium GAD smoke:
+  9/9 in 20.89 seconds.
+- Existing provisioning environments reused.
+- Controller settings propagation and GAD worker rejection verified.
+- Existing fixture scopes and execution restrictions retained.
+- No production code changes or new permanent regression cases.
+- Default inventory remains 2229.
+- No new dependencies or infrastructure expenditure.
+- No additional coding-agent invocation.
+- One cumulative coding-agent task in Lesson 6.4.
+
+Next: Lesson 6.4.6 - Final Integration and Regression.
+
+## Lesson 6.4.6 - Final Integration and Regression
+
+Date: 2026-12-15
+
+Status: Pre-merge integration acceptance passed.
+
+- Starting commit: ff92cf6.
+- Default sequential regression: 2229/2229 in 163.49 seconds.
+- Parallel staging regression: 2229/2229 in 172.56 seconds.
+- GAD cross-browser regression: 52/52 in 145.36 seconds.
+- Total pre-merge regression: 4510/4510.
+- Combined regression runtime: 481.41 seconds.
+- Chromium, Firefox and WebKit verified.
+- Trace, video and screenshot capture disabled.
+- Python compilation passed.
+- Dependency integrity passed.
+- Git whitespace validation passed.
+- Windows and Ubuntu WSL2 fixture contracts verified.
+- Four permanent architectural regression tests added.
+- Existing fixture interfaces, scopes and ownership preserved.
+- Pre-existing interrupted disposable container identified.
+- Recovery ownership verified using the retained record.
+- Explicit full-ID recovery removal succeeded.
+- All three inspected recovery records report absent containers.
+- Recovery evidence retained.
+- Development container left untouched and stopped.
+- Original interruption cause not established.
+- DevOps reference repository unchanged at 3df260a.
+- No production code changes or new dependencies.
+- One cumulative coding-agent task.
+
+Next: Pull request, merge verification and post-merge regression.
