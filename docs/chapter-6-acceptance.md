@@ -1,4 +1,4 @@
-﻿# Chapter 6 Architecture Acceptance
+# Chapter 6 Architecture Acceptance
 
 ## Baseline
 
@@ -46,7 +46,7 @@ Historical acceptance does not replace mandatory final gates.
 | #64 | External GAD registration behavior; retain |
 | #65 | External GAD search behavior; retain |
 | #67 | Reconcile reporting acceptance criteria |
-| #68 | Reconcile provisioning acceptance criteria |
+| #68 | Acceptance criteria satisfied; closure pending final gate |
 | #69 | Module-local database restoration limitation; retain |
 
 Passing characterization tests do not establish that an
@@ -73,8 +73,8 @@ external application defect has been corrected.
 | Gate | Status |
 | --- | --- |
 | Historical evidence reconciliation | Completed |
-| Configuration and dependency integrity | Pending |
-| Existing execution entry points and CSV outputs | Pending |
+| Configuration and dependency integrity | Passed - 6.10.2 |
+| Existing execution entry points and CSV outputs | Passed - 6.10.2 |
 | Resource lifecycle and fixture integration | Pending |
 | Integrated diagnostic and security acceptance | Pending |
 | Supported execution mode reconciliation | Pending |
@@ -82,6 +82,30 @@ external application defect has been corrected.
 | Sequential GAD regression and browser matrix | Pending |
 | Subsequent chapter handoff | Pending |
 | Merge and post-merge verification | Pending |
+
+## Configuration and execution acceptance
+
+Lesson 6.10.2 verified:
+
+- Python 3.12.1 and Playwright 1.65.3.
+- All 46 pinned dependencies match the installed environment.
+- Dependency integrity passed.
+- Configuration and architecture regression: 21/21 in 2.90 s.
+- Execution settings and CLI regression: 96/96 in 62.89 s.
+- Total targeted regression: 117/117.
+- Standalone CSV CLI: 3 passed, 2 expected failures, 0 errors.
+- JSON and CSV report consistency verified.
+- Native CLI exit code 1 correctly preserved.
+- Acceptance script exit code 0.
+- Temporary output directory removed.
+- Historical clean-checkout evidence retained from 6.9.2.
+
+Issue #68 acceptance criteria are satisfied within the
+documented execution scope. Closure remains subject to
+final Chapter 6 acceptance.
+
+The standalone CSV reporting interface remains separate
+from the secure pytest reporting contract.
 
 ## References
 

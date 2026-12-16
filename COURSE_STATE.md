@@ -10578,3 +10578,35 @@ Status: Local acceptance completed.
 - Full regression deferred to the final integration gate.
 
 Next: Lesson 6.10.2 - Configuration, Dependencies and Execution Entry Points.
+
+## Lesson 6.10.2 - Configuration, Dependencies and Execution Entry Points
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Python 3.12.1 and Playwright 1.65.3.
+- All 46 pinned dependencies match installed versions.
+- Dependency integrity passed.
+- Configuration and architecture regression:
+  21/21 passed in 2.90 seconds.
+- Execution settings and CLI regression:
+  96/96 passed in 62.89 seconds.
+- Total targeted regression:
+  117/117 passed in 65.79 seconds.
+- Standalone CSV CLI execution verified.
+- Five scenarios: 3 passed, 2 expected failures, 0 errors.
+- JSON and CSV result consistency verified.
+- Expected native CLI exit code: 1.
+- Acceptance script exit code: 0.
+- Temporary output cleanup verified.
+- Historical fresh-checkout evidence reused.
+- Issue #68 acceptance criteria satisfied.
+- Issue closure pending final Chapter 6 acceptance.
+- Chapter 6 acceptance register updated.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- No unexpected failures.
+
+Next: Lesson 6.10.3 - Resource Lifecycle and Fixture Integration.
