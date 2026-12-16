@@ -918,3 +918,17 @@ GAD execution must remain sequential.
 
 Known application defects and browser-specific limitations
 are documented in COURSE_STATE.md.
+
+## Planned Docker execution environments
+
+Chapter 7 will establish reproducible containerized QA
+execution while preserving the existing native execution
+interfaces, resource ownership and security contracts.
+
+See the [Chapter 7 curriculum and acceptance plan](docs/chapter-7-plan.md).
+
+Containerized runner implementation and qualification
+have not started.
+
+GitHub Actions implementation remains deferred to
+the subsequent CI/CD chapter.

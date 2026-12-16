@@ -8427,3 +8427,94 @@ projected values, JSON, and errors. The same established settings produce the
 same projection on the xdist controller and workers. The getter does not
 publish metadata or make other diagnostics safe. Lessons 6.7 and 6.8 own
 diagnostic and artifact handling.
+
+## Chapter 7 - Curriculum and Architecture Planning
+
+Date: 2026-12-16.
+
+### Curriculum decisions
+
+- Avoid repeating previously verified Docker fundamentals.
+- Focus on QA runner reproducibility, portability and isolation.
+- Preserve existing native execution interfaces.
+- Prefer a version-compatible Playwright environment.
+- Retain pinned dependencies unless changes are justified.
+- Qualify containerized default regression independently.
+- Keep containerized GAD conditional on safe architecture.
+- Preserve sequential GAD and resource ownership contracts.
+- Evaluate non-root execution and browser sandbox compatibility.
+- Preserve approved reporting and artifact security.
+- Evaluate image vulnerability scanning before CI integration.
+- Distinguish reproducibility from byte-identical image builds.
+- Qualify platform-specific behavior rather than hiding it.
+- Defer actual GitHub Actions implementation to Chapter 8.
+
+### Professional tooling
+
+Core:
+Docker Engine, Docker Compose, BuildKit and Playwright.
+
+Complementary:
+Trivy, subject to selection and verification.
+
+Familiarity:
+Container registries, Testcontainers and alternative
+container orchestration approaches.
+
+Not required:
+Kubernetes, Helm, Argo CD and GitOps writeback.
+
+### External reference review
+
+The Automation College curriculum supports continued
+Python, Playwright, AI and automated CI integration.
+
+Official Docker guidance supports build optimization,
+dependency-layer caching and secure secret handling.
+
+Official Playwright guidance requires compatibility
+between installed packages and browser image versions.
+
+Trivy documentation supports image vulnerability
+and dependency inspection.
+
+References:
+
+- https://automation.co.il/qa-ai-syllabus/
+- https://docs.docker.com/build/building/best-practices/
+- https://docs.docker.com/build/cache/optimize/
+- https://docs.docker.com/build/building/secrets/
+- https://playwright.dev/python/docs/docker
+- https://trivy.dev/docs/latest/
+
+External curricula remain coverage benchmarks,
+not evidence of completed learning.
+
+### Cross-repository reuse
+
+The existing DevOps Dockerfile provides a reference
+for dependency-layer ordering.
+
+Its Alpine base image is not automatically suitable
+for the QA runner's browser requirements.
+
+The DevOps repository remains a read-only reference.
+
+### Learning and implementation methodology
+
+Retain interactive exploration, controlled failures,
+selected student-written exercises and architecture
+explanations for core QA and Docker technologies.
+
+Use existing framework components before introducing
+new abstractions.
+
+Preserve mandatory integration and security gates.
+Avoid unnecessary test duplication and administrative
+overhead.
+
+Formal knowledge assessments remain deferred.
+
+Detailed curriculum: docs/chapter-7-plan.md.
+
+Chapter 7 implementation has not started.

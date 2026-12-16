@@ -10808,3 +10808,30 @@ Status: Technically completed and accepted.
 - Feature branch cleanup pending.
 
 Next: Chapter 7 - Docker curriculum.
+
+## Chapter 7 - Curriculum Planning Checkpoint
+
+Date: 2026-12-16.
+
+Status: Curriculum planned; technical execution not started.
+
+- Starting baseline: 384740f.
+- Chapter 6 completed and accepted.
+- Chapter 6 feature branch cleanup completed.
+- Local and remote main synchronized at planning start.
+- Default regression: 2580 passed, 5 skipped.
+- GAD browser matrix: 53/53 passed.
+- Seven lessons and 37 sublessons planned.
+- Completed Chapter 7 sublessons: 0.
+- Detailed curriculum: docs/chapter-7-plan.md.
+- Dedicated runner architecture remains subject to review.
+- Containerized GAD execution remains conditional.
+- ARCH-008 remains open for Docker and CI/CD qualification.
+- Issues #64, #65 and #69 remain open.
+- No implementation or runtime changes.
+- No additional dependencies.
+- No container operations.
+- No coding-agent invocation.
+- DevOps reference repository remains unchanged.
+
+Next: Lesson 7.1.1 - Existing Docker infrastructure inventory.
