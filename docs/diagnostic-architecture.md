@@ -503,3 +503,137 @@ Verification:
 - Final targeted regression: 253/253 in 75.62 seconds.
 - Default inventory: 2369 tests.
 - Compilation and dependency integrity passed.
+
+## Interim capture policy and security acceptance
+
+Established in Lesson 6.7.6.
+
+Related findings: DIAG-002, DIAG-003 and DIAG-005.
+Related GitHub issues: #66 and #67.
+
+### Capture boundary investigation
+
+Installed pytest-playwright version: 0.10.0.
+
+The initial collection experiment accepted explicit tracing,
+video and screenshot activation in both the default and GAD
+suites.
+
+All ten baseline invocations completed without creating
+browser artifact files because test bodies were not executed.
+
+Source review established that:
+
+- Browser tracing can include screenshots, snapshots and sources.
+- Playwright API request tracing uses the same tracing option.
+- Failure-only recording can create temporary sensitive artifacts
+  before the final test outcome becomes available.
+- The plugin automatically deletes its configured output directory
+  even when recording is disabled.
+- Existing framework authentication snapshots remain in memory.
+
+The investigation established an enforcement gap, not evidence
+of an existing credential disclosure.
+
+### Interim enforcement
+
+The framework applies a default-deny capture policy during
+pytest configuration, before collection and resource creation.
+
+The policy applies independently of --qa-diagnostics.
+
+Restricted configuration includes:
+
+- Browser and API tracing.
+- Video recording.
+- Automatic screenshots and full-page screenshot activation.
+- Playwright CLI debugging.
+- Native traceback local-variable display.
+- Native JUnit XML output.
+- Explicit and INI-configured raw log files.
+
+Policy errors contain fixed option names rather than supplied
+values or destination paths.
+
+CLI, PYTEST_ADDOPTS and pytest configuration-file activation
+paths are covered by regression tests.
+
+The root delete_output_dir fixture temporarily disables the
+plugin's automatic output-directory deletion.
+
+Existing directory content is preserved in sequential and
+parallel executions.
+
+### Synthetic authenticated security verification
+
+The existing local session server was reused to exercise:
+
+- Server-issued authentication cookies.
+- In-memory browser storage state.
+- Synthetic credential-bearing local storage.
+- Independently authenticated Playwright API requests.
+- Safe structured failure diagnostics.
+- Absence of browser video recording.
+- Absence of new files in the plugin's temporary artifact directory
+  at the tested observation points.
+
+Chromium, Firefox and WebKit passed.
+
+The temporary artifact inspection is a version-specific test
+against the pinned pytest-playwright implementation, not a
+production dependency on private plugin interfaces.
+
+The complete GAD browser matrix passed with diagnostics enabled
+and recording explicitly disabled.
+
+The selected GAD output directory retained its original marker
+and contained no additional entries after execution.
+
+### Security boundary and limitations
+
+The interim policy governs supported framework entry points and
+tested capture interfaces.
+
+It is not a sandbox against arbitrary Python code, third-party
+plugins, direct capture calls or shell redirection.
+
+Native terminal output and exception details are not approved
+sanitized evidence.
+
+Absence of files at tested observation points does not establish
+comprehensive filesystem confidentiality.
+
+No raw authenticated recording, private debugging exception,
+persistent diagnostic collector or publication path is authorized.
+
+Lesson 6.8 must independently establish capture eligibility,
+source-side enforcement, run-owned storage, worker isolation,
+completeness tracking, access control, expiry and publication
+restrictions before enabling eligible artifacts.
+
+Issue #64 remains an external GAD application finding.
+
+Issue #66 remains open until post-merge security acceptance.
+
+Issue #67 remains open for Lesson 6.8.
+
+### Verification
+
+- Baseline capture configuration investigation: 10/10.
+- Interim capture policy verification: 28/28.
+- Capture policy regression: 25/25 in 24.58 seconds.
+- Combined diagnostic regression: 136/136 in 37.97 seconds.
+- Authenticated browser security matrix: 3/3 in 10.67 seconds.
+- Combined security regression: 315/315 in 57.54 seconds.
+- Full sequential regression: 2395/2395 in 191.88 seconds.
+- Full parallel diagnostic regression: 2395/2395 in 185.59 seconds.
+- Sequential GAD browser matrix: 53/53 in 170.91 seconds.
+- GAD output preservation: passed.
+- Unexpected GAD output entries: zero.
+- Default inventory: 2395 tests.
+- Compilation and dependency integrity passed.
+
+Pre-merge security acceptance passed.
+
+Final authorization requires the established merge and
+post-merge verification procedure.

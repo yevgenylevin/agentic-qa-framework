@@ -10144,3 +10144,43 @@ Status: Implementation completed and technically verified.
 - Mandatory security acceptance gate remains pending.
 
 Next: Lesson 6.7.6 - Capture Restrictions and Mandatory Security Acceptance.
+
+## Lesson 6.7.6 - Capture Restrictions and Mandatory Security Acceptance
+
+Date: 2026-12-16
+
+Status: Implementation completed; pre-merge security acceptance passed.
+
+- Related GitHub issues: #66 and #67.
+- Related findings: DIAG-002, DIAG-003 and DIAG-005.
+- Installed pytest-playwright capture interfaces investigated.
+- Explicit capture activation gap reproduced.
+- Browser and API tracing boundaries reviewed.
+- Failure-only recording limitations established.
+- Default-deny capture policy implemented.
+- Policy enforced independently of diagnostic activation.
+- CLI, environment and INI configuration paths verified.
+- Unowned plugin output-directory deletion disabled.
+- Existing output preservation verified.
+- Capture policy regression: 25/25 in 24.58 seconds.
+- Combined diagnostic regression: 136/136 in 37.97 seconds.
+- Authenticated browser security matrix: 3/3 in 10.67 seconds.
+- Combined security regression: 315/315 in 57.54 seconds.
+- Full sequential regression: 2395/2395 in 191.88 seconds.
+- Full parallel diagnostic regression: 2395/2395 in 185.59 seconds.
+- GAD browser matrix: 53/53 in 170.91 seconds.
+- GAD output directory preservation passed.
+- No unexpected GAD output entries.
+- Full pre-merge integration executions: 4843/4843.
+- Twenty-six permanent regression cases added.
+- Default inventory increased from 2369 to 2395.
+- Lesson 6.7 added 139 permanent regression cases.
+- Final collection: 2395 in 1.33 seconds.
+- Compilation and dependency integrity passed.
+- No new dependencies.
+- No coding-agent invocation.
+- No persistent diagnostic collector introduced.
+- Raw authenticated capture remains prohibited.
+- Issues #66 and #67 remain open.
+
+Next: Lesson 6.7 pull request, merge and post-merge security acceptance.

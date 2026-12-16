@@ -1,10 +1,11 @@
-﻿"""Opt-in safe pytest phase diagnostics."""
+"""Opt-in safe pytest phase diagnostics."""
 
 import math
 from uuid import UUID
 
 import pytest
 
+from exercises.diagnostics.capture_policy import validate_capture_options
 from exercises.diagnostics.context import (
     DiagnosticContext,
     new_identity,
@@ -38,7 +39,10 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_configure(config: pytest.Config) -> None:
+    validate_capture_options(config)
+
     if not config.getoption("--qa-diagnostics"):
         return
 

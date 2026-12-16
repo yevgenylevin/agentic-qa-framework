@@ -59,3 +59,9 @@ def new_context(
         return context
 
     return open_context
+
+
+@pytest.fixture(scope="session", autouse=True)
+def delete_output_dir() -> None:
+    """Disable plugin output cleanup until run ownership is established."""
+    return None

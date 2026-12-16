@@ -372,3 +372,132 @@ def test_storage_state_restoration_and_invalidation(
     assert stale_page.evaluate(
         "() => localStorage.getItem('qa_preference')"
     ) == "compact"
+
+
+def test_authenticated_session_capture_restrictions(
+    new_context,
+    session_server,
+    playwright,
+    _pw_artifacts_folder,
+    caplog,
+):
+    import json
+    import logging
+    from pathlib import Path
+
+    from exercises.diagnostics.event_logger import (
+        LOGGER_NAME,
+        emit_event,
+    )
+    from exercises.diagnostics.events import Phase
+    from exercises.diagnostics.failures import summarize_failure
+    from exercises.diagnostics.phase_events import (
+        PhaseEvent,
+        PhaseOutcome,
+    )
+
+    artifact_root = Path(_pw_artifacts_folder.name)
+
+    def artifact_files():
+        return {
+            path.relative_to(artifact_root)
+            for path in artifact_root.rglob("*")
+            if path.is_file()
+        }
+
+    before = artifact_files()
+
+    context = new_context()
+
+    try:
+        page = context.new_page()
+        start_session(page, session_server)
+
+        snapshot = context.storage_state()
+
+        token = next(
+            (
+                cookie["value"]
+                for cookie in snapshot["cookies"]
+                if cookie["name"] == COOKIE_NAME
+            ),
+            None,
+        )
+
+        if not token:
+            pytest.fail(
+                "Synthetic session credential missing",
+                pytrace=False,
+            )
+
+        page.evaluate(
+            "(value) => localStorage.setItem('qa_probe', value)",
+            token,
+        )
+
+        if token not in json.dumps(context.storage_state()):
+            pytest.fail(
+                "Synthetic storage-state probe failed",
+                pytrace=False,
+            )
+
+        assert page.video is None
+
+        api = playwright.request.new_context(
+            extra_http_headers={
+                "Cookie": f"{COOKIE_NAME}={token}",
+            }
+        )
+
+        try:
+            response = api.get(f"{session_server}/account")
+
+            if response.status != 200:
+                pytest.fail(
+                    "Authenticated API request failed",
+                    pytrace=False,
+                )
+        finally:
+            api.dispose()
+
+        with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
+            emit_event(
+                PhaseEvent(
+                    phase=Phase.CALL,
+                    outcome=PhaseOutcome.FAILED,
+                    duration_ms=0,
+                    failure=summarize_failure(
+                        RuntimeError(token)
+                    ),
+                )
+            )
+
+        records = [
+            record
+            for record in caplog.records
+            if record.name == LOGGER_NAME
+        ]
+
+        assert len(records) == 1
+
+        if (
+            token in caplog.text
+            or token in json.dumps(records[0].qa_event)
+        ):
+            pytest.fail(
+                "Browser session credential exposed in diagnostics",
+                pytrace=False,
+            )
+
+        assert records[0].exc_info is None
+
+        assert artifact_files() == before
+
+    finally:
+        context.close()
+
+    if artifact_files() != before:
+        pytest.fail(
+            "Unexpected browser or API recording created",
+            pytrace=False,
+        )
