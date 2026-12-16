@@ -9667,3 +9667,47 @@ Status: Full pre-merge technical acceptance passed.
 - No coding-agent invocations throughout Lesson 6.5.
 
 Next: Pull request, regular merge and post-merge verification.
+
+## Lesson 6.5 - Final Integration Checkpoint
+
+Date: 2026-12-16
+
+Status: Completed, merged and verified.
+
+- Pull request: #28.
+- Final feature commit:
+  9636e127debf63b55fe16648737fb800dea850ab.
+- Merge commit:
+  0fe0470ae9492338363d1e4cb0bcb381796bc37a.
+- Regular merge preserving all six sublesson commits.
+- Seven changed files, 788 insertions, 26 deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  5fd52bbe3c71daa2c707f3f6d223bdb01d0f8620.
+- Pre-merge default regression: 2239/2239 in 218.44 seconds.
+- Sequential staging regression: 2239/2239 in 216.68 seconds.
+- Four-worker staging regression: 2239/2239 in 144.92 seconds.
+- GAD cross-browser regression: 53/53 in 178.63 seconds.
+- Post-merge default regression: 2239/2239 in 213.46 seconds.
+- Total integration regression: 9009/9009.
+- Ten new permanent default regression tests.
+- One new permanent API-only GAD regression.
+- Immutable UI scenario definitions implemented.
+- Shared inventory seed definitions implemented.
+- Seed preconditions and resulting state validation enforced.
+- DATA-001 and DATA-002 resolved.
+- Repeated live GAD mutation and restoration verified.
+- Immediate post-restoration authentication rejection verified.
+- Existing restoration and authentication limitations retained.
+- Parallel execution compatibility verified.
+- Sequential GAD restriction preserved.
+- Disposable environment cleanup verified.
+- Development container left untouched.
+- No outstanding known regression failures.
+- No production application changes.
+- No new dependencies.
+- No coding-agent invocations.
+
+Next: Lesson 6.6 - Reusable Abstractions.
