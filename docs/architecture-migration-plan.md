@@ -82,6 +82,13 @@ Treat the public portfolio repository as a disclosure boundary alongside the ter
 
 ### 6.8 Reporting and failure artifacts
 
+At `8354019`, the supported local path uses controller aggregation, a single
+run-owned writer, explicit retention and one allowlisted JSON failure attachment.
+The original scope below records the migration proposal. Worker-owned files,
+binary browser capture, private capture modes and CI upload remain deferred.
+Final regression and security acceptance are tracked in the
+[Lesson 6.8 integration audit](reporting-integration-audit.md).
+
 - **Scope and reuse.** Require accepted 6.7 policy evidence. Use `exercises/file_handling/artifact_manager.py`, `exercises/structured_data/json_atomic_write.py`, and `exercises/data_driven_framework/reporting.py` where suitable. Connect supported pytest and pytest-playwright hooks to a run-owned report, with separate worker paths and a single summary writer. GAD's direct contexts need a policy-controlled seam that preserves routing, service-worker, WebSocket, and state rules. Preserve CSV formats and exit codes. Own enforcement for capture, access, expiry, and future CI eligibility. CI upload wiring remains in the CI/CD curriculum.
 - **Targeted verification and acceptance.** Induce setup, call, and teardown failures in both entry points. Check primary and secondary errors, concurrent-run and xdist worker isolation, output cleanup ownership, and atomic summaries. Verify sentinels in allowed output and archives, default denial of raw authenticated captures, explicit private debugging controls and expiry, and exclusion of private artifacts from Git and any future CI upload set. Reuse `tests/test_data_driven_reporting.py` for CSV compatibility. If capture or isolation fails, disable the affected collector and fall back to sanitized phase results.
 
@@ -115,6 +122,11 @@ Reference paths below are relative to the read-only DevOps repository. Future im
 Keep adaptation in the QA repository only after a concrete need and compatibility check. Dependencies on the reference checkout, GitOps writeback, and branch state in another repository are outside the execution contract.
 
 ## Outstanding risks and prerequisites
+
+This list records risks identified when the Lesson 6.1.4 plan was written.
+For current evidence, see the [GAD lifecycle contract](gad-resource-lifecycle.md),
+[environment provisioning](environment-provisioning.md), and the
+[reporting integration audit](reporting-integration-audit.md).
 
 - Linux distribution and host availability, browser provisioning, and local Docker/loopback placement still require validation. Hosted, ARM, and containerized GAD remain conditional.
 - Evidence is still needed for partial multi-account provisioning, combined primary/cleanup failures, and ownership after interruption. A recovery design and authorization boundary remain separate from fixture teardown.

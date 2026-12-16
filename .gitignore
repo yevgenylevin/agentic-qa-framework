@@ -28,6 +28,7 @@ playwright-report/
 
 # Generated QA execution reports
 /test_report.txt
+.qa-reports/
 
 # Generated CSV execution reports
 /exercises/file_handling/generated/

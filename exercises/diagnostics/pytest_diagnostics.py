@@ -5,7 +5,7 @@ from uuid import UUID
 
 import pytest
 
-from exercises.diagnostics.capture_policy import validate_capture_options
+from exercises.diagnostics.capture_policy import validate_capture_options, validate_native_debug
 from exercises.diagnostics.context import (
     DiagnosticContext,
     new_identity,
@@ -19,6 +19,7 @@ from exercises.diagnostics.failures import (
     summarize_failure,
 )
 from exercises.diagnostics.phase_events import PhaseEvent, PhaseOutcome
+from exercises.diagnostics.pytest_reporting import REPORT_WORKER_FIELD, PytestReportController
 
 
 RUN_KEY = pytest.StashKey[UUID]()
@@ -28,7 +29,13 @@ CONTEXT_KEY = pytest.StashKey[DiagnosticContext]()
 WORKER_RUN_FIELD = "qa_diagnostic_run_id"
 
 
-def pytest_addoption(parser: pytest.Parser) -> None:
+def pytest_addoption(parser: pytest.Parser, pluginmanager: pytest.PytestPluginManager) -> None:
+    # When loaded by the root conftest, the historic hook runs during initial
+    # conftest loading, after pytest's preliminary parse and before its writer.
+    config = pluginmanager.get_plugin("pytestconfig")
+    parsed_options = getattr(config, "known_args_namespace", None)
+    validate_native_debug(getattr(parsed_options, "debug", None))
+
     group = parser.getgroup("qa diagnostics")
 
     group.addoption(
@@ -37,24 +44,64 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Enable restricted QA phase diagnostic events.",
     )
+    group.addoption(
+        "--qa-report",
+        action="store_true",
+        default=False,
+        help="Aggregate a safe report in controller memory.",
+    )
+    group.addoption(
+        "--qa-persist-report",
+        action="store_true",
+        default=False,
+        help="Publish the controller's safe report locally. Requires --qa-report.",
+    )
+    group.addoption(
+        "--qa-failure-evidence",
+        action="store_true",
+        default=False,
+        help="Publish structured failure evidence. Requires --qa-report and --qa-persist-report.",
+    )
+
+
+def _projects_phases(config: pytest.Config) -> bool:
+    return config.getoption("--qa-diagnostics") or config.getoption("--qa-report")
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_load_initial_conftests(early_config: pytest.Config) -> None:
+    # This hook is available when the plugin is registered before conftest loading.
+    validate_native_debug(getattr(early_config.known_args_namespace, "debug", None))
 
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config: pytest.Config) -> None:
     validate_capture_options(config)
 
-    if not config.getoption("--qa-diagnostics"):
+    if config.getoption("--qa-failure-evidence") and not (
+        config.getoption("--qa-report") and config.getoption("--qa-persist-report")
+    ):
+        raise pytest.UsageError("--qa-failure-evidence requires --qa-report and --qa-persist-report.")
+    if config.getoption("--qa-persist-report") and not config.getoption("--qa-report"):
+        raise pytest.UsageError("--qa-persist-report requires --qa-report.")
+
+    if not _projects_phases(config):
         return
 
+    reporting = config.getoption("--qa-report")
+    is_worker = hasattr(config, "workerinput")
     try:
-        if hasattr(config, "workerinput"):
+        if is_worker:
             run_id = restore_identity(
                 config.workerinput[WORKER_RUN_FIELD]
             )
         else:
             run_id = new_identity()
 
-        worker_id = new_identity()
+        worker_id = (
+            restore_identity(config.workerinput[REPORT_WORKER_FIELD])
+            if reporting and is_worker else new_identity()
+        )
 
         config.stash[RUN_KEY] = run_id
         config.stash[WORKER_KEY] = worker_id
@@ -62,12 +109,15 @@ def pytest_configure(config: pytest.Config) -> None:
     except Exception:
         # Missing or invalid context disables event projection.
         # Workers must not invent replacement run identities.
-        pass
+        return
+
+    if reporting and not is_worker:
+        config.pluginmanager.register(PytestReportController(config, run_id, worker_id))
 
 
 @pytest.hookimpl(optionalhook=True)
 def pytest_configure_node(node):
-    if not node.config.getoption("--qa-diagnostics"):
+    if not _projects_phases(node.config):
         return
 
     run_id = node.config.stash.get(RUN_KEY, None)
@@ -78,7 +128,7 @@ def pytest_configure_node(node):
 
 @pytest.hookimpl(wrapper=True, tryfirst=True)
 def pytest_runtest_protocol(item: pytest.Item, nextitem):
-    if not item.config.getoption("--qa-diagnostics"):
+    if not _projects_phases(item.config):
         return (yield)
 
     try:
@@ -129,7 +179,7 @@ def pytest_runtest_makereport(
 ):
     report = yield
 
-    if not item.config.getoption("--qa-diagnostics"):
+    if not _projects_phases(item.config):
         return report
 
     try:
@@ -151,7 +201,8 @@ def pytest_runtest_makereport(
 
         report.qa_diagnostic_event = event.to_dict()
 
-        emit_event(event)
+        if item.config.getoption("--qa-diagnostics"):
+            emit_event(event)
 
     except Exception:
         # Preserve native test outcomes if diagnostics fail.
