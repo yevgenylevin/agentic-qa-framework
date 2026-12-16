@@ -255,3 +255,34 @@ Verification:
 - Dependency integrity passed.
 - No universal page base class introduced.
 - No new dependencies or coding-agent invocations.
+
+## Lesson 6.6.5: Data-driven adapters and interoperability
+
+Status: Existing implementation accepted without modification.
+
+REUSE-004 verified through source review, targeted regression
+and a direct-versus-integrated execution experiment.
+
+The existing CSVTestCase adapter, TestRunner, TestReporter
+and orchestrator interfaces remain unchanged.
+
+Verification:
+- Six CSV and data-driven regression modules.
+- Targeted regression: 85/85 in 6.94 seconds.
+- Mixed-verdict dataset: one passed and two failed scenarios.
+- Mixed-verdict pass rate: 33.33 percent.
+- Mixed-verdict exit code: 1.
+- Successful dataset: one passed scenario.
+- Successful dataset exit code: 0.
+- Direct and integrated normalized results identical.
+- Result identities, descriptions, statuses, durations and
+  messages preserved.
+- Summary counts verified.
+- No actual HTTP requests performed by the experiment.
+- Temporary datasets automatically cleaned.
+- Dependency integrity passed.
+- No implementation changes or new permanent regression cases.
+- No new dependencies or coding-agent invocations.
+
+Additional adapter abstractions are not justified by current
+consumer requirements.
