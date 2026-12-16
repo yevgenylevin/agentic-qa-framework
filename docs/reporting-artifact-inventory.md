@@ -120,6 +120,9 @@ the deployment job and its credential-bearing Git URL outside the reuse scope.
 
 ## Recommended Lesson 6.8 sequence
 
+Lesson 6.8.2 implements the in-memory portion of step 1. See the
+[Safe Report Schema and Completeness Contract](safe-reporting-contract.md).
+
 1. Define the safe result schema, completeness rules and access/expiry contract.
    Include stable run and execution identity, separate phases, run-level failures,
    collector errors, and incomplete executions. Start with status-only evidence.
