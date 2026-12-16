@@ -10330,3 +10330,38 @@ Status: Local acceptance completed.
 - No new GitHub issues required.
 
 Next: Lesson 6.9.2 - Reproducible Installation and Clean-Checkout Validation.
+
+## Lesson 6.9.2 - Reproducible Installation and Clean-Checkout Validation
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Verified checkout commit:
+  506350e2d74ec81cec4d4c50906597d3c36c4281.
+- Fresh independent Windows repository clone.
+- Independent Python 3.12.1 virtual environment.
+- pip 23.2.1 successfully installed all 46 pinned packages.
+- Dependency integrity and exact pip freeze comparison passed.
+- Playwright package and CLI 1.65.3.
+- Playwright bundled driver 1.65.2.
+- Chromium, Firefox and WebKit available.
+- Local .env and Swagger node_modules absent.
+- Default collection: 2583 tests in 5.28 seconds.
+- API, database and CLI verification: 28 passed in 4.71 seconds.
+- Three-browser isolation verification: 18 passed in 26.76 seconds.
+- Total targeted executions: 46/46 passed.
+- All targeted test exit codes: 0.
+- Isolated checkout tracked working tree clean.
+- Updated docs/environment-provisioning.md.
+- Historical Windows and WSL2 evidence preserved.
+- MAINT-001 through MAINT-003 addressed within accepted scope.
+- Existing pip and browser caches reused.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Full regression, GAD and WSL2 qualification not repeated.
+- Native Linux and hosted CI remain unqualified.
+
+Next: Lesson 6.9.3 - Framework Extension Contracts and Dependency Boundaries.
