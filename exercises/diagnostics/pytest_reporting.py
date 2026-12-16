@@ -1,6 +1,7 @@
-"""Controller-only pytest adapter for in-memory diagnostic reports."""
+"""Controller-only pytest adapter for diagnostic reports and opt-in storage."""
 
 from contextlib import contextmanager
+from enum import Enum
 from uuid import UUID
 
 import pytest
@@ -9,6 +10,7 @@ from exercises.diagnostics.context import new_identity
 from exercises.diagnostics.events import Phase
 from exercises.diagnostics.phase_events import PhaseOutcome
 from exercises.diagnostics.report_aggregation import ReportCollector
+from exercises.diagnostics.report_storage import RunReportStorage
 from exercises.diagnostics.reporting import ReportIssue, SafeRunReport, SessionStatus
 
 
@@ -16,9 +18,24 @@ REPORT_WORKER_FIELD = "qa_reporting_worker_id"
 _FINAL_REPORT = pytest.StashKey[SafeRunReport]()
 
 
+class ReportPublication(str, Enum):
+    ALLOCATED = "allocated"
+    ALLOCATION_FAILED = "allocation_failed"
+    PUBLICATION_FAILED = "publication_failed"
+    PUBLISHED = "published"
+
+
+_PUBLICATION = pytest.StashKey[ReportPublication]()
+
+
 def get_safe_run_report(config: pytest.Config) -> SafeRunReport | None:
     """Return the report after controller session finalization, if enabled."""
     return config.stash.get(_FINAL_REPORT, None)
+
+
+def get_report_publication(config: pytest.Config) -> ReportPublication | None:
+    """Return the controller's storage status separately from report completeness."""
+    return config.stash.get(_PUBLICATION, None)
 
 
 class PytestReportController:
@@ -35,6 +52,35 @@ class PytestReportController:
         self._finished: set[int] = set()
         self._trusted_coverage = True
         self._interrupted = False
+        self._storage: RunReportStorage | None = None
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_sessionstart(self, session: pytest.Session) -> None:
+        if not self.config.getoption("--qa-persist-report"):
+            return
+        try:
+            self._storage = RunReportStorage.allocate(self.config.rootpath, self.collector.run_id)
+        except Exception:
+            self.config.stash[_PUBLICATION] = ReportPublication.ALLOCATION_FAILED
+        else:
+            self.config.add_cleanup(self._storage.close)
+            self.config.stash[_PUBLICATION] = ReportPublication.ALLOCATED
+
+    def _publish_report(self) -> None:
+        if self._storage is not None:
+            try:
+                self._storage.publish(self.config.stash[_FINAL_REPORT])
+            except Exception:
+                self.config.stash[_PUBLICATION] = ReportPublication.PUBLICATION_FAILED
+            else:
+                self.config.stash[_PUBLICATION] = ReportPublication.PUBLISHED
+        status = get_report_publication(self.config)
+        terminal = self.config.pluginmanager.get_plugin("terminalreporter")
+        if status is not None and terminal is not None:
+            try:
+                terminal.write_line(f"QA report storage {status.value}")
+            except OSError:
+                pass
 
     @contextmanager
     def _guard(self):
@@ -191,3 +237,4 @@ class PytestReportController:
                 self._workers.clear()
                 self._collected_workers.clear()
                 self._finished_workers.clear()
+            self._publish_report()

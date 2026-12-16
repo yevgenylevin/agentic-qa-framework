@@ -44,6 +44,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Aggregate a safe report in controller memory.",
     )
+    group.addoption(
+        "--qa-persist-report",
+        action="store_true",
+        default=False,
+        help="Publish the controller's safe report locally. Requires --qa-report.",
+    )
 
 
 def _projects_phases(config: pytest.Config) -> bool:
@@ -53,6 +59,9 @@ def _projects_phases(config: pytest.Config) -> bool:
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config: pytest.Config) -> None:
     validate_capture_options(config)
+
+    if config.getoption("--qa-persist-report") and not config.getoption("--qa-report"):
+        raise pytest.UsageError("--qa-persist-report requires --qa-report.")
 
     if not _projects_phases(config):
         return

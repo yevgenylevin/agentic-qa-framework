@@ -3,6 +3,7 @@ import os
 import secrets
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,7 @@ import os
 
 import pytest
 
-from exercises.diagnostics.pytest_reporting import get_safe_run_report
+from exercises.diagnostics.pytest_reporting import get_report_publication, get_safe_run_report
 
 pytest_plugins = (
     'exercises.diagnostics.pytest_diagnostics',
@@ -58,8 +59,24 @@ def pytest_runtestloop(session):
 
 def pytest_unconfigure(config):
     report = get_safe_run_report(config)
+    if hasattr(config, 'workerinput'):
+        assert report is None and get_report_publication(config) is None
     if report is not None:
         print('QA_SAFE_REPORT:' + json.dumps(report.to_dict()))
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_sessionstart(session):
+    if os.environ.get('QA_REPORT_PROBE') == 'publication_error':
+        from exercises.diagnostics import report_storage
+
+        original = report_storage._Directory.link
+
+        def link(directory, source, destination):
+            if destination == 'report.json':
+                raise OSError(os.environ['QA_SYNTHETIC_SENTINEL'])
+            return original(directory, source, destination)
+
+        report_storage._Directory.link = link
 """
 
 REPORT_SUCCESS = """
@@ -690,7 +707,10 @@ def test_diagnostic_context_cross_run_isolation(tmp_path):
     assert first.isdisjoint(second)
 
 
-def run_report_probe(tmp_path, source, *options, mode="", expected=0, enabled=True):
+def run_report_probe(
+    tmp_path, source, *options, mode="", expected=0, enabled=True, finalized=True,
+    publication=None, artifact_root=None,
+):
     sentinel = secrets.token_hex(24)
     (tmp_path / "conftest.py").write_text(REPORT_PLUGIN, encoding="utf-8")
     (tmp_path / "test_report_probe.py").write_text(source, encoding="utf-8")
@@ -717,8 +737,25 @@ def run_report_probe(tmp_path, source, *options, mode="", expected=0, enabled=Tr
     if any("phase_completed" in line for line in result.stdout.splitlines() if not line.startswith(prefix)):
         pytest.fail("Reporting unexpectedly enabled diagnostic logging", pytrace=False)
     payloads = extract_payloads(result.stdout, prefix, sentinel)
-    assert len(payloads) == int(enabled)
-    return payloads[0] if enabled else None
+    assert len(payloads) == int(enabled and finalized)
+    report = payloads[0] if payloads else None
+    if publication is not None:
+        statuses = [line for line in result.stdout.splitlines() if line.startswith("QA report storage ")]
+        if any(sentinel in line for line in statuses):
+            pytest.fail("Storage status disclosed sensitive input", pytrace=False)
+        assert statuses == [f"QA report storage {publication}"]
+        report_root = (artifact_root or tmp_path) / ".qa-reports"
+        if publication == "published":
+            owned = report_root / report["run_id"]
+            assert json.loads((owned / "report.json").read_bytes()) == report
+            assert {path.name for path in owned.iterdir()} == {"report.json", "owner.json"}
+            paths = [report_root / "root.json", owned, *owned.iterdir()]
+        else:
+            paths = report_root.rglob("*")
+        for path in paths:
+            if sentinel in path.name or (path.is_file() and sentinel.encode("ascii") in path.read_bytes()):
+                pytest.fail("Sensitive data reached report storage", pytrace=False)
+    return report
 
 
 @pytest.mark.parametrize("workers", [0, 2])
@@ -739,6 +776,7 @@ def test_safe_report_disabled_and_independent_runs(tmp_path):
     run_report_probe(tmp_path, REPORT_SUCCESS, "-k", "test_selected", enabled=False)
     first = run_report_probe(tmp_path, REPORT_SUCCESS, "-k", "test_selected")
     second = run_report_probe(tmp_path, REPORT_SUCCESS, "-k", "test_selected")
+    assert not (tmp_path / ".qa-reports").exists()
     assert first["run_id"] != second["run_id"]
     for field in ("worker_id", "test_id"):
         left = {item["context"][field] for item in first["executions"]}
@@ -817,3 +855,75 @@ def test_safe_report_session_boundaries(tmp_path, source, options, exitcode, com
         assert issue in report["issues"]
     if source.startswith("def test_interrupt"):
         assert report["session_status"] == "interrupted"
+
+
+@pytest.mark.parametrize("workers", [0, 2])
+def test_safe_report_persistence_only_writes_controller_report(tmp_path, workers):
+    report = run_report_probe(
+        tmp_path, REPORT_SUCCESS, "-n", str(workers), "--dist", "load", "-k", "test_selected",
+        "--qa-persist-report", publication="published",
+    )
+    root = tmp_path / ".qa-reports"
+    assert {path.name for path in root.iterdir()} == {"root.json", report["run_id"]}
+    assert report["complete"]
+    assert len({item["context"]["worker_id"] for item in report["executions"]}) == (workers or 1)
+
+
+def test_safe_report_persists_native_failure_and_excludes_exception_text(tmp_path):
+    report = run_report_probe(
+        tmp_path, REPORT_FAILURES, "--qa-persist-report", expected=1, publication="published",
+    )
+    assert report["outcome"] == "failed" and report["complete"]
+
+
+def test_safe_report_allocation_failure_preserves_unowned_root(tmp_path):
+    root = tmp_path / ".qa-reports"
+    root.mkdir()
+    marker = root / "preserve.txt"
+    marker.write_bytes(b"unowned content")
+    report = run_report_probe(
+        tmp_path, REPORT_SUCCESS, "-k", "test_selected", "--qa-persist-report", publication="allocation_failed",
+    )
+    assert report["complete"] and report["outcome"] == "passed"
+    assert tuple(root.iterdir()) == (marker,)
+    assert marker.read_bytes() == b"unowned content"
+
+
+def test_safe_report_publication_failure_preserves_report_and_native_exit(tmp_path):
+    report = run_report_probe(
+        tmp_path, REPORT_FAILURES, "--qa-persist-report",
+        mode="publication_error", expected=1, publication="publication_failed",
+    )
+    run = tmp_path / ".qa-reports" / report["run_id"]
+    assert report["complete"] and report["outcome"] == "failed"
+    assert {path.name for path in run.iterdir()} == {"owner.json"}
+
+
+def test_safe_report_requires_both_flags(tmp_path):
+    run_report_probe(tmp_path, REPORT_SUCCESS, "--qa-persist-report", enabled=False, expected=4)
+    assert not (tmp_path / ".qa-reports").exists()
+
+
+def test_safe_report_hard_exit_leaves_allocation_only(tmp_path):
+    run_report_probe(
+        tmp_path, "import os\ndef test_exit():\n    os._exit(8)\n",
+        "--qa-persist-report", expected=8, finalized=False,
+    )
+    root = tmp_path / ".qa-reports"
+    (run,) = (child for child in root.iterdir() if child.is_dir())
+    assert {path.name for path in run.iterdir()} == {"owner.json"}
+
+
+def test_safe_report_concurrent_pytest_invocations_share_only_storage_root(tmp_path):
+    def invoke(index):
+        workspace = tmp_path / f"invocation-{index}"
+        workspace.mkdir()
+        return run_report_probe(
+            workspace, REPORT_SUCCESS, "-k", "test_selected", "--qa-persist-report",
+            "--rootdir", str(tmp_path), publication="published", artifact_root=tmp_path,
+        )["run_id"]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        run_ids = set(pool.map(invoke, range(2)))
+    assert len(run_ids) == 2
+    assert {path.name for path in (tmp_path / ".qa-reports").iterdir()} == {"root.json", *run_ids}

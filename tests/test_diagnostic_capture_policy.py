@@ -120,6 +120,7 @@ def assert_rejected(result, workspace, sentinel=None):
     assert "Diagnostic capture is currently restricted" in output
     assert not list(workspace.glob("collection-*"))
     assert not list(workspace.glob("executed-*"))
+    assert not (workspace / ".qa-reports").exists()
 
     assert_output_preserved(workspace)
 
@@ -138,6 +139,7 @@ def assert_rejected(result, workspace, sentinel=None):
         ["--showlocals"],
         ["--qa-diagnostics", "--tracing=on"],
         ["--qa-report", "--tracing=on"],
+        ["--qa-report", "--qa-persist-report", "--tracing=on"],
         ["-n", "2", "--tracing=on"],
     ],
 )

@@ -143,6 +143,9 @@ messages or notes, credentials, browser state or request/response bodies. Parser
 validation reports fixed errors and drops exception chains that could echo input.
 Synthetic sentinels exercise both accepted projections and rejected data.
 
-Persistence, path allocation, capture, retention, cleanup and publication are
-deferred. The native JUnit, log-file and browser
-recording restrictions from Lesson 6.7 remain in force.
+Lesson 6.8.4 provides explicit opt-in local storage for this projection. Its
+publication status is separate from the report outcome and completeness.
+[Secure Run-Owned Report Storage](report-storage.md)
+
+Capture, retention, cleanup and external publication remain deferred. The
+native JUnit, log-file and browser recording restrictions remain in force.
