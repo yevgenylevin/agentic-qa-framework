@@ -9895,3 +9895,45 @@ Remaining: pull request, regular merge, independent merge
 verification, post-merge regression and branch cleanup.
 
 Next major lesson: 6.7 - Logging and Diagnostics.
+
+## Lesson 6.6 - Final Integration Checkpoint
+
+Date: 2026-12-16
+
+Status: Completed, merged and verified.
+
+- Pull request: #29.
+- Final feature commit:
+  b13563afdf76d897bc32cc1ab3e7927a904ca5f1.
+- Merge commit:
+  1c59f2a80ea46abc847237f45de68a441ff5e317.
+- Regular merge preserving all six sublesson commits.
+- Sixteen changed files, 763 insertions, 61 deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  1f840a376a431be9787c7c7b08e99321ea6c1bd7.
+- REUSE-001 and REUSE-003 resolved.
+- REUSE-002 and REUSE-004 accepted without modification.
+- REUSE-005 intentionally deferred.
+- Two focused reusable helpers introduced.
+- Six HTTP consumers and four browser operations migrated.
+- Seventeen new permanent default regression cases.
+- Default inventory increased from 2239 to 2256 tests.
+- Targeted regression executions: 1300/1300.
+- Pre-merge sequential regression: 2256/2256 in 174.98 seconds.
+- Pre-merge parallel staging: 2256/2256 in 173.44 seconds.
+- Pre-merge live GAD: 53/53 in 150.55 seconds.
+- Post-merge default regression: 2256/2256 in 194.47 seconds.
+- Total lesson regression executions: 8121/8121.
+- Parallel compatibility verified without significant speedup.
+- Disposable environment cleanup verified before merge.
+- Dependency integrity passed.
+- No outstanding known regression failures.
+- No new dependencies.
+- No coding-agent invocations.
+
+Next: Lesson 6.7 - Logging and Diagnostics.
+
+Mandatory security gate remains required before Lesson 6.8.
