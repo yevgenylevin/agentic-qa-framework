@@ -19,6 +19,23 @@ A practical QA automation and agentic AI engineering project combining tradition
 - VS Code
 - Git and GitHub
 
+## Defect and risk management
+
+Confirmed defects, significant verification findings and
+actionable technical debt are tracked through
+[GitHub Issues](https://github.com/yevgenylevin/agentic-qa-framework/issues).
+
+Issue records connect problem investigation, corrective changes,
+regression evidence and final acceptance. Historical findings
+are explicitly identified as retrospective records.
+
+External application defects remain separate from framework
+defects and are not marked fixed solely because characterization
+tests pass.
+
+See the [issue management strategy](docs/issue-management.md)
+for classification, traceability and closure rules.
+
 ## Running tests
 
 See [Environment provisioning](docs/environment-provisioning.md) for Windows and
