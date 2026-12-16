@@ -1,0 +1,213 @@
+﻿# Diagnostic Architecture and Security Contract
+
+Established in Lesson 6.7.1 on 2026-12-16.
+
+Baseline: 84d8c0a.
+Primary finding: ARCH-001.
+GitHub issue: #66.
+Dependent finding: ARCH-002, issue #67.
+
+## Objective
+
+Provide useful, structured and safe diagnostic evidence
+without exposing credentials or changing resource ownership.
+
+Use the existing Python logging infrastructure and pytest
+capture mechanisms. Do not introduce a separate logging
+framework or persistent reporting system in this lesson.
+
+## Baseline inventory
+
+Tracked Python files scanned: 307.
+
+| Mechanism | Matching files | Matching lines |
+| --- | ---: | ---: |
+| Logging | 2 | 5 |
+| Log capture | 9 | 32 |
+| Sensitive data | 21 | 134 |
+| Failure diagnostics | 3 | 10 |
+| Browser capture | 2 | 2 |
+| Diagnostic context | 3 | 21 |
+
+The inventory is lexical rather than exhaustive.
+Third-party and dynamically invoked behavior requires
+separate inspection and runtime verification.
+
+## Existing components to preserve
+
+- SecretValue and the credential loader.
+- Authenticated HTTP transport exception sanitization.
+- Restricted GAD account provisioning diagnostics.
+- Allowlisted effective execution settings.
+- GAD resource ownership and dataset restoration.
+- Primary and secondary failure preservation.
+- Existing pytest logging and capture interfaces.
+- Existing artifact path management for later reporting work.
+
+Do not introduce competing credential, resource ownership
+or execution configuration mechanisms.
+
+## Diagnostic findings
+
+### DIAG-001: Structured event contract
+
+No common framework-owned structured event contract has
+been established.
+
+Define validated event types, severity and permitted fields.
+
+Owner: Lesson 6.7.2.
+
+### DIAG-002: Revealed sensitive values
+
+SecretValue protects its ordinary string representations.
+Explicit revelation produces a normal string.
+
+Representation protection alone does not protect subsequent
+logging, assertions or diagnostic serialization.
+
+Owner: Lesson 6.7.3.
+
+### DIAG-003: Failure message exposure
+
+Native exception messages, assertion explanations, exception
+chains, captured output and test identifiers may carry
+sensitive values.
+
+Actual retained-output exposure has not been established.
+
+Owner: Lessons 6.7.3 and 6.7.4.
+
+### DIAG-004: Diagnostic context and attribution
+
+Establish consistent diagnostic context and distinguish
+setup, call and teardown outcomes.
+
+Preserve primary and secondary failures without publishing
+unrestricted exception content.
+
+Verify context isolation across scenarios and workers.
+
+Owner: Lessons 6.7.4 and 6.7.5.
+
+### DIAG-005: Capture eligibility
+
+Disabled capture defaults do not establish that explicit
+capture activation is prevented on sensitive paths.
+
+Inspect supported plugin options and direct capture paths.
+
+Verify enforcement before browser artifact integration.
+
+Owner: Lesson 6.7.6.
+
+## Proposed event contract
+
+Evaluate a bounded set of fields:
+
+- Event type.
+- Severity.
+- Run identifier.
+- Safe suite and scenario identifiers.
+- Worker and browser identifiers when applicable.
+- Execution phase.
+- Outcome.
+- Duration with explicit units.
+- Approved operation identifiers.
+- Approved error category.
+
+Do not accept arbitrary request or response objects,
+unrestricted exception messages or arbitrary metadata.
+
+Generate and validate diagnostic identifiers at trusted
+boundaries. A syntactically valid string is not necessarily
+safe for publication.
+
+## Security boundaries
+
+Use synthetic sentinels for sensitive-data verification.
+
+Exclude credentials, tokens, cookies, authorization headers,
+raw payloads, authenticated storage state, personal data,
+private configuration and unrestricted exception content
+from ordinary framework diagnostics.
+
+Treat logging messages, arguments, structured fields,
+tracebacks, exception notes and test identifiers as separate
+potential disclosure paths.
+
+Prefer preventing sensitive data from entering diagnostic
+events over attempting to remove it after serialization.
+
+Text redaction does not establish safety for screenshots,
+videos, browser traces or other binary artifacts.
+
+Keep raw authenticated capture disabled.
+
+Do not claim that arbitrary third-party output or local
+pytest debugging modes are safe without verification.
+
+Do not publish synthetic sentinel values in evidence.
+
+## Lesson boundaries
+
+6.7.2: Structured logging and event validation.
+6.7.3: Sensitive-data protection and redaction.
+6.7.4: Phase-aware failure and cleanup diagnostics.
+6.7.5: Diagnostic context and parallel execution isolation.
+6.7.6: Capture restrictions and final security acceptance.
+
+Lesson 6.8 owns persistent reporting, artifact storage,
+retention, access controls and publication.
+
+The 6.7 security gate must pass before eligible diagnostic
+capture is integrated in Lesson 6.8.
+
+## Acceptance requirements
+
+- Structured event contract verified.
+- Invalid and sensitive diagnostic inputs rejected or
+  safely handled according to the approved contract.
+- Synthetic sentinel absence verified in approved output.
+- Setup, call and teardown outcomes distinguished.
+- Primary and secondary failure evidence preserved safely.
+- Scenario and worker context isolation verified.
+- Explicit capture activation restrictions verified.
+- Existing framework behavior and regression preserved.
+
+If security acceptance fails, retain safe status-only
+diagnostics and block the affected capture integration.
+
+## Baseline verification
+
+- Python files scanned: 307.
+- Default inventory: 2256 tests.
+- Collection: 2256 in 3.34 seconds.
+- Credential, authentication and infrastructure regression:
+  93/93 in 7.32 seconds.
+- Pytest: 9.1.0.
+- pytest-playwright: 0.10.0.
+- Playwright: 1.65.3.
+- pytest-xdist: 3.9.0.
+- Dependency integrity passed.
+- No source implementation changes.
+- No new dependencies.
+- No coding-agent invocation.
+
+## Reference material
+
+- https://docs.python.org/3.12/howto/logging-cookbook.html
+- https://docs.pytest.org/en/stable/how-to/logging.html
+- https://playwright.dev/python/docs/test-runners
+- https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+- https://www.johnbryce.co.il/catalog/professionals-courses/testing-automation/
+- https://automation.co.il/qa-ai-syllabus/
+
+## Related contracts
+
+- target-architecture.md
+- architecture-gap-analysis.md
+- architecture-migration-plan.md
+- gad-resource-lifecycle.md
+- fixture-architecture.md
+- issue-management.md

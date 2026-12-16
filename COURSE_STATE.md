@@ -9971,3 +9971,33 @@ Documentation governance established on the documentation branch.
 
 Next: Lesson 6.7.1 - Logging and Diagnostics Inventory.
 Related issue: #66.
+
+## Lesson 6.7.1 - Logging and Diagnostics Inventory
+
+Date: 2026-12-16
+
+Status: Inventory completed and baseline verified.
+
+- Starting commit: 84d8c0a.
+- Active branch: feature/lesson-6.7.
+- Related GitHub issue: #66 (ARCH-001).
+- Dependent GitHub issue: #67 (ARCH-002).
+- Tracked Python files scanned: 307.
+- Diagnostic mechanisms and existing components reviewed.
+- Lexical inventory limitations documented.
+- DIAG-001 through DIAG-005 established.
+- Diagnostic architecture and security contract documented.
+- Python standard logging selected for reuse.
+- Existing credential and resource contracts preserved.
+- Official documentation and curriculum references reviewed.
+- Default inventory: 2256 tests.
+- Collection: 2256 in 3.34 seconds.
+- Targeted security and infrastructure regression:
+  93/93 in 7.32 seconds.
+- Dependency integrity passed.
+- No implementation changes.
+- No new permanent regression cases or dependencies.
+- No coding-agent invocation.
+- Issue #66 remains open.
+
+Next: Lesson 6.7.2 - Structured Logging and Safe Event Contracts.
