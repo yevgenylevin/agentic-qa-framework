@@ -10306,3 +10306,200 @@ the repository diagnostics plugin.
 GAD integration remains sequential.
 
 Next: Lesson 6.9.
+
+## Lesson 6.9.1 - Framework Maintainability Inventory
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Baseline commit: 0537cf5.
+- Created docs/framework-maintainability-inventory.md.
+- Recorded five maintainability findings: MAINT-001 through MAINT-005.
+- Python 3.12.1 and pinned dependency versions verified.
+- Dependency integrity passed.
+- Installed packages reported by pip freeze match requirements.txt.
+- Playwright browser inventory verified.
+- Repository and optional tooling boundaries reviewed.
+- Default collection: 2583 tests in 1.35 seconds.
+- No runtime behavior changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Full regression not repeated for this documentation-only sublesson.
+- No new GitHub issues required.
+
+Next: Lesson 6.9.2 - Reproducible Installation and Clean-Checkout Validation.
+
+## Lesson 6.9.2 - Reproducible Installation and Clean-Checkout Validation
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Verified checkout commit:
+  506350e2d74ec81cec4d4c50906597d3c36c4281.
+- Fresh independent Windows repository clone.
+- Independent Python 3.12.1 virtual environment.
+- pip 23.2.1 successfully installed all 46 pinned packages.
+- Dependency integrity and exact pip freeze comparison passed.
+- Playwright package and CLI 1.65.3.
+- Playwright bundled driver 1.65.2.
+- Chromium, Firefox and WebKit available.
+- Local .env and Swagger node_modules absent.
+- Default collection: 2583 tests in 5.28 seconds.
+- API, database and CLI verification: 28 passed in 4.71 seconds.
+- Three-browser isolation verification: 18 passed in 26.76 seconds.
+- Total targeted executions: 46/46 passed.
+- All targeted test exit codes: 0.
+- Isolated checkout tracked working tree clean.
+- Updated docs/environment-provisioning.md.
+- Historical Windows and WSL2 evidence preserved.
+- MAINT-001 through MAINT-003 addressed within accepted scope.
+- Existing pip and browser caches reused.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Full regression, GAD and WSL2 qualification not repeated.
+- Native Linux and hosted CI remain unqualified.
+
+Next: Lesson 6.9.3 - Framework Extension Contracts and Dependency Boundaries.
+
+## Lesson 6.9.3 - Framework Extension Contracts and Dependency Boundaries
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Baseline commit: 78b70dc.
+- Reviewed existing extension surfaces and architecture contracts.
+- Preliminary prohibited import search returned no matches.
+- Existing AST architecture regression: 4/4 in 0.46 seconds.
+- Architecture regression exit code: 0.
+- No prohibited static imports detected.
+- Created docs/framework-extension-guide.md.
+- Linked the extension guide from README.md.
+- Consolidated existing extension and dependency rules.
+- Preserved fixture ownership, configuration and security contracts.
+- MAINT-004 addressed.
+- Dynamic imports and complete dependency-cycle detection remain
+  outside the existing enforcement scope.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Full regression not repeated for this documentation-only sublesson.
+
+Next: Lesson 6.9.4 - Practical Framework Extension.
+
+## Lesson 6.9.4 - Practical Framework Extension
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Baseline commit: b72cc74.
+- Reviewed existing CRUD, pagination, idempotency and
+  persistent inventory integration coverage.
+- Selected filtered pagination consistency across mutations
+  to avoid duplicating existing business scenarios.
+- Added two parameterized permanent regression cases.
+- Status transition removes an item from filtered results.
+- Quantity transition removes an item from filtered results.
+- Verified page redistribution and pagination metadata.
+- Verified transition from two matching records to one
+  and subsequently to an empty filtered collection.
+- Verified preservation of unrelated inventory records.
+- Reused crud_client, openapi_validator and _read_page.
+- New scenarios: 2/2 in 1.66 seconds.
+- Sequential targeted regression: 58/58 in 8.77 seconds.
+- Two-worker load regression: 58/58 in 8.68 seconds.
+- Total targeted executions: 118/118.
+- All test exit codes: 0.
+- Default collection: 2585 tests.
+- No application or core framework changes.
+- No fixture changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Full regression deferred to the lesson integration gate.
+
+Next: Lesson 6.9.5 - CI/CD and Agentic Execution Readiness.
+
+## Lesson 6.9.5 - CI/CD and Agentic Execution Readiness
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Baseline commit: 9bb2da7.
+- Reviewed existing execution and reporting interfaces.
+- Successful parallel experiment: 2/2 in 3.83 seconds.
+- Two observed xdist worker identities.
+- Successful execution native exit code: 0.
+- Controlled sequential experiment: 1 passed and
+  1 intentionally failed in 0.33 seconds.
+- Controlled failure native exit code: 1.
+- Both experiments successfully published version 2 artifacts.
+- Report and failure evidence schema versions verified.
+- SHA-256 artifact integrity verified for both runs.
+- Run identity consistency verified.
+- Coverage and completeness verified for both runs.
+- Failure attribution, call phase and assertion category verified.
+- Selected raw test and exception content exclusions verified.
+- Both temporary consumer validation exit codes: 0.
+- Temporary failure test module removed.
+- Created docs/execution-readiness.md.
+- Linked execution readiness guide from README.md.
+- MAINT-005 addressed within local readiness scope.
+- All five maintainability findings addressed within lesson scope.
+- Temporary consumer scripts are not production validators.
+- Hosted CI, external publication and actual agent execution
+  remain deferred.
+- No permanent runtime changes.
+- No new permanent regression cases.
+- No new dependencies.
+- No coding-agent invocation.
+- No new GitHub issues required.
+
+Next: Lesson 6.9.6 - Final Integration and Regression.
+
+## Lesson 6.9.6 - Final Integration and Regression
+
+Date: 2026-12-16
+
+Status: Pre-merge acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Baseline main commit: 0537cf5.
+- Pre-integration feature commit: dd186ce.
+- Five accepted sublesson commits.
+- Seven changed files before final checkpoint.
+- 728 insertions and 9 deletions.
+- All five maintainability findings addressed within scope.
+- Dependency integrity: passed.
+- Python compilation: passed.
+- Whitespace validation: passed.
+- Default collection: 2585 tests in 1.21 seconds.
+- Sequential regression: 2580 passed, 5 skipped
+  in 302.57 seconds.
+- Two-worker load regression: 2580 passed, 5 skipped
+  in 199.81 seconds.
+- Parallel execution duration reduced by approximately 34%.
+- GAD Chromium, Firefox and WebKit matrix:
+  53/53 passed in 187.96 seconds.
+- All regression exit codes: 0.
+- No unexpected regression failures.
+- Docker container inventory unchanged before and after GAD.
+- Pre-existing stopped container preserved.
+- Working tree clean before checkpoint.
+- Two permanent regression scenarios added during Lesson 6.9.
+- No application or core framework implementation changes.
+- No new dependencies.
+- No coding-agent invocations.
+- No new GitHub issues required.
+- Hosted CI and actual agent execution remain deferred.
+- Fresh-checkout verification completed in Lesson 6.9.2.
+- Pull request and post-merge acceptance pending.

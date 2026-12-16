@@ -1,16 +1,41 @@
 # Environment Provisioning and Portability
 
-Use separate Windows and Ubuntu 24.04 WSL2 checkouts, each with its own `.venv`.
-The Lesson 6.3.5 baseline is `a7f64efa78f382240e43aa6aa7364a8463123fee` on
-`feature/lesson-6.3`. For the corrected run, use a revision that includes the
-reviewed authentication test correction, or apply that test-only patch to the
-baseline in the isolated checkout. Record the exact revision and whether the
-correction was applied separately.
+Use a separate checkout and independent Python virtual environment for
+each host or qualification run. Select the intended repository revision
+and record its exact commit before collecting verification evidence.
+
+## Prerequisite boundaries
+
+| Component | Required for |
+| --- | --- |
+| Git | Repository checkout |
+| Python 3.12 and venv | Python framework execution |
+| Pinned Python requirements | Default regression and integration suites |
+| Playwright browser binaries | Browser automation |
+| Linux browser system libraries | Browser automation on Linux |
+| Docker and Docker Compose | GAD integration and image provisioning |
+| Node.js and npm | Optional interactive Swagger UI |
+| Local .env file | Explicit configurations requiring local values |
+
+The default regression does not require Docker, Node.js or npm.
+The default deterministic execution does not require a local .env file.
+
+Install Python dependencies from requirements.txt. Use the virtual
+environment's interpreter for pip, pytest and Playwright commands.
+An explicit pip upgrade is not a demonstrated prerequisite.
+
+Optional Swagger UI dependencies are installed separately using:
+
+    npm ci --prefix tools/swagger --ignore-scripts
+
+See [Swagger tooling](../tools/swagger/README.md) for its isolated
+installation and execution contract.
 
 ## Windows 11 AMD64
 
-Install Git, 64-bit Python 3.12 with the `py` launcher, and Docker Desktop with
-Linux containers enabled. Open PowerShell in a Windows filesystem directory
+Install Git and 64-bit Python 3.12 with the `py` launcher.
+For GAD integration, additionally install Docker Desktop with Linux
+containers enabled. Open PowerShell in a Windows filesystem directory
 outside the primary checkout. Enter the QA repository clone URL and the revision
 to verify. Install dependencies from the [pinned requirements](../requirements.txt)
 and use the checkout's virtual environment for the Playwright installer.
@@ -35,7 +60,8 @@ If Ubuntu 24.04 is missing, install it from Windows PowerShell with
 then use `wsl -l -v` to confirm the distro uses WSL version 2.
 [Microsoft WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install)
 
-In Docker Desktop, enable the WSL 2 engine under **Settings > General**, use Linux
+For GAD integration, enable the WSL 2 engine in Docker Desktop
+under **Settings > General**, use Linux
 containers, then enable integration for Ubuntu 24.04 under **Settings > Resources
 > WSL Integration** and apply the settings. Use Docker Desktop's integrated Docker
 CLI and daemon for this setup. [Docker Desktop WSL 2 backend](https://docs.docker.com/desktop/features/wsl/)
@@ -127,6 +153,11 @@ checkpoint used the matrix.
 
 ## Observed verification on 2026-12-15
 
+Historical Lesson 6.3.5 baseline:
+`a7f64efa78f382240e43aa6aa7364a8463123fee`.
+The corrected qualification included the authentication test
+correction described below.
+
 | Check | Windows | Ubuntu under WSL2 |
 | --- | --- | --- |
 | Host | Windows 11 AMD64 | Ubuntu 24.04.5 LTS, x86_64, kernel `6.18.58.1-microsoft-standard-WSL2` |
@@ -155,6 +186,38 @@ The [authentication test](../tests/test_http_client_authentication.py) now tests
 malformed input separately, asserting the exception type and that the factory
 received zero calls. The valid URL transport-policy cases still check the
 framework's own messages. Production behavior was unchanged.
+
+## Clean-checkout verification on 2026-12-16
+
+Lesson 6.9.2 verified Windows checkout and dependency
+reproducibility at commit
+`506350e2d74ec81cec4d4c50906597d3c36c4281`.
+
+| Check | Result |
+| --- | --- |
+| Fresh repository clone | Passed |
+| Independent virtual environment | Passed |
+| Python | 3.12.1 |
+| pip | 23.2.1 |
+| Pinned dependencies | 46 installed |
+| Dependency integrity | Passed |
+| pip freeze comparison | Exact match |
+| Playwright package and CLI | 1.65.3 |
+| Playwright bundled driver | 1.65.2 |
+| Local .env | Absent |
+| Swagger node_modules | Absent |
+| Default collection | 2583 in 5.28 seconds |
+| API, database and CLI verification | 28 passed in 4.71 seconds |
+| Chromium, Firefox and WebKit verification | 18 passed in 26.76 seconds |
+| Tracked working tree | Clean |
+
+All targeted test commands returned exit code zero.
+
+The installation reused the existing pip package cache
+and machine-level Playwright browser cache.
+
+This checkpoint did not repeat the full regression,
+GAD integration or WSL2 qualification.
 
 ## Verification limits
 
