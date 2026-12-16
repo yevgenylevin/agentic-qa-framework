@@ -45,8 +45,8 @@ Historical acceptance does not replace mandatory final gates.
 | --- | --- |
 | #64 | External GAD registration behavior; retain |
 | #65 | External GAD search behavior; retain |
-| #67 | Acceptance criteria satisfied; closure pending final gate |
-| #68 | Acceptance criteria satisfied; closure pending final gate |
+| #67 | Closed following final acceptance |
+| #68 | Closed following final acceptance |
 | #69 | Module-local database restoration limitation; retain |
 
 Passing characterization tests do not establish that an
@@ -81,7 +81,7 @@ external application defect has been corrected.
 | Full default regression | Passed - 6.10.6 |
 | Sequential GAD regression and browser matrix | Passed - 6.10.6 |
 | Subsequent chapter handoff | Completed - 6.10.5 |
-| Merge and post-merge verification | Pending |
+| Merge and post-merge verification | Passed - 6.10.6 |
 
 ## Configuration and execution acceptance
 
@@ -282,6 +282,40 @@ deb42e5517ec4c871c9b9c6ada96b2ad32508ce1.
 All mandatory pre-merge acceptance gates have passed.
 
 Merge and post-merge verification remain pending.
+
+## Final post-merge acceptance
+
+Date: 2026-12-16.
+
+- Pull request: #74.
+- Final feature commit:
+  91e1706d2da16b4eee929cb9bf6986352c4b3046.
+- Merge commit:
+  57efb00de2b8f6e0c9d9fe545ea56ed82c89a854.
+- Regular merge preserving all six sublesson commits.
+- Three changed files, 509 insertions, zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  5584d44145ffd65e2621550f0cd29fa92239a423.
+- Local file comparison exit code: 0.
+- Post-merge default parallel regression:
+  2580 passed, 5 skipped in 266.69 s.
+- Post-merge regression exit code: 0.
+- Total successful Lesson 6.10 regression executions: 8641.
+- Total platform-dependent skipped executions: 25.
+- Three controlled GAD failure scenarios verified.
+- No unexpected regression failures.
+- Issues #67 and #68 closed following final acceptance.
+- Issues #64, #65 and #69 remain open.
+- ARCH-008 intentionally deferred.
+- No permanent runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+
+Chapter 6 is technically completed, merged and accepted
+within the documented architecture and security boundaries.
 
 ## References
 

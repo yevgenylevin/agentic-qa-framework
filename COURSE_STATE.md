@@ -10755,3 +10755,56 @@ Status: All pre-merge acceptance gates passed.
 - Chapter 6 pre-merge acceptance completed.
 
 Next: Lesson 6.10 pull request, merge and post-merge acceptance.
+
+## Lesson 6.10 - Final Integration Checkpoint
+
+Date: 2026-12-16
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #74.
+- Baseline commit:
+  e86afd8453fe4df1253431099023110467ddd16b.
+- Final feature commit:
+  91e1706d2da16b4eee929cb9bf6986352c4b3046.
+- Merge commit:
+  57efb00de2b8f6e0c9d9fe545ea56ed82c89a854.
+- Regular merge preserving all six sublesson commits.
+- Three changed files, 509 insertions, zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  5584d44145ffd65e2621550f0cd29fa92239a423.
+- Targeted regression: 774 passed, 10 skipped.
+- Pre-merge regression: 5287 passed, 10 skipped.
+- Post-merge regression:
+  2580 passed, 5 skipped in 266.69 seconds.
+- Total successful regression executions: 8641.
+- Total platform-dependent skipped executions: 25.
+- All successful regression exit codes: 0.
+- Three controlled GAD failure scenarios verified.
+- No unexpected failures.
+- Issues #67 and #68 closed.
+- Issues #64, #65 and #69 remain open.
+- No permanent runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+
+## Chapter 6 - Final Architecture Acceptance
+
+Status: Technically completed and accepted.
+
+- All ten Chapter 6 lessons completed.
+- Seven architecture findings accepted within documented scope.
+- ARCH-008 intentionally deferred to Docker and CI/CD.
+- Default collection: 2585 tests.
+- Accepted default regression: 2580 passed, 5 skipped.
+- Accepted GAD browser matrix: 53/53.
+- Security, reporting and resource ownership contracts preserved.
+- Architecture acceptance register finalized.
+- Subsequent chapter handoff completed.
+- DevOps reference repository remains unchanged.
+- Feature branch cleanup pending.
+
+Next: Chapter 7 - Docker curriculum.
