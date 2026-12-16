@@ -1,4 +1,4 @@
-﻿# Diagnostic Architecture and Security Contract
+# Diagnostic Architecture and Security Contract
 
 Established in Lesson 6.7.1 on 2026-12-16.
 
@@ -211,3 +211,46 @@ diagnostics and block the affected capture integration.
 - gad-resource-lifecycle.md
 - fixture-architecture.md
 - issue-management.md
+
+## Implemented event contract
+
+Established in Lesson 6.7.2.
+
+Package: exercises/diagnostics.
+
+- events.py defines the validated immutable event model.
+- event_logger.py emits events through Python standard logging.
+- The dedicated logger namespace is qa.diagnostics.
+- EventType, Operation, Phase and Outcome restrict categorical
+  fields to explicitly approved values.
+- Duration accepts non-negative integers in milliseconds.
+- Boolean durations and incompatible field types are rejected.
+- Severity is derived from the operation outcome.
+- Explicit projection returns a fresh JSON-compatible dictionary.
+- Validation errors do not echo rejected input values.
+- The logger accepts only validated DiagnosticEvent instances.
+- Structured records expose the payload through qa_event.
+- JSON messages and structured metadata represent the same event.
+- Existing logger levels, handlers and propagation are preserved.
+- No persistent logging destination is introduced.
+
+Initial event type: operation_completed.
+
+Initial operations: api_read and api_write.
+
+The interface is verified independently of application consumers.
+Production event integration remains pending.
+
+The initial implementation does not establish comprehensive
+protection against arbitrary third-party output, exception
+messages, test identifiers or browser artifacts.
+
+Duration upper bounds and configurable logging-level names
+remain security review targets for Lesson 6.7.3.
+
+Verification:
+
+- Diagnostic event tests: 22/22 in 0.25 seconds.
+- Combined targeted regression: 157/157 in 79.18 seconds.
+- Default inventory: 2278 tests.
+- Compilation and dependency integrity passed.
