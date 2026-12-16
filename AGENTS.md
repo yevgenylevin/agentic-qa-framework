@@ -190,3 +190,38 @@ Rules:
 - Document significant reuse decisions and deviations.
 - Preserve existing regression, security, dependency integrity
   and Git governance requirements.
+
+
+## Issue management policy
+
+Agreed on 2026-12-16, effective for all subsequent development.
+
+Follow [the issue management strategy](docs/issue-management.md).
+
+- Track genuine defects, actionable technical debt and meaningful
+  verification risks through GitHub Issues.
+- Do not create issues automatically for lessons, commits,
+  planned features or routine regression executions.
+- Check existing issues before creating a new issue.
+- Preserve historical finding identifiers and evidence.
+- Distinguish confirmed defects from unverified hypotheses.
+- Distinguish external application defects from framework defects.
+- Reference relevant issue numbers in existing sublesson
+  checkpoints, commits and pull requests.
+- Record reproduction, corrective changes and verification
+  evidence without unnecessary administrative duplication.
+- Close issues only after the applicable acceptance gate passes.
+- Do not use automatic PR closure when post-merge verification
+  remains required.
+- Reopen an issue if its verified behavior regresses.
+- Keep sensitive diagnostic information out of public issues,
+  comments and attachments.
+- ChatGPT should handle routine issue administration through
+  the GitHub connector where authorized and available.
+- Preserve existing Git authorization, regression, security,
+  coding-agent allowance and resource ownership policies.
+- Do not create additional implementation branches or commits
+  solely for routine issue administration.
+
+Issue tracking supports the existing engineering workflow.
+It must not become a separate curriculum or administrative burden.

@@ -9937,3 +9937,37 @@ Status: Completed, merged and verified.
 Next: Lesson 6.7 - Logging and Diagnostics.
 
 Mandatory security gate remains required before Lesson 6.8.
+
+
+## Issue Management Governance Checkpoint
+
+Date: 2026-12-16
+
+Status: Historical issue import completed.
+Documentation governance established on the documentation branch.
+
+- Starting main checkpoint: ff6f8d6.
+- Retrospective coverage: Chapters 1 through 6.6.
+- Forty GitHub issues created and independently verified.
+- Thirty-four historical issues closed.
+- Six issues remain open.
+- Historical issue identifiers and original evidence preserved.
+- No historical commits rewritten.
+- Related findings consolidated to avoid duplication.
+- External application defects remain independently tracked.
+- Issue #66 assigned to Lesson 6.7 security diagnostics.
+- Issue #67 assigned to Lesson 6.8 artifact management.
+- Issue #68 assigned to Lesson 6.9 maintainability.
+- Issue #69 retains conditional restoration verification.
+- Issues #64 and #65 track external GAD application behavior.
+- Existing GitHub labels used.
+- Custom labels and milestones deferred.
+- Issue management strategy documented.
+- AGENTS.md governance extended.
+- README.md issue management links established.
+- No implementation changes or new dependencies.
+- No coding-agent invocation.
+- Existing course structure and acceptance gates preserved.
+
+Next: Lesson 6.7.1 - Logging and Diagnostics Inventory.
+Related issue: #66.
