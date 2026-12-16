@@ -210,3 +210,34 @@ Limitations:
 No lifecycle implementation changes or additional dependencies
 were required. Authenticated diagnostic capture remained disabled.
 The stopped development container was left untouched.
+
+## Parallel execution compatibility
+
+Validated in Lesson 6.5.5 on 2026-12-16.
+
+- Immutable UI and API scenario definitions support xdist.
+- Module-scoped inventory seed snapshots support worker-local reuse.
+- Function-scoped application state remains isolated.
+- Identical test selections pass sequentially and with two workers.
+- Both load and loadscope scheduling strategies are supported
+  for the verified selections.
+- GAD remains sequential-only.
+
+Verification:
+- Sequential targeted regression: 74/74 in 11.27 seconds.
+- Two-worker load regression: 74/74 in 10.24 seconds.
+- Two-worker loadscope regression: 31/31 in 8.33 seconds.
+- Total successful executions: 179.
+- Equivalent parallel selection reduced elapsed time by 9.1%.
+
+Negative execution experiment:
+- Distributed GAD execution attempted with two workers.
+- Existing guard rejected execution before tests ran.
+- Diagnostic: GAD tests require sequential execution. Use -n 0.
+- Pytest exit code: 4.
+- No disposable container remained.
+- Development container remained untouched.
+
+No additional implementation, dependencies or permanent regression
+cases were required. Full-suite parallel verification remains
+part of the final integration gate.
