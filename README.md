@@ -36,6 +36,12 @@ tests pass.
 See the [issue management strategy](docs/issue-management.md)
 for classification, traceability and closure rules.
 
+## Extending the framework
+
+See the [Framework Extension Guide](docs/framework-extension-guide.md)
+for supported extension points, dependency direction, resource
+ownership and verification requirements.
+
 ## Running tests
 
 See [Environment provisioning](docs/environment-provisioning.md) for Windows and

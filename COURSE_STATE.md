@@ -10365,3 +10365,30 @@ Status: Local acceptance completed.
 - Native Linux and hosted CI remain unqualified.
 
 Next: Lesson 6.9.3 - Framework Extension Contracts and Dependency Boundaries.
+
+## Lesson 6.9.3 - Framework Extension Contracts and Dependency Boundaries
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Baseline commit: 78b70dc.
+- Reviewed existing extension surfaces and architecture contracts.
+- Preliminary prohibited import search returned no matches.
+- Existing AST architecture regression: 4/4 in 0.46 seconds.
+- Architecture regression exit code: 0.
+- No prohibited static imports detected.
+- Created docs/framework-extension-guide.md.
+- Linked the extension guide from README.md.
+- Consolidated existing extension and dependency rules.
+- Preserved fixture ownership, configuration and security contracts.
+- MAINT-004 addressed.
+- Dynamic imports and complete dependency-cycle detection remain
+  outside the existing enforcement scope.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Full regression not repeated for this documentation-only sublesson.
+
+Next: Lesson 6.9.4 - Practical Framework Extension.
