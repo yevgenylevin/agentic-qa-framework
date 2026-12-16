@@ -10712,3 +10712,46 @@ Status: Local acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 6.10.6 - Final Integration, Regression and Chapter 6 Closure.
+
+## Lesson 6.10.6 - Pre-Merge Integration Acceptance
+
+Date: 2026-12-16
+
+Status: All pre-merge acceptance gates passed.
+
+- Verified feature revision:
+  deb42e5517ec4c871c9b9c6ada96b2ad32508ce1.
+- Baseline revision:
+  e86afd8453fe4df1253431099023110467ddd16b.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- Default collection: 2585 in 3.35 seconds.
+- Sequential default regression:
+  2580 passed, 5 skipped in 381.93 seconds.
+- Parallel default regression:
+  2580 passed, 5 skipped in 237.94 seconds.
+- Sequential Chromium GAD:
+  21/21 in 52.66 seconds.
+- Complete GAD browser matrix:
+  53/53 in 195.97 seconds.
+- Repeated GAD browser matrix:
+  53/53 in 183.77 seconds.
+- Total successful pre-merge executions: 5287.
+- Total skipped pre-merge executions: 10.
+- Total regression duration: 1052.27 seconds.
+- All regression exit codes: 0.
+- Platform-specific skip reasons reconciled.
+- Disposable environment cleanup verified.
+- Development container preserved.
+- Cumulative targeted successful executions: 774.
+- Cumulative successful Lesson 6.10 executions: 6061.
+- Cumulative skipped executions: 20.
+- Three controlled GAD failure scenarios verified.
+- No unexpected regression failures.
+- No permanent runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Chapter 6 pre-merge acceptance completed.
+
+Next: Lesson 6.10 pull request, merge and post-merge acceptance.

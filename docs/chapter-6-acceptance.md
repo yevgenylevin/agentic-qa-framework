@@ -78,8 +78,8 @@ external application defect has been corrected.
 | Resource lifecycle and fixture integration | Passed - 6.10.3 |
 | Integrated diagnostic and security acceptance | Passed - 6.10.4 |
 | Supported execution mode reconciliation | Completed - 6.10.5 |
-| Full default regression | Pending |
-| Sequential GAD regression and browser matrix | Pending |
+| Full default regression | Passed - 6.10.6 |
+| Sequential GAD regression and browser matrix | Passed - 6.10.6 |
 | Subsequent chapter handoff | Completed - 6.10.5 |
 | Merge and post-merge verification | Pending |
 
@@ -252,6 +252,36 @@ criteria, with closure pending final integration.
 
 Final Chapter 6 regression and post-merge acceptance
 remain mandatory.
+
+## Final pre-merge acceptance
+
+Date: 2026-12-16.
+
+Verified feature revision:
+deb42e5517ec4c871c9b9c6ada96b2ad32508ce1.
+
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- Default collection: 2585 in 3.35 s.
+- Sequential default: 2580 passed, 5 skipped in 381.93 s.
+- Parallel default: 2580 passed, 5 skipped in 237.94 s.
+- Sequential Chromium GAD: 21/21 in 52.66 s.
+- Complete GAD browser matrix: 53/53 in 195.97 s.
+- Repeated GAD browser matrix: 53/53 in 183.77 s.
+- Total successful pre-merge regression executions: 5287.
+- Total skipped pre-merge executions: 10.
+- Total pre-merge regression duration: 1052.27 s.
+- All regression exit codes: 0.
+- Platform-dependent skip reasons reconciled.
+- Development container preserved.
+- Disposable environment cleanup verified.
+- No unexpected failures.
+- No permanent runtime changes.
+
+All mandatory pre-merge acceptance gates have passed.
+
+Merge and post-merge verification remain pending.
 
 ## References
 
