@@ -53,7 +53,7 @@ def capture_workspace(tmp_path):
     return tmp_path
 
 
-def run_probe(workspace, arguments=(), addopts=None):
+def run_probe(workspace, arguments=(), addopts=None, *, programmatic=False):
     environment = os.environ.copy()
 
     for name in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
@@ -67,10 +67,16 @@ def run_probe(workspace, arguments=(), addopts=None):
     if addopts is not None:
         environment["PYTEST_ADDOPTS"] = addopts
 
+    invocation = [sys.executable, "-m", "pytest"]
+    if programmatic:
+        invocation = [sys.executable, "-c", (
+            "import sys, pytest; from exercises.diagnostics import pytest_diagnostics; "
+            "raise SystemExit(pytest.main(sys.argv[1:], plugins=[pytest_diagnostics]))"
+        )]
+
     return subprocess.run(
         [
-            sys.executable,
-            "-m", "pytest",
+            *invocation,
             "-p", "pytest_playwright.pytest_playwright",
             "-p", "xdist.plugin",
             "-p", "no:cacheprovider",
@@ -123,6 +129,66 @@ def assert_rejected(result, workspace, sentinel=None):
     assert not (workspace / ".qa-reports").exists()
 
     assert_output_preserved(workspace)
+
+
+@pytest.mark.parametrize("route", [
+    "default", "equals", "separate", "environment", "ini", "ini_override", "argfile", "nested_argfile",
+    "early_plugin", "programmatic_plugin",
+])
+def test_native_debug_is_rejected_before_file_creation_or_truncation(capture_workspace, route):
+    sentinel = secrets.token_hex(24)
+    name = "pytestdebug.log" if route == "default" else f"{sentinel}.log"
+    destination = capture_workspace / name
+    if route in {"default", "separate", "ini_override", "argfile"}:
+        destination.write_bytes(b"existing diagnostic file\x00")
+    existing = destination.read_bytes() if destination.exists() else None
+    mtime = destination.stat().st_mtime_ns if existing is not None else None
+    option = f"--debug={name}"
+    args = []
+    addopts = None
+    if route == "default":
+        args = ["--debug"]
+    elif route == "equals":
+        args = [option]
+    elif route == "separate":
+        args = ["--debug", name]
+    elif route == "environment":
+        addopts = option
+    elif route == "ini":
+        (capture_workspace / "pytest.ini").write_text(f"[pytest]\naddopts = {option}\n", encoding="utf-8")
+    elif route == "ini_override":
+        args = ["-o", f"addopts={option}"]
+    elif route in {"argfile", "nested_argfile"}:
+        (capture_workspace / "arguments.txt").write_text(f"--debug\n{name}\n", encoding="utf-8")
+        args = ["@arguments.txt"]
+        if route == "nested_argfile":
+            (capture_workspace / "outer.txt").write_text("@arguments.txt\n", encoding="utf-8")
+            args = ["@outer.txt"]
+    elif route == "early_plugin":
+        args = ["-p", "exercises.diagnostics.pytest_diagnostics", option]
+    else:
+        args = [option]
+
+    result = run_probe(capture_workspace, args, addopts=addopts, programmatic=route == "programmatic_plugin")
+    assert_rejected(result, capture_workspace, sentinel)
+    if existing is None:
+        assert not destination.exists()
+    else:
+        assert destination.read_bytes() == existing
+        assert destination.stat().st_mtime_ns == mtime
+
+
+def test_native_debug_guard_also_applies_to_xdist_reporting(capture_workspace):
+    result = run_probe(capture_workspace, ["-n", "2", *FAILURE_EVIDENCE_OPTIONS, "--debug=worker-trace.log"])
+    assert_rejected(result, capture_workspace)
+    assert not (capture_workspace / "worker-trace.log").exists()
+
+
+def test_native_debug_abbreviation_is_not_a_pytest_option(capture_workspace):
+    result = run_probe(capture_workspace, ["--debu=abbreviated.log"])
+    assert result.returncode == pytest.ExitCode.USAGE_ERROR
+    assert not (capture_workspace / "abbreviated.log").exists()
+    assert not list(capture_workspace.glob("executed-*"))
 
 
 @pytest.mark.parametrize(

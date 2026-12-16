@@ -62,7 +62,7 @@ Cleanup attempts to remove the writer's temporary name after checking identity.
 An interrupted process or a failed unlink may leave safe staged bytes.
 Durability after abrupt process or host loss remains unverified.
 
-An allocated run can have `owner.json` alone or a report without a finalization
+An allocated run can have `owner.json` alone or payload files without a finalization
 record. Either state is an incomplete publication. A directory abandoned before
 its ownership record was published has insufficient ownership evidence.
 
@@ -185,3 +185,10 @@ state and browser recordings remain outside the persistence contract. Lesson
 work needs a separately approved eligibility check and storage contract for
 each artifact type. Scheduled cleanup, recovery of incomplete directories and
 external publication remain deferred.
+
+Native pytest `--debug` tracing is rejected during startup before a destination
+can be opened. This control is separate from the controller's report storage.
+[Diagnostic startup and capture controls](diagnostic-architecture.md#lesson-68-implementation-status)
+
+For the final verification commands, use the isolated subprocess checks in the
+[Lesson 6.8 integration audit](reporting-integration-audit.md).

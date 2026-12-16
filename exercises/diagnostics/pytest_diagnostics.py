@@ -5,7 +5,7 @@ from uuid import UUID
 
 import pytest
 
-from exercises.diagnostics.capture_policy import validate_capture_options
+from exercises.diagnostics.capture_policy import validate_capture_options, validate_native_debug
 from exercises.diagnostics.context import (
     DiagnosticContext,
     new_identity,
@@ -29,7 +29,13 @@ CONTEXT_KEY = pytest.StashKey[DiagnosticContext]()
 WORKER_RUN_FIELD = "qa_diagnostic_run_id"
 
 
-def pytest_addoption(parser: pytest.Parser) -> None:
+def pytest_addoption(parser: pytest.Parser, pluginmanager: pytest.PytestPluginManager) -> None:
+    # When loaded by the root conftest, the historic hook runs during initial
+    # conftest loading, after pytest's preliminary parse and before its writer.
+    config = pluginmanager.get_plugin("pytestconfig")
+    parsed_options = getattr(config, "known_args_namespace", None)
+    validate_native_debug(getattr(parsed_options, "debug", None))
+
     group = parser.getgroup("qa diagnostics")
 
     group.addoption(
@@ -60,6 +66,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 def _projects_phases(config: pytest.Config) -> bool:
     return config.getoption("--qa-diagnostics") or config.getoption("--qa-report")
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_load_initial_conftests(early_config: pytest.Config) -> None:
+    # This hook is available when the plugin is registered before conftest loading.
+    validate_native_debug(getattr(early_config.known_args_namespace, "debug", None))
 
 
 @pytest.hookimpl(tryfirst=True)

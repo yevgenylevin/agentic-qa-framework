@@ -78,6 +78,15 @@ Entries and fixtures pass validated settings or explicit values to consumers. Co
 
 ## Diagnostics and security contract
 
+The bullets below record the original target. At the Lesson 6.8 audit,
+the controller aggregates validated worker projections and is the sole report
+writer. The implementation uses dedicated pinned storage and atomic
+no-overwrite publication, with explicit seven-day cleanup for finalized local
+reports. There are no worker artifact directories in this implementation. The
+earlier local debugging exception remains an unimplemented proposal and grants
+no capture permission. Raw authenticated capture is prohibited. Binary capture
+and CI publication remain deferred. [Lesson 6.8 integration audit](reporting-integration-audit.md)
+
 - **Phase-aware results.** Record a run ID, safe suite and scenario identifiers, browser and worker where applicable, phase, outcome, and authorized artifact references. Treat parametrized test IDs and exception text as potentially sensitive before writing or publishing them. Report setup, call, and teardown separately, including cleanup errors alongside the primary outcome. Before a browser exists, emit safe prerequisite, startup, or readiness diagnostics. Browser diagnostics may use the plugin's supported hooks for managed contexts. GAD's directly created contexts need an explicit, policy-controlled capture path that preserves their local-origin, service-worker, and WebSocket restrictions. API diagnostics default to approved operation labels, status, and duration.
 - **Artifact ownership.** Allocate a unique run-owned output directory before collection, with worker-owned subdirectories and per-test/attempt names. The controller owns the merged summary and publication. Workers write their own files and do not write a shared report concurrently. Reuse `ArtifactManager` for path ownership where compatible and `write_json_atomic` for single-writer summaries. Keep plugin cleanup within its run-owned directory so separate runs cannot erase one another's artifacts.
 - **Capture policy.** Apply ARCH-001 first. The pinned GAD application can return a password field, and browser storage state can contain reusable cookies. Keep authenticated storage state in memory during normal runs. Disable persistence and publication of raw authenticated traces, state, request or response payloads, network logs, screenshots, videos, and DOM snapshots by default. Capture screenshots or traces only for explicitly eligible diagnostic cases with controlled content. `SecretValue` and text filters help with representations and structured logs. Binary and archive artifacts require prevention at the capture boundary or explicit artifact-specific validation.
@@ -110,6 +119,11 @@ Reference paths below are relative to the read-only DevOps repository. [Source a
 Implementation acceptance retains the course's regression, dependency integrity, compilation, source and documentation review, and Git whitespace checks, plus CI gates once introduced. This lesson establishes the target and does not generate new regression evidence.
 
 ## Remaining decisions and risks
+
+The bullets record the Lesson 6.1.3 questions. Local reporting schema and
+retention decisions are now documented in the Lesson 6.8 contracts, and GAD
+recovery is covered by the [resource lifecycle contract](gad-resource-lifecycle.md).
+See the [integration audit](reporting-integration-audit.md) for open reporting risks.
 
 - Choose the supported Linux runner image or host distribution and validate browser/system libraries, Docker endpoint access, and loopback reachability before claiming support. Container placement and ARM compatibility remain open.
 - Select the report schema and supported plugin integration points, confirm phase reporting on partial setup, and validate capture eligibility and retention controls. GAD's password-bearing response and artifact gaps remain current risks until implementation is verified.

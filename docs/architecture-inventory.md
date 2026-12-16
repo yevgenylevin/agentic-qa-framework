@@ -2,6 +2,10 @@
 
 ## Scope and evidence
 
+This is the historical Lesson 6.1.1 inventory. For the later controller-owned
+reporting implementation, security findings and verification plan, see the
+[Lesson 6.8 integration audit](reporting-integration-audit.md).
+
 | Repository | Revision inspected | Role |
 | --- | --- | --- |
 | `agentic-qa-framework` | `a386bb46ed51fab6b44f275bbd4d1ee8d7320f6b`, branch `feature/lesson-6.1` | QA implementation baseline. The uncommitted cross-repository policy in `AGENTS.md` governs the assessment. |

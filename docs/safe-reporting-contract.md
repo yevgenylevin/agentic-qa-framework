@@ -11,7 +11,7 @@ and `ExecutionEvidence` live in `exercises/diagnostics/reporting.py`.
 | `schema_version` | Integer `1`. The model emits one version. |
 | `run_id` | Canonical lowercase UUIDv4 hex from the diagnostic controller. |
 | `session_status` | `unknown`, `finished`, or `interrupted`. `finished` records an observed session termination and says nothing about success. |
-| `coverage_verified` | Boolean assertion supplied by the future controller after independently establishing coverage of the intended execution set. Defaults to `false`. |
+| `coverage_verified` | Boolean set when the controller independently establishes coverage of the intended execution set. Defaults to `false`. |
 | `complete` | Derived from session status, coverage, absence of run issues, and evidence for every recorded execution. |
 | `outcome` | `passed`, `failed`, `no_tests`, or `unknown`. This is a safe summary, with native pytest exit status handled independently. |
 | `issues` | Unique codes in lexicographic order, with no text payload or per-code count. |
@@ -49,7 +49,7 @@ encoder options. Version 1 does not define input deserialization of a whole repo
 | Setup skips, teardown passes | `skipped` | Complete. Call is legitimately omitted. |
 | Call or teardown skips, with all required phases present and no failure | `skipped` | Complete. |
 | A required phase has no projection | `unknown` unless a phase already establishes `failed` | Incomplete. Setup and teardown are required. A successful setup establishes the call requirement. Without setup evidence, a missing call is unresolved and setup itself is already missing. |
-| Invalid or conflicting phase evidence | Rejected | A future collector must flag the appropriate run issue and avoid treating a disputed phase as valid. Other accepted evidence can still describe the execution. |
+| Invalid or conflicting phase evidence | Rejected | The collector flags the appropriate run issue and excludes disputed evidence. Other accepted evidence can still describe the execution. |
 
 The safe phase metadata represents pytest's verdict and carries no xfail marker.
 An expected failure can appear as `skipped`, a strict unexpected pass as `failed`,
@@ -71,10 +71,12 @@ Run issues are presence flags from a finite allowlist:
 - `missing_projection`, `invalid_projection`, `conflicting_projection`, and
   `collector_error` indicate evidence gaps. These codes carry no optional message,
   worker name, arbitrary metadata, or exception representation.
-- `test_failure_without_evidence` preserves a known native test failure when no
-  accepted phase can establish the failed outcome. For example, all projections
-  may be missing or xdist may have emitted only a synthetic worker-crash report.
-  The code adds no version 1 fields and creates no inferred execution identity.
+- `test_failure_without_evidence` records any native failed phase that lacks
+  an accepted projection for the same execution slot and phase. It also covers
+  failures without usable attribution, such as a synthetic xdist worker-crash
+  report. The controller retains the issue even when another accepted failed
+  phase establishes the run outcome. The code adds no version 1 fields and
+  creates no inferred execution identity or failure category.
 
 Only a finished session with independently verified coverage, no issue codes,
 and complete evidence for every recorded execution is complete. Known failures
@@ -153,3 +155,6 @@ report for explicitly enabled local publication. [Eligible Structured Failure Ev
 Lesson 6.8.5 implements explicit seven-day retention and ownership-checked cleanup.
 Automatic cleanup, binary capture and external publication remain deferred. The
 native JUnit, log-file and browser recording restrictions remain in force.
+The startup guard rejects the native pytest `--debug` hook trace before the
+destination is opened. The trace remains outside the safe output contract.
+[Lesson 6.8 integration audit](reporting-integration-audit.md)

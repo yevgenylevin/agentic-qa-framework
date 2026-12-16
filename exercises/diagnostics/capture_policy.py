@@ -10,8 +10,15 @@ _RECORDING_OPTIONS = (
 )
 
 
+def validate_native_debug(debug: object) -> None:
+    if debug:
+        raise pytest.UsageError("Diagnostic capture is currently restricted: --debug")
+
+
 def validate_capture_options(config: pytest.Config) -> None:
     """Reject unapproved capture through supported pytest options."""
+
+    validate_native_debug(config.getoption("debug", default=None))
 
     for option in _RECORDING_OPTIONS:
         if config.getoption(option, default="off") != "off":

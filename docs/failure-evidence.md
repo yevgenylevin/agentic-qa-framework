@@ -33,6 +33,13 @@ setup fails or skips. An execution with no usable identity can appear only
 through run-level completeness and issue codes. Exception categories describe
 observed failures and their limits. They cannot establish a root cause.
 
+In a mixed run, one accepted failed phase can establish overall failure while
+another native failure lacks a usable projection. `test_failure_without_evidence`
+records that gap at run level without creating a failed phase or attributing
+it to an execution. The execution and phase lists represent observed safe
+evidence. They cannot be used as a complete
+failure count when evidence is incomplete. [Lesson 6.8 integration audit](reporting-integration-audit.md)
+
 ## Eligibility and finalization
 
 The attachment is disabled by default. The writer accepts a validated safe

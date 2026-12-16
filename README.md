@@ -168,6 +168,43 @@ controlled agentic integrations can consume it through their own approved
 interfaces. Logs, captures, and other artifacts still require their own
 security controls.
 
+### Safe reports and failure evidence
+
+Reporting is opt-in. `--qa-report` aggregates validated setup, call and
+teardown evidence in controller memory. `--qa-diagnostics` separately enables
+the structured diagnostic logger. Use `--qa-persist-report` with `--qa-report`
+to write `report.json`, and add `--qa-failure-evidence` to also write the
+focused `failure-evidence.json` attachment.
+
+```powershell
+python -m pytest -q -n 0 --qa-report tests/test_safe_reporting.py
+python -m pytest -q -n 2 --dist load --qa-report --qa-persist-report --qa-failure-evidence tests/test_safe_reporting.py
+```
+
+The controller writes the requested files to an ignored `.qa-reports/<run-id>/`
+directory under pytest's root and finalizes it with `publication.json`. The
+`QA report storage` status describes publication. The pytest exit code reports
+the test session outcome independently. Local execution and xdist `load` support
+report coverage verification. GAD runs sequentially. Other xdist schedulers
+leave report coverage unverified. Xfail and xpass detail is limited to the
+projected pytest outcome.
+
+Inspect eligible reports from the checkout that owns them. `--apply` removes
+eligible finalized reports after the seven-day retention period. Review the
+dry-run result before applying cleanup.
+
+```powershell
+python -m exercises.diagnostics.report_retention --dry-run
+python -m exercises.diagnostics.report_retention --apply
+```
+
+Approved reporting excludes native pytest output and diagnostic trace files.
+The repository's pytest startup guard rejects native `--debug` before its
+trace file is opened. Native JUnit, `--log-file` and browser recording are
+blocked by the configuration guard. Raw authenticated capture remains
+prohibited. See the [safe reporting contract](docs/safe-reporting-contract.md),
+[storage and retention guide](docs/report-storage.md), and [integration audit](docs/reporting-integration-audit.md).
+
 ## API documentation and contract testing
 
 The project includes an OpenAPI 3.1 specification,

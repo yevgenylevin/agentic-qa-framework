@@ -668,3 +668,22 @@ Issue #67 remains open for reporting, ownership, completeness
 tracking and artifact policy enforcement.
 
 All previously documented security limitations remain applicable.
+
+## Lesson 6.8 implementation status
+
+The historical Lesson 6.7 deferrals above led to a controller-owned safe report,
+explicit private local publication and ownership-checked retention in Lesson 6.8.
+Supported JUnit, native `--log-file` and browser recording options remain blocked.
+The integration audit found that pytest's separate `--debug` writer ran before
+the configuration guard. Lesson 6.8.7.1 rejects the effective debug option
+during pytest startup, before it can open the destination. With the project's
+initial conftest, the diagnostics plugin checks pytest's preliminary parsed
+options during historic `pytest_addoption` registration. A preloaded diagnostics
+plugin also checks the options in `pytest_load_initial_conftests`. Pytest 9.1.0
+has already combined command-line, environment and configuration arguments at
+these points. Its `pytest_cmdline_parse` wrapper opens the native trace only
+after configuration parsing returns. Review this ordering when upgrading pytest.
+The guard applies to runs that load the repository's diagnostic plugin.
+[Pytest plugin discovery](https://docs.pytest.org/en/9.0.x/how-to/writing_plugins.html) · [Pytest startup hook reference](https://docs.pytest.org/en/9.0.x/reference/reference.html#pytest.hookspec.pytest_load_initial_conftests)
+
+[Lesson 6.8 integration audit](reporting-integration-audit.md)

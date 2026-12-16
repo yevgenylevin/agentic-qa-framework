@@ -2,6 +2,12 @@
 
 ## Scope and priorities
 
+The register below records findings at the Lesson 6.1.2 baseline. ARCH-001
+and ARCH-002 later gained the Lesson 6.7 capture controls and Lesson 6.8
+structured reporting, local publication and explicit retention. The current
+audit tracks the residual exposure and attribution limits separately from
+these historical findings. [Lesson 6.8 integration audit](reporting-integration-audit.md)
+
 This assessment follows [the architecture inventory](architecture-inventory.md) and the Lesson 6.1.1 checkpoint in [COURSE_STATE.md](../COURSE_STATE.md). It covers QA commit `b18f068c2fea6a68280888f98baa10723a106d42` on `feature/lesson-6.1` and the read-only [DevOps reference at 3df260a](https://github.com/yevgenylevin/hello-world-gitops/tree/3df260acbe84bc0861f15ddace997cd3002974b5). Evidence comes from tracked source, existing test cases and historical observations, and the installed pytest-playwright plugin source. This is a static assessment. The 2103/2103 default regression and Chapter 5 GAD results are historical.
 
 | Priority | Findings | Reason |

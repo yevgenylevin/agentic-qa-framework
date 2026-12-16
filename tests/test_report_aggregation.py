@@ -1,8 +1,11 @@
 import secrets
 from dataclasses import replace
 
+import pytest
+
 from exercises.diagnostics.context import DiagnosticContext, new_identity
 from exercises.diagnostics.events import Phase
+from exercises.diagnostics.failures import ErrorCategory, FailureSummary
 from exercises.diagnostics.phase_events import PhaseEvent, PhaseOutcome
 from exercises.diagnostics.report_aggregation import ReportCollector
 from exercises.diagnostics.reporting import ReportIssue, SessionStatus
@@ -65,3 +68,34 @@ def test_conflicting_execution_identities_are_excluded_in_either_order():
     assert reports[0] == reports[1]
     assert reports[0].executions == ()
     assert reports[0].issues == (ReportIssue.CONFLICTING_PROJECTION,)
+
+
+@pytest.mark.parametrize("missing_phase", [Phase.CALL, Phase.TEARDOWN])
+def test_known_failed_phase_does_not_hide_other_unrepresented_native_failure(missing_phase):
+    context = DiagnosticContext(new_identity(), new_identity(), new_identity())
+    collector = ReportCollector(context.run_id)
+    failure = FailureSummary((ErrorCategory.ASSERTION,), False, False)
+    call = PhaseEvent(Phase.CALL, PhaseOutcome.FAILED, 1, failure, context)
+    collector.observe(0, context.worker_id, Phase.CALL, PhaseOutcome.FAILED, call.to_dict())
+    if missing_phase is Phase.CALL:
+        collector.observe(1, context.worker_id, missing_phase, PhaseOutcome.FAILED, None)
+    else:
+        collector.observe(0, context.worker_id, missing_phase, PhaseOutcome.FAILED, None)
+
+    report = collector.finish(SessionStatus.FINISHED, False)
+    assert set(report.issues) == {ReportIssue.MISSING_PROJECTION, ReportIssue.TEST_FAILURE_WITHOUT_EVIDENCE}
+    assert report.outcome.value == "failed"
+    assert [item.phases for item in report.executions] == [(call,)]
+
+
+def test_unattributed_native_failure_is_reported_alongside_a_known_failure():
+    context = DiagnosticContext(new_identity(), new_identity(), new_identity())
+    collector = ReportCollector(context.run_id)
+    failure = FailureSummary((ErrorCategory.ASSERTION,), False, False)
+    call = PhaseEvent(Phase.CALL, PhaseOutcome.FAILED, 1, failure, context)
+    collector.observe(0, context.worker_id, Phase.CALL, PhaseOutcome.FAILED, call.to_dict())
+    collector.record_unattributed_native_failure()
+
+    report = collector.finish(SessionStatus.FINISHED, False)
+    assert report.issues == (ReportIssue.TEST_FAILURE_WITHOUT_EVIDENCE,)
+    assert [item.phases for item in report.executions] == [(call,)]

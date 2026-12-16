@@ -6,7 +6,12 @@ Findings come from tracked source, the installed pytest and pytest-playwright
 implementations, and the Lesson 6.7 verification record in `COURSE_STATE.md`.
 The runtime evidence below comes from that checkpoint and existing tests.
 
-## Current architecture
+Later Lesson 6.8 commits implemented the safe schema, controller aggregation,
+private local publication, explicit retention and structured failure evidence.
+The inventory and recommendations below describe the `128334e` starting point.
+[Lesson 6.8 integration audit](reporting-integration-audit.md)
+
+## Architecture at the Lesson 6.8.1 baseline
 
 `pytest.ini` discovers `tests/` by default. The explicit `integration_tests/gad/`
 entry point uses the same root `conftest.py` and diagnostic plugin. Native pytest

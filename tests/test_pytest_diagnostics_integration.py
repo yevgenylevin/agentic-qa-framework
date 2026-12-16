@@ -30,6 +30,8 @@ def pytest_runtest_logreport(report):
     if hasattr(report, 'qa_diagnostic_event'):
         if mode == 'missing':
             del report.qa_diagnostic_event
+        elif mode == 'mixed_missing' and report.when == 'call' and report.nodeid.endswith('::test_fail'):
+            del report.qa_diagnostic_event
         elif mode == 'invalid' and report.when == 'call':
             report.qa_diagnostic_event['message'] = os.environ['QA_SYNTHETIC_SENTINEL']
         elif mode == 'worker_identity' and report.when == 'call':
@@ -814,6 +816,19 @@ def test_failure_attachment_for_passing_run_is_empty(tmp_path):
                               publication="published")
     evidence = read_failure_attachment(tmp_path, report)
     assert evidence["outcome"] == "passed" and evidence["executions"] == [] and evidence["issues"] == []
+
+
+@pytest.mark.parametrize("workers", [0, 2])
+def test_failure_attachment_flags_missing_native_failure_alongside_known_failures(tmp_path, workers):
+    report = run_report_probe(tmp_path, REPORT_FAILURES, *FAILURE_OPTIONS, "-n", str(workers), "--dist", "load",
+                              mode="mixed_missing", expected=1, publication="published")
+    evidence = read_failure_attachment(tmp_path, report)
+    assert report["outcome"] == evidence["outcome"] == "failed"
+    assert report["coverage_verified"] and not report["complete"]
+    assert report["issues"] == evidence["issues"] == ["missing_projection", "test_failure_without_evidence"]
+    (unknown,) = (item for item in evidence["executions"] if item["outcome"] == "unknown")
+    assert unknown["missing_phases"] == ["call"] and unknown["failed_phases"] == []
+    assert {phase["phase"] for item in evidence["executions"] for phase in item["failed_phases"]} == {"setup", "teardown"}
 
 
 def test_failure_attachment_excludes_captured_streams_and_logs(tmp_path):

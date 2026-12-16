@@ -9,7 +9,6 @@ from exercises.diagnostics.phase_events import PhaseEvent, PhaseOutcome
 from exercises.diagnostics.reporting import (
     ExecutionEvidence,
     ReportIssue,
-    ReportOutcome,
     SafeRunReport,
     SessionStatus,
     phase_from_projection,
@@ -43,12 +42,21 @@ class ReportCollector:
         SafeRunReport(run_id)  # Validate the controller-generated identity.
         self.run_id = run_id
         self.issues: set[ReportIssue] = set()
-        self.native_failure = False
+        self._native_failed_phases: set[tuple[int, Phase]] = set()
+        self._unattributed_native_failure = False
         self._slots: dict[int, _ExecutionSlot] = {}
         self._identity_slots: dict[UUID, set[int]] = {}
 
+    @property
+    def native_failure(self) -> bool:
+        return self._unattributed_native_failure or bool(self._native_failed_phases)
+
+    def record_unattributed_native_failure(self) -> None:
+        self._unattributed_native_failure = True
+
     def observe(self, index: int, worker_id: UUID, phase: Phase, outcome: PhaseOutcome, projection: object) -> None:
-        self.native_failure |= outcome is PhaseOutcome.FAILED
+        if outcome is PhaseOutcome.FAILED:
+            self._native_failed_phases.add((index, phase))
         slot = self._slots.setdefault(index, _ExecutionSlot())
         slot.workers.add(worker_id)
         if len(slot.workers) > 1:
@@ -96,7 +104,8 @@ class ReportCollector:
         issues = self.issues.copy()
         worker_ids = {worker for slot in self._slots.values() for worker in slot.workers}
         executions = []
-        for slot in self._slots.values():
+        unrepresented_failures = self._native_failed_phases.copy()
+        for index, slot in self._slots.items():
             context = slot.context
             if context is None or slot.identity_conflict:
                 continue
@@ -109,7 +118,10 @@ class ReportCollector:
                 issues.add(ReportIssue.CONFLICTING_PROJECTION)
                 del phases[Phase.SETUP], phases[Phase.CALL]
             executions.append(ExecutionEvidence(context, tuple(phases.values())))
+            for phase, event in phases.items():
+                if event.outcome is PhaseOutcome.FAILED:
+                    unrepresented_failures.discard((index, phase))
 
-        if self.native_failure and not any(item.outcome is ReportOutcome.FAILED for item in executions):
+        if self._unattributed_native_failure or unrepresented_failures:
             issues.add(ReportIssue.TEST_FAILURE_WITHOUT_EVIDENCE)
         return SafeRunReport(self.run_id, tuple(executions), status, coverage_verified, tuple(issues))

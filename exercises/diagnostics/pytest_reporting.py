@@ -153,27 +153,32 @@ class PytestReportController:
     @pytest.hookimpl(trylast=True)
     def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
         with self._guard():
-            self.collector.native_failure |= report.failed
+            observed = False
             try:
-                phase, outcome = Phase(report.when), PhaseOutcome(report.outcome)
-            except ValueError:
-                # xdist emits a synthetic, non-phase report when a running worker dies.
-                self._trusted_coverage = False
-                return
-            index = self._indices.get(report.nodeid)
-            if self._workers:
-                node = getattr(report, "node", None)
-                worker_id = self._workers.get(node)
-                item_index = getattr(report, "item_index", None)
-                if node not in self._collected_workers or type(item_index) is not int or item_index != index:
-                    worker_id = None
-            else:
-                worker_id = self._local_worker_id
-            if index is None or worker_id is None or index not in self._started or index in self._finished:
-                self._trusted_coverage = False
-                self.collector.issues.add(ReportIssue.INVALID_PROJECTION)
-                return
-            self.collector.observe(index, worker_id, phase, outcome, getattr(report, "qa_diagnostic_event", None))
+                try:
+                    phase, outcome = Phase(report.when), PhaseOutcome(report.outcome)
+                except ValueError:
+                    # xdist emits a synthetic, non-phase report when a running worker dies.
+                    self._trusted_coverage = False
+                    return
+                index = self._indices.get(report.nodeid)
+                if self._workers:
+                    node = getattr(report, "node", None)
+                    worker_id = self._workers.get(node)
+                    item_index = getattr(report, "item_index", None)
+                    if node not in self._collected_workers or type(item_index) is not int or item_index != index:
+                        worker_id = None
+                else:
+                    worker_id = self._local_worker_id
+                if index is None or worker_id is None or index not in self._started or index in self._finished:
+                    self._trusted_coverage = False
+                    self.collector.issues.add(ReportIssue.INVALID_PROJECTION)
+                    return
+                self.collector.observe(index, worker_id, phase, outcome, getattr(report, "qa_diagnostic_event", None))
+                observed = True
+            finally:
+                if not observed and report.failed:
+                    self.collector.record_unattributed_native_failure()
 
     def pytest_collectreport(self, report: pytest.CollectReport) -> None:
         if report.failed:
