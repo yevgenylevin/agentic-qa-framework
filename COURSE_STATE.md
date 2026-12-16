@@ -10684,3 +10684,31 @@ Status: Local acceptance completed.
 - No unexpected failures.
 
 Next: Lesson 6.10.5 - Architecture Acceptance and Subsequent Chapter Handoff.
+
+## Lesson 6.10.5 - Architecture Acceptance and Subsequent Chapter Handoff
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Reconciled supported execution modes.
+- Preserved historical WSL2 qualification boundaries.
+- Consolidated Docker and CI/CD handoff requirements.
+- Preserved future agentic and MCP execution restrictions.
+- Preserved read-only DevOps reference policy.
+- ARCH-008 remains intentionally deferred.
+- GitHub Actions implementation remains in CI/CD curriculum.
+- Issues #67 and #68 eligible for closure after final acceptance.
+- Issues #64, #65 and #69 remain open.
+- Cumulative targeted regression: 774 successful executions.
+- Platform-dependent skipped executions: 10.
+- Three controlled GAD failure scenarios verified.
+- No unexpected regression failures.
+- Chapter 6 acceptance register updated.
+- README acceptance register link established.
+- No additional regression executions.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.10.6 - Final Integration, Regression and Chapter 6 Closure.

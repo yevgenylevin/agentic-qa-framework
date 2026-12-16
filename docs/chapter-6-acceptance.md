@@ -77,10 +77,10 @@ external application defect has been corrected.
 | Existing execution entry points and CSV outputs | Passed - 6.10.2 |
 | Resource lifecycle and fixture integration | Passed - 6.10.3 |
 | Integrated diagnostic and security acceptance | Passed - 6.10.4 |
-| Supported execution mode reconciliation | Pending |
+| Supported execution mode reconciliation | Completed - 6.10.5 |
 | Full default regression | Pending |
 | Sequential GAD regression and browser matrix | Pending |
-| Subsequent chapter handoff | Pending |
+| Subsequent chapter handoff | Completed - 6.10.5 |
 | Merge and post-merge verification | Pending |
 
 ## Configuration and execution acceptance
@@ -165,6 +165,93 @@ Closure remains subject to final Chapter 6 acceptance.
 Raw authenticated capture remains prohibited.
 Binary artifact eligibility and external publication
 remain outside the accepted scope.
+
+## Supported execution modes
+
+| Execution mode | Qualification |
+| --- | --- |
+| Windows 11 default sequential | Verified |
+| Windows 11 default parallel | Verified |
+| Windows 11 sequential GAD | Verified |
+| Chromium, Firefox and WebKit | Verified |
+| Standalone CSV execution | Verified |
+| Local safe report publication | Verified |
+| Ubuntu 24.04 WSL2 | Historical qualification |
+| Native Linux and ARM | Unqualified |
+| Containerized and hosted runners | Unqualified |
+| Distributed GAD | Prohibited |
+| Actual agentic and MCP execution | Deferred |
+
+Historical WSL2 qualification applies to the revisions
+and execution paths actually verified.
+
+Safe reporting coverage is qualified for sequential
+execution and xdist load scheduling.
+
+## Subsequent chapter handoff
+
+### Docker
+
+- Reuse pinned Python and browser provisioning contracts.
+- Determine whether a dedicated QA runner image is justified.
+- Qualify browser dependencies and resource budgets.
+- Preserve local Docker endpoint and GAD ownership restrictions.
+- Reuse dependency-layer ordering from the DevOps Dockerfile
+  where appropriate.
+
+### CI/CD
+
+- Automate existing regression entry points.
+- Establish pull request and integration regression gates.
+- Keep default and sequential GAD execution separate.
+- Preserve native process exit codes.
+- Verify publication, coverage and completeness independently.
+- Enforce authorized artifact access and retention.
+- Qualify the actual hosted runner.
+- Adopt immutable image scanning if a runner image is introduced.
+- Reuse applicable gate patterns from the DevOps Jenkinsfile.
+
+### Agentic AI and MCP
+
+- Reuse existing framework execution interfaces.
+- Validate approved execution arguments.
+- Enforce execution time and resource limits.
+- Consume validated structured results.
+- Preserve missing and incomplete evidence.
+- Treat diagnostic categories as observations, not proven causes.
+- Prohibit unrestricted shell and Docker access.
+- Preserve human authorization for Git mutations.
+- Preserve authenticated capture restrictions.
+
+### Cross-repository boundaries
+
+The DevOps repository remains a read-only reference.
+Both repositories remain independently executable.
+
+Do not introduce GitOps writeback, cross-repository
+runtime dependencies or unrelated deployment infrastructure.
+
+ARCH-008 remains intentionally deferred to the applicable
+Docker and CI/CD curriculum.
+
+## Acceptance readiness
+
+Lessons 6.10.1 through 6.10.5 have established the
+architecture acceptance evidence and subsequent handoff.
+
+- Targeted successful regression executions: 774.
+- Platform-dependent skipped executions: 10.
+- Controlled GAD failure scenarios verified: 3.
+- Unexpected regression failures: 0.
+- Permanent runtime changes: none.
+- New dependencies: none.
+- Coding-agent invocations: none.
+
+Issues #67 and #68 satisfy their documented acceptance
+criteria, with closure pending final integration.
+
+Final Chapter 6 regression and post-merge acceptance
+remain mandatory.
 
 ## References
 
