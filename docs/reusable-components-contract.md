@@ -217,3 +217,41 @@ Verification:
 
 Additional database abstraction is not justified by current
 consumer requirements.
+
+## Lesson 6.6.4: Reusable browser response synchronization
+
+Status: Implemented and verified.
+
+REUSE-003 resolved through expect_get_response in
+exercises/gad/responses.py.
+
+Four existing operations reuse the synchronization helper:
+- SearchControls.submit.
+- ArticlesPage pagination.
+- BooksPage sorting.
+- BooksPage detail navigation.
+
+The helper registers the response expectation before invoking
+the caller-owned action and returns the matched response.
+
+The existing matches_get predicate remains unchanged.
+
+Preserved behavior:
+- HTTP method, status, origin and endpoint matching.
+- Required query parameter matching.
+- Search origin capture before input modification.
+- Action ordering and timeout propagation.
+- Domain-specific locators and operations.
+- Caller-owned browser resources.
+- Existing POST response synchronization.
+
+Verification:
+- Thirteen new permanent regression cases.
+- Targeted regression: 73/73 in 3.17 seconds.
+- Live GAD cross-browser regression: 53/53 in 283.25 seconds.
+- Total targeted executions: 126/126.
+- Default inventory: 2256 tests.
+- Disposable environment cleanup verified.
+- Dependency integrity passed.
+- No universal page base class introduced.
+- No new dependencies or coding-agent invocations.

@@ -3,7 +3,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import Locator, Page, Response
 
 from exercises.gad.pages.search import SearchControls
-from exercises.gad.responses import matches_get
+from exercises.gad.responses import expect_get_response
 
 
 class BooksPage:
@@ -25,13 +25,11 @@ class BooksPage:
 
     def sort_title_ascending(self, query: str) -> Response:
         origin = urlsplit(self._page.url)
-        with self._page.expect_response(
-            lambda response: matches_get(
-                response, origin, "/api/books", q=query, _sort="title", _order="ASC"
-            )
-        ) as sort:
-            self._page.get_by_test_id("sorting-select").select_option("title ASC")
-        return sort.value
+        return expect_get_response(
+            self._page, origin, "/api/books",
+            lambda: self._page.get_by_test_id("sorting-select").select_option("title ASC"),
+            q=query, _sort="title", _order="ASC",
+        )
 
     def book_card(self, title: str) -> Locator:
         return self._cards.filter(has=self._page.get_by_role("heading", name=title, exact=True))
@@ -42,8 +40,7 @@ class BooksPage:
     def open_book(self, title: str, book_id: int) -> Response:
         origin = urlsplit(self._page.url)
         # GAD uses the heading as the click target for opening book details.
-        with self._page.expect_response(
-            lambda response: matches_get(response, origin, f"/api/books/{book_id}")
-        ) as detail:
-            self.book_heading(title).click()
-        return detail.value
+        return expect_get_response(
+            self._page, origin, f"/api/books/{book_id}",
+            lambda: self.book_heading(title).click(),
+        )
