@@ -1,0 +1,150 @@
+﻿# Reusable Components Contract
+
+Established in Lesson 6.6.1 on 2026-12-16.
+
+Reviewed baseline: 207e04d.
+
+## Design principles
+
+- Prefer demonstrated reuse over speculative abstraction.
+- Prefer composition over unnecessary inheritance.
+- Preserve existing public interfaces and failure behavior.
+- Keep reusable components independent of pytest fixtures.
+- Keep application-specific operations in domain components.
+- Keep business expectations and scenario assertions in tests.
+- Preserve resource ownership and cleanup responsibilities.
+- Preserve configuration, authentication and retry contracts.
+- Preserve test data ownership and mutation boundaries.
+- Do not introduce universal framework base classes.
+
+## Existing component inventory
+
+| Component | Responsibility | Existing consumers |
+| --- | --- | --- |
+| HttpClient | HTTP transport and lifecycle | API workflows, fixtures, demonstrations, GAD |
+| HttpClient.from_configuration | Configuration-based construction | Configured API consumers |
+| RetryPolicy | Bounded retry behavior | HTTP client and integration scenarios |
+| Authentication strategies | Explicit request authentication | HTTP client and GAD |
+| OpenApiResponseValidator | API contract validation | API scenarios and workflows |
+| create_database_client | Configured database construction | Fixtures and demonstrations |
+| DatabaseClient | Connection, queries and transactions | Database exercises and fixtures |
+| SearchControls | Shared browser search interaction | ArticlesPage and BooksPage |
+| matches_get | GAD response matching | Search, pagination, sorting and details |
+| CSVTestCase | CSV-to-framework adaptation | Data-driven orchestrator |
+| TestRunner and TestReporter | Existing execution and result contracts | Data-driven orchestrator |
+
+## Dependency direction
+
+- Entry points and fixtures compose reusable components.
+- Scenarios consume domain and core interfaces.
+- Domain components receive managed clients or pages.
+- Core components do not import test modules or conftest.
+- Domain components do not acquire fixture ownership.
+- Output services do not own application state.
+- Configuration-based factories remain explicit composition seams.
+
+## Reuse findings
+
+### REUSE-001: Local HTTP session construction
+
+Repeated session construction was identified in GAD, local API
+fixtures and several integration consumers.
+
+Common behavior:
+- Create an independent requests.Session.
+- Disable ambient environment configuration through trust_env.
+
+Caller-specific behavior:
+- Connection and read timeouts.
+- Redirect restrictions.
+- Retry policies.
+- Authentication.
+- Resource ownership.
+
+Investigate a small reusable session factory without changing
+these caller-specific policies or global HTTP client defaults.
+
+Owner: Lesson 6.6.2.
+
+### REUSE-002: Database construction
+
+The existing create_database_client factory already provides
+a configuration and validation boundary.
+
+Preserve:
+- Closed-client construction.
+- Private in-memory defaults.
+- Explicit file creation permission.
+- Relative path anchoring.
+- Transaction and connection ownership.
+
+No additional abstraction is currently justified.
+
+Owner: Lesson 6.6.3.
+
+### REUSE-003: Browser response synchronization
+
+SearchControls, ArticlesPage and BooksPage repeat the pattern
+of capturing the current origin, registering a GET response
+expectation, executing an action and returning the response.
+
+Investigate a focused helper using the existing matches_get
+predicate.
+
+Preserve:
+- Response matching semantics.
+- Origin and endpoint restrictions.
+- Query parameter matching.
+- Action ordering.
+- Existing timeout and failure behavior.
+- Caller-owned pages.
+- Domain-specific locators and operations.
+
+Do not introduce a universal BasePage class.
+
+Owner: Lesson 6.6.4.
+
+### REUSE-004: Data-driven adapters
+
+CSVTestCase already adapts validated CSV records to the
+existing mini-framework execution and result contracts.
+
+Validated records contain scalar values. The existing shallow
+copy provides isolation for this data contract.
+
+Preserve the adapter, runner, reporter and orchestrator
+interfaces unless compatibility testing exposes a concrete gap.
+
+Owner: Lesson 6.6.5.
+
+### REUSE-005: Additional response-processing abstractions
+
+No separate implementation is justified by the current review.
+Reconsider only if demonstrated caller duplication is identified.
+
+## Verification requirements
+
+- Verify shared behavior through existing consumers.
+- Preserve public signatures and failure behavior.
+- Test successful and unsuccessful operations.
+- Verify import direction and ownership boundaries.
+- Preserve standalone entry points.
+- Run targeted regressions during implementation.
+- Run complete integration regression at the lesson gate.
+
+## Baseline evidence
+
+- Default inventory: 2239 tests.
+- Targeted component regression: 396/396 in 8.68 seconds.
+- Dependency integrity passed.
+- No source implementation changes.
+- No new dependencies.
+- No coding-agent invocation.
+
+## Related contracts
+
+- architecture-migration-plan.md
+- target-architecture.md
+- fixture-architecture.md
+- test-data-contract.md
+- gad-resource-lifecycle.md
