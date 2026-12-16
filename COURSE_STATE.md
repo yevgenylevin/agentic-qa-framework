@@ -10067,3 +10067,41 @@ Status: Implementation completed and technically verified.
 - Mandatory security acceptance gate remains pending.
 
 Next: Lesson 6.7.4 - Phase-Aware Failure and Cleanup Diagnostics.
+
+## Lesson 6.7.4 - Phase-Aware Failure and Cleanup Diagnostics
+
+Date: 2026-12-16
+
+Status: Implementation completed and technically verified.
+
+- Related GitHub issue: #66.
+- Dependent reporting issue: #67.
+- Findings: DIAG-003 and DIAG-004.
+- Synthetic phase attribution experiment completed.
+- Five scenario matrices and fourteen phase reports verified.
+- Native pytest disclosure boundary reproduced.
+- Bounded failure summary model implemented.
+- Exception-group ordering and truncation verified.
+- Existing GAD primary and secondary exception preservation verified.
+- Validated phase event model implemented.
+- Shared diagnostic logger extended.
+- Opt-in --qa-diagnostics plugin registered.
+- Default diagnostic activation remains disabled.
+- Native pytest report outcomes preserved.
+- Ten scenarios verified across three subprocess execution modes.
+- Enabled subprocess emitted 28 approved phase events.
+- Diagnostic emitter failure did not replace native test outcomes.
+- Credential loader and authenticated transport boundary tests added.
+- Final targeted regression: 220/220 in 72.70 seconds.
+- Forty-six permanent regression cases added.
+- Default inventory increased from 2290 to 2336.
+- Collection: 2336 in 1.44 seconds.
+- Compilation and dependency integrity passed.
+- Diagnostic completeness tracking deferred to Lesson 6.8.
+- No persistent diagnostic reporting introduced.
+- No new dependencies.
+- No coding-agent invocation.
+- Issue #66 remains open.
+- Mandatory security acceptance gate remains pending.
+
+Next: Lesson 6.7.5 - Diagnostic Context and Parallel Execution Isolation.

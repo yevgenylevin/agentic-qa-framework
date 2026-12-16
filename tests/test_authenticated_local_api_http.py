@@ -374,3 +374,84 @@ def test_integrated_authentication_and_authorization_lifecycle(
 
     assert public.delete(f"/items/{item_id}").status_code == 204
     assert public.get("/items").json() == []
+
+
+def test_authenticated_transport_failure_diagnostics(
+    api_client_factory, monkeypatch, caplog
+):
+    import json
+    import secrets
+    import traceback
+
+    import requests
+
+    from exercises.api_testing.http_exceptions import HttpConnectionError
+    from exercises.diagnostics.event_logger import LOGGER_NAME, emit_event
+    from exercises.diagnostics.events import Phase
+    from exercises.diagnostics.failures import summarize_failure
+    from exercises.diagnostics.phase_events import PhaseEvent, PhaseOutcome
+
+    sentinel = secrets.token_hex(24)
+
+    client = api_client_factory(
+        BearerTokenAuthStrategy(SecretValue(sentinel))
+    )
+
+    observed = []
+
+    def broken_send(session, request, **kwargs):
+        observed.append(
+            request.headers.get("Authorization")
+            == f"Bearer {sentinel}"
+        )
+
+        raise requests.exceptions.ConnectionError(
+            f"Synthetic transport failure: {sentinel}",
+            request=request,
+        )
+
+    monkeypatch.setattr(requests.Session, "send", broken_send)
+
+    with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
+        with pytest.raises(HttpConnectionError) as captured:
+            client.get("/auth/bearer/me")
+
+        error = captured.value
+
+        emit_event(
+            PhaseEvent(
+                phase=Phase.CALL,
+                outcome=PhaseOutcome.FAILED,
+                duration_ms=0,
+                failure=summarize_failure(error),
+            )
+        )
+
+    assert observed == [True]
+
+    records = [
+        record for record in caplog.records
+        if record.name == LOGGER_NAME
+    ]
+
+    assert len(records) == 1
+
+    diagnostic_surfaces = (
+        str(error),
+        repr(error),
+        "".join(traceback.format_exception(error)),
+        caplog.text,
+        json.dumps(records[0].qa_event),
+    )
+
+    if any(sentinel in value for value in diagnostic_surfaces):
+        pytest.fail(
+            "Authenticated transport diagnostics exposed credentials",
+            pytrace=False,
+        )
+
+    assert error.__cause__ is None
+    assert error.__context__ is None
+    assert records[0].qa_event["phase"] == "call"
+    assert records[0].qa_event["outcome"] == "failed"
+    assert records[0].exc_info is None

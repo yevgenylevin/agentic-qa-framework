@@ -318,3 +318,103 @@ Verification:
 
 Safe failure summaries, context isolation and capture
 restrictions remain subject to subsequent acceptance gates.
+
+## Phase-aware failure diagnostics
+
+Established in Lesson 6.7.4.
+
+Related findings: DIAG-003 and DIAG-004.
+Parent GitHub issue: #66.
+Dependent reporting issue: #67.
+
+Implemented components:
+
+- failures.py: bounded exception classification.
+- phase_events.py: validated phase event contract.
+- pytest_diagnostics.py: opt-in pytest integration.
+- event_logger.py: shared structured event emission.
+
+Failure summaries use approved error categories instead
+of exception class names or unrestricted exception text.
+
+Exception-group member ordering is preserved within the
+following traversal limits:
+
+- Maximum summarized members: 8.
+- Maximum nesting depth: 8.
+- Maximum visited nodes: 32.
+
+Truncation is explicitly represented.
+
+Exception notes are represented only by a Boolean presence
+indicator for visited exceptions.
+
+Exception messages, note contents, causes, tracebacks and
+local variables are not included in approved summaries.
+
+Existing GAD operation and cleanup exception preservation
+remains unchanged.
+
+Pytest integration:
+
+- Explicit activation through --qa-diagnostics.
+- Disabled by default.
+- Supported phases: setup, call and teardown.
+- Supported outcomes: passed, failed and skipped.
+- Failed phases require a validated failure summary.
+- Nonfailed phases exclude failure summaries.
+- Duration uses the existing bounded diagnostic contract.
+- Native pytest reports are returned unchanged.
+- Raw test identifiers are excluded from phase events.
+- Expected failures retain pytest's skipped outcome.
+- Strict unexpected passes retain pytest's failed outcome.
+
+Pytest phase attribution does not imply resource lifecycle
+attribution. Cleanup failures may occur inside a call phase.
+
+An absent call-phase report must not be interpreted as a
+successful call.
+
+Controlled subprocess verification covered ten scenarios
+in three execution modes:
+
+- Diagnostics disabled: no diagnostic events.
+- Diagnostics enabled: 28 validated phase events.
+- Diagnostic emitter failure: no diagnostic events.
+
+Native phase outcomes and subprocess exit status remained
+unchanged in all three modes.
+
+Synthetic credential verification additionally covered:
+
+- Credential loading and subsequent failure projection.
+- Authenticated HTTP request preparation.
+- Injected authenticated transport failure.
+- Sanitized HTTP exception representations and traceback.
+- Approved structured events and captured messages.
+
+No synthetic sentinel was observed in the tested approved
+diagnostic surfaces.
+
+Native pytest failure output remains a potential disclosure
+surface and is not approved for unrestricted publication.
+
+Diagnostic processing exceptions currently result in omitted
+events. Diagnostic completeness tracking remains required
+before acceptance of persistent reports in Lesson 6.8.
+
+Run and test correlation, worker isolation and capture
+restrictions remain pending.
+
+Verification:
+
+- Initial phase experiment: 5/5 scenarios, 14 reports.
+- Initial failure summary regression: 21/21 in 0.24 seconds.
+- Lifecycle compatibility: 120/120 in 3.27 seconds.
+- Combined diagnostic regression: 75/75 in 0.60 seconds.
+- Configuration compatibility: 117/117 in 67.59 seconds.
+- Subprocess integration: 3/3 in 2.24 seconds.
+- Credential boundary regression: 2/2 in 0.92 seconds.
+- Final targeted regression: 220/220 in 72.70 seconds.
+- Default inventory: 2336 tests.
+- Compilation and dependency integrity passed.

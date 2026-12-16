@@ -7,7 +7,10 @@ from typing import Any
 import pytest
 from playwright.sync_api import BrowserContext
 
-pytest_plugins = ("exercises.file_handling.pytest_configuration",)
+pytest_plugins = (
+    "exercises.file_handling.pytest_configuration",
+    "exercises.diagnostics.pytest_diagnostics",
+)
 
 
 @pytest.hookimpl(optionalhook=True)
