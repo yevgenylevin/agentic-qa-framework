@@ -184,3 +184,36 @@ Verification:
 - Default inventory: 2243 tests.
 - Disposable environment cleanup verified.
 - No new dependencies or coding-agent invocations.
+
+## Lesson 6.6.3: Database client abstractions
+
+Status: Existing implementation accepted without modification.
+
+REUSE-002 verified through source review, database regression
+and standalone consumers.
+
+The existing create_database_client factory remains the
+configuration and construction boundary.
+
+DatabaseClient retains connection ownership, query execution,
+transaction management and failure recovery responsibilities.
+
+Existing immutable result objects and database diagnostics
+remain unchanged.
+
+Verification:
+- 21 database regression modules.
+- Database regression: 194/194 in 2.46 seconds.
+- Standalone configuration demonstration passed.
+- Configured busy timeout: 250 milliseconds.
+- Standalone integration demonstration passed.
+- Independent committed-state observation verified.
+- Failed transaction rollback and subsequent recovery verified.
+- Persistent inventory reconciliation: zero findings.
+- All demonstration clients closed.
+- Dependency integrity passed.
+- No implementation changes or new regression cases.
+- No new dependencies or coding-agent invocations.
+
+Additional database abstraction is not justified by current
+consumer requirements.
