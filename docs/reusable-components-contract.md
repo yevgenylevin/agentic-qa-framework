@@ -148,3 +148,39 @@ Reconsider only if demonstrated caller duplication is identified.
 - fixture-architecture.md
 - test-data-contract.md
 - gad-resource-lifecycle.md
+
+## Lesson 6.6.2: Shared local HTTP session construction
+
+Status: Implemented and verified.
+
+REUSE-001 resolved through create_local_session in
+exercises/api_testing/http_client.py.
+
+Six existing consumers now reuse the shared factory:
+- GAD environment.
+- Local API fixtures.
+- Final API integration.
+- Virtual service integration.
+- Concurrent item creation.
+- HTTP retry integration.
+
+The factory creates an independent requests.Session and
+disables ambient environment configuration.
+
+Caller-specific timeout, redirect, authentication, retry and
+resource ownership policies remain unchanged.
+
+The factory does not validate destination addresses.
+Authenticated session hardening remains a separate responsibility
+inside HttpClient.
+
+Verification:
+- Three new shared session regression tests.
+- One new GAD transport policy regression test.
+- HTTP component regression: 386/386 in 11.53 seconds.
+- GAD infrastructure regression: 60/60 in 2.87 seconds.
+- Live GAD cross-browser regression: 53/53 in 211.77 seconds.
+- Total targeted executions: 499/499.
+- Default inventory: 2243 tests.
+- Disposable environment cleanup verified.
+- No new dependencies or coding-agent invocations.

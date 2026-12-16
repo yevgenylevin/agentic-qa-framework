@@ -9737,3 +9737,35 @@ Status: Architecture reviewed, documented and baseline verified.
 - No coding-agent invocation.
 
 Next: Lesson 6.6.2 - Reusable HTTP Client Components.
+
+## Lesson 6.6.2 - Reusable HTTP Client Components
+
+Date: 2026-12-16
+
+Status: Implemented and technically verified.
+
+- Starting commit: c1605d0.
+- REUSE-001 resolved.
+- Shared create_local_session factory implemented.
+- Six existing consumers migrated.
+- Repeated environment-independent session construction consolidated.
+- Independent session headers and cookies verified.
+- Ambient proxy and CA configuration isolation verified.
+- Default redirect behavior preserved.
+- GAD zero-redirect and zero-retry policies preserved.
+- Existing authenticated session hardening retained.
+- Existing public HttpClient interface preserved.
+- Four new permanent default regression tests.
+- HTTP component regression: 386/386 in 11.53 seconds.
+- GAD infrastructure regression: 60/60 in 2.87 seconds.
+- Live GAD cross-browser regression: 53/53 in 211.77 seconds.
+- Total targeted executions: 499/499.
+- Default inventory: 2243 tests.
+- Collection: 2243 in 2.17 seconds.
+- Disposable container cleanup verified.
+- Development container left untouched.
+- No outstanding known regression failures.
+- No new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.6.3 - Database Client Abstractions.

@@ -7,12 +7,11 @@ from threading import Thread
 from types import MappingProxyType
 
 import pytest
-import requests
 from flask import Flask
 from werkzeug.serving import make_server
 
 from exercises.api_testing.api_workflow import load_api_workflows
-from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.http_client import HttpClient, create_local_session
 from exercises.api_testing.openapi_response_validator import OpenApiResponseValidator
 from exercises.api_testing.service import create_app
 from exercises.api_testing.authentication import AuthenticationStrategy
@@ -76,8 +75,7 @@ def _create_http_client(
     base_url: str,
     authentication_strategy: AuthenticationStrategy | None = None,
 ) -> HttpClient:
-    session = requests.Session()
-    session.trust_env = False
+    session = create_local_session()
     try:
         return HttpClient(
             base_url,

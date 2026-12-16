@@ -73,6 +73,17 @@ type TimeoutValue = int | float | tuple[
 ]
 
 
+def create_local_session() -> requests.Session:
+    """Return a fresh session without ambient environment settings.
+
+    Callers select the destination, redirect and retry policies.
+    The receiving client owns the session lifecycle.
+    """
+    session = requests.Session()
+    session.trust_env = False
+    return session
+
+
 class HttpClient:
     """HTTP client that owns and closes its requests session.
 
