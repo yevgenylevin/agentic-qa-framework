@@ -1,10 +1,12 @@
 """Exclusive local publication of controller-owned safe reports."""
 
+import hashlib
 import json
 import os
 import stat
 import time
 from contextlib import ExitStack
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
 
@@ -13,6 +15,8 @@ from exercises.diagnostics.reporting import SafeRunReport
 
 
 REPORT_ROOT = ".qa-reports"
+PUBLICATION_RECORD = "publication.json"
+_ROOT_LOCK = "coordination.lock"
 _ROOT_RECORD = b'{"storage_version":1}\n'
 _NOFOLLOW = getattr(os, "O_NOFOLLOW", 0)
 _BINARY = getattr(os, "O_BINARY", 0)
@@ -22,14 +26,19 @@ class ReportStorageError(RuntimeError):
     """A safe storage failure with no filesystem or report details."""
 
 
+class _StorageBusy(OSError):
+    pass
+
+
 class _Directory:
-    def __init__(self, path, stack, *, parent=None, windows=None, private=False):
+    def __init__(self, path, stack, *, parent=None, windows=None, private=False, delete=False):
         self.path = path
         self.parent = parent
         self.windows = windows
         self.private = private
+        self.delete = delete
         if windows is not None:
-            self.handle = windows.open(path, private=private)
+            self.handle = windows.open(path, private=private, delete=delete)
             stack.callback(windows.close, self.handle)
             self.fd = None
         else:
@@ -42,7 +51,7 @@ class _Directory:
         if self.parent is not None:
             self.parent.verify()
         if self.windows is not None:
-            self.windows.verify(self.handle, self.path, private=self.private)
+            self.windows.verify(self.handle, self.path, private=self.private, delete=self.delete)
         else:
             pinned = os.fstat(self.fd)
             if self.parent is not None and not os.path.samestat(pinned, self.parent.stat(self.path.name)):
@@ -79,6 +88,17 @@ class _Directory:
         path, options = self.address(name)
         os.unlink(path, **options)
 
+    def names(self):
+        self.verify()
+        return os.listdir(self.fd if self.fd is not None else self.path)
+
+    def remove(self):
+        self.verify()
+        if self.windows is not None:
+            self.windows.remove(self.handle)
+        else:
+            os.rmdir(self.path.name, dir_fd=self.parent.fd)
+
 
 def _open_checkout(path: Path, stack: ExitStack) -> _Directory:
     if not path.is_absolute() or ".." in path.parts:
@@ -108,16 +128,24 @@ def _regular_file(info):
     return stat.S_ISREG(info.st_mode) and not getattr(info, "st_file_attributes", 0) & 0x400
 
 
-def _read_record(directory: _Directory, name: str, expected: bytes) -> None:
+def _open_verified_file(directory: _Directory, name: str, flags: int) -> int:
     directory.verify()
     info = directory.stat(name)
     if not _regular_file(info):
         raise OSError("Unsafe report ownership record")
-    fd = directory.open(name, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
-    with os.fdopen(fd, "rb") as stream:
-        opened = os.fstat(stream.fileno())
+    fd = directory.open(name, flags | getattr(os, "O_NONBLOCK", 0))
+    try:
+        opened = os.fstat(fd)
         if not _regular_file(opened) or not os.path.samestat(info, opened):
             raise OSError("Report ownership record identity changed")
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
+def _read_record(directory: _Directory, name: str, expected: bytes) -> None:
+    with os.fdopen(_open_verified_file(directory, name, os.O_RDONLY), "rb") as stream:
         if stream.read(len(expected) + 1) != expected:
             raise OSError("Invalid report ownership record")
 
@@ -154,6 +182,60 @@ def _json_bytes(value: dict) -> bytes:
     return (json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
 
 
+def _owner_record(run_id: UUID) -> bytes:
+    return _json_bytes({"storage_version": 1, "run_id": run_id.hex})
+
+
+def _publication_time() -> datetime:
+    return datetime.now(UTC)
+
+
+def _publication_record(run_id: UUID, payload: bytes) -> bytes:
+    return _json_bytes({
+        "storage_version": 1,
+        "run_id": run_id.hex,
+        "published_at": _publication_time().isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "report_sha256": hashlib.sha256(payload).hexdigest(),
+    })
+
+
+def _verify_root_lock(root: _Directory, fd: int) -> None:
+    root.verify()
+    info = os.fstat(fd)
+    current = root.stat(_ROOT_LOCK)
+    if (not _regular_file(current) or not os.path.samestat(info, current)
+            or info.st_nlink != 1 or info.st_size != 0):
+        raise OSError("Report coordination file changed")
+
+
+def _lock_root(root: _Directory, stack: ExitStack, *, exclusive: bool, create: bool = False) -> int:
+    if create:
+        root.verify()
+        try:
+            fd = root.open(_ROOT_LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL)
+        except FileExistsError:
+            pass
+        else:
+            os.close(fd)
+    fd = _open_verified_file(root, _ROOT_LOCK, os.O_RDWR)
+    stack.callback(os.close, fd)
+    _verify_root_lock(root, fd)
+    if root.windows is not None:
+        from exercises.diagnostics._report_storage_windows import lock_report_root
+
+        if not lock_report_root(fd, exclusive):
+            raise _StorageBusy("Report storage is in use")
+    else:
+        import fcntl
+
+        try:
+            fcntl.flock(fd, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise _StorageBusy("Report storage is in use") from None
+    _verify_root_lock(root, fd)
+    return fd
+
+
 def _open_root(checkout: _Directory, stack: ExitStack) -> _Directory:
     try:
         checkout.mkdir(REPORT_ROOT)
@@ -177,11 +259,12 @@ def _open_root(checkout: _Directory, stack: ExitStack) -> _Directory:
 
 
 class RunReportStorage:
-    def __init__(self, run_id: UUID, directory: _Directory, record: bytes, stack: ExitStack):
+    def __init__(self, run_id: UUID, directory: _Directory, record: bytes, stack: ExitStack, lock_fd: int):
         self._run_id = run_id
         self._directory = directory
         self._record = record
         self._stack = stack
+        self._lock_fd = lock_fd
         self._available = True
 
     @classmethod
@@ -190,11 +273,12 @@ class RunReportStorage:
             validate_identity(run_id)
             with ExitStack() as stack:
                 root = _open_root(_open_checkout(checkout_path, stack), stack)
+                lock_fd = _lock_root(root, stack, exclusive=False, create=True)
                 root.mkdir(run_id.hex)
                 directory = _Directory(root.path / run_id.hex, stack, parent=root, windows=root.windows, private=True)
-                record = _json_bytes({"storage_version": 1, "run_id": run_id.hex})
+                record = _owner_record(run_id)
                 _publish_bytes(directory, "owner.json", record)
-                return cls(run_id, directory, record, stack.pop_all())
+                return cls(run_id, directory, record, stack.pop_all(), lock_fd)
         except (OSError, TypeError, ValueError):
             pass
         raise ReportStorageError("Could not allocate owned report storage")
@@ -205,8 +289,11 @@ class RunReportStorage:
         self._available = False
         try:
             _read_record(self._directory.parent, "root.json", _ROOT_RECORD)
+            _verify_root_lock(self._directory.parent, self._lock_fd)
             _read_record(self._directory, "owner.json", self._record)
-            _publish_bytes(self._directory, "report.json", _json_bytes(report.to_dict()))
+            payload = _json_bytes(report.to_dict())
+            _publish_bytes(self._directory, "report.json", payload)
+            _publish_bytes(self._directory, PUBLICATION_RECORD, _publication_record(self._run_id, payload))
             return
         except (OSError, TypeError, ValueError):
             pass

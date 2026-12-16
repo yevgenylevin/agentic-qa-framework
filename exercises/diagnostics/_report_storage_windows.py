@@ -23,11 +23,31 @@ class _FileId(ct.Structure):
     _fields_ = [("volume", ct.c_ulonglong), ("identifier", ct.c_ubyte * 16)]
 
 
+class _Overlapped(ct.Structure):
+    _fields_ = [("internal", ct.c_size_t), ("internal_high", ct.c_size_t),
+                ("offset", wt.DWORD), ("offset_high", wt.DWORD), ("event", wt.HANDLE)]
+
+
 def _bind(library, name, result, *arguments):
     function = getattr(library, name)
     function.restype = result
     function.argtypes = arguments
     return function
+
+
+def lock_report_root(fd: int, exclusive: bool) -> bool:
+    from msvcrt import get_osfhandle
+
+    kernel = ct.WinDLL("kernel32", use_last_error=True)
+    lock = _bind(kernel, "LockFileEx", wt.BOOL, wt.HANDLE, wt.DWORD, wt.DWORD,
+                 wt.DWORD, wt.DWORD, ct.POINTER(_Overlapped))
+    flags = 1 | (2 if exclusive else 0)  # FAIL_IMMEDIATELY and EXCLUSIVE_LOCK
+    if lock(get_osfhandle(fd), flags, 0, 1, 0, ct.byref(_Overlapped())):
+        return True
+    error = ct.get_last_error()
+    if error == 33:  # ERROR_LOCK_VIOLATION
+        return False
+    raise ct.WinError(error)
 
 
 class WindowsDirectories:
@@ -42,6 +62,8 @@ class WindowsDirectories:
         self.close = _bind(kernel, "CloseHandle", wt.BOOL, wt.HANDLE)
         self._attributes = _bind(kernel, "GetFileInformationByHandleEx", wt.BOOL,
                                  wt.HANDLE, ct.c_int, wt.LPVOID, wt.DWORD)
+        self._set_info = _bind(kernel, "SetFileInformationByHandle", wt.BOOL,
+                               wt.HANDLE, ct.c_int, wt.LPVOID, wt.DWORD)
         self._mkdir = _bind(kernel, "CreateDirectoryW", wt.BOOL, wt.LPCWSTR, ct.POINTER(_SecurityAttributes))
         self._free = _bind(kernel, "LocalFree", wt.HLOCAL, wt.HLOCAL)
         self._make_sd = _bind(security, "ConvertStringSecurityDescriptorToSecurityDescriptorW", wt.BOOL,
@@ -51,18 +73,20 @@ class WindowsDirectories:
         self._format_sd = _bind(security, "ConvertSecurityDescriptorToStringSecurityDescriptorW", wt.BOOL,
                                 wt.LPVOID, wt.DWORD, wt.DWORD, ct.POINTER(wt.LPWSTR), wt.LPVOID)
 
-    def open(self, path: Path, *, private: bool):
+    def open(self, path: Path, *, private: bool, delete: bool = False, share_delete: bool = False):
         # Open the final component itself. Share reads and writes, but deny delete access.
         # LIST_DIRECTORY makes the handle participate in Windows data sharing checks.
         access = 0x81 | (0x20000 if private else 0)
-        handle = self._open(str(path), access, 3, None, 3, 0x02200000, None)
+        if delete:
+            access |= 0x10000  # DELETE
+        handle = self._open(str(path), access, 7 if share_delete else 3, None, 3, 0x02200000, None)
         if handle == wt.HANDLE(-1).value:
             raise ct.WinError(ct.get_last_error())
         return handle
 
-    def verify(self, handle, path: Path, *, private: bool) -> None:
+    def verify(self, handle, path: Path, *, private: bool, delete: bool = False) -> None:
         identity = self._identity(handle)
-        current = self.open(path, private=False)
+        current = self.open(path, private=False, share_delete=delete)
         try:
             if self._identity(current) != identity:
                 raise OSError("Report directory identity changed")
@@ -70,6 +94,11 @@ class WindowsDirectories:
             self.close(current)
         if private:
             self._verify_acl(handle)
+
+    def remove(self, handle) -> None:
+        delete_file = ct.c_ubyte(1)
+        if not self._set_info(handle, 4, ct.byref(delete_file), ct.sizeof(delete_file)):  # FileDispositionInfo
+            raise ct.WinError(ct.get_last_error())
 
     def _identity(self, handle) -> tuple[int, bytes]:
         info = _AttributeTag()

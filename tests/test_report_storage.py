@@ -31,7 +31,7 @@ def test_exclusive_run_allocation_and_publication(tmp_path):
             storage.publish(report)
     expected = json.dumps(report.to_dict(), sort_keys=True, separators=(",", ":")) + "\n"
     assert (run / "report.json").read_bytes() == expected.encode("utf-8")
-    assert {path.name for path in run.iterdir()} == {"owner.json", "report.json"}
+    assert {path.name for path in run.iterdir()} == {"owner.json", "report.json", "publication.json"}
 
 
 def test_concurrent_invocations_share_only_the_root(tmp_path):

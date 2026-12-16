@@ -20,9 +20,11 @@ explicit pytest root needs its own ignore rule.
 ```text
 .qa-reports/
   root.json
+  coordination.lock
   <canonical diagnostic UUIDv4 hex>/
     owner.json
     report.json
+    publication.json
 ```
 
 `root.json` has only `storage_version: 1`. `owner.json` has the same version
@@ -37,8 +39,8 @@ root that further invocations refuse to adopt.
 The controller allocates at session start, before collection. It holds the
 directory handles until unconfiguration and publishes after the existing safe
 report finalizes. Workers allocate and publish no files. Successful publication
-means the final `report.json` link was created and its identity was verified in
-the owned directory. The terminal prints a closed
+means the final `report.json` link and its `publication.json` record were
+created and verified in the owned directory. The terminal prints a closed
 storage status, and `get_report_publication(config)` exposes it separately from
 `get_safe_run_report(config)`. Allocation and publication failures leave the
 native exit status and in-memory report semantics intact. A stored report can
@@ -58,11 +60,9 @@ Cleanup attempts to remove the writer's temporary name after checking identity.
 An interrupted process or a failed unlink may leave safe staged bytes.
 Durability after abrupt process or host loss remains unverified.
 
-The presence of `owner.json` without `report.json` identifies an allocated run
-without completed publication. A directory abandoned before its ownership
-record was published has insufficient ownership evidence. Later inspection
-should distinguish those cases. This lesson provides no automatic retry,
-removal, retention or expiry.
+An allocated run can have `owner.json` alone or a report without a finalization
+record. Either state is an incomplete publication. A directory abandoned before
+its ownership record was published has insufficient ownership evidence.
 
 ## Filesystem security and trust boundary
 
@@ -103,12 +103,80 @@ and replacement semantics do not provide this writer's pinned, no-overwrite
 publication contract. The new writer reuses the diagnostic UUID validator and
 the safe report serializer and follows the existing ownership-record pattern.
 
-## Lesson 6.8.5 boundary
+## Explicit retention and cleanup
+
+Run from the checkout whose `.qa-reports` directory you intend to inspect.
+Inspection is the default and `--apply` explicitly enables deletion.
+
+```powershell
+python -m exercises.diagnostics.report_retention --dry-run
+python -m exercises.diagnostics.report_retention --apply
+```
+
+The command prints one JSON object with `status`, `eligible`, `preserved`,
+`removed`, and `failed`. Dry-run counts eligible candidates without deleting or
+writing files. The filesystem may update access times on reads. Apply counts
+successful removals separately. Both modes give a `busy` status when another
+process holds the lock and `unavailable` when ownership or coordination cannot
+be verified. `absent` means there is no reporting root. The command returns 1
+for a busy or unavailable root or a removal failure, 2 for invalid arguments,
+and 0 otherwise. Summaries contain counts and fixed statuses only.
+
+The controller publishes `publication.json` after `report.json`. The manifest
+binds the version and run UUID to a SHA-256 digest of the report bytes and
+`published_at`, expressed in UTC as `YYYY-MM-DDThh:mm:ssZ`. The version 1
+ownership and report formats are unchanged. Legacy directories without a
+publication record are preserved. A root without a coordination file is left
+untouched. A later publication can initialize coordination without migrating
+older runs.
+
+Eligibility starts at publication time plus seven 24-hour UTC days, inclusive.
+The publisher records whole seconds by dropping the fractional component. The
+cleanup clock retains subsecond precision. Cleanup preserves future timestamps
+and malformed or unsupported records. Eligibility depends on a reasonably
+correct system UTC clock. A forward clock jump can advance expiration, and a
+backward jump can delay it. Filesystem modification times provide no age
+authorization. A finalized report for a failed or incomplete test execution
+is subject to the same retention period as a finalized passing report.
+
+### Cross-process coordination and eligibility
+
+The controller holds a nonblocking shared lock on the root-level
+`coordination.lock` from before run allocation until its storage handles close.
+Cleanup holds the same lock exclusively, including during dry-run. Any active
+controller therefore defers cleanup for the whole root. A publisher arriving
+during cleanup reports an allocation failure and pytest continues with the
+in-memory report. This uses `flock` on POSIX and a one-byte `LockFileEx` lease on
+Windows. The OS releases the lease when the owning handle closes or its process
+terminates. The controller and cleaners must use the same local filesystem and
+lock file. The record remains after process exit. No PID or file age inference
+determines activity. [Python fcntl documentation](https://docs.python.org/3.12/library/fcntl.html) · [Windows LockFileEx](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex)
+
+Under the exclusive lock, cleanup verifies the root, pins each candidate with
+a canonical UUIDv4 name, checks exactly `owner.json`, `report.json`, and
+`publication.json`, and validates the ownership record, age, and report digest.
+Only regular files with one link qualify. Unexpected files, directories, links,
+reparse points, and changed identities preserve the candidate. Cleanup
+rechecks the coordination file, candidate and expected file identities before
+each removal. POSIX operations are descriptor-relative. Windows opens the
+candidate with delete access and marks the verified directory handle for removal
+after its contents are gone. The reporting root and unrelated storage are outside
+the deletion operation. [Windows handle-based file information](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle)
+
+Removal invalidates finalization first by deleting `publication.json`, then
+removes the report, the owner record, and the empty run directory. A later
+failure can leave a partial directory. Apply reports that failure and future
+cleanup preserves the incomplete candidate. The operation is deliberately
+non-recursive and has no rollback. Pinning and rechecks narrow substitution
+windows. The trust boundary still excludes malicious same-account and
+administrative changes, unsupported locking filesystems, and altered host clocks.
+
+## Deferred work
 
 The storage contains safe status and phase summaries only. Raw pytest reports,
 captured streams, exception text, node IDs, arbitrary logs, traffic, authentication
 state and browser recordings remain outside the persistence contract. Lesson
 6.7's JUnit, log-file, and recording restrictions still apply. Future attachment
 work needs a separately approved eligibility check and storage contract for
-each artifact type. Retention, recovery of incomplete directories and external
-publication require separate authorization and verification.
+each artifact type. Scheduled cleanup, recovery of incomplete directories and
+external publication remain deferred.

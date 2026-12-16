@@ -748,8 +748,8 @@ def run_report_probe(
         if publication == "published":
             owned = report_root / report["run_id"]
             assert json.loads((owned / "report.json").read_bytes()) == report
-            assert {path.name for path in owned.iterdir()} == {"report.json", "owner.json"}
-            paths = [report_root / "root.json", owned, *owned.iterdir()]
+            assert {path.name for path in owned.iterdir()} == {"report.json", "owner.json", "publication.json"}
+            paths = [report_root / "root.json", report_root / "coordination.lock", owned, *owned.iterdir()]
         else:
             paths = report_root.rglob("*")
         for path in paths:
@@ -864,7 +864,7 @@ def test_safe_report_persistence_only_writes_controller_report(tmp_path, workers
         "--qa-persist-report", publication="published",
     )
     root = tmp_path / ".qa-reports"
-    assert {path.name for path in root.iterdir()} == {"root.json", report["run_id"]}
+    assert {path.name for path in root.iterdir()} == {"root.json", "coordination.lock", report["run_id"]}
     assert report["complete"]
     assert len({item["context"]["worker_id"] for item in report["executions"]}) == (workers or 1)
 
@@ -926,4 +926,4 @@ def test_safe_report_concurrent_pytest_invocations_share_only_storage_root(tmp_p
     with ThreadPoolExecutor(max_workers=2) as pool:
         run_ids = set(pool.map(invoke, range(2)))
     assert len(run_ids) == 2
-    assert {path.name for path in (tmp_path / ".qa-reports").iterdir()} == {"root.json", *run_ids}
+    assert {path.name for path in (tmp_path / ".qa-reports").iterdir()} == {"root.json", "coordination.lock", *run_ids}
