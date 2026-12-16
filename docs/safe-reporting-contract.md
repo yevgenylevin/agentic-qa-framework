@@ -71,6 +71,10 @@ Run issues are presence flags from a finite allowlist:
 - `missing_projection`, `invalid_projection`, `conflicting_projection`, and
   `collector_error` indicate evidence gaps. These codes carry no optional message,
   worker name, arbitrary metadata, or exception representation.
+- `test_failure_without_evidence` preserves a known native test failure when no
+  accepted phase can establish the failed outcome. For example, all projections
+  may be missing or xdist may have emitted only a synthetic worker-crash report.
+  The code adds no version 1 fields and creates no inferred execution identity.
 
 Only a finished session with independently verified coverage, no issue codes,
 and complete evidence for every recorded execution is complete. Known failures
@@ -79,12 +83,57 @@ is `passed`, including an all-skipped run. Independently verified coverage of ze
 executions yields `no_tests`. A collection-only or interrupted run must not be
 marked complete merely because it produced no failed executions.
 
-The intended controller owns aggregation and any later summary writer. It must
-establish the expected execution set and terminal session facts independently of
-the projection stream, account for executions with zero projections, and distinguish
-worker loss, collection errors and collector failure with closed codes. Direct pytest
-and xdist workers remain phase-evidence producers. They do not own a shared report.
-Trusted routing and coverage proof are responsibilities of later integration.
+### Pytest integration
+
+Enable the in-memory report with `--qa-report`. The flag requests validated phase
+metadata. `--qa-diagnostics` independently enables the existing structured logger.
+Use both flags to request both outputs. The collector consumes only the controller's
+`pytest_runtest_logreport` stream. It never receives events from logging handlers.
+`get_safe_run_report(config)` returns the immutable report after the controller's
+`pytest_sessionfinish` wrapper has completed. A consumer can read it in
+`pytest_unconfigure`. The command emits its normal pytest output and exit status.
+Reporting has no default console or file sink, and workers have no final report.
+
+The existing diagnostic protocol supplies run and per-execution UUIDs. In report
+mode the controller assigns each known xdist connection its process UUID through
+`workerinput`. The controller checks incoming phase metadata against the connection's
+UUID, the run UUID, and the native phase and outcome, then passes accepted evidence
+to the existing schema. A changed execution identity within a slot or a reused
+execution UUID across slots invalidates attribution. Identical phase deliveries
+collapse, while conflicting versions are excluded. This checks attribution against
+the installed framework and its transport. Arbitrary worker code able to alter the
+native protocol is outside this trust boundary.
+
+### Coverage verification
+
+1. For a sequential session, record the final selected `session.items` in
+   `pytest_collection_finish`. For xdist `load`, use
+   `pytest_xdist_node_collection_finished` to compare every worker's ordered selected
+   roster. Treat identical worker rosters as one set of execution slots. Items removed
+   before that point are deselected and require no execution. Duplicate native IDs
+   and inconsistent worker rosters prevent coverage verification.
+2. Compare report node and item index against the roster and known connection in
+   xdist. Sequential execution resolves its slots from selected native IDs. Verify
+   one start and finish per slot and that normalized native phase outcomes cover the
+   required phases for each slot. Collection, protocol and phase facts come from
+   pytest 9.1.0 and pytest-xdist 3.9.0, independently of safe projection presence.
+   Native IDs are used only in the adapter for this check and cleared after
+   finalization. Neither they nor native reports enter the report or logging path.
+3. Require normal controller finalization and, with xdist, collection and normal
+   termination evidence from every registered worker. Coverage can be verified
+   even when some or all safe phase projections are unavailable. Missing projection
+   codes still prevent a complete report. A completed empty collection reports
+   `no_tests`. Collection-only, setup-only, setup-plan, and schedulers other than
+   `load` leave coverage unverified. Setup-only can expose partial version 1 phase
+   evidence, which uses the ordinary setup/call/teardown completeness rule.
+
+Collection and internal errors use separate closed issue codes. A worker crash,
+controller interruption or incomplete selection prevents overall success. Known
+failures survive incomplete evidence. A collection error that makes pytest abort
+is represented as a collection failure. An actual interrupt is recorded separately.
+This contract does not cover hard controller termination or failures before usable
+session hooks execute. Collector errors use a closed code and preserve native
+outcomes. Failed coverage checks never cause a report to claim a successful run.
 
 ## Security and deferred work
 
@@ -94,6 +143,6 @@ messages or notes, credentials, browser state or request/response bodies. Parser
 validation reports fixed errors and drops exception chains that could echo input.
 Synthetic sentinels exercise both accepted projections and rejected data.
 
-Persistence, path allocation, pytest hooks, xdist transport, capture, retention,
-cleanup and publication are deferred. The native JUnit, log-file and browser
+Persistence, path allocation, capture, retention, cleanup and publication are
+deferred. The native JUnit, log-file and browser
 recording restrictions from Lesson 6.7 remain in force.

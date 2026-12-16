@@ -137,6 +137,7 @@ def assert_rejected(result, workspace, sentinel=None):
         ["--playwright-debug=cli", "-s"],
         ["--showlocals"],
         ["--qa-diagnostics", "--tracing=on"],
+        ["--qa-report", "--tracing=on"],
         ["-n", "2", "--tracing=on"],
     ],
 )
@@ -152,15 +153,16 @@ def test_capture_options_rejected(capture_workspace, arguments):
         ("--log-file", ".log"),
     ],
 )
+@pytest.mark.parametrize("reporting", [False, True])
 def test_raw_output_options_rejected(
-    capture_workspace, option, extension
+    capture_workspace, option, extension, reporting
 ):
     sentinel = secrets.token_hex(24)
     destination = capture_workspace / (sentinel + extension)
 
     result = run_probe(
         capture_workspace,
-        [option, str(destination)],
+        [option, str(destination), *(["--qa-report"] if reporting else [])],
     )
 
     assert_rejected(result, capture_workspace, sentinel)

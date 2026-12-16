@@ -10,6 +10,103 @@ import pytest
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
+REPORT_PLUGIN = """
+import json
+import os
+
+import pytest
+
+from exercises.diagnostics.pytest_reporting import get_safe_run_report
+
+pytest_plugins = (
+    'exercises.diagnostics.pytest_diagnostics',
+    'exercises.file_handling.pytest_configuration',
+)
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_logreport(report):
+    mode = os.environ.get('QA_REPORT_PROBE')
+    if hasattr(report, 'qa_diagnostic_event'):
+        if mode == 'missing':
+            del report.qa_diagnostic_event
+        elif mode == 'invalid' and report.when == 'call':
+            report.qa_diagnostic_event['message'] = os.environ['QA_SYNTHETIC_SENTINEL']
+        elif mode == 'worker_identity' and report.when == 'call':
+            from exercises.diagnostics.context import new_identity
+            report.qa_diagnostic_event['context']['worker_id'] = new_identity().hex
+    return (yield)
+
+@pytest.hookimpl(wrapper=True)
+def pytest_sessionfinish(session):
+    result = yield
+    if hasattr(session.config, 'workerinput'):
+        assert get_safe_run_report(session.config) is None
+    return result
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtestloop(session):
+    mode = os.environ.get('QA_REPORT_PROBE')
+    if mode == 'internal_error':
+        raise RuntimeError(os.environ['QA_SYNTHETIC_SENTINEL'])
+    if mode == 'collector_error':
+        from exercises.diagnostics.report_aggregation import ReportCollector
+
+        def broken_collector(*args):
+            raise RuntimeError(os.environ['QA_SYNTHETIC_SENTINEL'])
+
+        ReportCollector.finish = broken_collector
+
+def pytest_unconfigure(config):
+    report = get_safe_run_report(config)
+    if report is not None:
+        print('QA_SAFE_REPORT:' + json.dumps(report.to_dict()))
+"""
+
+REPORT_SUCCESS = """
+import os
+import pytest
+
+@pytest.mark.parametrize('value', range(5), ids=lambda _: os.environ['QA_SYNTHETIC_SENTINEL'])
+def test_selected(value):
+    assert 0 <= value < 5
+
+def test_deselected():
+    pytest.fail('selection did not apply')
+"""
+
+REPORT_FAILURES = """
+import os
+import pytest
+
+@pytest.fixture
+def bad_setup():
+    raise RuntimeError(os.environ['QA_SYNTHETIC_SENTINEL'])
+
+@pytest.fixture
+def skipped_setup():
+    pytest.skip('setup skip')
+
+@pytest.fixture
+def bad_teardown():
+    yield
+    raise RuntimeError(os.environ['QA_SYNTHETIC_SENTINEL'])
+
+def test_pass():
+    pass
+
+def test_fail():
+    assert False, os.environ['QA_SYNTHETIC_SENTINEL']
+
+def test_failed_setup(bad_setup):
+    pass
+
+def test_skipped_setup(skipped_setup):
+    pass
+
+def test_failed_teardown(bad_teardown):
+    pass
+"""
+
 PLUGIN = """
 import json
 import logging
@@ -591,3 +688,132 @@ def test_diagnostic_context_cross_run_isolation(tmp_path):
     assert len(first) == 11
     assert len(second) == 11
     assert first.isdisjoint(second)
+
+
+def run_report_probe(tmp_path, source, *options, mode="", expected=0, enabled=True):
+    sentinel = secrets.token_hex(24)
+    (tmp_path / "conftest.py").write_text(REPORT_PLUGIN, encoding="utf-8")
+    (tmp_path / "test_report_probe.py").write_text(source, encoding="utf-8")
+    (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+    environment = {
+        key: value for key, value in os.environ.items()
+        if key not in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS") and not key.startswith("PYTEST_XDIST_")
+    }
+    environment.update({
+        "PYTHONPATH": str(REPOSITORY_ROOT),
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        "QA_SYNTHETIC_SENTINEL": sentinel,
+        "QA_REPORT_PROBE": mode,
+    })
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-p", "xdist.plugin", "-p", "no:cacheprovider",
+         "--color=no", "-q", "--log-cli-level=INFO", "test_report_probe.py", *options,
+         *(["--qa-report"] if enabled else [])],
+        cwd=tmp_path, env=environment, capture_output=True, text=True, timeout=60,
+    )
+    if result.returncode != expected:
+        pytest.fail(f"Expected pytest exit {expected}, received {result.returncode}", pytrace=False)
+    prefix = "QA_SAFE_REPORT:"
+    if any("phase_completed" in line for line in result.stdout.splitlines() if not line.startswith(prefix)):
+        pytest.fail("Reporting unexpectedly enabled diagnostic logging", pytrace=False)
+    payloads = extract_payloads(result.stdout, prefix, sentinel)
+    assert len(payloads) == int(enabled)
+    return payloads[0] if enabled else None
+
+
+@pytest.mark.parametrize("workers", [0, 2])
+def test_safe_report_selected_executions(tmp_path, workers):
+    report = run_report_probe(
+        tmp_path, REPORT_SUCCESS, "-n", str(workers), "--dist", "load", "-k", "test_selected",
+        "--qa-profile", "development",
+    )
+    assert report["session_status"] == "finished"
+    assert report["coverage_verified"] and report["complete"]
+    assert report["outcome"] == "passed"
+    assert len(report["executions"]) == 5
+    assert len({item["context"]["worker_id"] for item in report["executions"]}) == (workers or 1)
+    assert len({item["context"]["test_id"] for item in report["executions"]}) == 5
+
+
+def test_safe_report_disabled_and_independent_runs(tmp_path):
+    run_report_probe(tmp_path, REPORT_SUCCESS, "-k", "test_selected", enabled=False)
+    first = run_report_probe(tmp_path, REPORT_SUCCESS, "-k", "test_selected")
+    second = run_report_probe(tmp_path, REPORT_SUCCESS, "-k", "test_selected")
+    assert first["run_id"] != second["run_id"]
+    for field in ("worker_id", "test_id"):
+        left = {item["context"][field] for item in first["executions"]}
+        assert left.isdisjoint(item["context"][field] for item in second["executions"])
+
+
+@pytest.mark.parametrize("workers", [0, 2])
+def test_safe_report_preserves_native_failures(tmp_path, workers):
+    report = run_report_probe(tmp_path, REPORT_FAILURES, "-n", str(workers), "--dist", "load", expected=1)
+    assert report["complete"]
+    assert report["outcome"] == "failed"
+    assert sorted(item["outcome"] for item in report["executions"]) == ["failed"] * 3 + ["passed", "skipped"]
+    assert sorted(phase["phase"] for item in report["executions"] for phase in item["phases"] if phase["failure"]) == [
+        "call", "setup", "teardown",
+    ]
+
+
+@pytest.mark.parametrize(
+    "mode,issue,workers,executions",
+    [("missing", "missing_projection", 0, 0), ("invalid", "invalid_projection", 0, 5),
+     ("worker_identity", "invalid_projection", 2, 5)],
+)
+def test_safe_report_rejects_unusable_projections(tmp_path, mode, issue, workers, executions):
+    report = run_report_probe(
+        tmp_path, REPORT_SUCCESS, "-n", str(workers), "--dist", "load", "-k", "test_selected", mode=mode,
+    )
+    assert report["coverage_verified"]
+    assert not report["complete"] and report["outcome"] == "unknown"
+    assert report["issues"] == [issue]
+    assert len(report["executions"]) == executions
+
+
+def test_safe_report_retains_failure_with_no_projections(tmp_path):
+    report = run_report_probe(tmp_path, REPORT_FAILURES, mode="missing", expected=1)
+    assert report["coverage_verified"] and not report["complete"]
+    assert report["outcome"] == "failed"
+    assert report["executions"] == []
+    assert report["issues"] == ["missing_projection", "test_failure_without_evidence"]
+
+
+def test_safe_report_session_error_and_early_stop(tmp_path):
+    errored = run_report_probe(tmp_path, REPORT_SUCCESS, mode="internal_error", expected=3)
+    assert errored["issues"] == ["session_error"]
+    assert not errored["coverage_verified"] and errored["outcome"] == "failed"
+    stopped = run_report_probe(tmp_path, REPORT_FAILURES, "-x", expected=1)
+    assert not stopped["coverage_verified"] and stopped["outcome"] == "failed"
+
+
+def test_safe_report_collector_error_preserves_exit_and_failure(tmp_path):
+    report = run_report_probe(tmp_path, REPORT_FAILURES, mode="collector_error", expected=1)
+    assert report["issues"] == ["collector_error", "test_failure_without_evidence"]
+    assert not report["coverage_verified"] and report["outcome"] == "failed"
+
+
+@pytest.mark.parametrize(
+    "source,options,exitcode,complete,outcome,issue",
+    [
+        ("pass", (), 5, True, "no_tests", None),
+        (REPORT_SUCCESS, ("--collect-only",), 0, False, "unknown", None),
+        (REPORT_SUCCESS, ("--setup-only",), 0, False, "unknown", None),
+        (REPORT_SUCCESS, ("-n", "2", "--dist", "each", "-k", "test_selected"), 0, False, "unknown", None),
+        ("raise RuntimeError('failed collection')", (), 2, False, "failed", "collection_failed"),
+        ("raise RuntimeError('failed collection')", ("-n", "2"), 1, False, "failed", "collection_failed"),
+        ("def test_interrupt():\n    raise KeyboardInterrupt\n", (), 2, False, "unknown", None),
+        ("import os\ndef test_exit():\n    os._exit(8)\n", ("-n", "2", "--max-worker-restart=0"),
+         1, False, "failed", "worker_lost"),
+    ],
+    ids=["empty", "collection_only", "setup_only", "unsupported_each", "collection_failure", "worker_collection_failure",
+         "interrupt", "worker_loss"],
+)
+def test_safe_report_session_boundaries(tmp_path, source, options, exitcode, complete, outcome, issue):
+    report = run_report_probe(tmp_path, source, *options, expected=exitcode)
+    assert report["complete"] is complete
+    assert report["outcome"] == outcome
+    if issue:
+        assert issue in report["issues"]
+    if source.startswith("def test_interrupt"):
+        assert report["session_status"] == "interrupted"

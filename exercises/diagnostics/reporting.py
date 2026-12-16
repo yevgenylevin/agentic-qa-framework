@@ -38,6 +38,7 @@ class ReportIssue(str, Enum):
     INVALID_PROJECTION = "invalid_projection"
     CONFLICTING_PROJECTION = "conflicting_projection"
     COLLECTOR_ERROR = "collector_error"
+    TEST_FAILURE_WITHOUT_EVIDENCE = "test_failure_without_evidence"
 
 
 def _require_fields(value: object, fields: set[str]) -> None:
@@ -45,7 +46,8 @@ def _require_fields(value: object, fields: set[str]) -> None:
         raise ValueError("Unexpected diagnostic projection fields")
 
 
-def _phase_from_projection(payload: dict) -> PhaseEvent:
+def phase_from_projection(payload: object) -> PhaseEvent:
+    """Restore a contextual phase event from its exact safe projection."""
     try:
         _require_fields(payload, PHASE_FIELDS)
         context = payload["context"]
@@ -114,7 +116,7 @@ class ExecutionEvidence:
     def from_projections(cls, context: DiagnosticContext, projections: tuple[dict, ...]) -> "ExecutionEvidence":
         if type(projections) is not tuple:
             raise TypeError("Expected a diagnostic projection tuple")
-        return cls(context, tuple(_phase_from_projection(payload) for payload in projections))
+        return cls(context, tuple(phase_from_projection(payload) for payload in projections))
 
     @property
     def missing_phases(self) -> tuple[Phase, ...]:
@@ -198,6 +200,7 @@ class SafeRunReport:
         if (
             ReportIssue.COLLECTION_FAILED in self.issues
             or ReportIssue.SESSION_ERROR in self.issues
+            or ReportIssue.TEST_FAILURE_WITHOUT_EVIDENCE in self.issues
             or any(execution.outcome is ReportOutcome.FAILED for execution in self.executions)
         ):
             return ReportOutcome.FAILED
