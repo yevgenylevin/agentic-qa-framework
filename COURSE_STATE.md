@@ -9971,3 +9971,216 @@ Documentation governance established on the documentation branch.
 
 Next: Lesson 6.7.1 - Logging and Diagnostics Inventory.
 Related issue: #66.
+
+## Lesson 6.7.1 - Logging and Diagnostics Inventory
+
+Date: 2026-12-16
+
+Status: Inventory completed and baseline verified.
+
+- Starting commit: 84d8c0a.
+- Active branch: feature/lesson-6.7.
+- Related GitHub issue: #66 (ARCH-001).
+- Dependent GitHub issue: #67 (ARCH-002).
+- Tracked Python files scanned: 307.
+- Diagnostic mechanisms and existing components reviewed.
+- Lexical inventory limitations documented.
+- DIAG-001 through DIAG-005 established.
+- Diagnostic architecture and security contract documented.
+- Python standard logging selected for reuse.
+- Existing credential and resource contracts preserved.
+- Official documentation and curriculum references reviewed.
+- Default inventory: 2256 tests.
+- Collection: 2256 in 3.34 seconds.
+- Targeted security and infrastructure regression:
+  93/93 in 7.32 seconds.
+- Dependency integrity passed.
+- No implementation changes.
+- No new permanent regression cases or dependencies.
+- No coding-agent invocation.
+- Issue #66 remains open.
+
+Next: Lesson 6.7.2 - Structured Logging and Safe Event Contracts.
+
+## Lesson 6.7.2 - Structured Logging and Safe Event Contracts
+
+Date: 2026-12-16
+
+Status: Implementation completed and technically verified.
+
+- Related GitHub issue: #66.
+- Finding: DIAG-001.
+- Practical structured logging experiment completed.
+- Dedicated diagnostics package introduced.
+- Immutable DiagnosticEvent model implemented.
+- Strict categorical field and duration validation implemented.
+- Explicit JSON-compatible event projection implemented.
+- Standard logging integration through qa.diagnostics.
+- Structured LogRecord metadata verified using caplog.
+- Existing logging configuration preserved.
+- No persistent diagnostic files introduced.
+- Twenty-two permanent regression cases added.
+- Diagnostic event regression: 22/22 in 0.25 seconds.
+- Combined targeted regression: 157/157 in 79.18 seconds.
+- Total successful test executions: 179.
+- Default inventory increased from 2256 to 2278.
+- Collection: 2278 in 1.19 seconds.
+- Compilation and dependency integrity passed.
+- No new dependencies.
+- No coding-agent invocation.
+- Production event integration remains pending.
+- Comprehensive sensitive-data protection remains pending.
+- Issue #66 remains open.
+
+Next: Lesson 6.7.3 - Sensitive-Data Protection and Redaction.
+
+## Lesson 6.7.3 - Sensitive-Data Protection and Redaction
+
+Date: 2026-12-16
+
+Status: Implementation completed and technically verified.
+
+- Related GitHub issue: #66.
+- Findings: DIAG-002 and DIAG-003.
+- Controlled synthetic security experiments completed.
+- Unbounded duration validation weakness reproduced.
+- Mutable structured severity weakness reproduced.
+- RED verification: 23 passed and 4 intentional failures.
+- Maximum diagnostic duration established: 86400000 ms.
+- Fixed allowlisted structured severity implemented.
+- GREEN verification: 27/27 in 0.12 seconds.
+- Sensitive-input rejection verified across all event fields.
+- SecretValue object rejection verified.
+- Active exception content excluded from emitted events.
+- Native logging metadata limitation documented.
+- No real credential disclosure established.
+- Twelve permanent regression cases added.
+- Extended diagnostic regression: 34/34 in 0.24 seconds.
+- Combined security regression: 207/207 in 8.75 seconds.
+- Default inventory increased from 2278 to 2290.
+- Collection: 2290 in 1.18 seconds.
+- Compilation and dependency integrity passed.
+- No generic redaction utility introduced.
+- No new dependencies.
+- No coding-agent invocation.
+- Issue #66 remains open.
+- Mandatory security acceptance gate remains pending.
+
+Next: Lesson 6.7.4 - Phase-Aware Failure and Cleanup Diagnostics.
+
+## Lesson 6.7.4 - Phase-Aware Failure and Cleanup Diagnostics
+
+Date: 2026-12-16
+
+Status: Implementation completed and technically verified.
+
+- Related GitHub issue: #66.
+- Dependent reporting issue: #67.
+- Findings: DIAG-003 and DIAG-004.
+- Synthetic phase attribution experiment completed.
+- Five scenario matrices and fourteen phase reports verified.
+- Native pytest disclosure boundary reproduced.
+- Bounded failure summary model implemented.
+- Exception-group ordering and truncation verified.
+- Existing GAD primary and secondary exception preservation verified.
+- Validated phase event model implemented.
+- Shared diagnostic logger extended.
+- Opt-in --qa-diagnostics plugin registered.
+- Default diagnostic activation remains disabled.
+- Native pytest report outcomes preserved.
+- Ten scenarios verified across three subprocess execution modes.
+- Enabled subprocess emitted 28 approved phase events.
+- Diagnostic emitter failure did not replace native test outcomes.
+- Credential loader and authenticated transport boundary tests added.
+- Final targeted regression: 220/220 in 72.70 seconds.
+- Forty-six permanent regression cases added.
+- Default inventory increased from 2290 to 2336.
+- Collection: 2336 in 1.44 seconds.
+- Compilation and dependency integrity passed.
+- Diagnostic completeness tracking deferred to Lesson 6.8.
+- No persistent diagnostic reporting introduced.
+- No new dependencies.
+- No coding-agent invocation.
+- Issue #66 remains open.
+- Mandatory security acceptance gate remains pending.
+
+Next: Lesson 6.7.5 - Diagnostic Context and Parallel Execution Isolation.
+
+## Lesson 6.7.5 - Diagnostic Context and Parallel Execution Isolation
+
+Date: 2026-12-16
+
+Status: Implementation completed and technically verified.
+
+- Related GitHub issues: #66 and #67.
+- Finding: DIAG-004.
+- Initial two-worker context propagation experiment passed.
+- Validated immutable DiagnosticContext implemented.
+- Internally generated UUID version 4 identities implemented.
+- Controller-to-worker run identity propagation implemented.
+- Independent worker process identities established.
+- Per-execution test identities established.
+- Pytest stash-based context ownership implemented.
+- Test protocol context cleanup verified.
+- Phase event contract extended with optional context.
+- Approved report metadata projection implemented.
+- Sequential and parallel event correlation verified.
+- Separate invocation identity isolation verified.
+- Missing and malformed worker identities safely handled.
+- Diagnostic emitter failure preserves valid report projection.
+- Sensitive parametrized test identifiers excluded.
+- Unintended Playwright fixture parametrization corrected.
+- Extended subprocess integration: 9/9 in 12.59 seconds.
+- Parallel diagnostic regression: 111/111 in 14.70 seconds.
+- Final targeted regression: 253/253 in 75.62 seconds.
+- Thirty-three permanent regression cases added.
+- Default inventory increased from 2336 to 2369.
+- Final collection: 2369 in 0.90 seconds.
+- Compilation and dependency integrity passed.
+- No persistent diagnostic artifacts introduced.
+- No new dependencies.
+- No coding-agent invocation.
+- Issues #66 and #67 remain open.
+- Mandatory security acceptance gate remains pending.
+
+Next: Lesson 6.7.6 - Capture Restrictions and Mandatory Security Acceptance.
+
+## Lesson 6.7.6 - Capture Restrictions and Mandatory Security Acceptance
+
+Date: 2026-12-16
+
+Status: Implementation completed; pre-merge security acceptance passed.
+
+- Related GitHub issues: #66 and #67.
+- Related findings: DIAG-002, DIAG-003 and DIAG-005.
+- Installed pytest-playwright capture interfaces investigated.
+- Explicit capture activation gap reproduced.
+- Browser and API tracing boundaries reviewed.
+- Failure-only recording limitations established.
+- Default-deny capture policy implemented.
+- Policy enforced independently of diagnostic activation.
+- CLI, environment and INI configuration paths verified.
+- Unowned plugin output-directory deletion disabled.
+- Existing output preservation verified.
+- Capture policy regression: 25/25 in 24.58 seconds.
+- Combined diagnostic regression: 136/136 in 37.97 seconds.
+- Authenticated browser security matrix: 3/3 in 10.67 seconds.
+- Combined security regression: 315/315 in 57.54 seconds.
+- Full sequential regression: 2395/2395 in 191.88 seconds.
+- Full parallel diagnostic regression: 2395/2395 in 185.59 seconds.
+- GAD browser matrix: 53/53 in 170.91 seconds.
+- GAD output directory preservation passed.
+- No unexpected GAD output entries.
+- Full pre-merge integration executions: 4843/4843.
+- Twenty-six permanent regression cases added.
+- Default inventory increased from 2369 to 2395.
+- Lesson 6.7 added 139 permanent regression cases.
+- Final collection: 2395 in 1.33 seconds.
+- Compilation and dependency integrity passed.
+- No new dependencies.
+- No coding-agent invocation.
+- No persistent diagnostic collector introduced.
+- Raw authenticated capture remains prohibited.
+- Issues #66 and #67 remain open.
+
+Next: Lesson 6.7 pull request, merge and post-merge security acceptance.

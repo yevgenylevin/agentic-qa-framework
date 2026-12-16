@@ -1,0 +1,252 @@
+﻿import os
+import secrets
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+
+
+SCENARIOS = """
+import os
+from pathlib import Path
+
+import pytest
+
+
+Path(f"collection-{os.getpid()}").touch()
+
+
+@pytest.mark.parametrize("index", range(4))
+def test_capture_boundary(index):
+    Path(f"executed-{index}").touch()
+"""
+
+
+@pytest.fixture
+def capture_workspace(tmp_path):
+    shutil.copyfile(
+        REPOSITORY_ROOT / "conftest.py",
+        tmp_path / "conftest.py",
+    )
+
+    (tmp_path / "test_capture_probe.py").write_text(
+        SCENARIOS,
+        encoding="utf-8",
+    )
+
+    (tmp_path / "pytest.ini").write_text(
+        "[pytest]\n",
+        encoding="utf-8",
+    )
+
+    output = tmp_path / "existing-output"
+    output.mkdir()
+
+    marker = output / "preserve.txt"
+    marker.write_text("existing owned content", encoding="utf-8")
+
+    return tmp_path
+
+
+def run_probe(workspace, arguments=(), addopts=None):
+    environment = os.environ.copy()
+
+    for name in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+        environment.pop(name, None)
+
+    environment.update({
+        "PYTHONPATH": str(REPOSITORY_ROOT),
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    })
+
+    if addopts is not None:
+        environment["PYTEST_ADDOPTS"] = addopts
+
+    return subprocess.run(
+        [
+            sys.executable,
+            "-m", "pytest",
+            "-p", "pytest_playwright.pytest_playwright",
+            "-p", "xdist.plugin",
+            "-p", "no:cacheprovider",
+            "-q",
+            "-c", "pytest.ini",
+            "--confcutdir", str(workspace),
+            "--output", str(workspace / "existing-output"),
+            "test_capture_probe.py",
+            *arguments,
+        ],
+        cwd=workspace,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+def assert_output_preserved(workspace):
+    output = workspace / "existing-output"
+
+    assert output.is_dir()
+    assert sorted(
+        path.name for path in output.iterdir()
+    ) == ["preserve.txt"]
+
+    assert (output / "preserve.txt").read_text(
+        encoding="utf-8"
+    ) == "existing owned content"
+
+
+def assert_rejected(result, workspace, sentinel=None):
+    output = result.stdout + result.stderr
+
+    if sentinel is not None and sentinel in output:
+        pytest.fail(
+            "Sensitive option value disclosed",
+            pytrace=False,
+        )
+
+    if result.returncode != pytest.ExitCode.USAGE_ERROR:
+        pytest.fail(
+            "Capture policy did not reject invocation",
+            pytrace=False,
+        )
+
+    assert "Diagnostic capture is currently restricted" in output
+    assert not list(workspace.glob("collection-*"))
+    assert not list(workspace.glob("executed-*"))
+
+    assert_output_preserved(workspace)
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["--tracing=on"],
+        ["--tracing=retain-on-failure"],
+        ["--video=on"],
+        ["--video=retain-on-failure"],
+        ["--screenshot=on"],
+        ["--screenshot=only-on-failure"],
+        ["--full-page-screenshot"],
+        ["--playwright-debug=cli", "-s"],
+        ["--showlocals"],
+        ["--qa-diagnostics", "--tracing=on"],
+        ["-n", "2", "--tracing=on"],
+    ],
+)
+def test_capture_options_rejected(capture_workspace, arguments):
+    result = run_probe(capture_workspace, arguments)
+    assert_rejected(result, capture_workspace)
+
+
+@pytest.mark.parametrize(
+    "option,extension",
+    [
+        ("--junit-xml", ".xml"),
+        ("--log-file", ".log"),
+    ],
+)
+def test_raw_output_options_rejected(
+    capture_workspace, option, extension
+):
+    sentinel = secrets.token_hex(24)
+    destination = capture_workspace / (sentinel + extension)
+
+    result = run_probe(
+        capture_workspace,
+        [option, str(destination)],
+    )
+
+    assert_rejected(result, capture_workspace, sentinel)
+    assert not destination.exists()
+
+
+@pytest.mark.parametrize(
+    "addopts",
+    [
+        "--tracing=on",
+        "--video=retain-on-failure",
+        "--screenshot=only-on-failure",
+        "--showlocals",
+    ],
+)
+def test_environment_capture_options_rejected(
+    capture_workspace, addopts
+):
+    result = run_probe(
+        capture_workspace,
+        addopts=addopts,
+    )
+
+    assert_rejected(result, capture_workspace)
+
+
+@pytest.mark.parametrize(
+    "addopts",
+    [
+        "--tracing=retain-on-failure",
+        "--video=on",
+        "--screenshot=on",
+    ],
+)
+def test_ini_capture_options_rejected(capture_workspace, addopts):
+    (capture_workspace / "pytest.ini").write_text(
+        f"[pytest]\naddopts = {addopts}\n",
+        encoding="utf-8",
+    )
+
+    result = run_probe(capture_workspace)
+
+    assert_rejected(result, capture_workspace)
+
+
+def test_ini_raw_logging_rejected(capture_workspace):
+    sentinel = secrets.token_hex(24)
+    destination = capture_workspace / (sentinel + ".log")
+
+    (capture_workspace / "pytest.ini").write_text(
+        f"[pytest]\nlog_file = {destination}\n",
+        encoding="utf-8",
+    )
+
+    result = run_probe(capture_workspace)
+
+    assert_rejected(result, capture_workspace, sentinel)
+    assert not destination.exists()
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["-n", "0"],
+        ["-n", "0", "--qa-diagnostics"],
+        ["-n", "2", "--dist", "load", "--qa-diagnostics"],
+        [
+            "-n", "0",
+            "--tracing=off",
+            "--video=off",
+            "--screenshot=off",
+        ],
+    ],
+)
+def test_allowed_execution_preserves_output(
+    capture_workspace, arguments
+):
+    result = run_probe(capture_workspace, arguments)
+
+    if result.returncode != pytest.ExitCode.OK:
+        pytest.fail(
+            "Permitted execution failed",
+            pytrace=False,
+        )
+
+    assert len(list(capture_workspace.glob("executed-*"))) == 4
+    assert list(capture_workspace.glob("collection-*"))
+
+    assert_output_preserved(capture_workspace)

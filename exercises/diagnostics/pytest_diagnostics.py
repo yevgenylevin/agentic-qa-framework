@@ -1,0 +1,160 @@
+"""Opt-in safe pytest phase diagnostics."""
+
+import math
+from uuid import UUID
+
+import pytest
+
+from exercises.diagnostics.capture_policy import validate_capture_options
+from exercises.diagnostics.context import (
+    DiagnosticContext,
+    new_identity,
+    restore_identity,
+)
+from exercises.diagnostics.event_logger import emit_event
+from exercises.diagnostics.events import MAX_DURATION_MS, Phase
+from exercises.diagnostics.failures import (
+    ErrorCategory,
+    FailureSummary,
+    summarize_failure,
+)
+from exercises.diagnostics.phase_events import PhaseEvent, PhaseOutcome
+
+
+RUN_KEY = pytest.StashKey[UUID]()
+WORKER_KEY = pytest.StashKey[UUID]()
+CONTEXT_KEY = pytest.StashKey[DiagnosticContext]()
+
+WORKER_RUN_FIELD = "qa_diagnostic_run_id"
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    group = parser.getgroup("qa diagnostics")
+
+    group.addoption(
+        "--qa-diagnostics",
+        action="store_true",
+        default=False,
+        help="Enable restricted QA phase diagnostic events.",
+    )
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_configure(config: pytest.Config) -> None:
+    validate_capture_options(config)
+
+    if not config.getoption("--qa-diagnostics"):
+        return
+
+    try:
+        if hasattr(config, "workerinput"):
+            run_id = restore_identity(
+                config.workerinput[WORKER_RUN_FIELD]
+            )
+        else:
+            run_id = new_identity()
+
+        worker_id = new_identity()
+
+        config.stash[RUN_KEY] = run_id
+        config.stash[WORKER_KEY] = worker_id
+
+    except Exception:
+        # Missing or invalid context disables event projection.
+        # Workers must not invent replacement run identities.
+        pass
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node):
+    if not node.config.getoption("--qa-diagnostics"):
+        return
+
+    run_id = node.config.stash.get(RUN_KEY, None)
+
+    if run_id is not None:
+        node.workerinput[WORKER_RUN_FIELD] = run_id.hex
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_protocol(item: pytest.Item, nextitem):
+    if not item.config.getoption("--qa-diagnostics"):
+        return (yield)
+
+    try:
+        try:
+            item.stash[CONTEXT_KEY] = DiagnosticContext(
+                run_id=item.config.stash[RUN_KEY],
+                worker_id=item.config.stash[WORKER_KEY],
+                test_id=new_identity(),
+            )
+        except Exception:
+            pass
+
+        return (yield)
+
+    finally:
+        if CONTEXT_KEY in item.stash:
+            del item.stash[CONTEXT_KEY]
+
+
+def _duration_ms(duration: float) -> int:
+    if type(duration) not in (float, int):
+        raise TypeError("Invalid report duration")
+
+    if not math.isfinite(duration) or duration < 0:
+        raise ValueError("Invalid report duration")
+
+    if duration > MAX_DURATION_MS / 1000:
+        raise ValueError("Report duration exceeds diagnostic limit")
+
+    return int(duration * 1000)
+
+
+def _failure_summary(call: pytest.CallInfo) -> FailureSummary:
+    if call.excinfo is None:
+        return FailureSummary(
+            categories=(ErrorCategory.OTHER,),
+            truncated=False,
+            has_notes=False,
+        )
+
+    return summarize_failure(call.excinfo.value)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_makereport(
+    item: pytest.Item,
+    call: pytest.CallInfo,
+):
+    report = yield
+
+    if not item.config.getoption("--qa-diagnostics"):
+        return report
+
+    try:
+        context = item.stash[CONTEXT_KEY]
+        phase = Phase(report.when)
+        outcome = PhaseOutcome(report.outcome)
+
+        event = PhaseEvent(
+            phase=phase,
+            outcome=outcome,
+            duration_ms=_duration_ms(report.duration),
+            failure=(
+                _failure_summary(call)
+                if outcome is PhaseOutcome.FAILED
+                else None
+            ),
+            context=context,
+        )
+
+        report.qa_diagnostic_event = event.to_dict()
+
+        emit_event(event)
+
+    except Exception:
+        # Preserve native test outcomes if diagnostics fail.
+        pass
+
+    return report

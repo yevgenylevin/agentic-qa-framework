@@ -262,3 +262,53 @@ def test_actual_process_credential(tmp_path, monkeypatch):
     )
 
     assert secret.reveal() == "dummy-process-token"
+
+def test_loaded_credential_excluded_from_failure_diagnostics(tmp_path, caplog):
+    import json
+    import secrets
+
+    from exercises.diagnostics.event_logger import LOGGER_NAME, emit_event
+    from exercises.diagnostics.events import Phase
+    from exercises.diagnostics.failures import summarize_failure
+    from exercises.diagnostics.phase_events import PhaseEvent, PhaseOutcome
+
+    sentinel = secrets.token_hex(24)
+
+    secret = load_required_secret(
+        "QA_API_TOKEN",
+        env_path=tmp_path / ".env",
+        process_environment={"QA_API_TOKEN": sentinel},
+    )
+
+    if secret.reveal() != sentinel:
+        pytest.fail("Credential loading failed", pytrace=False)
+
+    with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
+        try:
+            raise RuntimeError(secret.reveal())
+        except RuntimeError as error:
+            emit_event(
+                PhaseEvent(
+                    phase=Phase.SETUP,
+                    outcome=PhaseOutcome.FAILED,
+                    duration_ms=0,
+                    failure=summarize_failure(error),
+                )
+            )
+
+    records = [
+        record for record in caplog.records
+        if record.name == LOGGER_NAME
+    ]
+
+    assert len(records) == 1
+
+    if (
+        sentinel in caplog.text
+        or sentinel in json.dumps(records[0].qa_event)
+    ):
+        pytest.fail("Credential exposed in diagnostics", pytrace=False)
+
+    assert records[0].qa_event["phase"] == "setup"
+    assert records[0].qa_event["failure"]["categories"] == ["runtime"]
+    assert records[0].exc_info is None

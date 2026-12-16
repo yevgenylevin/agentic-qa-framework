@@ -1,0 +1,1 @@
+"""Structured framework diagnostics."""

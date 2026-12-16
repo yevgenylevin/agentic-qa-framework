@@ -7,7 +7,10 @@ from typing import Any
 import pytest
 from playwright.sync_api import BrowserContext
 
-pytest_plugins = ("exercises.file_handling.pytest_configuration",)
+pytest_plugins = (
+    "exercises.file_handling.pytest_configuration",
+    "exercises.diagnostics.pytest_diagnostics",
+)
 
 
 @pytest.hookimpl(optionalhook=True)
@@ -56,3 +59,9 @@ def new_context(
         return context
 
     return open_context
+
+
+@pytest.fixture(scope="session", autouse=True)
+def delete_output_dir() -> None:
+    """Disable plugin output cleanup until run ownership is established."""
+    return None
