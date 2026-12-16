@@ -241,3 +241,26 @@ Negative execution experiment:
 No additional implementation, dependencies or permanent regression
 cases were required. Full-suite parallel verification remains
 part of the final integration gate.
+
+## Lesson 6.5 final integration verification
+
+Validated on 2026-12-16.
+
+- Default sequential regression: 2239/2239 in 218.44 seconds.
+- Sequential staging regression: 2239/2239 in 216.68 seconds.
+- Four-worker staging regression: 2239/2239 in 144.92 seconds.
+- Sequential cross-browser GAD matrix: 53/53 in 178.63 seconds.
+- Total successful pre-merge executions: 6770.
+- Compilation, dependency integrity and whitespace checks passed.
+- Disposable environment cleanup verified.
+- DATA-001 and DATA-002 resolved.
+- Existing DATA-003, DATA-004 and DATA-005 contracts preserved.
+
+The staging profile does not automatically activate parallel
+execution. Explicit xdist worker selection is required.
+
+Four-worker staging execution reduced elapsed time by 33.1%
+compared with the sequential staging run.
+
+No production application changes, additional dependencies
+or coding-agent invocations were required.
