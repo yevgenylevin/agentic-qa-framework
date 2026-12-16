@@ -24,6 +24,7 @@ explicit pytest root needs its own ignore rule.
   <canonical diagnostic UUIDv4 hex>/
     owner.json
     report.json
+    failure-evidence.json  (explicit opt-in)
     publication.json
 ```
 
@@ -39,7 +40,7 @@ root that further invocations refuse to adopt.
 The controller allocates at session start, before collection. It holds the
 directory handles until unconfiguration and publishes after the existing safe
 report finalizes. Workers allocate and publish no files. Successful publication
-means the final `report.json` link and its `publication.json` record were
+means all requested JSON files and the final `publication.json` record were
 created and verified in the owned directory. The terminal prints a closed
 storage status, and `get_report_publication(config)` exposes it separately from
 `get_safe_run_report(config)`. Allocation and publication failures leave the
@@ -48,8 +49,9 @@ describe a failed or incomplete pytest session.
 
 ## Atomic publication
 
-The writer serializes only the exact `SafeRunReport` projection with sorted
-keys, fixed separators, UTF-8 encoding and a trailing newline. It creates an
+The writer serializes the exact `SafeRunReport` projection and, when requested,
+its [structured failure evidence](failure-evidence.md), with sorted keys, fixed
+separators, UTF-8 encoding and a trailing newline. It creates an
 exclusive sibling temporary file, writes and closes it, rechecks directory
 ownership and the staged file identity, and then creates the final hard link
 without replacing an existing name. It verifies the directory and final link
@@ -122,9 +124,10 @@ be verified. `absent` means there is no reporting root. The command returns 1
 for a busy or unavailable root or a removal failure, 2 for invalid arguments,
 and 0 otherwise. Summaries contain counts and fixed statuses only.
 
-The controller publishes `publication.json` after `report.json`. The manifest
-binds the version and run UUID to a SHA-256 digest of the report bytes and
-`published_at`, expressed in UTC as `YYYY-MM-DDThh:mm:ssZ`. The version 1
+The controller publishes `publication.json` after the requested outputs. The
+manifest binds the version and run UUID to SHA-256 digests for those bytes and
+`published_at`, expressed in UTC as `YYYY-MM-DDThh:mm:ssZ`. Report-only runs use
+publication version 1, and runs with failure evidence use version 2. The version 1
 ownership and report formats are unchanged. Legacy directories without a
 publication record are preserved. A root without a coordination file is left
 untouched. A later publication can initialize coordination without migrating
@@ -153,8 +156,10 @@ lock file. The record remains after process exit. No PID or file age inference
 determines activity. [Python fcntl documentation](https://docs.python.org/3.12/library/fcntl.html) · [Windows LockFileEx](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex)
 
 Under the exclusive lock, cleanup verifies the root, pins each candidate with
-a canonical UUIDv4 name, checks exactly `owner.json`, `report.json`, and
-`publication.json`, and validates the ownership record, age, and report digest.
+a canonical UUIDv4 name and checks the exact files for the publication version.
+Both versions require `owner.json`, `report.json`, and `publication.json`.
+Version 2 additionally requires `failure-evidence.json`. Cleanup validates the
+ownership record, age and every declared digest.
 Only regular files with one link qualify. Unexpected files, directories, links,
 reparse points, and changed identities preserve the candidate. Cleanup
 rechecks the coordination file, candidate and expected file identities before
@@ -164,7 +169,7 @@ after its contents are gone. The reporting root and unrelated storage are outsid
 the deletion operation. [Windows handle-based file information](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle)
 
 Removal invalidates finalization first by deleting `publication.json`, then
-removes the report, the owner record, and the empty run directory. A later
+removes the optional evidence, the report, the owner record, and the empty run directory. A later
 failure can leave a partial directory. Apply reports that failure and future
 cleanup preserves the incomplete candidate. The operation is deliberately
 non-recursive and has no rollback. Pinning and rechecks narrow substitution

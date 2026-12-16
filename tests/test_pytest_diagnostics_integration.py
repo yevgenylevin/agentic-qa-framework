@@ -56,6 +56,18 @@ def pytest_runtestloop(session):
             raise RuntimeError(os.environ['QA_SYNTHETIC_SENTINEL'])
 
         ReportCollector.finish = broken_collector
+    if mode == 'conflicting':
+        from exercises.diagnostics.report_aggregation import ReportCollector
+
+        original = ReportCollector.observe
+
+        def observe(collector, index, worker, phase, outcome, projection):
+            original(collector, index, worker, phase, outcome, projection)
+            if phase.value == 'call' and projection is not None:
+                conflict = {**projection, 'duration_ms': projection['duration_ms'] + 1}
+                original(collector, index, worker, phase, outcome, conflict)
+
+        ReportCollector.observe = observe
 
 def pytest_unconfigure(config):
     report = get_safe_run_report(config)
@@ -66,14 +78,26 @@ def pytest_unconfigure(config):
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_sessionstart(session):
-    if os.environ.get('QA_REPORT_PROBE') == 'publication_error':
+    mode = os.environ.get('QA_REPORT_PROBE')
+    if mode == 'generation_error':
+        from exercises.diagnostics.failure_evidence import FailureEvidence
+
+        def fail_projection(self):
+            raise ValueError(os.environ['QA_SYNTHETIC_SENTINEL'])
+
+        FailureEvidence.to_dict = fail_projection
+    errors_by_mode = {'publication_error': 'report.json', 'attachment_error': 'failure-evidence.json',
+                      'manifest_error': 'publication.json'}
+    if mode in errors_by_mode or mode == 'attachment_interrupt':
         from exercises.diagnostics import report_storage
 
         original = report_storage._Directory.link
 
         def link(directory, source, destination):
-            if destination == 'report.json':
+            if destination == errors_by_mode.get(mode):
                 raise OSError(os.environ['QA_SYNTHETIC_SENTINEL'])
+            if mode == 'attachment_interrupt' and destination == 'failure-evidence.json':
+                os._exit(8)
             return original(directory, source, destination)
 
         report_storage._Directory.link = link
@@ -748,7 +772,10 @@ def run_report_probe(
         if publication == "published":
             owned = report_root / report["run_id"]
             assert json.loads((owned / "report.json").read_bytes()) == report
-            assert {path.name for path in owned.iterdir()} == {"report.json", "owner.json", "publication.json"}
+            expected_names = {"report.json", "owner.json", "publication.json"}
+            if "--qa-failure-evidence" in options:
+                expected_names.add("failure-evidence.json")
+            assert {path.name for path in owned.iterdir()} == expected_names
             paths = [report_root / "root.json", report_root / "coordination.lock", owned, *owned.iterdir()]
         else:
             paths = report_root.rglob("*")
@@ -756,6 +783,111 @@ def run_report_probe(
             if sentinel in path.name or (path.is_file() and sentinel.encode("ascii") in path.read_bytes()):
                 pytest.fail("Sensitive data reached report storage", pytrace=False)
     return report
+
+
+FAILURE_OPTIONS = ("--qa-persist-report", "--qa-failure-evidence")
+
+
+def read_failure_attachment(tmp_path, report):
+    path = tmp_path / ".qa-reports" / report["run_id"] / "failure-evidence.json"
+    evidence = json.loads(path.read_bytes())
+    assert evidence["run_id"] == report["run_id"]
+    assert evidence["complete"] == report["complete"]
+    return evidence
+
+
+@pytest.mark.parametrize("workers", [0, 2])
+def test_failure_attachment_with_assertion_setup_and_teardown_failures(tmp_path, workers):
+    report = run_report_probe(tmp_path, REPORT_FAILURES, *FAILURE_OPTIONS, "-n", str(workers),
+                              "--dist", "load", expected=1, publication="published")
+    evidence = read_failure_attachment(tmp_path, report)
+    assert evidence["outcome"] == "failed"
+    assert len(evidence["executions"]) == 3
+    assert {phase["phase"] for item in evidence["executions"] for phase in item["failed_phases"]} == {
+        "setup", "call", "teardown",
+    }
+    assert len({item["context"]["worker_id"] for item in report["executions"]}) == (workers or 1)
+
+
+def test_failure_attachment_for_passing_run_is_empty(tmp_path):
+    report = run_report_probe(tmp_path, REPORT_SUCCESS, *FAILURE_OPTIONS, "-k", "test_selected",
+                              publication="published")
+    evidence = read_failure_attachment(tmp_path, report)
+    assert evidence["outcome"] == "passed" and evidence["executions"] == [] and evidence["issues"] == []
+
+
+def test_failure_attachment_excludes_captured_streams_and_logs(tmp_path):
+    source = """
+import logging
+import os
+import sys
+
+def test_failure():
+    private = os.environ['QA_SYNTHETIC_SENTINEL']
+    print(private)
+    print(private, file=sys.stderr)
+    logging.warning(private)
+    raise AssertionError(private)
+"""
+    report = run_report_probe(tmp_path, source, *FAILURE_OPTIONS, expected=1, publication="published")
+    evidence = read_failure_attachment(tmp_path, report)
+    assert evidence["executions"][0]["failed_phases"][0]["categories"] == ["assertion"]
+
+
+@pytest.mark.parametrize("enabled,options", [(False, FAILURE_OPTIONS), (True, ("--qa-failure-evidence",))])
+def test_failure_attachment_requires_both_earlier_options(tmp_path, enabled, options):
+    run_report_probe(tmp_path, REPORT_SUCCESS, *options, enabled=enabled, finalized=False, expected=4)
+    assert not (tmp_path / ".qa-reports").exists()
+
+
+@pytest.mark.parametrize("mode,source,expected,issue,outcome", [
+    ("missing", REPORT_FAILURES, 1, "test_failure_without_evidence", "failed"),
+    ("invalid", REPORT_SUCCESS, 0, "invalid_projection", "unknown"),
+    ("conflicting", REPORT_SUCCESS, 0, "conflicting_projection", "unknown"),
+    ("collector_error", REPORT_FAILURES, 1, "collector_error", "failed"),
+    ("internal_error", REPORT_SUCCESS, 3, "session_error", "failed"),
+])
+def test_failure_attachment_preserves_unavailable_evidence(tmp_path, mode, source, expected, issue, outcome):
+    selection = ("-k", "test_selected") if source == REPORT_SUCCESS else ()
+    report = run_report_probe(tmp_path, source, *FAILURE_OPTIONS, *selection, mode=mode, expected=expected,
+                              publication="published")
+    evidence = read_failure_attachment(tmp_path, report)
+    assert issue in evidence["issues"] and evidence["outcome"] == outcome
+    assert not evidence["complete"]
+    if issue == "session_error":
+        assert evidence["executions"] == []
+
+
+@pytest.mark.parametrize("source,options,expected,issue", [
+    ("raise RuntimeError('controlled collection failure')", (), 2, "collection_failed"),
+    ("import os\ndef test_exit():\n    os._exit(8)\n", ("-n", "2", "--max-worker-restart=0"), 1, "worker_lost"),
+])
+def test_failure_attachment_records_session_failures(tmp_path, source, options, expected, issue):
+    report = run_report_probe(tmp_path, source, *FAILURE_OPTIONS, *options, expected=expected, publication="published")
+    evidence = read_failure_attachment(tmp_path, report)
+    assert issue in evidence["issues"] and evidence["outcome"] == "failed"
+    if issue == "collection_failed":
+        assert evidence["executions"] == []
+
+
+@pytest.mark.parametrize("mode,staged", [
+    ("generation_error", set()),
+    ("attachment_error", {"report.json"}),
+    ("manifest_error", {"report.json", "failure-evidence.json"}),
+])
+def test_failure_attachment_errors_preserve_native_failure_and_leave_no_manifest(tmp_path, mode, staged):
+    report = run_report_probe(tmp_path, REPORT_FAILURES, *FAILURE_OPTIONS, mode=mode, expected=1,
+                              publication="publication_failed")
+    assert report["complete"] and report["outcome"] == "failed"
+    owned = tmp_path / ".qa-reports" / report["run_id"]
+    assert {item.name for item in owned.iterdir()} == {"owner.json"} | staged
+
+
+def test_interrupted_failure_attachment_leaves_no_manifest(tmp_path):
+    run_report_probe(tmp_path, REPORT_FAILURES, *FAILURE_OPTIONS, mode="attachment_interrupt", expected=8,
+                     finalized=False)
+    (owned,) = (path for path in (tmp_path / ".qa-reports").iterdir() if path.is_dir())
+    assert {item.name for item in owned.iterdir()} == {"owner.json", "report.json", ".failure-evidence.json.tmp"}
 
 
 @pytest.mark.parametrize("workers", [0, 2])

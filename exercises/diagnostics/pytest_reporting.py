@@ -69,7 +69,10 @@ class PytestReportController:
     def _publish_report(self) -> None:
         if self._storage is not None:
             try:
-                self._storage.publish(self.config.stash[_FINAL_REPORT])
+                self._storage.publish(
+                    self.config.stash[_FINAL_REPORT],
+                    failure_evidence=self.config.getoption("--qa-failure-evidence"),
+                )
             except Exception:
                 self.config.stash[_PUBLICATION] = ReportPublication.PUBLICATION_FAILED
             else:

@@ -11,11 +11,14 @@ from pathlib import Path
 from uuid import UUID
 
 from exercises.diagnostics.context import validate_identity
+from exercises.diagnostics.failure_evidence import FailureEvidence
 from exercises.diagnostics.reporting import SafeRunReport
 
 
 REPORT_ROOT = ".qa-reports"
 PUBLICATION_RECORD = "publication.json"
+REPORT_RECORD = "report.json"
+FAILURE_EVIDENCE_RECORD = "failure-evidence.json"
 _ROOT_LOCK = "coordination.lock"
 _ROOT_RECORD = b'{"storage_version":1}\n'
 _NOFOLLOW = getattr(os, "O_NOFOLLOW", 0)
@@ -190,13 +193,20 @@ def _publication_time() -> datetime:
     return datetime.now(UTC)
 
 
-def _publication_record(run_id: UUID, payload: bytes) -> bytes:
-    return _json_bytes({
-        "storage_version": 1,
+def _publication_record(run_id: UUID, payload: bytes, evidence: bytes | None) -> bytes:
+    report_digest = hashlib.sha256(payload).hexdigest()
+    marker = {
         "run_id": run_id.hex,
         "published_at": _publication_time().isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "report_sha256": hashlib.sha256(payload).hexdigest(),
-    })
+    }
+    if evidence is None:
+        marker.update(storage_version=1, report_sha256=report_digest)
+    else:
+        marker.update(storage_version=2, artifacts={
+            REPORT_RECORD: report_digest,
+            FAILURE_EVIDENCE_RECORD: hashlib.sha256(evidence).hexdigest(),
+        })
+    return _json_bytes(marker)
 
 
 def _verify_root_lock(root: _Directory, fd: int) -> None:
@@ -283,17 +293,27 @@ class RunReportStorage:
             pass
         raise ReportStorageError("Could not allocate owned report storage")
 
-    def publish(self, report: SafeRunReport) -> None:
-        if not self._available or type(report) is not SafeRunReport or report.run_id != self._run_id:
+    def publish(self, report: SafeRunReport, *, failure_evidence: bool = False) -> None:
+        if (not self._available or type(report) is not SafeRunReport or report.run_id != self._run_id
+                or type(failure_evidence) is not bool):
             raise ReportStorageError("Invalid report publication request")
         self._available = False
         try:
             _read_record(self._directory.parent, "root.json", _ROOT_RECORD)
             _verify_root_lock(self._directory.parent, self._lock_fd)
             _read_record(self._directory, "owner.json", self._record)
+            evidence = None
+            if failure_evidence:
+                if set(self._directory.names()) != {"owner.json"}:
+                    raise OSError("Unexpected content in the owned report directory")
+                evidence = _json_bytes(FailureEvidence(report).to_dict())
             payload = _json_bytes(report.to_dict())
-            _publish_bytes(self._directory, "report.json", payload)
-            _publish_bytes(self._directory, PUBLICATION_RECORD, _publication_record(self._run_id, payload))
+            _publish_bytes(self._directory, REPORT_RECORD, payload)
+            if evidence is not None:
+                _publish_bytes(self._directory, FAILURE_EVIDENCE_RECORD, evidence)
+                if set(self._directory.names()) != {"owner.json", REPORT_RECORD, FAILURE_EVIDENCE_RECORD}:
+                    raise OSError("Unexpected content in the owned report directory")
+            _publish_bytes(self._directory, PUBLICATION_RECORD, _publication_record(self._run_id, payload, evidence))
             return
         except (OSError, TypeError, ValueError):
             pass

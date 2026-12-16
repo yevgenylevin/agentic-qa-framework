@@ -147,5 +147,9 @@ Lesson 6.8.4 provides explicit opt-in local storage for this projection. Its
 publication status is separate from the report outcome and completeness.
 [Secure Run-Owned Report Storage](report-storage.md)
 
-Capture, retention, cleanup and external publication remain deferred. The
+Lesson 6.8.6 provides a separate failure-oriented view of the same validated
+report for explicitly enabled local publication. [Eligible Structured Failure Evidence](failure-evidence.md)
+
+Lesson 6.8.5 implements explicit seven-day retention and ownership-checked cleanup.
+Automatic cleanup, binary capture and external publication remain deferred. The
 native JUnit, log-file and browser recording restrictions remain in force.

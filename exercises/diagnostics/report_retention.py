@@ -12,7 +12,9 @@ from pathlib import Path
 
 from exercises.diagnostics.context import restore_identity
 from exercises.diagnostics.report_storage import (
+    FAILURE_EVIDENCE_RECORD,
     PUBLICATION_RECORD,
+    REPORT_RECORD,
     REPORT_ROOT,
     _ROOT_LOCK,
     _ROOT_RECORD,
@@ -31,8 +33,9 @@ from exercises.diagnostics.report_storage import (
 
 RETENTION = timedelta(days=7)
 _FIRST_PUBLICATION = datetime(1970, 1, 1, tzinfo=UTC)
-_FILES = (PUBLICATION_RECORD, "report.json", "owner.json")
-_FIELDS = {"storage_version", "run_id", "published_at", "report_sha256"}
+_V1_FILES = {PUBLICATION_RECORD, REPORT_RECORD, "owner.json"}
+_V2_FILES = _V1_FILES | {FAILURE_EVIDENCE_RECORD}
+_FIELDS = {"storage_version", "run_id", "published_at"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,36 +63,56 @@ def _verify_files(directory: _Directory, expected: dict[str, tuple[int, ...]]) -
         raise OSError("Report file identity changed")
 
 
-def _eligible(directory: _Directory, run_id, now: datetime) -> dict[str, tuple[int, ...]] | None:
-    if set(directory.names()) != set(_FILES):
+def _artifact_digests(marker: dict) -> dict | None:
+    version = marker.get("storage_version")
+    if type(version) is not int:
         return None
-    expected = {name: _file_identity(directory, name) for name in _FILES}
+    if version == 1 and marker.keys() == _FIELDS | {"report_sha256"}:
+        return {REPORT_RECORD: marker["report_sha256"]}
+    if version == 2 and marker.keys() == _FIELDS | {"artifacts"}:
+        artifacts = marker["artifacts"]
+        if type(artifacts) is dict and artifacts.keys() == {REPORT_RECORD, FAILURE_EVIDENCE_RECORD}:
+            return artifacts
+    return None
+
+
+def _eligible(directory: _Directory, run_id, now: datetime) -> dict[str, tuple[int, ...]] | None:
+    names = set(directory.names())
+    if names not in (_V1_FILES, _V2_FILES):
+        return None
+    expected = {name: _file_identity(directory, name) for name in sorted(names)}
     _read_record(directory, "owner.json", _owner_record(run_id))
     with os.fdopen(_open_verified_file(directory, PUBLICATION_RECORD, os.O_RDONLY), "rb") as stream:
         record = stream.read(513)
     if len(record) > 512:
         return None
     marker = json.loads(record)
-    if (type(marker) is not dict or marker.keys() != _FIELDS or type(marker["storage_version"]) is not int
-            or marker["storage_version"] != 1 or marker["run_id"] != run_id.hex or _json_bytes(marker) != record):
+    if type(marker) is not dict or marker.get("run_id") != run_id.hex or _json_bytes(marker) != record:
         return None
-    timestamp, digest = marker["published_at"], marker["report_sha256"]
-    if (type(timestamp) is not str or not re.fullmatch(r"[0-9]{4}(-[0-9]{2}){2}T[0-9]{2}(:[0-9]{2}){2}Z", timestamp)
-            or type(digest) is not str or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+    digests = _artifact_digests(marker)
+    if digests is None or names != digests.keys() | {PUBLICATION_RECORD, "owner.json"}:
+        return None
+    timestamp = marker["published_at"]
+    if type(timestamp) is not str or not re.fullmatch(r"[0-9]{4}(-[0-9]{2}){2}T[0-9]{2}(:[0-9]{2}){2}Z", timestamp):
         return None
     published = datetime.fromisoformat(timestamp)
     if published < _FIRST_PUBLICATION or published > now or now - published < RETENTION:
         return None
-    with os.fdopen(_open_verified_file(directory, "report.json", os.O_RDONLY), "rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+    for name, digest in digests.items():
+        if type(digest) is not str or not re.fullmatch(r"[0-9a-f]{64}", digest):
             return None
+        with os.fdopen(_open_verified_file(directory, name, os.O_RDONLY), "rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                return None
     _verify_files(directory, expected)
     return expected
 
 
 def _remove_run(directory: _Directory, expected: dict[str, tuple[int, ...]], lock_fd: int) -> None:
     # Remove the finalization record first so an interrupted removal cannot qualify again.
-    for name in _FILES:
+    for name in (PUBLICATION_RECORD, FAILURE_EVIDENCE_RECORD, REPORT_RECORD, "owner.json"):
+        if name not in expected:
+            continue
         _verify_root_lock(directory.parent, lock_fd)
         _verify_files(directory, expected)
         directory.unlink(name)

@@ -50,6 +50,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Publish the controller's safe report locally. Requires --qa-report.",
     )
+    group.addoption(
+        "--qa-failure-evidence",
+        action="store_true",
+        default=False,
+        help="Publish structured failure evidence. Requires --qa-report and --qa-persist-report.",
+    )
 
 
 def _projects_phases(config: pytest.Config) -> bool:
@@ -60,6 +66,10 @@ def _projects_phases(config: pytest.Config) -> bool:
 def pytest_configure(config: pytest.Config) -> None:
     validate_capture_options(config)
 
+    if config.getoption("--qa-failure-evidence") and not (
+        config.getoption("--qa-report") and config.getoption("--qa-persist-report")
+    ):
+        raise pytest.UsageError("--qa-failure-evidence requires --qa-report and --qa-persist-report.")
     if config.getoption("--qa-persist-report") and not config.getoption("--qa-report"):
         raise pytest.UsageError("--qa-persist-report requires --qa-report.")
 

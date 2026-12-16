@@ -148,6 +148,17 @@ def test_capture_options_rejected(capture_workspace, arguments):
     assert_rejected(result, capture_workspace)
 
 
+FAILURE_EVIDENCE_OPTIONS = ["--qa-report", "--qa-persist-report", "--qa-failure-evidence"]
+
+
+@pytest.mark.parametrize("blocked", [
+    ["--tracing=retain-on-failure"], ["--video=retain-on-failure"], ["--screenshot=only-on-failure"],
+    ["--full-page-screenshot"], ["--playwright-debug=cli", "-s"], ["--showlocals"],
+])
+def test_failure_evidence_keeps_capture_restrictions(capture_workspace, blocked):
+    assert_rejected(run_probe(capture_workspace, [*FAILURE_EVIDENCE_OPTIONS, *blocked]), capture_workspace)
+
+
 @pytest.mark.parametrize(
     "option,extension",
     [
@@ -155,16 +166,16 @@ def test_capture_options_rejected(capture_workspace, arguments):
         ("--log-file", ".log"),
     ],
 )
-@pytest.mark.parametrize("reporting", [False, True])
+@pytest.mark.parametrize("reporting_options", [[], ["--qa-report"], FAILURE_EVIDENCE_OPTIONS])
 def test_raw_output_options_rejected(
-    capture_workspace, option, extension, reporting
+    capture_workspace, option, extension, reporting_options
 ):
     sentinel = secrets.token_hex(24)
     destination = capture_workspace / (sentinel + extension)
 
     result = run_probe(
         capture_workspace,
-        [option, str(destination), *(["--qa-report"] if reporting else [])],
+        [option, str(destination), *reporting_options],
     )
 
     assert_rejected(result, capture_workspace, sentinel)

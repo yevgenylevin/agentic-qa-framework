@@ -205,7 +205,8 @@ def test_partial_staging_write_leaves_no_final_or_temporary_file(tmp_path, monke
     assert {path.name for path in run.iterdir()} == {"owner.json"}
 
 
-def test_sensitive_exception_is_absent_from_staged_and_final_bytes(tmp_path, monkeypatch):
+@pytest.mark.parametrize("with_evidence", [False, True])
+def test_sensitive_exception_is_absent_from_staged_and_final_bytes(tmp_path, monkeypatch, with_evidence):
     context = DiagnosticContext(new_identity(), new_identity(), new_identity())
     sentinel = secrets.token_hex(24)
     error = RuntimeError(sentinel)
@@ -221,11 +222,33 @@ def test_sensitive_exception_is_absent_from_staged_and_final_bytes(tmp_path, mon
 
     monkeypatch.setattr(report_storage._Directory, "link", check_staged)
     with RunReportStorage.allocate(tmp_path, context.run_id) as storage:
-        storage.publish(report)
+        storage.publish(report, failure_evidence=with_evidence)
     root = tmp_path / ".qa-reports"
     for path in root.rglob("*"):
         if sentinel in path.name or (path.is_file() and sentinel.encode("ascii") in path.read_bytes()):
             pytest.fail("Sensitive data reached finalized storage", pytrace=False)
+
+
+def test_rejects_preexisting_failure_attachment_without_overwrite(tmp_path):
+    run_id = new_identity()
+    run = tmp_path / ".qa-reports" / run_id.hex
+    with RunReportStorage.allocate(tmp_path, run_id) as storage:
+        existing = run / "failure-evidence.json"
+        existing.write_bytes(b"preexisting")
+        with pytest.raises(ReportStorageError):
+            storage.publish(SafeRunReport(run_id), failure_evidence=True)
+    assert existing.read_bytes() == b"preexisting"
+    assert {item.name for item in run.iterdir()} == {"owner.json", "failure-evidence.json"}
+
+
+@pytest.mark.parametrize("artifact", [{"arbitrary": "data"}, "failure.txt", b"raw", 1])
+def test_rejects_arbitrary_attachment_arguments(tmp_path, artifact):
+    run_id = new_identity()
+    run = tmp_path / ".qa-reports" / run_id.hex
+    with RunReportStorage.allocate(tmp_path, run_id) as storage:
+        with pytest.raises(ReportStorageError):
+            storage.publish(SafeRunReport(run_id), failure_evidence=artifact)
+    assert {item.name for item in run.iterdir()} == {"owner.json"}
 
 
 def test_rejects_changed_ownership_record(tmp_path):

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import secrets
@@ -21,11 +22,11 @@ EXPIRED = PUBLISHED + timedelta(days=8)
 REPOSITORY = Path(__file__).resolve().parents[1]
 
 
-def publish(checkout, monkeypatch, *, issues=(), published_at=PUBLISHED):
+def publish(checkout, monkeypatch, *, issues=(), published_at=PUBLISHED, with_evidence=False):
     monkeypatch.setattr(report_storage, "_publication_time", lambda: published_at)
     run_id = new_identity()
     with RunReportStorage.allocate(checkout, run_id) as storage:
-        storage.publish(SafeRunReport(run_id, issues=issues))
+        storage.publish(SafeRunReport(run_id, issues=issues), failure_evidence=with_evidence)
     return checkout / ".qa-reports" / run_id.hex
 
 
@@ -41,6 +42,77 @@ def test_dry_run_then_expire_at_exact_seven_day_boundary(tmp_path, monkeypatch):
     result = cleanup_reports(tmp_path, now=boundary, apply=True)
     assert result.removed == 1 and result.failed == 0
     assert not run.exists() and run.parent.is_dir()
+
+
+def test_manifest_versions_coexist_and_both_expire(tmp_path, monkeypatch):
+    original = publish(tmp_path, monkeypatch)
+    original_marker = (original / "publication.json").read_bytes()
+    attached = publish(tmp_path, monkeypatch, with_evidence=True)
+    assert (original / "publication.json").read_bytes() == original_marker
+    assert json.loads(original_marker)["storage_version"] == 1
+    marker = json.loads((attached / "publication.json").read_bytes())
+    assert marker == {
+        "storage_version": 2,
+        "run_id": attached.name,
+        "published_at": "2026-12-01T00:00:00Z",
+        "artifacts": {
+            filename: hashlib.sha256((attached / filename).read_bytes()).hexdigest()
+            for filename in ("report.json", "failure-evidence.json")
+        },
+    }
+    assert cleanup_reports(tmp_path, now=EXPIRED).eligible == 2
+    assert cleanup_reports(tmp_path, now=EXPIRED, apply=True).removed == 2
+
+
+@pytest.mark.parametrize("change", ["extra", "missing", "v1_extra", "manifest_path", "extra_field", "wrong_digest"])
+def test_preserves_unapproved_or_unbound_attachments(tmp_path, monkeypatch, change):
+    run = publish(tmp_path, monkeypatch, with_evidence=change != "v1_extra")
+    if change == "extra":
+        (run / "anything.txt").write_text("unexpected", encoding="utf-8")
+    elif change == "missing":
+        (run / "failure-evidence.json").unlink()
+    elif change == "v1_extra":
+        (run / "failure-evidence.json").write_bytes(b"{}")
+    else:
+        path = run / "publication.json"
+        marker = json.loads(path.read_bytes())
+        if change == "manifest_path":
+            marker["artifacts"]["../unowned.json"] = marker["artifacts"].pop("failure-evidence.json")
+        elif change == "extra_field":
+            marker["unexpected"] = False
+        else:
+            marker["artifacts"]["failure-evidence.json"] = "f" * 64
+        path.write_bytes(report_storage._json_bytes(marker))
+    before = {path.name: path.read_bytes() for path in run.iterdir()}
+    assert cleanup_reports(tmp_path, now=EXPIRED, apply=True).preserved == 1
+    assert {path.name: path.read_bytes() for path in run.iterdir()} == before
+
+
+def test_cleanup_preserves_modified_attachment_without_echoing_contents(tmp_path, monkeypatch):
+    run = publish(tmp_path, monkeypatch, with_evidence=True, published_at=datetime(2000, 1, 1, tzinfo=UTC))
+    sentinel = secrets.token_hex(24)
+    (run / "failure-evidence.json").write_text(sentinel, encoding="utf-8")
+    observed = _cli(tmp_path, "--apply")
+    if sentinel in observed.stdout or sentinel in observed.stderr:
+        pytest.fail("Cleanup output disclosed attachment data", pytrace=False)
+    assert observed.returncode == 0 and json.loads(observed.stdout)["preserved"] == 1
+    assert (run / "publication.json").is_file()
+
+
+def test_attachment_removal_invalidates_manifest_before_payloads(tmp_path, monkeypatch):
+    run = publish(tmp_path, monkeypatch, with_evidence=True)
+    unlink = report_storage._Directory.unlink
+
+    def fail_attachment(self, name):
+        if name == "failure-evidence.json":
+            assert not (run / "publication.json").exists()
+            raise OSError("controlled attachment removal failure")
+        return unlink(self, name)
+
+    monkeypatch.setattr(report_storage._Directory, "unlink", fail_attachment)
+    assert cleanup_reports(tmp_path, now=EXPIRED, apply=True).failed == 1
+    assert {item.name for item in run.iterdir()} == {"owner.json", "report.json", "failure-evidence.json"}
+    assert cleanup_reports(tmp_path, now=EXPIRED, apply=True).preserved == 1
 
 
 def test_active_controller_defers_cleanup(tmp_path, monkeypatch):
@@ -332,7 +404,7 @@ def hold_publication(directory, staged, name):
 report_storage._Directory.link = hold_publication
 unfinished_id = new_identity()
 with report_storage.RunReportStorage.allocate(Path.cwd(), unfinished_id) as unfinished:
-    unfinished.publish(SafeRunReport(unfinished_id))
+    unfinished.publish(SafeRunReport(unfinished_id), failure_evidence=True)
 """
     with subprocess.Popen([sys._base_executable, "-B", "-c", script], cwd=tmp_path, env=_child_env(),
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as publisher:
@@ -349,11 +421,13 @@ with report_storage.RunReportStorage.allocate(Path.cwd(), unfinished_id) as unfi
         "status": "ok", "eligible": 0, "preserved": 1, "removed": 1, "failed": 0,
     }
     (remaining,) = (path for path in (tmp_path / ".qa-reports").iterdir() if path.is_dir())
-    assert {path.name for path in remaining.iterdir()} == {"owner.json", "report.json", ".publication.json.tmp"}
+    assert {path.name for path in remaining.iterdir()} == {
+        "owner.json", "report.json", "failure-evidence.json", ".publication.json.tmp",
+    }
 
 
 def test_concurrent_cleanup_blocks_publishers_and_other_cleanup_processes(tmp_path, monkeypatch):
-    run = publish(tmp_path, monkeypatch)
+    run = publish(tmp_path, monkeypatch, with_evidence=True)
     script = PAUSE_CHILD + """
 import json
 from dataclasses import asdict
