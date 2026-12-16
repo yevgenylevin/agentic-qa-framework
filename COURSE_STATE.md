@@ -9532,3 +9532,35 @@ Status: Implemented, source reviewed and runtime verified.
 - No coding-agent invocation.
 
 Next: Lesson 6.5.3 - Seed Data and Dataset Validation.
+
+## Lesson 6.5.3 - Seed Data and Dataset Validation
+
+Date: 2026-12-16
+
+Status: Implemented, source reviewed and runtime verified.
+
+- Starting commit: 7884f2e.
+- Initial targeted baseline: 51/51 in 3.06 seconds.
+- Authoritative inventory seed source established.
+- Duplicate preparation values eliminated.
+- Immutable module-scoped seed snapshots implemented.
+- Function-scoped application isolation preserved.
+- Empty inventory precondition enforced.
+- Creation responses and Location headers validated.
+- Complete API-visible inventory independently verified.
+- Existing workflow and pagination semantics preserved.
+- Standalone pagination preparation remains independent
+  of PATCH execution.
+- Nonempty inventory rejection regression passed.
+- Controlled state inconsistency detection regression passed.
+- DATA-002 resolved.
+- Two new permanent regression cases.
+- Final targeted regression: 57/57 in 8.49 seconds.
+- Default inventory increased from 2237 to 2239.
+- Collection: 2239 in 1.06 seconds.
+- Compilation and dependency integrity passed.
+- Source review and whitespace validation passed.
+- No production application changes or new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.5.4 - Mutation Boundaries, Isolation and Restoration.

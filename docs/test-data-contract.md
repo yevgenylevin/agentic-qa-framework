@@ -135,3 +135,37 @@ Verification:
 - Combined targeted regression: 35/35 in 18.75 seconds.
 
 No generic data generator or additional dependency is required.
+
+## Shared inventory seed definitions
+
+Validated in Lesson 6.5.3 on 2026-12-16.
+
+- integration_inventory_workflow.yaml is the authoritative
+  source of declared inventory seed snapshots.
+- Module-scoped fixtures expose immutable seed records.
+- Standalone pagination tests prepare records through POST
+  without depending on PATCH behavior.
+- Workflow integration preserves the original POST and PATCH
+  sequence.
+- Both preparation paths require an empty starting inventory.
+- Creation responses and Location headers are validated.
+- Independent GET requests verify the complete resulting
+  API-visible inventory.
+- Existing pagination expectations remain unchanged.
+- Mutable application state remains function-owned.
+- DATA-002 is resolved.
+
+The snapshot extraction is deliberately specific to the existing
+six-step preparation workflow. It is not a generic workflow
+simulator or database persistence validator.
+
+Permanent regression coverage verifies:
+- Rejection of a nonempty starting inventory.
+- Detection of state inconsistency despite successful creation.
+
+Verification:
+- Initial targeted baseline: 51/51 in 3.06 seconds.
+- Final targeted regression: 57/57 in 8.49 seconds.
+- Two new permanent regression cases.
+
+No application changes or additional dependencies are required.

@@ -1,14 +1,17 @@
+import json
 import sqlite3
 from collections.abc import Iterator
 from contextlib import ExitStack, closing, contextmanager
 from pathlib import Path
 from threading import Thread
+from types import MappingProxyType
 
 import pytest
 import requests
 from flask import Flask
 from werkzeug.serving import make_server
 
+from exercises.api_testing.api_workflow import load_api_workflows
 from exercises.api_testing.http_client import HttpClient
 from exercises.api_testing.openapi_response_validator import OpenApiResponseValidator
 from exercises.api_testing.service import create_app
@@ -162,3 +165,61 @@ def file_database_client(tmp_path: Path) -> Iterator[DatabaseClient]:
 @pytest.fixture
 def live_http_server():
     return _serve_api
+
+
+
+@pytest.fixture(scope="module")
+def pagination_seed_workflow():
+    path = (
+        Path(__file__).resolve().parent
+        / "data"
+        / "integration_inventory_workflow.yaml"
+    )
+    workflow, = load_api_workflows(path)
+    return workflow
+
+
+@pytest.fixture(scope="module")
+def pagination_seed_records(pagination_seed_workflow):
+    """Extract immutable final snapshots from the known seed workflow."""
+    steps = pagination_seed_workflow.steps
+
+    assert len(steps) == 6
+
+    creations = steps[:-1]
+    update = steps[-1]
+
+    assert creations[0].capture_item_id
+    assert not any(step.capture_item_id for step in steps[1:])
+
+    def snapshot(step):
+        assert step.expected.fields_json is not None
+        record = json.loads(step.expected.fields_json)
+        assert set(record) == {"id", "name", "quantity", "status"}
+        assert type(record["id"]) is int
+        assert type(record["quantity"]) is int
+        assert isinstance(record["name"], str)
+        assert isinstance(record["status"], str)
+        return record
+
+    records = []
+
+    for expected_id, step in enumerate(creations, start=1):
+        assert step.request.method == "POST"
+        assert step.request.path == "/items"
+        assert step.expected.status == 201
+
+        record = snapshot(step)
+        assert record["id"] == expected_id
+        records.append(record)
+
+    assert update.request.method == "PATCH"
+    assert update.request.path == "/items/{item_id}"
+    assert update.expected.status == 200
+
+    final_record = snapshot(update)
+    assert final_record["id"] == records[0]["id"]
+
+    records[0] = final_record
+
+    return tuple(MappingProxyType(record) for record in records)
