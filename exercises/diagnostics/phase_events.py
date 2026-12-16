@@ -1,9 +1,10 @@
-﻿"""Validated phase outcomes for framework diagnostics."""
+"""Validated phase outcomes for framework diagnostics."""
 
 import logging
 from dataclasses import dataclass
 from enum import Enum
 
+from exercises.diagnostics.context import DiagnosticContext
 from exercises.diagnostics.events import MAX_DURATION_MS, Phase
 from exercises.diagnostics.failures import FailureSummary
 
@@ -20,6 +21,7 @@ class PhaseEvent:
     outcome: PhaseOutcome
     duration_ms: int
     failure: FailureSummary | None = None
+    context: DiagnosticContext | None = None
 
     def __post_init__(self) -> None:
         self._validate()
@@ -36,6 +38,11 @@ class PhaseEvent:
 
         if not 0 <= self.duration_ms <= MAX_DURATION_MS:
             raise ValueError("Duration outside diagnostic limits")
+
+        if self.context is not None:
+            if type(self.context) is not DiagnosticContext:
+                raise TypeError("Invalid diagnostic context")
+            self.context._validate()
 
         if self.failure is not None:
             if type(self.failure) is not FailureSummary:
@@ -63,6 +70,8 @@ class PhaseEvent:
         self._validate()
 
         return {
+            **({"context": self.context.to_dict()}
+               if self.context is not None else {}),
             "event": "phase_completed",
             "severity": (
                 "WARNING" if self.outcome is PhaseOutcome.FAILED

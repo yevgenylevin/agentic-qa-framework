@@ -142,3 +142,45 @@ def test_phase_projection_is_independent(phase_event):
     projection["failure"]["categories"].append("unexpected")
 
     assert selected.to_dict()["failure"]["categories"] == ["runtime"]
+
+
+def test_phase_event_with_context(phase_event):
+    from exercises.diagnostics.context import (
+        DiagnosticContext,
+        new_identity,
+    )
+
+    context = DiagnosticContext(
+        run_id=new_identity(),
+        worker_id=new_identity(),
+        test_id=new_identity(),
+    )
+
+    selected = replace(phase_event, context=context)
+
+    assert selected.to_dict()["context"] == context.to_dict()
+
+
+def test_invalid_phase_event_context(phase_event):
+    with pytest.raises(TypeError):
+        replace(phase_event, context={"run_id": "untrusted"})
+
+
+def test_phase_event_context_projection_is_independent(phase_event):
+    from exercises.diagnostics.context import (
+        DiagnosticContext,
+        new_identity,
+    )
+
+    context = DiagnosticContext(
+        run_id=new_identity(),
+        worker_id=new_identity(),
+        test_id=new_identity(),
+    )
+
+    selected = replace(phase_event, context=context)
+
+    projection = selected.to_dict()
+    projection["context"]["run_id"] = "unexpected"
+
+    assert selected.to_dict()["context"] == context.to_dict()

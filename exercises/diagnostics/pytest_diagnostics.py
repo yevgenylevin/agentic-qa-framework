@@ -1,9 +1,15 @@
 ﻿"""Opt-in safe pytest phase diagnostics."""
 
 import math
+from uuid import UUID
 
 import pytest
 
+from exercises.diagnostics.context import (
+    DiagnosticContext,
+    new_identity,
+    restore_identity,
+)
 from exercises.diagnostics.event_logger import emit_event
 from exercises.diagnostics.events import MAX_DURATION_MS, Phase
 from exercises.diagnostics.failures import (
@@ -12,6 +18,13 @@ from exercises.diagnostics.failures import (
     summarize_failure,
 )
 from exercises.diagnostics.phase_events import PhaseEvent, PhaseOutcome
+
+
+RUN_KEY = pytest.StashKey[UUID]()
+WORKER_KEY = pytest.StashKey[UUID]()
+CONTEXT_KEY = pytest.StashKey[DiagnosticContext]()
+
+WORKER_RUN_FIELD = "qa_diagnostic_run_id"
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -23,6 +36,62 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Enable restricted QA phase diagnostic events.",
     )
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    if not config.getoption("--qa-diagnostics"):
+        return
+
+    try:
+        if hasattr(config, "workerinput"):
+            run_id = restore_identity(
+                config.workerinput[WORKER_RUN_FIELD]
+            )
+        else:
+            run_id = new_identity()
+
+        worker_id = new_identity()
+
+        config.stash[RUN_KEY] = run_id
+        config.stash[WORKER_KEY] = worker_id
+
+    except Exception:
+        # Missing or invalid context disables event projection.
+        # Workers must not invent replacement run identities.
+        pass
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node):
+    if not node.config.getoption("--qa-diagnostics"):
+        return
+
+    run_id = node.config.stash.get(RUN_KEY, None)
+
+    if run_id is not None:
+        node.workerinput[WORKER_RUN_FIELD] = run_id.hex
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_protocol(item: pytest.Item, nextitem):
+    if not item.config.getoption("--qa-diagnostics"):
+        return (yield)
+
+    try:
+        try:
+            item.stash[CONTEXT_KEY] = DiagnosticContext(
+                run_id=item.config.stash[RUN_KEY],
+                worker_id=item.config.stash[WORKER_KEY],
+                test_id=new_identity(),
+            )
+        except Exception:
+            pass
+
+        return (yield)
+
+    finally:
+        if CONTEXT_KEY in item.stash:
+            del item.stash[CONTEXT_KEY]
 
 
 def _duration_ms(duration: float) -> int:
@@ -60,6 +129,7 @@ def pytest_runtest_makereport(
         return report
 
     try:
+        context = item.stash[CONTEXT_KEY]
         phase = Phase(report.when)
         outcome = PhaseOutcome(report.outcome)
 
@@ -72,14 +142,15 @@ def pytest_runtest_makereport(
                 if outcome is PhaseOutcome.FAILED
                 else None
             ),
+            context=context,
         )
+
+        report.qa_diagnostic_event = event.to_dict()
 
         emit_event(event)
 
     except Exception:
-        # Diagnostic processing must not replace native test outcomes.
-        # Invalid diagnostic events are omitted rather than exposing
-        # unrestricted diagnostic processing exceptions.
+        # Preserve native test outcomes if diagnostics fail.
         pass
 
     return report

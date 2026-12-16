@@ -10105,3 +10105,42 @@ Status: Implementation completed and technically verified.
 - Mandatory security acceptance gate remains pending.
 
 Next: Lesson 6.7.5 - Diagnostic Context and Parallel Execution Isolation.
+
+## Lesson 6.7.5 - Diagnostic Context and Parallel Execution Isolation
+
+Date: 2026-12-16
+
+Status: Implementation completed and technically verified.
+
+- Related GitHub issues: #66 and #67.
+- Finding: DIAG-004.
+- Initial two-worker context propagation experiment passed.
+- Validated immutable DiagnosticContext implemented.
+- Internally generated UUID version 4 identities implemented.
+- Controller-to-worker run identity propagation implemented.
+- Independent worker process identities established.
+- Per-execution test identities established.
+- Pytest stash-based context ownership implemented.
+- Test protocol context cleanup verified.
+- Phase event contract extended with optional context.
+- Approved report metadata projection implemented.
+- Sequential and parallel event correlation verified.
+- Separate invocation identity isolation verified.
+- Missing and malformed worker identities safely handled.
+- Diagnostic emitter failure preserves valid report projection.
+- Sensitive parametrized test identifiers excluded.
+- Unintended Playwright fixture parametrization corrected.
+- Extended subprocess integration: 9/9 in 12.59 seconds.
+- Parallel diagnostic regression: 111/111 in 14.70 seconds.
+- Final targeted regression: 253/253 in 75.62 seconds.
+- Thirty-three permanent regression cases added.
+- Default inventory increased from 2336 to 2369.
+- Final collection: 2369 in 0.90 seconds.
+- Compilation and dependency integrity passed.
+- No persistent diagnostic artifacts introduced.
+- No new dependencies.
+- No coding-agent invocation.
+- Issues #66 and #67 remain open.
+- Mandatory security acceptance gate remains pending.
+
+Next: Lesson 6.7.6 - Capture Restrictions and Mandatory Security Acceptance.
