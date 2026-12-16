@@ -75,7 +75,7 @@ external application defect has been corrected.
 | Historical evidence reconciliation | Completed |
 | Configuration and dependency integrity | Passed - 6.10.2 |
 | Existing execution entry points and CSV outputs | Passed - 6.10.2 |
-| Resource lifecycle and fixture integration | Pending |
+| Resource lifecycle and fixture integration | Passed - 6.10.3 |
 | Integrated diagnostic and security acceptance | Pending |
 | Supported execution mode reconciliation | Pending |
 | Full default regression | Pending |
@@ -106,6 +106,29 @@ final Chapter 6 acceptance.
 
 The standalone CSV reporting interface remains separate
 from the secure pytest reporting contract.
+
+## Resource lifecycle and fixture acceptance
+
+Lesson 6.10.3 verified:
+
+- Infrastructure regression: 60/60 in 6.57 s.
+- Fixture and isolation regression: 12/12 in 8.64 s.
+- Live dataset restoration: 1/1 in 15.27 s.
+- Total successful regression executions: 73/73.
+- Partial provisioning and cleanup failure handling.
+- Resource ownership and dataset quarantine.
+- Default suite fixture composition and state isolation.
+- Repeated live mutation and main database restoration.
+- Distributed GAD execution rejected with exit code 4.
+- No tests executed during the rejected invocation.
+- No additional Docker containers remained.
+- Existing development container preserved.
+- Historical interrupted-process recovery evidence retained.
+
+ARCH-003 acceptance is reconfirmed.
+
+GAD remains sequential. Module-local database restoration
+remains outside the verified scope. Issue #69 stays open.
 
 ## References
 
