@@ -2,9 +2,8 @@ from contextlib import contextmanager
 from unittest.mock import Mock, call
 
 import pytest
-import requests
 
-from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.http_client import HttpClient, create_local_session
 from exercises.api_testing.response_processing import InvalidJsonError, parse_json_response
 from exercises.api_testing.retry_policy import RetryPolicy
 from exercises.api_testing.virtual_service import (
@@ -17,14 +16,9 @@ from exercises.api_testing.virtual_service import (
 
 @contextmanager
 def _virtual_client(service, retry_policy=None):
-    def session_factory():
-        session = requests.Session()
-        session.trust_env = False
-        return session
-
     with service.serve() as url:
         with HttpClient(
-            url, timeout=(1, 3), session_factory=session_factory, retry_policy=retry_policy,
+            url, timeout=(1, 3), session_factory=create_local_session, retry_policy=retry_policy,
         ) as client:
             yield client
 

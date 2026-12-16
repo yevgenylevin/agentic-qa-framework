@@ -2,11 +2,10 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier, Event, Thread
 
 import pytest
-import requests
 from flask import request as flask_request
 from werkzeug.serving import make_server
 
-from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.http_client import HttpClient, create_local_session
 from exercises.api_testing.service import create_app
 
 
@@ -37,8 +36,7 @@ def threaded_creation_api(request):
 
 
 def _client(base_url):
-    session = requests.Session()
-    session.trust_env = False
+    session = create_local_session()
     return HttpClient(base_url, timeout=(2, 10), session_factory=lambda: session)
 
 

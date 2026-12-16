@@ -14,7 +14,7 @@ from uuid import uuid4
 import requests
 
 from exercises.api_testing.authentication import AuthenticationStrategy
-from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.http_client import HttpClient, create_local_session
 from exercises.api_testing.http_exceptions import HttpTransportError
 from exercises.api_testing.retry_policy import RetryPolicy
 from exercises.file_handling.yaml_strict_parser import parse_configuration
@@ -240,8 +240,7 @@ class DisposableGad:
 
     def client(self, auth: AuthenticationStrategy | None = None) -> HttpClient:
         def local_session() -> requests.Session:
-            session = requests.Session()
-            session.trust_env = False
+            session = create_local_session()
             session.max_redirects = 0
             return session
 

@@ -2,11 +2,10 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
-import requests
 
 from exercises.api_testing.api_dataset import assert_api_scenario, load_api_dataset
 from exercises.api_testing.api_workflow import assert_api_workflow
-from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.http_client import HttpClient, create_local_session
 from exercises.api_testing.response_processing import parse_json_response
 from exercises.api_testing.retry_policy import RetryPolicy
 from exercises.api_testing.virtual_service import (
@@ -118,12 +117,6 @@ def test_workflow_state_is_visible_to_existing_dataset_cases(
         assert_api_scenario(cases[case_id], crud_client, openapi_validator)
 
 
-def _local_session():
-    session = requests.Session()
-    session.trust_env = False
-    return session
-
-
 def test_configured_authenticated_dependency_recovers_with_same_request(tmp_path, caplog):
     credential = "synthetic-integration-key-27"
     credential_name = "QA_INTEGRATION_DEPENDENCY_KEY"
@@ -153,7 +146,7 @@ def test_configured_authenticated_dependency_recovers_with_same_request(tmp_path
             }},
         )
         with HttpClient.from_configuration(
-            configuration, env_path=env_path, process_environment={}, session_factory=_local_session,
+            configuration, env_path=env_path, process_environment={}, session_factory=create_local_session,
         ) as client:
             response = client.get(
                 "/reports", params=query, headers={"X-Request-ID": "integration-report-27"},
@@ -183,7 +176,7 @@ def test_dependency_retry_exhaustion_returns_final_parseable_problem_response():
     policy = RetryPolicy(max_retries=1, base_delay=0, sleep=sleep)
 
     with service.serve() as base_url, HttpClient(
-        base_url, timeout=(1, 3), session_factory=_local_session, retry_policy=policy,
+        base_url, timeout=(1, 3), session_factory=create_local_session, retry_policy=policy,
     ) as client:
         response = client.get("/reports")
 

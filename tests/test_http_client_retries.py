@@ -9,7 +9,7 @@ from flask import Flask
 from werkzeug.serving import make_server
 
 from exercises.api_testing.authentication import BearerTokenAuthStrategy
-from exercises.api_testing.http_client import HttpClient
+from exercises.api_testing.http_client import HttpClient, create_local_session
 from exercises.api_testing.http_exceptions import (
     HttpConnectionError,
     HttpConnectTimeoutError,
@@ -392,8 +392,7 @@ def test_live_loopback_recovers_without_waiting():
         thread.start()
         sleep = Mock()
         try:
-            session = requests.Session()
-            session.trust_env = False
+            session = create_local_session()
             with HttpClient(
                 f"http://127.0.0.1:{server.server_port}", session_factory=lambda: session,
                 retry_policy=RetryPolicy(max_retries=1, base_delay=0, sleep=sleep),

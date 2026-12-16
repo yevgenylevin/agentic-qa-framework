@@ -909,3 +909,22 @@ def test_lifecycle(request, second_account_fault, dataset_double):
     assert "GAD operation and dataset restoration failed" in result.stdout
     assert "synthetic close of A browser" in result.stdout
     assert "restore transport failed" in result.stdout
+
+
+def test_gad_client_preserves_local_session_policy(monkeypatch):
+    environment = DisposableGad()
+    monkeypatch.setattr(environment, "_port", 48001)
+
+    with environment.client() as first, environment.client() as second:
+        assert first._session is not second._session
+
+        for client in (first, second):
+            assert client._session.trust_env is False
+            assert client._session.max_redirects == 0
+            assert client._retry_policy.max_retries == 0
+
+        first._session.headers["X-Test"] = "first"
+        assert "X-Test" not in second._session.headers
+
+    assert first._closed
+    assert second._closed

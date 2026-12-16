@@ -2,7 +2,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import Page, Response
 
-from exercises.gad.responses import matches_get
+from exercises.gad.responses import expect_get_response
 
 
 class SearchControls:
@@ -17,8 +17,6 @@ class SearchControls:
     def submit(self, query: str) -> Response:
         origin = urlsplit(self._page.url)
         self._input.fill(query)
-        with self._page.expect_response(
-            lambda response: matches_get(response, origin, self._api_path, q=query)
-        ) as search:
-            self._button.click()
-        return search.value
+        return expect_get_response(
+            self._page, origin, self._api_path, self._button.click, q=query,
+        )

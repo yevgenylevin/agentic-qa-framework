@@ -5,7 +5,7 @@ from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import Locator, Page, Response, expect
 
 from exercises.gad.pages.search import SearchControls
-from exercises.gad.responses import matches_get
+from exercises.gad.responses import expect_get_response
 
 
 class ArticlesPage:
@@ -63,11 +63,7 @@ class ArticlesPage:
 
     def _change_page(self, page_number: int, page_size: int, action: Callable[[], object]) -> Response:
         origin = urlsplit(self._page.url)
-        with self._page.expect_response(
-            lambda response: matches_get(
-                response, origin, "/api/articles",
-                _page=str(page_number), _limit=str(page_size), _sort="date", _order="DESC",
-            )
-        ) as pagination:
-            action()
-        return pagination.value
+        return expect_get_response(
+            self._page, origin, "/api/articles", action,
+            _page=str(page_number), _limit=str(page_size), _sort="date", _order="DESC",
+        )
