@@ -9481,3 +9481,189 @@ Status: Completed, merged and verified.
 - One cumulative coding-agent task.
 
 Next: Lesson 6.5 - Test Data Management.
+
+## Lesson 6.5.1 - Test Data Inventory and Ownership Contracts
+
+Date: 2026-12-16
+
+Status: Architecture reviewed, documented and baseline verified.
+
+- Starting commit: 110b932.
+- Active branch: feature/lesson-6.5.
+- Default inventory: 2229 tests.
+- Test data ownership contract established.
+- API dataset and workflow immutability reviewed.
+- UI dataset mutability improvement identified.
+- Inventory seed duplication risk identified.
+- Existing synthetic identity generation retained.
+- GAD restoration and quarantine boundaries preserved.
+- Module-local database restoration limitation retained.
+- Targeted regression: 60/60 in 15.68 seconds.
+- Dependency integrity passed.
+- No production code changes.
+- No new permanent regression cases or dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.5.2 - Deterministic Test Data Generation.
+
+## Lesson 6.5.2 - Deterministic Test Data Generation
+
+Date: 2026-12-16
+
+Status: Implemented, source reviewed and runtime verified.
+
+- Starting commit: 4ab0c42.
+- Seeded pseudorandom generation experiment passed.
+- Distinct UUID generation demonstrated.
+- Shared mutable dictionary contamination reproduced.
+- Frozen dataclass mutation rejection verified.
+- Immutable QuantityCase definitions implemented.
+- Existing YAML validation and browser assertions preserved.
+- DATA-001 resolved.
+- Chromium, Firefox and WebKit scenarios: 27/27.
+- Eight new permanent dataset regression cases: 8/8.
+- Combined targeted regression: 35/35 in 18.75 seconds.
+- Default inventory increased from 2229 to 2237.
+- Collection: 2237 in 1.09 seconds.
+- Compilation and dependency integrity passed.
+- Source review and whitespace validation passed.
+- Existing GAD identity and credential generation preserved.
+- No production application changes or new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.5.3 - Seed Data and Dataset Validation.
+
+## Lesson 6.5.3 - Seed Data and Dataset Validation
+
+Date: 2026-12-16
+
+Status: Implemented, source reviewed and runtime verified.
+
+- Starting commit: 7884f2e.
+- Initial targeted baseline: 51/51 in 3.06 seconds.
+- Authoritative inventory seed source established.
+- Duplicate preparation values eliminated.
+- Immutable module-scoped seed snapshots implemented.
+- Function-scoped application isolation preserved.
+- Empty inventory precondition enforced.
+- Creation responses and Location headers validated.
+- Complete API-visible inventory independently verified.
+- Existing workflow and pagination semantics preserved.
+- Standalone pagination preparation remains independent
+  of PATCH execution.
+- Nonempty inventory rejection regression passed.
+- Controlled state inconsistency detection regression passed.
+- DATA-002 resolved.
+- Two new permanent regression cases.
+- Final targeted regression: 57/57 in 8.49 seconds.
+- Default inventory increased from 2237 to 2239.
+- Collection: 2239 in 1.06 seconds.
+- Compilation and dependency integrity passed.
+- Source review and whitespace validation passed.
+- No production application changes or new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.5.4 - Mutation Boundaries, Isolation and Restoration.
+
+## Lesson 6.5.4 - Mutation Boundaries, Isolation and Restoration
+
+Date: 2026-12-16
+
+Status: Implemented, source reviewed and live verified.
+
+- Starting commit: dc4a44c.
+- Existing GAD lifecycle and mutation contracts reused.
+- Infrastructure regression: 59/59 in 2.79 seconds.
+- Docker Engine: 28.5.2.
+- One new permanent API-only GAD regression.
+- Two consecutive mutation and restoration cycles verified.
+- Synthetic account isolation verified.
+- Mutation readiness guard verified.
+- Database fingerprint change and restoration verified.
+- Removed synthetic account absence verified.
+- Previous bearer authentication rejected after restoration.
+- Initial live execution exposed an incorrect HTTP 200
+  expectation for nonexistent user lookup.
+- Lookup handling corrected for observed HTTP 404 behavior.
+- Corrected live regression: 1/1 in 6.52 seconds.
+- Full sequential cross-browser GAD matrix:
+  53/53 in 138.99 seconds.
+- GAD matrix increased from 52 to 53 executions.
+- Default regression inventory unchanged at 2239.
+- Collection: 2239 in 2.26 seconds.
+- Compilation and dependency integrity passed.
+- Disposable container cleanup verified.
+- Stopped development container left untouched.
+- Module-local restoration limitation retained.
+- Token behavior after user ID reassignment remains unverified.
+- Authenticated diagnostic capture disabled.
+- No framework implementation changes or new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.5.5 - Parallel Execution Compatibility.
+
+## Lesson 6.5.5 - Parallel Execution Compatibility
+
+Date: 2026-12-16
+
+Status: Compatibility verified and documented.
+
+- Starting commit: 3683c09.
+- Sequential targeted regression: 74/74 in 11.27 seconds.
+- Two-worker load regression: 74/74 in 10.24 seconds.
+- Two-worker loadscope regression: 31/31 in 8.33 seconds.
+- Total successful targeted executions: 179.
+- Equivalent parallel execution reduced elapsed time by 9.1%.
+- Immutable scenario and seed compatibility verified.
+- Function-scoped application isolation preserved.
+- Existing GAD distributed execution guard verified.
+- Distributed GAD negative experiment rejected with exit code 4.
+- No GAD tests executed during the negative experiment.
+- No disposable container remained.
+- Stopped development container left untouched.
+- Dependency integrity passed.
+- Default inventory unchanged at 2239.
+- Sequential GAD matrix unchanged at 53 executions.
+- No new permanent regression cases.
+- No framework implementation changes or new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.5.6 - Final Integration and Verification.
+
+## Lesson 6.5.6 - Final Integration and Verification
+
+Date: 2026-12-16
+
+Status: Full pre-merge technical acceptance passed.
+
+- Starting commit: da1c561.
+- Chapter baseline: 110b932.
+- Five preceding sublesson commits verified.
+- Seven cumulative changed files before final documentation.
+- DATA-001 and DATA-002 resolved.
+- Immutable UI scenario definitions implemented.
+- Shared inventory seed definitions implemented.
+- Seed preconditions and API-visible state validation enforced.
+- Repeated live GAD mutation and restoration verified.
+- Existing GAD sequential execution guard preserved.
+- Ten new permanent default regression tests.
+- One new permanent API-only GAD regression.
+- Default sequential regression: 2239/2239 in 218.44 seconds.
+- Sequential staging regression: 2239/2239 in 216.68 seconds.
+- Four-worker staging regression: 2239/2239 in 144.92 seconds.
+- Sequential cross-browser GAD matrix: 53/53 in 178.63 seconds.
+- Total successful pre-merge executions: 6770.
+- Four-worker staging elapsed time reduced by 33.1%.
+- Explicit xdist worker selection required for parallel execution.
+- Cumulative source review passed.
+- Compilation and dependency integrity passed.
+- Git whitespace validation passed.
+- Disposable container cleanup verified.
+- Development container left untouched.
+- Existing restoration and authentication limitations retained.
+- No outstanding known regression failures.
+- No production application changes.
+- No new dependencies.
+- No coding-agent invocations throughout Lesson 6.5.
+
+Next: Pull request, regular merge and post-merge verification.

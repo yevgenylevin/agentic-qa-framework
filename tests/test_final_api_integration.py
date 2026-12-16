@@ -5,7 +5,7 @@ import pytest
 import requests
 
 from exercises.api_testing.api_dataset import assert_api_scenario, load_api_dataset
-from exercises.api_testing.api_workflow import assert_api_workflow, load_api_workflows
+from exercises.api_testing.api_workflow import assert_api_workflow
 from exercises.api_testing.http_client import HttpClient
 from exercises.api_testing.response_processing import parse_json_response
 from exercises.api_testing.retry_policy import RetryPolicy
@@ -95,11 +95,23 @@ def test_inventory_write_replays_and_filtered_pages_agree(crud_client, openapi_v
     ) == [{"id": 1, **lamp}, {"id": 3, **revised_shelf}, {"id": 4, **pouch}, {"id": 5, **clock}]
 
 
-def test_workflow_state_is_visible_to_existing_dataset_cases(crud_client, openapi_validator):
-    workflow, = load_api_workflows(DATA_DIRECTORY / "integration_inventory_workflow.yaml")
+def test_workflow_state_is_visible_to_existing_dataset_cases(
+    crud_client, openapi_validator, pagination_seed_workflow, pagination_seed_records
+):
     cases = {case.id: case for case in load_api_dataset(DATA_DIRECTORY / "paginated_item_cases.yaml")}
 
-    assert_api_workflow(workflow, crud_client, openapi_validator)
+    with crud_client.get("/items") as response:
+        assert openapi_validator.assert_response(
+            response, path="/items", method="GET", expected_status=200,
+        ) == []
+
+    assert_api_workflow(pagination_seed_workflow, crud_client, openapi_validator)
+
+    with crud_client.get("/items") as response:
+        assert openapi_validator.assert_response(
+            response, path="/items", method="GET", expected_status=200,
+        ) == [dict(record) for record in pagination_seed_records]
+
     for case_id in (
         "default-order-second-page", "filtered-quantity-tie-second-page", "inclusive-quantity-window",
     ):
