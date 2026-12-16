@@ -288,3 +288,139 @@ def test_inverted_quantity_range_returns_documented_error(crud_client, openapi_v
     ) == {
         "error": {"code": "invalid_query", "message": "min_quantity must not exceed max_quantity."},
     }
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        pytest.param({"status": "draft"}, id="status-transition"),
+        pytest.param({"quantity": 11}, id="quantity-transition"),
+    ],
+)
+def test_filtered_pages_shrink_after_update_and_delete(
+    crud_client, openapi_validator, changes
+):
+    notebook = {
+        "id": 1,
+        "name": "Notebook",
+        "quantity": 5,
+        "status": "active",
+    }
+    planner = {
+        "id": 2,
+        "name": "Planner",
+        "quantity": 8,
+        "status": "active",
+    }
+    folder = {
+        "id": 3,
+        "name": "Folder",
+        "quantity": 20,
+        "status": "active",
+    }
+
+    for record in (notebook, planner, folder):
+        payload = {
+            key: value
+            for key, value in record.items()
+            if key != "id"
+        }
+        response = crud_client.post("/items", json=payload)
+        assert openapi_validator.assert_response(
+            response,
+            path="/items",
+            method="POST",
+            expected_status=201,
+        ) == record
+
+    filters = {
+        "status": "active",
+        "min_quantity": 1,
+        "max_quantity": 10,
+        "sort": "id",
+        "order": "asc",
+        "limit": 1,
+    }
+
+    assert _read_page(
+        crud_client, openapi_validator, {**filters, "page": 1}
+    ) == {
+        "items": [notebook],
+        "page": 1,
+        "limit": 1,
+        "total": 2,
+        "total_pages": 2,
+        "has_next": True,
+        "has_previous": False,
+    }
+
+    assert _read_page(
+        crud_client, openapi_validator, {**filters, "page": 2}
+    ) == {
+        "items": [planner],
+        "page": 2,
+        "limit": 1,
+        "total": 2,
+        "total_pages": 2,
+        "has_next": False,
+        "has_previous": True,
+    }
+
+    updated = {**notebook, **changes}
+
+    assert openapi_validator.assert_response(
+        crud_client.patch("/items/1", json=changes),
+        path="/items/{item_id}",
+        method="PATCH",
+        expected_status=200,
+    ) == updated
+
+    assert _read_page(
+        crud_client, openapi_validator, {**filters, "page": 1}
+    ) == {
+        "items": [planner],
+        "page": 1,
+        "limit": 1,
+        "total": 1,
+        "total_pages": 1,
+        "has_next": False,
+        "has_previous": False,
+    }
+
+    assert _read_page(
+        crud_client, openapi_validator, {**filters, "page": 2}
+    ) == {
+        "items": [],
+        "page": 2,
+        "limit": 1,
+        "total": 1,
+        "total_pages": 1,
+        "has_next": False,
+        "has_previous": True,
+    }
+
+    assert openapi_validator.assert_response(
+        crud_client.delete("/items/2"),
+        path="/items/{item_id}",
+        method="DELETE",
+        expected_status=204,
+    ) is None
+
+    assert _read_page(
+        crud_client, openapi_validator, {**filters, "page": 1}
+    ) == {
+        "items": [],
+        "page": 1,
+        "limit": 1,
+        "total": 0,
+        "total_pages": 0,
+        "has_next": False,
+        "has_previous": False,
+    }
+
+    assert openapi_validator.assert_response(
+        crud_client.get("/items"),
+        path="/items",
+        method="GET",
+        expected_status=200,
+    ) == [updated, folder]

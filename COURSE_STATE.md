@@ -10392,3 +10392,37 @@ Status: Local acceptance completed.
 - Full regression not repeated for this documentation-only sublesson.
 
 Next: Lesson 6.9.4 - Practical Framework Extension.
+
+## Lesson 6.9.4 - Practical Framework Extension
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Baseline commit: b72cc74.
+- Reviewed existing CRUD, pagination, idempotency and
+  persistent inventory integration coverage.
+- Selected filtered pagination consistency across mutations
+  to avoid duplicating existing business scenarios.
+- Added two parameterized permanent regression cases.
+- Status transition removes an item from filtered results.
+- Quantity transition removes an item from filtered results.
+- Verified page redistribution and pagination metadata.
+- Verified transition from two matching records to one
+  and subsequently to an empty filtered collection.
+- Verified preservation of unrelated inventory records.
+- Reused crud_client, openapi_validator and _read_page.
+- New scenarios: 2/2 in 1.66 seconds.
+- Sequential targeted regression: 58/58 in 8.77 seconds.
+- Two-worker load regression: 58/58 in 8.68 seconds.
+- Total targeted executions: 118/118.
+- All test exit codes: 0.
+- Default collection: 2585 tests.
+- No application or core framework changes.
+- No fixture changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Full regression deferred to the lesson integration gate.
+
+Next: Lesson 6.9.5 - CI/CD and Agentic Execution Readiness.
