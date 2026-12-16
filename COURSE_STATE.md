@@ -9564,3 +9564,40 @@ Status: Implemented, source reviewed and runtime verified.
 - No coding-agent invocation.
 
 Next: Lesson 6.5.4 - Mutation Boundaries, Isolation and Restoration.
+
+## Lesson 6.5.4 - Mutation Boundaries, Isolation and Restoration
+
+Date: 2026-12-16
+
+Status: Implemented, source reviewed and live verified.
+
+- Starting commit: dc4a44c.
+- Existing GAD lifecycle and mutation contracts reused.
+- Infrastructure regression: 59/59 in 2.79 seconds.
+- Docker Engine: 28.5.2.
+- One new permanent API-only GAD regression.
+- Two consecutive mutation and restoration cycles verified.
+- Synthetic account isolation verified.
+- Mutation readiness guard verified.
+- Database fingerprint change and restoration verified.
+- Removed synthetic account absence verified.
+- Previous bearer authentication rejected after restoration.
+- Initial live execution exposed an incorrect HTTP 200
+  expectation for nonexistent user lookup.
+- Lookup handling corrected for observed HTTP 404 behavior.
+- Corrected live regression: 1/1 in 6.52 seconds.
+- Full sequential cross-browser GAD matrix:
+  53/53 in 138.99 seconds.
+- GAD matrix increased from 52 to 53 executions.
+- Default regression inventory unchanged at 2239.
+- Collection: 2239 in 2.26 seconds.
+- Compilation and dependency integrity passed.
+- Disposable container cleanup verified.
+- Stopped development container left untouched.
+- Module-local restoration limitation retained.
+- Token behavior after user ID reassignment remains unverified.
+- Authenticated diagnostic capture disabled.
+- No framework implementation changes or new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.5.5 - Parallel Execution Compatibility.

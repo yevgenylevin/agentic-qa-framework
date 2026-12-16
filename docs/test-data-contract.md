@@ -169,3 +169,44 @@ Verification:
 - Two new permanent regression cases.
 
 No application changes or additional dependencies are required.
+
+## Live mutation and restoration verification
+
+Validated in Lesson 6.5.4 on 2026-12-16.
+
+- Two consecutive mutation cycles execute within one
+  disposable GAD environment.
+- Each cycle uses independently generated synthetic credentials.
+- Dataset readiness is unavailable during active mutation.
+- Account creation and authenticated access are verified.
+- Database fingerprint changes after mutation.
+- Owned clients close before restoration.
+- Restoration reproduces the original database fingerprint.
+- Removed synthetic accounts are no longer discoverable.
+- Previous bearer authentication returns HTTP 401 immediately
+  after restoration.
+- A subsequent mutation cycle operates independently.
+- Disposable environment cleanup is verified.
+
+GAD behavior characterization:
+- Lookup of a nonexistent synthetic user returns HTTP 404.
+- The initial test incorrectly expected HTTP 200.
+- The lookup helper now handles both HTTP 404 and successful
+  list responses without accepting unrelated HTTP errors.
+
+Verification:
+- Infrastructure regression: 59/59 in 2.79 seconds.
+- Initial live execution: one failed lookup assertion.
+- Corrected live regression: 1/1 in 6.52 seconds.
+- Full sequential cross-browser GAD matrix:
+  53/53 in 138.99 seconds.
+
+Limitations:
+- Authentication behavior after numeric user ID reassignment
+  is not established.
+- Module-local databases remain outside the restoration contract.
+- Distributed GAD execution remains unsupported.
+
+No lifecycle implementation changes or additional dependencies
+were required. Authenticated diagnostic capture remained disabled.
+The stopped development container was left untouched.
