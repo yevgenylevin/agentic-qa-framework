@@ -10641,3 +10641,46 @@ Status: Local acceptance completed.
 - No unexpected failures.
 
 Next: Lesson 6.10.4 - Integrated Diagnostic and Security Acceptance.
+
+## Lesson 6.10.4 - Integrated Diagnostic and Security Acceptance
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Diagnostic security regression:
+  243/243 in 54.67 seconds.
+- Reporting regression:
+  168 passed, 5 skipped in 79.58 seconds.
+- Repeated reporting regression:
+  168 passed, 5 skipped in 91.09 seconds.
+- Authenticated browser security:
+  3/3 in 10.03 seconds.
+- Live authenticated GAD reporting:
+  2/2 in 14.76 seconds.
+- Total successful regression executions: 584.
+- Total skipped executions: 10.
+- All successful regression exit codes: 0.
+- Platform-specific skip reasons reconciled.
+- Version 2 publication and artifact digests verified.
+- Execution coverage and completeness verified.
+- Controlled live GAD failure-phase experiment passed.
+- Three intentional failed executions correctly attributed.
+- Setup, call and teardown evidence verified.
+- Expected native failure experiment exit code: 1.
+- Acceptance script exit code: 0.
+- Synthetic exception text exclusion verified.
+- Temporary test module removed.
+- Disposable environment cleanup verified.
+- Development container preserved.
+- ARCH-001 and ARCH-002 acceptance reconfirmed.
+- Issue #67 acceptance criteria satisfied.
+- Issue closure pending final Chapter 6 acceptance.
+- Existing diagnostic security restrictions preserved.
+- Chapter 6 acceptance register updated.
+- No permanent runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- No unexpected failures.
+
+Next: Lesson 6.10.5 - Architecture Acceptance and Subsequent Chapter Handoff.

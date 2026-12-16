@@ -45,7 +45,7 @@ Historical acceptance does not replace mandatory final gates.
 | --- | --- |
 | #64 | External GAD registration behavior; retain |
 | #65 | External GAD search behavior; retain |
-| #67 | Reconcile reporting acceptance criteria |
+| #67 | Acceptance criteria satisfied; closure pending final gate |
 | #68 | Acceptance criteria satisfied; closure pending final gate |
 | #69 | Module-local database restoration limitation; retain |
 
@@ -76,7 +76,7 @@ external application defect has been corrected.
 | Configuration and dependency integrity | Passed - 6.10.2 |
 | Existing execution entry points and CSV outputs | Passed - 6.10.2 |
 | Resource lifecycle and fixture integration | Passed - 6.10.3 |
-| Integrated diagnostic and security acceptance | Pending |
+| Integrated diagnostic and security acceptance | Passed - 6.10.4 |
 | Supported execution mode reconciliation | Pending |
 | Full default regression | Pending |
 | Sequential GAD regression and browser matrix | Pending |
@@ -129,6 +129,42 @@ ARCH-003 acceptance is reconfirmed.
 
 GAD remains sequential. Module-local database restoration
 remains outside the verified scope. Issue #69 stays open.
+
+## Integrated diagnostic and security acceptance
+
+Lesson 6.10.4 verified:
+
+- Diagnostic security regression: 243/243 in 54.67 s.
+- Reporting regression: 168 passed, 5 skipped in 79.58 s.
+- Repeated reporting regression: 168 passed, 5 skipped in 91.09 s.
+- Authenticated browser security: 3/3 in 10.03 s.
+- Live authenticated GAD reporting: 2/2 in 14.76 s.
+- Total successful regression executions: 584.
+- Total platform-dependent skipped executions: 10.
+- All successful regression exit codes: 0.
+- Version 2 publication and both artifact digests verified.
+- Complete execution coverage and report integrity verified.
+- Controlled live GAD setup, call and teardown failures verified.
+- Three intentionally failed executions correctly attributed.
+- Expected native failure experiment exit code: 1.
+- Failure acceptance script exit code: 0.
+- Synthetic exception text and probe filename excluded from reports.
+- Temporary test module removed.
+- Disposable environment cleanup verified.
+- Development container preserved.
+
+The five skips per reporting run cover three unavailable
+symlink cases and two POSIX-specific storage cases.
+
+ARCH-001 and ARCH-002 acceptance is reconfirmed within
+the existing security and execution contracts.
+
+Issue #67 acceptance criteria are satisfied.
+Closure remains subject to final Chapter 6 acceptance.
+
+Raw authenticated capture remains prohibited.
+Binary artifact eligibility and external publication
+remain outside the accepted scope.
 
 ## References
 
