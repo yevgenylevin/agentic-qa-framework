@@ -9505,3 +9505,30 @@ Status: Architecture reviewed, documented and baseline verified.
 - No coding-agent invocation.
 
 Next: Lesson 6.5.2 - Deterministic Test Data Generation.
+
+## Lesson 6.5.2 - Deterministic Test Data Generation
+
+Date: 2026-12-16
+
+Status: Implemented, source reviewed and runtime verified.
+
+- Starting commit: 4ab0c42.
+- Seeded pseudorandom generation experiment passed.
+- Distinct UUID generation demonstrated.
+- Shared mutable dictionary contamination reproduced.
+- Frozen dataclass mutation rejection verified.
+- Immutable QuantityCase definitions implemented.
+- Existing YAML validation and browser assertions preserved.
+- DATA-001 resolved.
+- Chromium, Firefox and WebKit scenarios: 27/27.
+- Eight new permanent dataset regression cases: 8/8.
+- Combined targeted regression: 35/35 in 18.75 seconds.
+- Default inventory increased from 2229 to 2237.
+- Collection: 2237 in 1.09 seconds.
+- Compilation and dependency integrity passed.
+- Source review and whitespace validation passed.
+- Existing GAD identity and credential generation preserved.
+- No production application changes or new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.5.3 - Seed Data and Dataset Validation.

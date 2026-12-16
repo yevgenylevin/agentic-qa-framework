@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+﻿from dataclasses import dataclass, FrozenInstanceError
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import expect
@@ -15,9 +16,16 @@ DATASET_PATH = (
 )
 
 
-def load_cases():
+@dataclass(frozen=True, slots=True)
+class QuantityCase:
+    id: str
+    quantity: str
+    expected: str
+
+
+def load_cases(path: Path = DATASET_PATH) -> tuple[QuantityCase, ...]:
     dataset = parse_configuration(
-        DATASET_PATH.read_text(encoding="utf-8-sig")
+        path.read_text(encoding="utf-8-sig")
     )
 
     assert isinstance(dataset, dict)
@@ -47,7 +55,7 @@ def load_cases():
 
         seen_ids.add(case["id"])
 
-    return cases
+    return tuple(QuantityCase(**case) for case in cases)
 
 
 CASES = load_cases()
@@ -113,7 +121,7 @@ def quantity_page(page):
 @pytest.mark.parametrize(
     "case",
     CASES,
-    ids=lambda case: case["id"],
+    ids=lambda case: case.id,
 )
 def test_inventory_quantity_validation(quantity_page, case):
     page = quantity_page
@@ -131,17 +139,65 @@ def test_inventory_quantity_validation(quantity_page, case):
     expect(status).to_have_text("Ready")
     expect(inventory).to_have_count(0)
 
-    quantity.fill(case["quantity"])
+    quantity.fill(case.quantity)
 
     page.get_by_role(
         "button", name="Add inventory"
     ).click()
 
-    expect(status).to_have_text(case["expected"])
+    expect(status).to_have_text(case.expected)
 
-    if case["expected"].startswith("Accepted:"):
+    if case.expected.startswith("Accepted:"):
         expect(inventory).to_have_text(
-            [case["quantity"]]
+            [case.quantity]
         )
     else:
         expect(inventory).to_have_count(0)
+
+
+def test_quantity_dataset_is_immutable():
+    cases = load_cases()
+
+    assert isinstance(cases, tuple)
+    assert all(isinstance(case, QuantityCase) for case in cases)
+
+    original = cases[0].quantity
+
+    with pytest.raises(FrozenInstanceError):
+        cases[0].quantity = "999"
+
+    assert cases[0].quantity == original
+    assert load_cases() == cases
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        "cases: []",
+        "cases: invalid",
+        "cases: [{id: example, quantity: '1'}]",
+        "cases: [{id: example, quantity: 1, expected: Accepted}]",
+        "cases: [{id: '', quantity: '1', expected: Accepted}]",
+        "cases: [{id: example, quantity: '1', expected: ''}]",
+        """
+cases:
+  - {id: duplicate, quantity: '1', expected: Accepted}
+  - {id: duplicate, quantity: '2', expected: Accepted}
+""",
+    ],
+    ids=[
+        "empty-dataset",
+        "invalid-collection",
+        "missing-field",
+        "invalid-field-type",
+        "empty-id",
+        "empty-expectation",
+        "duplicate-id",
+    ],
+)
+def test_quantity_dataset_rejects_invalid_definitions(tmp_path, document):
+    path = tmp_path / "quantity-cases.yaml"
+    path.write_text(document, encoding="utf-8")
+
+    with pytest.raises(AssertionError):
+        load_cases(path)

@@ -110,3 +110,28 @@ generator is justified.
 - fixture-architecture.md
 - gad-resource-lifecycle.md
 - ../tools/gad/TEST_DATA.md
+
+## Immutable UI scenario definitions
+
+Validated in Lesson 6.5.2 on 2026-12-16.
+
+- UI quantity scenarios use frozen, slotted QuantityCase
+  dataclasses containing immutable string fields.
+- The loader returns a tuple of validated cases.
+- Existing YAML validation and scenario identifiers are preserved.
+- Browser scenarios consume typed attributes without mutation.
+- Invalid dataset definitions are rejected before execution.
+- DATA-001 is resolved.
+
+The seeded generation experiment demonstrated reproducible
+pseudorandom sequences using independent random.Random instances.
+UUID generation demonstrated distinct synthetic identities.
+Existing GAD identity and secure credential generation remain
+unchanged.
+
+Verification:
+- Cross-browser scenario executions: 27/27.
+- Dataset immutability and validation regressions: 8/8.
+- Combined targeted regression: 35/35 in 18.75 seconds.
+
+No generic data generator or additional dependency is required.
