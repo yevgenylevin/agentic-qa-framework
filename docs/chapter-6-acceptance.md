@@ -1,0 +1,96 @@
+﻿# Chapter 6 Architecture Acceptance
+
+## Baseline
+
+- Date: 2026-12-16.
+- Lesson: 6.10.
+- Baseline commit: e86afd8.
+- Default collection: 2585 tests.
+- Previous accepted default regression: 2580 passed, 5 skipped.
+- Previous accepted GAD browser matrix: 53 passed.
+
+This register reconciles historical implementation evidence
+with the final Chapter 6 integration requirements.
+
+Historical acceptance does not replace mandatory final gates.
+
+## Architecture findings
+
+| Finding | Owner | Evidence | Disposition |
+| --- | --- | --- | --- |
+| ARCH-001 | 6.7 | PR #71 | Accepted with capture restrictions |
+| ARCH-002 | 6.8 | PR #72 | Accepted within supported reporting modes |
+| ARCH-003 | 6.3 | PR #26 | Resource lifecycle and recovery accepted |
+| ARCH-004 | 6.2 | PR #25 | Configuration contract accepted |
+| ARCH-005 | 6.3 | PR #26 | Windows and WSL2 evidence; other runners unqualified |
+| ARCH-006 | 6.9 | PR #73 | Checkout and provisioning accepted within verified scope |
+| ARCH-007 | 6.4 | PR #27 | Dependency direction enforcement accepted |
+| ARCH-008 | Later chapters | Migration plan | Conditional runner image and scanning deferred |
+
+## Supporting implementation evidence
+
+- Lesson 6.5, PR #28: test data ownership, mutation
+  preconditions and restoration verification.
+- Lesson 6.6, PR #29: focused reusable abstractions
+  and existing consumer compatibility.
+- Lesson 6.7, PR #71: mandatory diagnostic security gate.
+- Lesson 6.8, PR #72: safe reporting, secure local storage,
+  retention and structured failure evidence.
+- Lesson 6.9, PR #73: reproducible checkout, extension
+  contract and automated execution readiness.
+
+## Outstanding issue disposition
+
+| Issue | Disposition |
+| --- | --- |
+| #64 | External GAD registration behavior; retain |
+| #65 | External GAD search behavior; retain |
+| #67 | Reconcile reporting acceptance criteria |
+| #68 | Reconcile provisioning acceptance criteria |
+| #69 | Module-local database restoration limitation; retain |
+
+Passing characterization tests do not establish that an
+external application defect has been corrected.
+
+## Preserved limitations
+
+- Raw authenticated artifact capture remains prohibited.
+- Native unrestricted output is outside the safe report contract.
+- Binary artifact eligibility remains unqualified.
+- GAD execution remains sequential.
+- Module-local database restoration remains unverified.
+- Native Linux beyond accepted WSL2 paths remains unqualified.
+- ARM, containerized runners and hosted CI remain unqualified.
+- Unsupported xdist scheduling modes do not establish coverage.
+- Safe reports cannot independently distinguish all xfail/xpass cases.
+- Hard termination and host-loss durability remain limited.
+- External publication and automatic retention remain deferred.
+- Production artifact consumer validation remains deferred.
+- Actual agentic execution remains deferred.
+
+## Final acceptance gates
+
+| Gate | Status |
+| --- | --- |
+| Historical evidence reconciliation | Completed |
+| Configuration and dependency integrity | Pending |
+| Existing execution entry points and CSV outputs | Pending |
+| Resource lifecycle and fixture integration | Pending |
+| Integrated diagnostic and security acceptance | Pending |
+| Supported execution mode reconciliation | Pending |
+| Full default regression | Pending |
+| Sequential GAD regression and browser matrix | Pending |
+| Subsequent chapter handoff | Pending |
+| Merge and post-merge verification | Pending |
+
+## References
+
+- [Architecture inventory](architecture-inventory.md)
+- [Original gap analysis](architecture-gap-analysis.md)
+- [Target architecture](target-architecture.md)
+- [Migration plan](architecture-migration-plan.md)
+- [Reporting integration audit](reporting-integration-audit.md)
+- [Environment provisioning](environment-provisioning.md)
+- [Framework extension guide](framework-extension-guide.md)
+- [Execution readiness](execution-readiness.md)
+- [Course checkpoints](../COURSE_STATE.md)

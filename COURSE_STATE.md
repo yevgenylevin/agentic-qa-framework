@@ -10549,3 +10549,32 @@ Status: Completed, merged and independently verified.
 - Feature branch and validation checkout cleanup pending.
 
 Next: Lesson 6.10 - Final Chapter 6 Integration and Acceptance.
+
+## Lesson 6.10.1 - Architecture Findings and Evidence Reconciliation
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.10.
+- Baseline commit: e86afd8.
+- Default collection: 2585 tests in 1.33 seconds.
+- Collection exit code: 0.
+- Reviewed original architecture gap analysis.
+- Reconciled all eight architecture findings.
+- Seven findings accepted within their verified scopes.
+- ARCH-008 remains intentionally deferred.
+- Reviewed final integration checkpoints for Lessons 6.2-6.9.
+- Reviewed five outstanding GitHub issues.
+- Issues #67 and #68 require closure criteria reconciliation.
+- Issues #64, #65 and #69 remain open.
+- Created docs/chapter-6-acceptance.md.
+- Preserved existing security and portability limitations.
+- Established final Chapter 6 acceptance gates.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- No new GitHub issues.
+- Full regression deferred to the final integration gate.
+
+Next: Lesson 6.10.2 - Configuration, Dependencies and Execution Entry Points.
