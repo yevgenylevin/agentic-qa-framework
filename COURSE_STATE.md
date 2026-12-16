@@ -10232,3 +10232,77 @@ Lesson 6.8 may proceed with approved diagnostic reporting
 and independently verified artifact policy enforcement.
 
 Next: Lesson 6.8 - Reporting and Failure Artifacts.
+
+## Lesson 6.8 - Final Integration Checkpoint
+
+Date: 2026-12-16
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #72.
+- Baseline commit:
+  128334e000f191f41c6e8b72795a083ad4d86055.
+- Final feature commit:
+  c264af7f4dd94ef4a8ff27008319bb2daed5588d.
+- Merge commit:
+  1378e81288a54bd717b76d9979b4688f5cb6e979.
+- Regular merge preserving all seven feature commits.
+- Twenty-eight changed files, 3948 insertions, 15 deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  e73a2211bdd71ef34e61172cb4e267236d7bc76d.
+- Feature-to-main diff empty.
+- Default collection: 2583 tests.
+- Pre-merge sequential regression:
+  2578 passed, 5 skipped in 280.03 seconds.
+- Repeat sequential regression:
+  2578 passed, 5 skipped in 288.34 seconds.
+- Pre-merge parallel regression (2 workers, load):
+  2578 passed, 5 skipped in 184.78 seconds.
+- Dedicated reporting and persistence verification:
+  168 passed, 5 skipped in 73.48 seconds.
+- Diagnostic security regression:
+  243 passed in 45.98 seconds.
+- Authenticated browser security:
+  3 passed in 10.80 seconds.
+- GAD sequential three-browser matrix:
+  53 passed in 154.99 seconds.
+- Post-merge default regression:
+  2578 passed, 5 skipped in 366.16 seconds.
+- All final regression and security exit codes: 0.
+- Dependency integrity and Git whitespace checks passed.
+
+Implemented:
+- Safe versioned execution reports and completeness semantics.
+- Controller-owned sequential and xdist report aggregation.
+- Secure atomic run-owned report publication.
+- Cross-process publication and cleanup coordination.
+- Explicit seven-day retention and ownership-checked cleanup.
+- Eligible structured failure evidence.
+- Backward-compatible v1/v2 publication manifests.
+- Early native pytest debug trace prevention.
+- Correct accounting of native failures without usable evidence.
+- Architecture and documentation reconciliation.
+
+Both integration audit findings resolved and independently verified.
+
+Remaining limitations:
+- Native Linux qualification beyond verified WSL2 paths.
+- Conditional platform-specific test skips.
+- Binary browser artifact eligibility.
+- XFAIL and XPASS classification limitations.
+- Unsupported xdist scheduling modes.
+- Hard termination and host-loss durability.
+- Partial cleanup recovery.
+- External publication.
+- Automatic scheduled cleanup.
+- GitHub Actions integration.
+
+Raw authenticated artifact capture remains prohibited.
+Native debug prevention applies to supported invocations loading
+the repository diagnostics plugin.
+GAD integration remains sequential.
+
+Next: Lesson 6.9.
