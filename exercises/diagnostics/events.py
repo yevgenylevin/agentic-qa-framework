@@ -5,6 +5,9 @@ from enum import Enum
 import logging
 
 
+MAX_DURATION_MS = 86_400_000
+
+
 class EventType(str, Enum):
     OPERATION_COMPLETED = "operation_completed"
 
@@ -54,6 +57,9 @@ class DiagnosticEvent:
         if self.duration_ms < 0:
             raise ValueError("Duration must not be negative")
 
+        if self.duration_ms > MAX_DURATION_MS:
+            raise ValueError("Duration exceeds diagnostic limit")
+
     @property
     def level(self) -> int:
         self._validate()
@@ -68,7 +74,10 @@ class DiagnosticEvent:
 
         return {
             "event": self.event.value,
-            "severity": logging.getLevelName(self.level),
+            "severity": (
+                "WARNING" if self.outcome is Outcome.FAILED
+                else "INFO"
+            ),
             "operation": self.operation.value,
             "phase": self.phase.value,
             "outcome": self.outcome.value,

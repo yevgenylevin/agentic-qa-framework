@@ -254,3 +254,67 @@ Verification:
 - Combined targeted regression: 157/157 in 79.18 seconds.
 - Default inventory: 2278 tests.
 - Compilation and dependency integrity passed.
+
+## Sensitive-data protection
+
+Established in Lesson 6.7.3.
+
+Related findings: DIAG-002 and DIAG-003.
+Parent GitHub issue: #66.
+
+Controlled synthetic experiments reproduced two weaknesses:
+
+- Diagnostic durations accepted excessively large integers.
+- Structured severity names depended on the mutable Python
+  logging-level registry.
+
+Both weaknesses were corrected using RED-GREEN verification.
+
+The diagnostic duration contract now permits integers from
+zero through MAX_DURATION_MS (86400000 milliseconds).
+This is a serialization contract limit, not an execution
+timeout or artifact retention policy.
+
+Structured severity names are fixed to INFO and WARNING
+according to the event outcome.
+
+Native logging severity numbers remain unchanged.
+
+Additional synthetic sentinel verification established:
+
+- Revealed sensitive strings are rejected in categorical
+  fields and the duration field.
+- SecretValue objects are rejected as event inputs.
+- Validation messages do not echo rejected sensitive values.
+- Rejected events do not generate diagnostic records.
+- Emitting an event while handling an active exception does
+  not attach its exception information or stack trace.
+- Tested structured payloads and captured messages exclude
+  the synthetic sentinel.
+
+SecretValue representation protection does not extend to
+explicitly revealed strings.
+
+Native exception text and native logging-level names remain
+potential disclosure surfaces outside the approved payload.
+
+Do not publish unrestricted LogRecord objects or arbitrary
+third-party logging output as approved diagnostic evidence.
+
+Prefer prevention and explicit projection over generic
+text redaction. No generic redaction utility is introduced
+without a demonstrated consumer.
+
+No real credential disclosure was established.
+
+Verification:
+
+- RED: 23 passed, 4 intentional failures in 0.42 seconds.
+- GREEN: 27/27 in 0.12 seconds.
+- Extended diagnostic regression: 34/34 in 0.24 seconds.
+- Combined security regression: 207/207 in 8.75 seconds.
+- Default inventory: 2290 tests.
+- Compilation and dependency integrity passed.
+
+Safe failure summaries, context isolation and capture
+restrictions remain subject to subsequent acceptance gates.

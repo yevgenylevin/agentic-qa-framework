@@ -10033,3 +10033,37 @@ Status: Implementation completed and technically verified.
 - Issue #66 remains open.
 
 Next: Lesson 6.7.3 - Sensitive-Data Protection and Redaction.
+
+## Lesson 6.7.3 - Sensitive-Data Protection and Redaction
+
+Date: 2026-12-16
+
+Status: Implementation completed and technically verified.
+
+- Related GitHub issue: #66.
+- Findings: DIAG-002 and DIAG-003.
+- Controlled synthetic security experiments completed.
+- Unbounded duration validation weakness reproduced.
+- Mutable structured severity weakness reproduced.
+- RED verification: 23 passed and 4 intentional failures.
+- Maximum diagnostic duration established: 86400000 ms.
+- Fixed allowlisted structured severity implemented.
+- GREEN verification: 27/27 in 0.12 seconds.
+- Sensitive-input rejection verified across all event fields.
+- SecretValue object rejection verified.
+- Active exception content excluded from emitted events.
+- Native logging metadata limitation documented.
+- No real credential disclosure established.
+- Twelve permanent regression cases added.
+- Extended diagnostic regression: 34/34 in 0.24 seconds.
+- Combined security regression: 207/207 in 8.75 seconds.
+- Default inventory increased from 2278 to 2290.
+- Collection: 2290 in 1.18 seconds.
+- Compilation and dependency integrity passed.
+- No generic redaction utility introduced.
+- No new dependencies.
+- No coding-agent invocation.
+- Issue #66 remains open.
+- Mandatory security acceptance gate remains pending.
+
+Next: Lesson 6.7.4 - Phase-Aware Failure and Cleanup Diagnostics.

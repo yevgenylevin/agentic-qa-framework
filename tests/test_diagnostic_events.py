@@ -136,3 +136,122 @@ def test_logging_respects_configured_level(event, caplog):
         record.name == LOGGER_NAME
         for record in caplog.records
     )
+
+
+def test_oversized_duration_rejected(event):
+    with pytest.raises(ValueError):
+        replace(event, duration_ms=86_400_001)
+
+
+def test_extreme_duration_rejected(event):
+    with pytest.raises(ValueError):
+        replace(event, duration_ms=10**100)
+
+
+def test_maximum_duration_accepted(event):
+    assert (
+        replace(event, duration_ms=86_400_000)
+        .to_dict()["duration_ms"]
+        == 86_400_000
+    )
+
+
+@pytest.mark.parametrize(
+    "outcome,level,expected",
+    [
+        (Outcome.PASSED, logging.INFO, "INFO"),
+        (Outcome.FAILED, logging.WARNING, "WARNING"),
+    ],
+)
+def test_severity_projection_is_independent_of_registry(
+    event, outcome, level, expected, monkeypatch
+):
+    import secrets
+
+    sentinel = secrets.token_hex(24)
+
+    monkeypatch.setattr(
+        logging,
+        "getLevelName",
+        lambda value: sentinel,
+    )
+
+    payload = replace(event, outcome=outcome).to_dict()
+
+    if sentinel in json.dumps(payload):
+        pytest.fail(
+            "Sensitive sentinel entered diagnostic payload",
+            pytrace=False,
+        )
+
+    assert payload["severity"] == expected
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["event", "operation", "phase", "outcome", "duration_ms"],
+)
+def test_sensitive_input_rejected_without_disclosure(
+    event, field, caplog
+):
+    import secrets
+
+    from exercises.file_handling.secret_value import SecretValue
+
+    sentinel = secrets.token_hex(24)
+    secret = SecretValue(sentinel)
+
+    with caplog.at_level(logging.DEBUG, logger=LOGGER_NAME):
+        with pytest.raises(TypeError) as error:
+            replace(event, **{field: secret.reveal()})
+
+    if sentinel in str(error.value) or sentinel in caplog.text:
+        pytest.fail("Sensitive diagnostic input disclosed", pytrace=False)
+
+    assert not any(
+        record.name == LOGGER_NAME
+        for record in caplog.records
+    )
+
+
+def test_secret_object_rejected(event):
+    import secrets
+
+    from exercises.file_handling.secret_value import SecretValue
+
+    secret = SecretValue(secrets.token_hex(24))
+
+    with pytest.raises(TypeError):
+        replace(event, operation=secret)
+
+
+def test_emitted_payload_excludes_active_exception(event, caplog):
+    import secrets
+
+    sentinel = secrets.token_hex(24)
+
+    with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
+        try:
+            raise RuntimeError(sentinel)
+        except RuntimeError:
+            emit_event(event)
+
+    records = [
+        record for record in caplog.records
+        if record.name == LOGGER_NAME
+    ]
+
+    assert len(records) == 1
+
+    record = records[0]
+
+    if (
+        sentinel in record.getMessage()
+        or sentinel in json.dumps(record.qa_event)
+        or sentinel in caplog.text
+    ):
+        pytest.fail("Sensitive exception content disclosed", pytrace=False)
+
+    assert record.exc_info is None
+    assert record.exc_text is None
+    assert record.stack_info is None
