@@ -1,0 +1,112 @@
+﻿# Test Data Management Contract
+
+Established in Lesson 6.5.1 on 2026-12-16.
+Reviewed baseline: 110b932.
+
+## Principles
+
+- Separate test definitions, seed data, generated inputs,
+  mutable application state and observed results.
+- Treat committed scenario definitions as read-only.
+- Validate complete datasets before executing scenarios.
+- Preserve intentionally invalid application inputs.
+- Keep expected results independent of observed results.
+- Do not depend on test execution order.
+- Reuse existing loaders, fixtures and lifecycle components.
+- Do not introduce a separate data-provider framework.
+
+## Data ownership inventory
+
+| Data source | Owner | Lifetime and isolation |
+| --- | --- | --- |
+| API pagination scenarios | Dataset loader | Immutable scenario definitions |
+| API workflow definitions | Workflow loader | Immutable definitions and fresh decoded payloads |
+| Captured workflow identifiers | Workflow execution | Local to one execution |
+| Inventory seed records | API fixture | Function-owned application state |
+| UI quantity scenarios | Test module | Collection-time definitions; treat as read-only |
+| Persistent SQLite inventory | Test fixture | Independent temporary database |
+| SQL observations | Independent observer | Read-only verification |
+| GAD default dataset | Disposable environment | Session-owned with readiness guards |
+| GAD synthetic accounts | Mutation scope | Function-owned identities and authentication |
+| Temporary test files | Test fixture | Isolated test-owned paths |
+
+## Determinism and generated data
+
+- Use deterministic inputs for reproducible business scenarios.
+- Preserve explicit boundary and negative cases.
+- Use stable, unique scenario identifiers.
+- Create fresh mutable payloads for each execution.
+- Generate unique synthetic identities where required.
+- Preserve UUID-based GAD identity generation.
+- Preserve secure random credential generation.
+- Do not derive credentials from reproducible test seeds.
+- Do not expose credentials through test IDs or diagnostics.
+
+## Seed validation
+
+- Establish the expected starting state before mutation.
+- Fixed resource IDs require an isolated deterministic baseline.
+- Verify seed creation independently of scenario execution.
+- Preserve ordered expectations for pagination.
+- Keep seed definitions and dependent expectations consistent.
+- Do not calculate expected business results from actual responses.
+
+## GAD mutation boundary
+
+- Preserve DisposableGad and DefaultDataset.
+- Verify environment ownership before destructive operations.
+- Preserve the pinned image and matching database fingerprint.
+- Validate required reference data before accepting readiness.
+- Close owned resources before restoring the database.
+- Allow at most one approved restoration attempt per mutation.
+- Quarantine the dataset after failed closure or restoration.
+- Provision fresh authentication after restoration.
+- Never mutate the development environment.
+- Main database restoration excludes module-local databases.
+- Preserve sequential GAD execution.
+
+## Parallel execution
+
+- Immutable definitions may be reused safely.
+- Mutable application state remains test-owned.
+- Worker processes must not share writable database paths.
+- Process isolation alone does not establish server isolation.
+- Do not enable distributed GAD execution.
+
+## Source review findings
+
+DATA-001: UI quantity cases are stored as mutable dictionaries.
+No current consumer mutation was identified. Immutable case
+definitions would make the ownership contract explicit.
+
+DATA-002: Inventory seed values are represented in both the
+pagination fixture and the integration preparation workflow.
+Their final expected state currently agrees. Future changes
+could introduce drift between these definitions.
+
+DATA-003: API scenario and workflow loaders already provide
+immutable definitions and complete dataset validation.
+Preserve these existing mechanisms.
+
+DATA-004: GAD main database restoration does not cover
+module-local databases. Preserve this documented limitation.
+
+DATA-005: GAD account provisioning already uses UUID-based
+identities and securely generated credentials. No replacement
+generator is justified.
+
+## Implementation boundaries
+
+- Address demonstrated data ownership and consistency risks.
+- Preserve existing scenario semantics and fixture scopes.
+- Keep core components independent of pytest fixtures.
+- Preserve existing security and diagnostic restrictions.
+- Defer reporting and capture changes to Lessons 6.7 and 6.8.
+- No new dependencies are required by this contract.
+
+## Related contracts
+
+- architecture-migration-plan.md
+- fixture-architecture.md
+- gad-resource-lifecycle.md
+- ../tools/gad/TEST_DATA.md

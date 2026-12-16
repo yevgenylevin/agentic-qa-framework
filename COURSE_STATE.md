@@ -9481,3 +9481,27 @@ Status: Completed, merged and verified.
 - One cumulative coding-agent task.
 
 Next: Lesson 6.5 - Test Data Management.
+
+## Lesson 6.5.1 - Test Data Inventory and Ownership Contracts
+
+Date: 2026-12-16
+
+Status: Architecture reviewed, documented and baseline verified.
+
+- Starting commit: 110b932.
+- Active branch: feature/lesson-6.5.
+- Default inventory: 2229 tests.
+- Test data ownership contract established.
+- API dataset and workflow immutability reviewed.
+- UI dataset mutability improvement identified.
+- Inventory seed duplication risk identified.
+- Existing synthetic identity generation retained.
+- GAD restoration and quarantine boundaries preserved.
+- Module-local database restoration limitation retained.
+- Targeted regression: 60/60 in 15.68 seconds.
+- Dependency integrity passed.
+- No production code changes.
+- No new permanent regression cases or dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.5.2 - Deterministic Test Data Generation.
