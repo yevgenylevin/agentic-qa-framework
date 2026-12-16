@@ -10184,3 +10184,51 @@ Status: Implementation completed; pre-merge security acceptance passed.
 - Issues #66 and #67 remain open.
 
 Next: Lesson 6.7 pull request, merge and post-merge security acceptance.
+
+## Lesson 6.7 - Final Integration Checkpoint
+
+Date: 2026-12-16
+
+Status: Completed, merged and verified.
+
+- Pull request: #71.
+- Final feature commit:
+  b549a7e00aecb12ee2bbfe3a05c41d02c7c4e7ed.
+- Merge commit:
+  c76a7c91eb2dfe5e0ede7570b70d3f936713a661.
+- Regular merge preserving all six sublesson commits.
+- Twenty changed files, 3368 insertions, 2 deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  f835fb1475dd39158db458c4300343505415225a.
+- Pre-merge sequential regression:
+  2395/2395 in 191.88 seconds.
+- Pre-merge parallel diagnostic regression:
+  2395/2395 in 185.59 seconds.
+- Pre-merge GAD browser matrix:
+  53/53 in 170.91 seconds.
+- Post-merge sequential regression:
+  2395/2395 in 241.04 seconds.
+- Post-merge targeted security regression:
+  171/171 in 37.17 seconds.
+- Post-merge authenticated browser security matrix:
+  3/3 in 6.97 seconds.
+- Final integration executions: 7412/7412.
+- Execution count includes repeated test cases across modes.
+- Dependency integrity passed.
+- Default inventory increased from 2256 to 2395.
+- Total permanent regression cases added: 139.
+- No new dependencies.
+- No coding-agent invocation.
+- Mandatory 6.7 security acceptance gate passed.
+- Issue #66 acceptance criteria satisfied.
+- Issue #67 remains open for Lesson 6.8.
+- Raw authenticated capture remains prohibited.
+- Native unrestricted output remains outside the safe contract.
+
+Lesson 6.8 may proceed with approved diagnostic reporting
+and independently verified artifact policy enforcement.
+
+Next: Lesson 6.8 - Reporting and Failure Artifacts.

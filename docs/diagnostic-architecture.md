@@ -637,3 +637,34 @@ Pre-merge security acceptance passed.
 
 Final authorization requires the established merge and
 post-merge verification procedure.
+
+## Final security gate acceptance
+
+Date: 2026-12-16.
+
+Lesson 6.7 was merged through pull request #71.
+
+The merged implementation matches the accepted feature tree.
+
+Post-merge verification:
+
+- Default regression: 2395/2395.
+- Targeted security regression: 171/171.
+- Authenticated browser security matrix: 3/3.
+- Dependency integrity passed.
+
+The mandatory Lesson 6.7 security gate is accepted.
+
+This acceptance authorizes Lesson 6.8 implementation work,
+not unrestricted artifact recording or publication.
+
+The interim capture restrictions remain active until
+replacement controls are independently implemented and verified.
+
+Issue #66 is eligible for closure based on the accepted
+policy and synthetic security verification.
+
+Issue #67 remains open for reporting, ownership, completeness
+tracking and artifact policy enforcement.
+
+All previously documented security limitations remain applicable.
