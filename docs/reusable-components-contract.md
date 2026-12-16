@@ -286,3 +286,44 @@ Verification:
 
 Additional adapter abstractions are not justified by current
 consumer requirements.
+
+## Lesson 6.6.6: Final integration and verification
+
+Status: Pre-merge integration accepted.
+
+Final finding dispositions:
+- REUSE-001: resolved through shared local HTTP session creation.
+- REUSE-002: existing database factory accepted.
+- REUSE-003: resolved through shared GET response synchronization.
+- REUSE-004: existing data-driven adapter accepted.
+- REUSE-005: deferred because additional response-processing
+  abstraction is not justified by demonstrated consumer needs.
+
+Final architecture:
+- Two focused reusable helpers introduced.
+- Six existing HTTP consumers migrated.
+- Four existing browser operations migrated.
+- Existing database and data-driven interfaces preserved.
+- Existing resource ownership boundaries preserved.
+- No universal base classes or package relocation.
+- Seventeen new permanent default regression cases.
+- No new dependencies.
+
+Integration verification:
+- Baseline default inventory: 2239 tests.
+- Final default inventory: 2256 tests.
+- Sequential default regression: 2256/2256 in 174.98 seconds.
+- Four-worker staging regression: 2256/2256 in 173.44 seconds.
+- Live GAD cross-browser regression: 53/53 in 150.55 seconds.
+- Final integration executions: 4565/4565.
+- Previous targeted executions: 1300/1300.
+- Cumulative pre-merge executions: 5865/5865.
+- Parallel compatibility verified.
+- Significant parallel performance improvement not demonstrated.
+- Disposable environment cleanup verified.
+- Dependency integrity passed.
+- No known outstanding regression failures.
+- No coding-agent invocations.
+
+The mandatory security gate remains scheduled for the transition
+from Lesson 6.7 to Lesson 6.8.
