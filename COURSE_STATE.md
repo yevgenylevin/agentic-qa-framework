@@ -10306,3 +10306,27 @@ the repository diagnostics plugin.
 GAD integration remains sequential.
 
 Next: Lesson 6.9.
+
+## Lesson 6.9.1 - Framework Maintainability Inventory
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.9.
+- Baseline commit: 0537cf5.
+- Created docs/framework-maintainability-inventory.md.
+- Recorded five maintainability findings: MAINT-001 through MAINT-005.
+- Python 3.12.1 and pinned dependency versions verified.
+- Dependency integrity passed.
+- Installed packages reported by pip freeze match requirements.txt.
+- Playwright browser inventory verified.
+- Repository and optional tooling boundaries reviewed.
+- Default collection: 2583 tests in 1.35 seconds.
+- No runtime behavior changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Full regression not repeated for this documentation-only sublesson.
+- No new GitHub issues required.
+
+Next: Lesson 6.9.2 - Reproducible Installation and Clean-Checkout Validation.
