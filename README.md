@@ -42,6 +42,12 @@ See the [Framework Extension Guide](docs/framework-extension-guide.md)
 for supported extension points, dependency direction, resource
 ownership and verification requirements.
 
+## Automated execution readiness
+
+See [CI/CD and Agentic Execution Readiness](docs/execution-readiness.md)
+for supported execution interfaces, structured result consumption
+and future automation boundaries.
+
 ## Running tests
 
 See [Environment provisioning](docs/environment-provisioning.md) for Windows and
