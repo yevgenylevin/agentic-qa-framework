@@ -10549,3 +10549,209 @@ Status: Completed, merged and independently verified.
 - Feature branch and validation checkout cleanup pending.
 
 Next: Lesson 6.10 - Final Chapter 6 Integration and Acceptance.
+
+## Lesson 6.10.1 - Architecture Findings and Evidence Reconciliation
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Feature branch: feature/lesson-6.10.
+- Baseline commit: e86afd8.
+- Default collection: 2585 tests in 1.33 seconds.
+- Collection exit code: 0.
+- Reviewed original architecture gap analysis.
+- Reconciled all eight architecture findings.
+- Seven findings accepted within their verified scopes.
+- ARCH-008 remains intentionally deferred.
+- Reviewed final integration checkpoints for Lessons 6.2-6.9.
+- Reviewed five outstanding GitHub issues.
+- Issues #67 and #68 require closure criteria reconciliation.
+- Issues #64, #65 and #69 remain open.
+- Created docs/chapter-6-acceptance.md.
+- Preserved existing security and portability limitations.
+- Established final Chapter 6 acceptance gates.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- No new GitHub issues.
+- Full regression deferred to the final integration gate.
+
+Next: Lesson 6.10.2 - Configuration, Dependencies and Execution Entry Points.
+
+## Lesson 6.10.2 - Configuration, Dependencies and Execution Entry Points
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Python 3.12.1 and Playwright 1.65.3.
+- All 46 pinned dependencies match installed versions.
+- Dependency integrity passed.
+- Configuration and architecture regression:
+  21/21 passed in 2.90 seconds.
+- Execution settings and CLI regression:
+  96/96 passed in 62.89 seconds.
+- Total targeted regression:
+  117/117 passed in 65.79 seconds.
+- Standalone CSV CLI execution verified.
+- Five scenarios: 3 passed, 2 expected failures, 0 errors.
+- JSON and CSV result consistency verified.
+- Expected native CLI exit code: 1.
+- Acceptance script exit code: 0.
+- Temporary output cleanup verified.
+- Historical fresh-checkout evidence reused.
+- Issue #68 acceptance criteria satisfied.
+- Issue closure pending final Chapter 6 acceptance.
+- Chapter 6 acceptance register updated.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- No unexpected failures.
+
+Next: Lesson 6.10.3 - Resource Lifecycle and Fixture Integration.
+
+## Lesson 6.10.3 - Resource Lifecycle and Fixture Integration
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Infrastructure regression: 60/60 in 6.57 seconds.
+- Fixture and isolation regression: 12/12 in 8.64 seconds.
+- Live dataset restoration: 1/1 in 15.27 seconds.
+- Total regression: 73/73 in 30.48 seconds.
+- All successful regression exit codes: 0.
+- Distributed GAD execution rejected in 2.46 seconds.
+- Expected rejection exit code: 4.
+- No tests executed during rejected invocation.
+- Resource ownership and cleanup contracts verified.
+- Partial provisioning and exception preservation verified.
+- Dataset quarantine and fixture isolation verified.
+- Repeated live mutation and restoration verified.
+- Disposable environment cleanup verified.
+- Development container preserved.
+- Historical interrupted-process recovery evidence reused.
+- ARCH-003 acceptance reconfirmed.
+- Issue #69 remains open within its existing scope.
+- Chapter 6 acceptance register updated.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- No unexpected failures.
+
+Next: Lesson 6.10.4 - Integrated Diagnostic and Security Acceptance.
+
+## Lesson 6.10.4 - Integrated Diagnostic and Security Acceptance
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Diagnostic security regression:
+  243/243 in 54.67 seconds.
+- Reporting regression:
+  168 passed, 5 skipped in 79.58 seconds.
+- Repeated reporting regression:
+  168 passed, 5 skipped in 91.09 seconds.
+- Authenticated browser security:
+  3/3 in 10.03 seconds.
+- Live authenticated GAD reporting:
+  2/2 in 14.76 seconds.
+- Total successful regression executions: 584.
+- Total skipped executions: 10.
+- All successful regression exit codes: 0.
+- Platform-specific skip reasons reconciled.
+- Version 2 publication and artifact digests verified.
+- Execution coverage and completeness verified.
+- Controlled live GAD failure-phase experiment passed.
+- Three intentional failed executions correctly attributed.
+- Setup, call and teardown evidence verified.
+- Expected native failure experiment exit code: 1.
+- Acceptance script exit code: 0.
+- Synthetic exception text exclusion verified.
+- Temporary test module removed.
+- Disposable environment cleanup verified.
+- Development container preserved.
+- ARCH-001 and ARCH-002 acceptance reconfirmed.
+- Issue #67 acceptance criteria satisfied.
+- Issue closure pending final Chapter 6 acceptance.
+- Existing diagnostic security restrictions preserved.
+- Chapter 6 acceptance register updated.
+- No permanent runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- No unexpected failures.
+
+Next: Lesson 6.10.5 - Architecture Acceptance and Subsequent Chapter Handoff.
+
+## Lesson 6.10.5 - Architecture Acceptance and Subsequent Chapter Handoff
+
+Date: 2026-12-16
+
+Status: Local acceptance completed.
+
+- Reconciled supported execution modes.
+- Preserved historical WSL2 qualification boundaries.
+- Consolidated Docker and CI/CD handoff requirements.
+- Preserved future agentic and MCP execution restrictions.
+- Preserved read-only DevOps reference policy.
+- ARCH-008 remains intentionally deferred.
+- GitHub Actions implementation remains in CI/CD curriculum.
+- Issues #67 and #68 eligible for closure after final acceptance.
+- Issues #64, #65 and #69 remain open.
+- Cumulative targeted regression: 774 successful executions.
+- Platform-dependent skipped executions: 10.
+- Three controlled GAD failure scenarios verified.
+- No unexpected regression failures.
+- Chapter 6 acceptance register updated.
+- README acceptance register link established.
+- No additional regression executions.
+- No runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 6.10.6 - Final Integration, Regression and Chapter 6 Closure.
+
+## Lesson 6.10.6 - Pre-Merge Integration Acceptance
+
+Date: 2026-12-16
+
+Status: All pre-merge acceptance gates passed.
+
+- Verified feature revision:
+  deb42e5517ec4c871c9b9c6ada96b2ad32508ce1.
+- Baseline revision:
+  e86afd8453fe4df1253431099023110467ddd16b.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- Default collection: 2585 in 3.35 seconds.
+- Sequential default regression:
+  2580 passed, 5 skipped in 381.93 seconds.
+- Parallel default regression:
+  2580 passed, 5 skipped in 237.94 seconds.
+- Sequential Chromium GAD:
+  21/21 in 52.66 seconds.
+- Complete GAD browser matrix:
+  53/53 in 195.97 seconds.
+- Repeated GAD browser matrix:
+  53/53 in 183.77 seconds.
+- Total successful pre-merge executions: 5287.
+- Total skipped pre-merge executions: 10.
+- Total regression duration: 1052.27 seconds.
+- All regression exit codes: 0.
+- Platform-specific skip reasons reconciled.
+- Disposable environment cleanup verified.
+- Development container preserved.
+- Cumulative targeted successful executions: 774.
+- Cumulative successful Lesson 6.10 executions: 6061.
+- Cumulative skipped executions: 20.
+- Three controlled GAD failure scenarios verified.
+- No unexpected regression failures.
+- No permanent runtime changes.
+- No new dependencies.
+- No coding-agent invocation.
+- Chapter 6 pre-merge acceptance completed.
+
+Next: Lesson 6.10 pull request, merge and post-merge acceptance.

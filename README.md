@@ -42,6 +42,13 @@ See the [Framework Extension Guide](docs/framework-extension-guide.md)
 for supported extension points, dependency direction, resource
 ownership and verification requirements.
 
+## Chapter 6 architecture acceptance
+
+See [Chapter 6 Architecture Acceptance](docs/chapter-6-acceptance.md)
+for architecture finding dispositions, verified execution modes,
+integration evidence, remaining limitations and subsequent
+Docker, CI/CD and agentic execution requirements.
+
 ## Automated execution readiness
 
 See [CI/CD and Agentic Execution Readiness](docs/execution-readiness.md)
