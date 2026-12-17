@@ -10904,3 +10904,25 @@ Status: Technical acceptance completed.
 - No container builds or coding-agent invocation.
 
 Next: Lesson 7.1.4 - Runner Image Selection and Architecture Decision.
+
+## Lesson 7.1.4 - Runner Image Selection and Architecture Decision
+
+Date: 2026-12-17.
+
+Status: Architecture decision completed.
+
+- Branch: feature/lesson-7.1.
+- Baseline: e09f6af.
+- Official Playwright Python 1.65.3 Noble image selected.
+- Version tag and Linux AMD64 manifest verified.
+- AMD64 manifest digest recorded.
+- ARM64 availability observed but not qualified.
+- Custom glibc-based Linux image retained as fallback.
+- Alpine rejected for browser compatibility.
+- Native execution retained.
+- Runtime compatibility remains subject to Lesson 7.2.
+- Decision: docs/docker-runner-architecture.md.
+- No image downloads, builds or runtime changes.
+- No new dependencies or coding-agent invocation.
+
+Next: Lesson 7.1.5 - Architecture Review and Acceptance.
