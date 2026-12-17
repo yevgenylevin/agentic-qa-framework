@@ -1,0 +1,43 @@
+# Exclude everything by default
+**
+
+# Framework source and resources
+!exercises/
+!exercises/**
+!tests/
+!tests/**
+!integration_tests/
+!integration_tests/**
+!tools/
+!tools/**
+!docs/
+!docs/**
+!conftest.py
+!pytest.ini
+!requirements.txt
+!README.md
+!AGENTS.md
+!COURSE_NOTES.md
+!COURSE_STATE.md
+!.gitignore
+
+# Exclude sensitive and generated resources
+**/.git
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.env
+**/.env.*
+**/.gad-recovery
+**/.qa-reports
+**/.vscode
+**/test-results
+**/playwright-report
+**/node_modules
+**/test_report.txt
+exercises/oop/mini_framework/output
+exercises/file_handling/generated
+
+# Permit the tracked configuration template
+!.env.example

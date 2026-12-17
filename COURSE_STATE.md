@@ -10990,3 +10990,27 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 7.2 - Reproducible QA Runner Image.
+
+## Lesson 7.2.1 - Dockerfile Instructions and Build Lifecycle
+
+Date: 2026-12-17.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Baseline: 1fa95e5.
+- Initial multi-stage Dockerfile created.
+- Preliminary allowlist-based .dockerignore created.
+- Pinned Playwright 1.65.3 Noble AMD64 base built.
+- Initial base acquisition and extraction: 2113.4 seconds.
+- Reported image size: 1047501404 bytes.
+- Container Python: 3.12.3.
+- Linux x86_64 architecture verified.
+- Working directory: /workspace.
+- Network-isolated execution passed with exit code 0.
+- Native framework and requirements remain unchanged.
+- Dependency, browser and build-context qualification pending.
+- Full regression deferred to the lesson integration gate.
+- No coding-agent invocation.
+
+Next: Lesson 7.2.2 - Python and Playwright Provisioning.
