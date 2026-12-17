@@ -10990,3 +10990,144 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 7.2 - Reproducible QA Runner Image.
+
+## Lesson 7.2.1 - Dockerfile Instructions and Build Lifecycle
+
+Date: 2026-12-17.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Baseline: 1fa95e5.
+- Initial multi-stage Dockerfile created.
+- Preliminary allowlist-based .dockerignore created.
+- Pinned Playwright 1.65.3 Noble AMD64 base built.
+- Initial base acquisition and extraction: 2113.4 seconds.
+- Reported image size: 1047501404 bytes.
+- Container Python: 3.12.3.
+- Linux x86_64 architecture verified.
+- Working directory: /workspace.
+- Network-isolated execution passed with exit code 0.
+- Native framework and requirements remain unchanged.
+- Dependency, browser and build-context qualification pending.
+- Full regression deferred to the lesson integration gate.
+- No coding-agent invocation.
+
+Next: Lesson 7.2.2 - Python and Playwright Provisioning.
+
+## Lesson 7.2.2 - Python and Playwright Provisioning
+
+Date: 2026-12-17.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Baseline: c393cf4.
+- Independent dependency stage established.
+- Base image build cache successfully reused.
+- Dependency build-context transfer: 980 bytes.
+- Dependency installation: 144.1 seconds.
+- All 46 pinned dependency versions verified.
+- Dependency integrity passed.
+- Playwright 1.65.3 verified.
+- Chromium 159.0.8154.6 verified.
+- Firefox 159.0 verified.
+- WebKit 27.2 verified.
+- Browser launch and HTML assertions: 3/3 passed.
+- Network-isolated execution verified.
+- All verification exit codes: 0.
+- Runtime privilege and sandbox qualification deferred.
+- Framework source not yet copied into the image.
+- No new dependencies or coding-agent invocation.
+
+Next: Lesson 7.2.3 - Build Context, Caching and Dependency Layers.
+
+## Lesson 7.2.3 - Build Context, Caching and Dependency Layers
+
+Date: 2026-12-17.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Baseline: 9c703ae.
+- Clean Git archive used for controlled build-context verification.
+- 18 synthetic exclusion probes created.
+- All 389 expected framework files present.
+- No unexpected files in the image workspace.
+- All 18 exclusion probes absent.
+- Initial full build-context transfer: 3.06 MB.
+- Source-only rebuild transfer: 66.55 kB.
+- Base and dependency cache reuse verified.
+- Modified source content verified.
+- Eight filesystem layers independently compared.
+- Seven unchanged layers and one changed source layer.
+- Initial layer-comparison script corrected and reverified.
+- Arbitrary untracked files in permitted directories remain
+  outside the current exclusion guarantee.
+- No permanent framework or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.2.4 - Image Pinning and Reproducibility.
+
+## Lesson 7.2.4 - Image Pinning and Reproducibility
+
+Date: 2026-12-17.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Verified source revision: cc00de6.
+- Immutable Playwright Noble AMD64 base digest preserved.
+- Clean Git snapshot used for both builds.
+- Git revision recorded in image metadata.
+- Cached build: 3.95 seconds.
+- Cache-disabled build: 77.21 seconds.
+- Cached build approximately 19.5 times faster.
+- Reported image sizes: 1118820722 and 1118819997 bytes.
+- All 389 source file contents independently reconciled.
+- Source fingerprint:
+  4d851d27bb428a1952c28f561c2e9cd8ffe56e375af58231f703025aba3a001c.
+- Python 3.12.3 and Linux AMD64 verified.
+- All 46 required dependency versions verified in both images.
+- 52 installed Python distributions in each image.
+- Package name/version fingerprint:
+  f6e34fb069e2fa385361b16d85a0c8c356f358ac7b57e5f9ecd6f08b0c723c79.
+- Dependency integrity passed for both images.
+- Browser launch and rendering verification: 6/6 passed.
+- Functional reproducibility demonstrated within tested scope.
+- Byte-identical image and package artifact reproducibility
+  not established.
+- No permanent framework or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.2.5 - Runner Image Verification and Integration.
+
+## Lesson 7.2.5 - Runner Image Verification and Integration
+
+Date: 2026-12-17.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Lesson baseline: 1fa95e5.
+- Runner integration candidate: c60e510.
+- Clean committed-source image build passed.
+- Container default collection: 2585 tests in 2.40 seconds.
+- Representative container regression:
+  23/23 in 18.85 seconds.
+- Repeated container regression:
+  23/23 in 15.87 seconds.
+- Native default regression:
+  2580 passed, 5 skipped in 160.37 seconds.
+- Native GAD browser matrix:
+  53/53 in 135.40 seconds.
+- All regression and collection exit codes: 0.
+- Dependency integrity and compilation passed.
+- Preliminary runner documentation created.
+- Native execution contracts preserved.
+- Full container regression qualification remains in Lesson 7.5.
+- No core framework or dependency changes.
+- No coding-agent invocation.
+- ARCH-008 remains open.
+
+Next: Lesson 7.2 pull request, merge and post-merge acceptance.

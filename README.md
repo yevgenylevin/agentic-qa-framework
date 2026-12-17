@@ -919,7 +919,7 @@ GAD execution must remain sequential.
 Known application defects and browser-specific limitations
 are documented in COURSE_STATE.md.
 
-## Planned Docker execution environments
+## Docker execution environments
 
 Chapter 7 will establish reproducible containerized QA
 execution while preserving the existing native execution
@@ -927,8 +927,13 @@ interfaces, resource ownership and security contracts.
 
 See the [Chapter 7 curriculum and acceptance plan](docs/chapter-7-plan.md).
 
-Containerized runner implementation and qualification
-have not started.
+Initial runner image implementation and preliminary qualification
+are complete. Full container regression qualification remains pending.
 
 GitHub Actions implementation remains deferred to
 the subsequent CI/CD chapter.
+
+## Containerized QA Runner
+
+See [Containerized QA Runner](docs/docker-runner-image.md)
+for the preliminary Linux AMD64 runner and verified build procedure.
