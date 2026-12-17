@@ -11014,3 +11014,30 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.2.2 - Python and Playwright Provisioning.
+
+## Lesson 7.2.2 - Python and Playwright Provisioning
+
+Date: 2026-12-17.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Baseline: c393cf4.
+- Independent dependency stage established.
+- Base image build cache successfully reused.
+- Dependency build-context transfer: 980 bytes.
+- Dependency installation: 144.1 seconds.
+- All 46 pinned dependency versions verified.
+- Dependency integrity passed.
+- Playwright 1.65.3 verified.
+- Chromium 159.0.8154.6 verified.
+- Firefox 159.0 verified.
+- WebKit 27.2 verified.
+- Browser launch and HTML assertions: 3/3 passed.
+- Network-isolated execution verified.
+- All verification exit codes: 0.
+- Runtime privilege and sandbox qualification deferred.
+- Framework source not yet copied into the image.
+- No new dependencies or coding-agent invocation.
+
+Next: Lesson 7.2.3 - Build Context, Caching and Dependency Layers.

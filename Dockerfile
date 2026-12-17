@@ -2,11 +2,13 @@ FROM mcr.microsoft.com/playwright/python:v1.65.3-noble@sha256:59cd210e49bfff2705
 
 WORKDIR /workspace
 
-FROM base AS runner
+FROM base AS dependencies
 
 COPY requirements.txt ./
 
 RUN python -m pip install --no-cache-dir -r requirements.txt
+
+FROM dependencies AS runner
 
 COPY . .
 
