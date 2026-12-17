@@ -10835,3 +10835,122 @@ Status: Curriculum planned; technical execution not started.
 - DevOps reference repository remains unchanged.
 
 Next: Lesson 7.1.1 - Existing Docker infrastructure inventory.
+
+## Lesson 7.1.1 - Existing Docker Infrastructure Inventory
+
+Date: 2026-12-17.
+
+Status: Technical inventory completed.
+
+- Branch: feature/lesson-7.1.
+- Baseline: aeb27b92.
+- Docker Engine 28.5.2 and Compose 2.40.3 verified.
+- Linux AMD64 Docker server verified.
+- Pinned GAD image inspected successfully.
+- No remaining disposable GAD containers found.
+- Python dependency integrity passed.
+- Existing Compose, lifecycle and recovery contracts reviewed.
+- DevOps reference inspected at 3df260a.
+- Inventory: docs/docker-infrastructure-inventory.md.
+- Runner image architecture remains undecided.
+- No runtime changes or new dependencies.
+- No container mutations.
+- No coding-agent invocation.
+
+Next: Lesson 7.1.2 - Containers, Images, Layers and Isolation.
+
+## Lesson 7.1.2 - Containers, Images, Layers and Isolation
+
+Date: 2026-12-17.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-7.1.
+- Baseline: 1fb52e6.
+- Pinned GAD image: 12 filesystem layers.
+- Initial experimental execution: exit 0.
+- Restart persistence: EEXIST, expected exit 1.
+- Fresh-container isolation: exit 0.
+- PID 1 and loopback-only networking observed.
+- No mounts or privileged execution.
+- Docker CLI invocation failure distinguished from
+  container process failure.
+- Original image identity and layer count preserved.
+- All experimental containers removed.
+- Development GAD container untouched.
+- No new dependencies or permanent runtime changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.1.3 - Host-based versus Containerized QA Execution.
+
+## Lesson 7.1.3 - Host-based versus Containerized QA Execution
+
+Date: 2026-12-17.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-7.1.
+- Baseline: f62056e.
+- Native and proposed containerized execution models compared.
+- Windows runtime and three browser executable paths verified.
+- Targeted regression: 67 passed, 5 skipped in 7.30 seconds.
+- All five skip reasons accounted for.
+- Platform-specific security comparison baseline established.
+- Existing native execution retained.
+- Containerized default regression remains planned.
+- Containerized GAD remains conditional.
+- Runner image selection remains pending.
+- No new dependencies or permanent runtime changes.
+- No container builds or coding-agent invocation.
+
+Next: Lesson 7.1.4 - Runner Image Selection and Architecture Decision.
+
+## Lesson 7.1.4 - Runner Image Selection and Architecture Decision
+
+Date: 2026-12-17.
+
+Status: Architecture decision completed.
+
+- Branch: feature/lesson-7.1.
+- Baseline: e09f6af.
+- Official Playwright Python 1.65.3 Noble image selected.
+- Version tag and Linux AMD64 manifest verified.
+- AMD64 manifest digest recorded.
+- ARM64 availability observed but not qualified.
+- Custom glibc-based Linux image retained as fallback.
+- Alpine rejected for browser compatibility.
+- Native execution retained.
+- Runtime compatibility remains subject to Lesson 7.2.
+- Decision: docs/docker-runner-architecture.md.
+- No image downloads, builds or runtime changes.
+- No new dependencies or coding-agent invocation.
+
+Next: Lesson 7.1.5 - Architecture Review and Acceptance.
+
+## Lesson 7.1.5 - Architecture Review and Acceptance
+
+Date: 2026-12-17.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.1.
+- Lesson baseline: aeb27b92.
+- Pre-acceptance feature commit: 46d5825.
+- Four preceding sublessons independently verified.
+- Architecture and execution contract accepted.
+- Official Playwright 1.65.3 Noble AMD64 image selected.
+- Implementation order and security boundaries established.
+- Default regression: 2580 passed, 5 skipped in 402.82 seconds.
+- GAD browser matrix: 53 passed in 157.40 seconds.
+- Total successful pre-merge regression executions: 2633.
+- No unexpected failures.
+- Dependency integrity, compilation and whitespace passed.
+- Independent source and documentation review passed.
+- Disposable GAD cleanup verified.
+- DevOps repository remains unchanged.
+- ARCH-008 remains open.
+- No runner image built.
+- No permanent runtime changes or new dependencies.
+- No coding-agent invocation.
+
+Next: Lesson 7.1 pull request, merge and post-merge acceptance.

@@ -8518,3 +8518,95 @@ Formal knowledge assessments remain deferred.
 Detailed curriculum: docs/chapter-7-plan.md.
 
 Chapter 7 implementation has not started.
+
+## Lesson 7.1.2 - Containers, Images, Layers and Isolation
+
+Date: 2026-12-17.
+
+The pinned GAD image contains 12 filesystem layers.
+
+A dedicated experimental container executed Node.js
+instead of the GAD application. It used network mode
+none, no mounts and no privileged mode.
+
+The initial execution created a file in /tmp and
+completed with exit code 0. Docker diff identified
+the writable-layer changes.
+
+Restarting the same container preserved the file.
+Exclusive file creation failed with EEXIST and
+container exit code 1.
+
+A fresh container from the same image did not contain
+the file and completed with exit code 0.
+
+The fresh container observed PID 1 and only the
+loopback network interface.
+
+The experiment demonstrates the distinction between
+image identity, container lifecycle, writable-layer
+persistence and fresh execution environments.
+
+An accidental concatenation of Docker CLI commands
+produced exit code 125. This was an invocation
+failure, not a container process failure.
+
+Container isolation does not automatically establish
+CPU or memory limits. Resource-budget qualification
+remains planned for Lesson 7.5.2.
+
+Both experimental containers were removed.
+Image identity and layer count remained unchanged.
+The development GAD container was not modified.
+
+## Lesson 7.1.3 - Host-based versus Containerized QA Execution
+
+Date: 2026-12-17.
+
+Native execution remains supported for local development,
+debugging and existing regression interfaces.
+
+Containerized execution will provide a controlled Linux
+runtime with compatible Python, pinned dependencies,
+browser binaries and system libraries.
+
+The initial runner scope is the Docker-independent
+default regression. Containerized GAD remains conditional
+on separate networking and ownership qualification.
+
+Host and container loopback addresses belong to different
+network namespaces. Existing GAD endpoint restrictions
+must not be weakened to enable containerized execution.
+
+The runner must preserve existing configuration,
+resource management, process exit status and secure
+reporting contracts.
+
+### Windows comparison baseline
+
+- Windows AMD64 with active Python virtual environment.
+- Python 3.12.1.
+- Playwright 1.65.3.
+- Pytest 9.1.0.
+- Chromium, Firefox and WebKit executable paths verified
+  to reference existing files.
+- Browser launch was not repeated during this inventory.
+
+Targeted report storage and retention regression:
+67 passed, 5 skipped in 7.30 seconds.
+
+Documented skips:
+
+- Directory symlinks unavailable: 2.
+- POSIX file and directory modes: 1.
+- POSIX descriptor-relative publication: 1.
+- File symlinks unavailable: 1.
+
+Linux qualification must reconcile platform-specific
+results rather than require identical pass and skip counts.
+
+Native Linux and containerized runner execution remain
+unqualified. Windows junction handling and POSIX security
+behavior require their applicable platform evidence.
+
+No runner image has been selected or built.
