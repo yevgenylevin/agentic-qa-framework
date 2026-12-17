@@ -10,7 +10,7 @@ Full container regression qualification remains in Lesson 7.5.
 - Python 3.12.3.
 - Existing 46 pinned Python requirements.
 - Independently cached dependency and framework source layers.
-- Default entry point: python -m pytest -q -n 0.
+- Default command (CMD): python -m pytest -q -n 0.
 
 ## Build from a committed revision
 
