@@ -11068,3 +11068,36 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.2.4 - Image Pinning and Reproducibility.
+
+## Lesson 7.2.4 - Image Pinning and Reproducibility
+
+Date: 2026-12-17.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Verified source revision: cc00de6.
+- Immutable Playwright Noble AMD64 base digest preserved.
+- Clean Git snapshot used for both builds.
+- Git revision recorded in image metadata.
+- Cached build: 3.95 seconds.
+- Cache-disabled build: 77.21 seconds.
+- Cached build approximately 19.5 times faster.
+- Reported image sizes: 1118820722 and 1118819997 bytes.
+- All 389 source file contents independently reconciled.
+- Source fingerprint:
+  4d851d27bb428a1952c28f561c2e9cd8ffe56e375af58231f703025aba3a001c.
+- Python 3.12.3 and Linux AMD64 verified.
+- All 46 required dependency versions verified in both images.
+- 52 installed Python distributions in each image.
+- Package name/version fingerprint:
+  f6e34fb069e2fa385361b16d85a0c8c356f358ac7b57e5f9ecd6f08b0c723c79.
+- Dependency integrity passed for both images.
+- Browser launch and rendering verification: 6/6 passed.
+- Functional reproducibility demonstrated within tested scope.
+- Byte-identical image and package artifact reproducibility
+  not established.
+- No permanent framework or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.2.5 - Runner Image Verification and Integration.
