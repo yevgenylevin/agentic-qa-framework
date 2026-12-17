@@ -113,3 +113,60 @@ No runtime code or dependencies were changed.
 
 - https://playwright.dev/python/docs/docker
 - https://mcr.microsoft.com/
+
+## Architecture Acceptance and Implementation Handoff
+
+Accepted on 2026-12-17.
+
+### Execution contract
+
+- Preserve native Windows execution.
+- Preserve existing pytest entry points and options.
+- Initially qualify the default regression on Linux AMD64.
+- Keep the default regression independent of Docker access.
+- Preserve native-host sequential GAD execution.
+- Keep containerized GAD conditional on separate qualification.
+- Retain historical WSL2 evidence within its verified scope.
+- Do not claim ARM64 or hosted CI compatibility.
+
+### Implementation constraints
+
+- Establish effective build-context exclusions before
+  the first full repository image build.
+- Exclude virtual environments, credentials, recovery
+  records and private diagnostic artifacts.
+- Preserve the existing pinned requirements and fixture
+  ownership contracts.
+- Do not require privileged execution or Docker socket access.
+- Evaluate non-root execution, browser sandbox compatibility
+  and private shared-memory sizing.
+- Preserve native process exit status.
+- Preserve approved reporting and artifact security.
+- Do not introduce DevOps repository runtime dependencies.
+
+### Implementation order
+
+1. Establish the runner Dockerfile and safe build context.
+2. Verify Python, pinned dependencies and browser compatibility.
+3. Qualify image construction, caching and reproducibility.
+4. Qualify networking and GAD topology where feasible.
+5. Verify storage, configuration and security boundaries.
+6. Qualify containerized regression execution.
+7. Evaluate image security and vulnerability scanning.
+8. Complete integration and CI/CD handoff.
+
+### Pre-merge verification
+
+- Default regression: 2580 passed, 5 skipped in 402.82 seconds.
+- GAD browser matrix: 53 passed in 157.40 seconds.
+- All five platform-dependent skips reconciled.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- No remaining disposable GAD containers.
+- DevOps reference repository remains unchanged.
+
+Architecture accepted for implementation.
+
+This acceptance does not establish a qualified runner image
+or close ARCH-008.
