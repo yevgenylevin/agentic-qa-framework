@@ -10954,3 +10954,39 @@ Status: Pre-merge technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.1 pull request, merge and post-merge acceptance.
+
+## Lesson 7.1 - Final Integration Checkpoint
+
+Date: 2026-12-17.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #75.
+- Baseline commit:
+  aeb27b92f6ca4bc1e95da4210fe3d819917874d3.
+- Final feature commit:
+  c434f550ffc8ed39006fdcec56c9f6612394c4d2.
+- Merge commit:
+  2792bb7d4e46820f3c6655d8f6e829ebe3b724ed.
+- Regular merge preserving all five sublesson commits.
+- Four changed files, 472 insertions, zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  f929bd3243c8e5675b0df1686a5061dd3b8c5c7a.
+- Pre-merge default regression:
+  2580 passed, 5 skipped in 402.82 seconds.
+- Pre-merge GAD browser matrix:
+  53 passed in 157.40 seconds.
+- Post-merge parallel default regression:
+  2580 passed, 5 skipped in 240.90 seconds.
+- No unexpected failures.
+- Architecture accepted for implementation.
+- No permanent runtime changes or new dependencies.
+- No coding-agent invocation.
+- DevOps reference repository unchanged.
+- ARCH-008 remains open.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 7.2 - Reproducible QA Runner Image.
