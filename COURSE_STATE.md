@@ -10882,3 +10882,25 @@ Status: Technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.1.3 - Host-based versus Containerized QA Execution.
+
+## Lesson 7.1.3 - Host-based versus Containerized QA Execution
+
+Date: 2026-12-17.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-7.1.
+- Baseline: f62056e.
+- Native and proposed containerized execution models compared.
+- Windows runtime and three browser executable paths verified.
+- Targeted regression: 67 passed, 5 skipped in 7.30 seconds.
+- All five skip reasons accounted for.
+- Platform-specific security comparison baseline established.
+- Existing native execution retained.
+- Containerized default regression remains planned.
+- Containerized GAD remains conditional.
+- Runner image selection remains pending.
+- No new dependencies or permanent runtime changes.
+- No container builds or coding-agent invocation.
+
+Next: Lesson 7.1.4 - Runner Image Selection and Architecture Decision.
