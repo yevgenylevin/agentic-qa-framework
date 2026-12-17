@@ -11041,3 +11041,30 @@ Status: Local technical acceptance completed.
 - No new dependencies or coding-agent invocation.
 
 Next: Lesson 7.2.3 - Build Context, Caching and Dependency Layers.
+
+## Lesson 7.2.3 - Build Context, Caching and Dependency Layers
+
+Date: 2026-12-17.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Baseline: 9c703ae.
+- Clean Git archive used for controlled build-context verification.
+- 18 synthetic exclusion probes created.
+- All 389 expected framework files present.
+- No unexpected files in the image workspace.
+- All 18 exclusion probes absent.
+- Initial full build-context transfer: 3.06 MB.
+- Source-only rebuild transfer: 66.55 kB.
+- Base and dependency cache reuse verified.
+- Modified source content verified.
+- Eight filesystem layers independently compared.
+- Seven unchanged layers and one changed source layer.
+- Initial layer-comparison script corrected and reverified.
+- Arbitrary untracked files in permitted directories remain
+  outside the current exclusion guarantee.
+- No permanent framework or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.2.4 - Image Pinning and Reproducibility.
