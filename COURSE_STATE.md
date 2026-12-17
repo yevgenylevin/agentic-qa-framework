@@ -10835,3 +10835,26 @@ Status: Curriculum planned; technical execution not started.
 - DevOps reference repository remains unchanged.
 
 Next: Lesson 7.1.1 - Existing Docker infrastructure inventory.
+
+## Lesson 7.1.1 - Existing Docker Infrastructure Inventory
+
+Date: 2026-12-17.
+
+Status: Technical inventory completed.
+
+- Branch: feature/lesson-7.1.
+- Baseline: aeb27b92.
+- Docker Engine 28.5.2 and Compose 2.40.3 verified.
+- Linux AMD64 Docker server verified.
+- Pinned GAD image inspected successfully.
+- No remaining disposable GAD containers found.
+- Python dependency integrity passed.
+- Existing Compose, lifecycle and recovery contracts reviewed.
+- DevOps reference inspected at 3df260a.
+- Inventory: docs/docker-infrastructure-inventory.md.
+- Runner image architecture remains undecided.
+- No runtime changes or new dependencies.
+- No container mutations.
+- No coding-agent invocation.
+
+Next: Lesson 7.1.2 - Containers, Images, Layers and Isolation.
