@@ -10858,3 +10858,27 @@ Status: Technical inventory completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.1.2 - Containers, Images, Layers and Isolation.
+
+## Lesson 7.1.2 - Containers, Images, Layers and Isolation
+
+Date: 2026-12-17.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-7.1.
+- Baseline: 1fb52e6.
+- Pinned GAD image: 12 filesystem layers.
+- Initial experimental execution: exit 0.
+- Restart persistence: EEXIST, expected exit 1.
+- Fresh-container isolation: exit 0.
+- PID 1 and loopback-only networking observed.
+- No mounts or privileged execution.
+- Docker CLI invocation failure distinguished from
+  container process failure.
+- Original image identity and layer count preserved.
+- All experimental containers removed.
+- Development GAD container untouched.
+- No new dependencies or permanent runtime changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.1.3 - Host-based versus Containerized QA Execution.
