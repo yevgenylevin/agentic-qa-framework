@@ -11101,3 +11101,33 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.2.5 - Runner Image Verification and Integration.
+
+## Lesson 7.2.5 - Runner Image Verification and Integration
+
+Date: 2026-12-17.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.2.
+- Lesson baseline: 1fa95e5.
+- Runner integration candidate: c60e510.
+- Clean committed-source image build passed.
+- Container default collection: 2585 tests in 2.40 seconds.
+- Representative container regression:
+  23/23 in 18.85 seconds.
+- Repeated container regression:
+  23/23 in 15.87 seconds.
+- Native default regression:
+  2580 passed, 5 skipped in 160.37 seconds.
+- Native GAD browser matrix:
+  53/53 in 135.40 seconds.
+- All regression and collection exit codes: 0.
+- Dependency integrity and compilation passed.
+- Preliminary runner documentation created.
+- Native execution contracts preserved.
+- Full container regression qualification remains in Lesson 7.5.
+- No core framework or dependency changes.
+- No coding-agent invocation.
+- ARCH-008 remains open.
+
+Next: Lesson 7.2 pull request, merge and post-merge acceptance.

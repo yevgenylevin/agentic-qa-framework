@@ -932,3 +932,8 @@ have not started.
 
 GitHub Actions implementation remains deferred to
 the subsequent CI/CD chapter.
+
+## Containerized QA Runner
+
+See [Containerized QA Runner](docs/docker-runner-image.md)
+for the preliminary Linux AMD64 runner and verified build procedure.
