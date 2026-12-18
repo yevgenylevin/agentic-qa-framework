@@ -12224,3 +12224,29 @@ Status: Curriculum approved; implementation not started.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.1.1 - Existing CI/CD Infrastructure Inventory.
+
+## Lesson 8.1.1 - Existing CI/CD Infrastructure Inventory
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Baseline: 860a1b7.
+- Initial working tree clean.
+- Independent remote repository inventory completed.
+- No existing workflows or workflow runs.
+- No main branch protection enabled.
+- No repository rulesets returned.
+- Existing execution interfaces reviewed.
+- Dockerfile and pytest discovery verified.
+- Repository Actions settings inspected read-only.
+- DevOps Jenkinsfile reviewed read-only.
+- CI/CD inventory: docs/ci-cd-architecture.md.
+- Hosted execution remains unqualified.
+- No repository settings changes.
+- No runtime, test or dependency changes.
+- No additional regression required.
+- No coding-agent invocation.
+
+Next: Lesson 8.1.2 - Workflow Lifecycle, Events, Jobs and Runners.
