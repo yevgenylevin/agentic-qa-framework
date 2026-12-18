@@ -11170,3 +11170,138 @@ Status: Completed, merged and independently verified.
 - Full container regression qualification remains in Lesson 7.5.
 
 Next: Lesson 7.3 - Container Networking and Orchestration.
+
+## Lesson 7.3.1 - Bridge Networking, DNS and Port Publishing
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Baseline: 2324cdb.
+- Existing runner image reused without rebuilding.
+- Same-network DNS and HTTP connectivity verified.
+- Cross-network DNS isolation verified.
+- Direct cross-network TCP connection blocked by timeout.
+- Both container probe exit codes: 0.
+- Dynamic loopback port publishing verified.
+- Host HTTP response: 200.
+- Experimental resource cleanup completed.
+- Original Docker network inventory restored.
+- Networking documentation created.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+- Full regression deferred to the lesson integration gate.
+
+Next: Lesson 7.3.2 - Host and Container Loopback Boundaries.
+
+## Lesson 7.3.2 - Host and Container Loopback Boundaries
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Baseline: 138aa19.
+- Container-local loopback HTTP connectivity verified.
+- Peer-container DNS resolution verified.
+- Two expected peer TCP connection refusals verified.
+- Expected host RemoteDisconnected verified.
+- Controlled application binding comparison completed.
+- Original network and published host port preserved
+  across the comparison.
+- Peer and host HTTP connectivity restored.
+- All four Python probe exit codes: 0.
+- Experimental resources removed.
+- Networking documentation extended.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.3.3 - Compose Orchestration and Health Checks.
+
+## Lesson 7.3.3 - Compose Orchestration and Health Checks
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Baseline: 63699ef.
+- Docker Compose 2.40.3-desktop.1 verified.
+- Existing GAD configuration reviewed read-only.
+- Disposable two-service Compose experiment completed.
+- Configuration validation exit code: 0.
+- Two expected initialization health-check failures.
+- Successful health check preceded probe startup.
+- Probe and Compose exit codes: 0.
+- Synthetic service shutdown exit code: 137.
+- Docker OOMKilled false.
+- Graceful synthetic shutdown not established.
+- Independent up --wait verification passed in 16 seconds.
+- Application running and healthy after readiness.
+- Experimental Compose resources removed.
+- Existing GAD development container preserved.
+- No permanent runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.3.4 - GAD Topology and Ownership Constraints.
+
+## Lesson 7.3.4 - GAD Topology and Ownership Constraints
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Baseline: 8fb6318.
+- Existing GAD ownership implementation reviewed.
+- Native Docker authority verified.
+- Containerized Docker access refused as expected.
+- Docker CLI and default socket absent from runner.
+- Authenticated transport policy checks: 5/5.
+- Native GAD lifecycle checks: 7/7.
+- All four probe exit codes: 0.
+- Disposable container and recovery record removed.
+- Development container preserved.
+- Native-host sequential GAD topology retained.
+- Containerized GAD remains unqualified.
+- Existing security and ownership contracts preserved.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.3.5 - Networking Failure Investigation and Acceptance.
+
+## Lesson 7.3.5 - Networking Failure Investigation and Acceptance
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Lesson baseline: 2324cdb.
+- Tested feature revision: c52024e.
+- Controlled Compose readiness failure reproduced.
+- Expected Compose exit code: 1.
+- Unhealthy dependency prevented probe execution.
+- Endpoint diagnostic checks completed successfully.
+- Diagnostic probe exit code: 0.
+- Configuration-only network exposure checks passed.
+- Experimental resources and files removed.
+- Development container preserved.
+- Dependency integrity and compilation passed.
+- Git whitespace validation passed.
+- Native parallel default regression:
+  2580 passed, 5 skipped in 159.91 seconds.
+- Native sequential GAD browser matrix:
+  53 passed in 134.66 seconds.
+- Total pre-merge regression: 2633 passed, 5 skipped.
+- Total regression duration: 294.57 seconds.
+- Both regression exit codes: 0.
+- Platform-specific skip reasons reconciled.
+- No unexpected failures.
+- Native-host sequential GAD retained.
+- Containerized GAD remains unqualified.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.3 pull request, merge and post-merge acceptance.

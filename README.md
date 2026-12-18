@@ -937,3 +937,10 @@ the subsequent CI/CD chapter.
 
 See [Containerized QA Runner](docs/docker-runner-image.md)
 for the preliminary Linux AMD64 runner and verified build procedure.
+
+See [Docker Networking and Orchestration](docs/docker-networking.md)
+for verified network behavior, readiness mechanisms and
+GAD topology constraints.
+
+Native-host sequential GAD execution remains supported.
+Containerized GAD execution remains unqualified.
