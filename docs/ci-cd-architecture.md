@@ -84,3 +84,38 @@ publication and automated security gates remain unqualified.
 
 No new workflows, dependencies or repository settings
 changes are required during this inventory.
+
+## Workflow Lifecycle, Events, Jobs and Runners
+
+Lesson: 8.1.2.
+
+- Repository events initiate workflow runs.
+- Workflows define jobs, steps and execution conditions.
+- Steps normally execute sequentially within one job.
+- Independent jobs may execute concurrently.
+- Job dependencies are expressed through needs.
+- Standard GitHub-hosted VM jobs use fresh environments.
+- Separate jobs do not implicitly share files, installed
+  dependencies or locally built Docker images.
+- Cross-job data transfer requires an explicit contract.
+- Dependency caches do not replace validated artifacts.
+- Workflow event and checked-out revision identities
+  must be recorded.
+- Push and pull request events have distinct semantics.
+- Manual workflow dispatch requires workflow availability
+  on the default branch.
+- Privileged pull request target execution is outside
+  the initial workflow scope.
+- Test process failure must remain visible to CI.
+- Reporting and cleanup must not mask execution failure.
+
+Runner selection and final job topology remain subject
+to Lesson 8.1.3 architecture evaluation.
+
+No executable workflow has been introduced.
+
+Official references:
+
+- https://docs.github.com/en/actions/get-started/understand-github-actions
+- https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
+- https://docs.github.com/en/actions/concepts/runners/github-hosted-runners

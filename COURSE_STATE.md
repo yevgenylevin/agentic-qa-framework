@@ -12250,3 +12250,26 @@ Status: Local acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 8.1.2 - Workflow Lifecycle, Events, Jobs and Runners.
+
+## Lesson 8.1.2 - Workflow Lifecycle, Events, Jobs and Runners
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Baseline: 80c9ffe.
+- Workflow lifecycle and event semantics reviewed.
+- Job dependencies and runner isolation reviewed.
+- Jenkins and GitHub Actions concepts reconciled.
+- Manual dispatch availability constraint identified.
+- Cross-job resource isolation documented.
+- Failure propagation principles established.
+- Official GitHub documentation reviewed.
+- No executable workflows introduced.
+- No repository settings changes.
+- No runtime, test or dependency changes.
+- No additional regression required.
+- No coding-agent invocation.
+
+Next: Lesson 8.1.3 - Runner Selection and Execution Topology.
