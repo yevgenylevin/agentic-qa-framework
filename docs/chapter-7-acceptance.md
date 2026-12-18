@@ -151,7 +151,7 @@ cross-repository runtime dependency is introduced.
 | Full regression and security acceptance | Functional passed; security gate verified; image acceptance blocked - 7.7.3 |
 | Supported execution mode matrix | Completed - 7.7.4 |
 | GitHub Actions readiness contract | Completed - 7.7.5 |
-| Merge and post-merge verification | Pending - 7.7.6 |
+| Merge and post-merge verification | Pre-merge accepted; integration pending - 7.7.6 |
 
 A completed Chapter 7 integration does not by itself
 authorize image promotion or close issue #80.
@@ -566,6 +566,72 @@ Issue #80 and ARCH-008 remain open.
 
 No runtime, dependency or test modifications.
 No additional regression or coding-agent invocation.
+
+## Lesson 7.7.6 - Final Integration and Chapter 7 Closure
+
+Date: 2026-12-18.
+
+### Pre-merge acceptance
+
+- Lesson baseline:
+  fd74b495332ad705f1a50f58d9f33199eb1ac70e.
+- Verified pre-acceptance feature revision:
+  81ab81e5ec3be3f84378aad74f8ffbd3046bf4a6.
+- Five preceding sublesson commits independently verified.
+- Local and remote feature branches synchronized.
+- Four documentation files changed.
+- 1043 insertions and zero deletions before this checkpoint.
+- Runtime source comparison passed with exit code 0.
+- Local documentation references: 16/16 valid.
+- Git whitespace validation passed.
+
+### Consolidated technical acceptance
+
+- Clean-build source and dependency reproducibility verified.
+- Linux AMD64 runner functionally qualified.
+- Native default regression: 2580 passed, 5 expected skips.
+- Clean container regression: 2584 passed, 1 expected skip.
+- Native sequential GAD browser matrix: 53 passed.
+- Total final pre-merge regression: 5217 passed, 6 skips.
+- Total regression duration: 438.76 seconds.
+- All regression exit codes: zero.
+- Dependency integrity and compilation passed.
+- Existing container and recovery identities preserved.
+- Chapter 6 ownership and reporting contracts preserved.
+- Supported execution mode matrix documented.
+- GitHub Actions readiness contract established.
+
+Full technical regression was completed in Lesson 7.7.3.
+Subsequent changes are documentation-only.
+Runtime source equivalence was independently reconfirmed.
+
+### Security disposition
+
+Vulnerability assessment and strict security gate
+enforcement were verified.
+
+The clean runner has 14 HIGH vulnerability records.
+The strict HIGH/CRITICAL gate returned exit code 42.
+
+Unconditional image security acceptance and promotion
+remain blocked under issue #80.
+
+No security exceptions approved.
+ARCH-008 remains open.
+
+No GitHub Actions workflows introduced.
+No DevOps reference repository modifications.
+
+### Integration readiness
+
+Chapter 7 is ready for pull request integration within
+the documented functional and security boundaries.
+
+Regular merge and post-merge native regression
+remain mandatory.
+
+No additional regression or coding-agent invocation
+was necessary during this reconciliation.
 
 ## References
 
