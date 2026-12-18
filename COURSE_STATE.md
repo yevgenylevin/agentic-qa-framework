@@ -11744,3 +11744,183 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 7.6 - Image Security and Troubleshooting.
+
+## Lesson 7.6.1 - Image Inspection and Dependency Provenance
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Baseline: 356ec96.
+- Existing Lesson 7.5 runner identified by full image ID.
+- Five historical base layers matched.
+- Build history verification passed for both images.
+- Historical dependency layers differ.
+- Initial requirements Git blob mismatch reproduced.
+- CRLF conversion independently established as root cause.
+- Archive file identity and normalized Git blob verified.
+- All 46 pinned requirements matched in both images.
+- 52 installed Python distributions per image.
+- 508 installed system packages per image.
+- Python and system inventory fingerprints matched.
+- Browser executable presence checks: 6/6 passed.
+- Dependency integrity checks: 2/2 passed.
+- Both final inventory inspection exit codes: 0.
+- Dependency name/version inventory equivalence accepted.
+- Formal provenance attestation and byte-identical
+  reproducibility remain unverified.
+- Security register: docs/docker-image-security.md.
+- No image rebuild, runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.6.2 - Vulnerability Scanning.
+
+## Lesson 7.6.2 - Vulnerability Scanning
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Baseline: 6069627.
+- Official portable Trivy 0.77.0 acquired.
+- Release archive SHA-256 verification passed.
+- DevOps scanning pattern reviewed read-only.
+- Isolated vulnerability database acquisition passed.
+- Database schema 2 and freshness verified.
+- Exact Lesson 7.6.1 runner image scanned.
+- Scan duration: 71.79 seconds.
+- Scan execution exit code: 0.
+- Structured report schema 2 and image identity verified.
+- Total vulnerability findings: 1090.
+- Critical: 0; high: 14; medium: 1019; low: 57.
+- Ubuntu: 1087; Python: 3; Node.js: 0 findings.
+- OS package count: 508.
+- Runtime Python inventory coverage: 52/52.
+- Python scanner records: 89.
+- Additional name/version pairs: 14.
+- Repeated package records: 23.
+- Database fingerprint unchanged after scanning.
+- Third-party SBOM detection limitations documented.
+- Vulnerability applicability and security policy pending.
+- Raw report and scanner retained outside the repository.
+- No runtime, framework dependency or test changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.6.3 - Vulnerability Classification and Scan Policy.
+
+## Lesson 7.6.3 - Vulnerability Classification and Scan Policy
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Baseline: 701e605.
+- Five distinct high-severity vulnerability identifiers
+  investigated across 14 scanner records.
+- Official Ubuntu and Python advisories reviewed.
+- All 13 affected OS package versions independently verified.
+- GStreamer ESM fix availability established.
+- Setuptools SBOM-derived discrepancy investigated.
+- Embedded setuptools wheel versions identified.
+- Both setuptools 70.3.0 scanner layer records associated
+  with historical base layers.
+- Seven SBOM metadata files inspected.
+- Older affected executable component not located.
+- Setuptools finding remains unresolved.
+- Explicit vulnerability and exception policy established.
+- Database freshness check passed at 5.03 hours.
+- Critical-only control: zero findings, exit code 0.
+- High/Critical gate: 14 findings, exit code 42.
+- Missing-image scan: exit code 1, no report.
+- Original discovery report integrity preserved.
+- Security risk tracked in GitHub issue #80 (SEC-IMG-001).
+- Strict security acceptance blocked.
+- Existing functional qualification scope retained.
+- Automated CI enforcement deferred to Chapter 8.
+- No package upgrade, image rebuild or approved exception.
+- No runtime changes or coding-agent invocation.
+
+Next: Lesson 7.6.4 - Container Failure Investigation.
+
+## Lesson 7.6.4 - Container Failure Investigation
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Baseline: d87c019.
+- Existing qualified runner reused.
+- Ownership-aware experimental cleanup established.
+- Invalid entrypoint failure reproduced.
+- Startup operation exit code: 1.
+- Startup container process exit code: 127.
+- Explicit process failure verified with exit code 7.
+- Execution deadline and forced termination verified.
+- Docker stop exit code: 0.
+- Forced termination process exit: 137, OOMKilled false.
+- Controlled memory exhaustion reproduced.
+- Effective memory ceiling: 64 MiB, zero additional swap.
+- OOM process exit: 137, OOMKilled true.
+- Chromium control launch and page assertion passed.
+- Chromium version: 159.0.8154.6.
+- Missing browser executable failure reproduced.
+- Browser control exit code: 0.
+- Browser failure exit code: 1.
+- Both browser experiments: OOMKilled false.
+- Six owned experimental containers removed.
+- Original container inventory preserved.
+- No unexpected failures.
+- Issue #80 remains open.
+- No runtime, dependency or framework test changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.6.5 - Cleanup, Recovery and Security Acceptance.
+
+## Lesson 7.6.5 - Cleanup, Recovery and Security Acceptance
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Lesson baseline: 356ec96.
+- Tested feature revision: e94ae65.
+- Four preceding sublessons independently verified.
+- Abrupt controller termination reproduced with exit 23.
+- Independent recovery ownership verification passed.
+- Owned interrupted container recovered.
+- Synthetic recovery record and directory removed.
+- Controlled pytest failure: one expected failure in 0.04s.
+- Controlled test exit code: 1, OOMKilled false.
+- Runtime source equivalence with existing image verified.
+- Native and container dependency integrity passed.
+- Native and container compilation passed.
+- Native parallel regression:
+  2580 passed, 5 skipped in 154.87 seconds.
+- Container parallel regression:
+  2584 passed, 1 skipped in 146.52 seconds.
+- Native sequential GAD browser matrix:
+  53 passed in 147.41 seconds.
+- Total regression: 5217 passed, 6 expected skips.
+- Total regression duration: 448.80 seconds.
+- All regression exit codes: zero.
+- Container regression OOMKilled: false.
+- Original container inventory preserved.
+- Six historical recovery record identities and
+  SHA-256 fingerprints unchanged.
+- Scanner database and report fingerprints reconfirmed.
+- Owned temporary scanner directory removed.
+- README and runner documentation updated.
+- No unexpected failures.
+- Security assessment procedures verified.
+- Strict image security acceptance blocked under issue #80.
+- No approved vulnerability exceptions.
+- No runtime, dependency or test changes.
+- No coding-agent invocation.
+- ARCH-008 remains open.
+
+Next: Lesson 7.6 pull request, merge and post-merge acceptance.

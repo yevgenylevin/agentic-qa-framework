@@ -951,3 +951,11 @@ boundaries, safe report publication and retention.
 
 See [Containerized Regression Qualification](docs/docker-regression-qualification.md)
 for verified execution modes, resource budgets and platform parity.
+
+See [Docker Image Security and Troubleshooting](docs/docker-image-security.md)
+for image provenance, vulnerability scanning, security
+policy, failure diagnostics and recovery verification.
+
+Functional runner qualification remains valid within
+the tested scope. Unconditional image security acceptance
+is blocked pending disposition of issue #80.

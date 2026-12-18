@@ -76,9 +76,13 @@ for qualification evidence and limitations.
 - Full non-root regression and sandbox-enabled Chromium remain unqualified.
 - Targeted safe report persistence, retention and security verification completed.
 - Windows-side ACL security and cross-platform retention remain unqualified.
-- Image vulnerability scanning pending.
+- Image vulnerability scanning and policy evaluation completed.
+- Unconditional image security acceptance blocked (issue #80).
 - ARM64 and hosted CI execution remain unqualified.
 - Byte-identical image reproducibility has not been established.
+
+See [Docker Image Security and Troubleshooting](docker-image-security.md)
+for scan evidence and security policy limitations.
 
 Do not mount the Docker socket, expose GAD publicly or use
 privileged containers to bypass these boundaries.
