@@ -11699,3 +11699,48 @@ Status: Pre-merge technical acceptance completed.
 - ARCH-008 remains open.
 
 Next: Lesson 7.5 pull request, merge and post-merge acceptance.
+
+## Lesson 7.5 - Final Integration Checkpoint
+
+Date: 2026-12-18.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #79.
+- Baseline commit:
+  20c9e425fff8370bf5fbbe81f92dfdb12a938d74.
+- Final feature commit:
+  0ec702333be81990d7d6cbe80489f0e5bb4380e5.
+- Merge commit:
+  c66af5bea929ff135623b707a5d548fa22f5e53f.
+- Regular merge preserving all six sublesson commits.
+- Four changed files, 511 insertions and 7 deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  8110f4c541e8c5c76f124ce09c00f7cfbea2110e.
+- Pre-merge native parallel regression:
+  2580 passed, 5 skipped in 142.50 seconds.
+- Pre-merge container parallel regression:
+  2584 passed, 1 skipped in 129.52 seconds.
+- Pre-merge native GAD browser matrix:
+  53 passed in 148.43 seconds.
+- Post-merge native parallel regression:
+  2580 passed, 5 skipped in 156.89 seconds.
+- Total successful integration executions: 7797.
+- Total expected skipped executions: 11.
+- Total integration regression duration: 577.34 seconds.
+- All regression exit codes: 0.
+- No unexpected failures.
+- Linux AMD64 sequential and parallel regression qualified.
+- Synthetic cross-browser container execution qualified.
+- Native and container regression parity established.
+- Native-host sequential GAD retained.
+- Existing ownership and security contracts preserved.
+- No runtime, dependency or test modifications.
+- No coding-agent invocation.
+- ARCH-008 remains open.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 7.6 - Image Security and Troubleshooting.
