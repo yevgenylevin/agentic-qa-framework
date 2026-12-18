@@ -12002,3 +12002,38 @@ Status: Local technical acceptance completed.
   invocation.
 
 Next: Lesson 7.7.2 - Reproducible Clean-Build Verification.
+
+## Lesson 7.7.2 - Reproducible Clean-Build Verification
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.7.
+- Source revision:
+  ed0cdbb054fd6c3558df0d306edab68796d535a5.
+- Independent clean checkout verified.
+- Committed source integrity: 397/397 files.
+- Raw Git blob mismatches: zero.
+- Cache-disabled clean build passed in 45.67 seconds.
+- Clean image ID:
+  sha256:e5a85c83b0dfcbd317e3eb3fc7582b2cec4a3aade0c5bb4bd5587a7236c0888f.
+- Image source revision and platform verified.
+- Five historical base layers matched.
+- Python and OS dependency inventories equivalent.
+- All 46 pinned requirements verified.
+- Dependency integrity passed.
+- Runtime source equivalence: 360/360 files.
+- Native and container collection: 2585 identities each.
+- Collection differences: zero.
+- Browser startup and page assertions: 3/3 passed.
+- All verification exit codes: zero.
+- Original container inventory preserved.
+- Previous runner preserved.
+- Owned temporary build directory removed.
+- Clean runner retained for Lesson 7.7.3.
+- No runtime, dependency or test modifications.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 7.7.3 - Full Regression and Security Acceptance.

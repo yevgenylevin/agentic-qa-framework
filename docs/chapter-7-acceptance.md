@@ -147,7 +147,7 @@ cross-repository runtime dependency is introduced.
 | Gate | Status |
 | --- | --- |
 | Requirements and architecture reconciliation | Completed |
-| Reproducible clean-build verification | Pending - 7.7.2 |
+| Reproducible clean-build verification | Passed - 7.7.2 |
 | Full regression and security acceptance | Pending - 7.7.3 |
 | Supported execution mode matrix | Pending - 7.7.4 |
 | GitHub Actions readiness contract | Pending - 7.7.5 |
@@ -161,6 +161,110 @@ ARCH-008 remains open.
 No runtime changes, dependency changes, test modifications,
 image rebuilds or coding-agent invocations were required
 for this reconciliation.
+
+## Lesson 7.7.2 - Reproducible Clean-Build Verification
+
+Verified: 2026-12-18.
+
+### Clean checkout and build
+
+- Exact source revision:
+  ed0cdbb054fd6c3558df0d306edab68796d535a5.
+- Independent detached checkout created.
+- Checkout working tree clean.
+- Committed and archived files: 397/397.
+- Missing files: 0.
+- Unexpected files: 0.
+- Raw Git blob mismatches: 0.
+- Linux AMD64 runner built with --pull and --no-cache.
+- Pinned base image identity preserved.
+- Dependency installation and source COPY executed anew.
+- WORKDIR metadata instruction reused.
+- Build duration: 45.67 seconds.
+- Build exit code: 0.
+
+### Clean runner identity
+
+- Image ID:
+  sha256:e5a85c83b0dfcbd317e3eb3fc7582b2cec4a3aade0c5bb4bd5587a7236c0888f.
+- Source revision label verified.
+- Image size: 1118837992 bytes.
+- Five historical base layers matched.
+- Python 3.12.3.
+- Playwright 1.65.3.
+- Previous runner identity preserved.
+
+### Dependency reproducibility
+
+Both historical and clean runner images:
+
+- Pinned requirements: 46.
+- Installed Python distributions: 52.
+- OS packages: 508.
+- Duplicate Python distribution names: 0.
+- Requirement version mismatches: 0.
+
+Python name/version inventory SHA-256:
+
+1fba4266223928eadcba781bd86d493801b42e608325c815ac7c2ef403b224f3
+
+OS package inventory SHA-256:
+
+dbf7ef6fcdedc9de1736568d9b7c13e7fe5bd6e3e144171e725d5f974c9383de
+
+Both inventory fingerprints matched across images
+using the same comparison algorithm.
+
+Clean runner requirements SHA-256:
+
+d9814304880ef12eaf1cb08ab15a723eabf10ceb51027631b4d47b98fe91d6d6
+
+Raw requirements content matched the committed build context.
+
+Dependency integrity passed with exit code 0.
+
+### Runtime source and browser verification
+
+- Runtime files compared: 360/360.
+- Host archive and container source fingerprints matched.
+
+Runtime source inventory SHA-256:
+
+259ac0167ec3e40f87cfd851e3db63bae4707a200d0e787e9e8f51f004cb1abb
+
+- Native collection: 2585 test identities.
+- Container collection: 2585 test identities.
+- Case-sensitive collection differences: 0.
+- Both collection exit codes: 0.
+- Chromium 159.0.8154.6: passed.
+- Firefox 159.0: passed.
+- WebKit 27.2: passed.
+- Synthetic browser startup and page assertions: 3/3.
+- Browser verification exit code: 0.
+- External networking disabled during runtime verification.
+
+### Resource preservation and acceptance
+
+- Original container inventory preserved.
+- Previous qualified runner preserved.
+- Owned temporary build directory removed.
+- Clean runner retained for final acceptance.
+
+Clean-build source and dependency reproducibility
+verified within the inspected scope.
+
+Browser startup and collection parity verified.
+
+Byte-identical image reproducibility and authenticated
+upstream provenance remain unestablished.
+
+Full functional regression of the new image and fresh
+security evaluation remain mandatory in Lesson 7.7.3.
+
+Issue #80 and ARCH-008 remain open.
+
+No runtime, dependency or test modifications.
+No coding-agent invocation.
 
 ## References
 
