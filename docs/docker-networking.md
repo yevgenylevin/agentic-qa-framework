@@ -75,3 +75,45 @@ automatically publish the service on all host interfaces.
 The host binding remained restricted to 127.0.0.1.
 
 Containerized GAD execution remains unqualified.
+
+## Compose Orchestration and Health Checks
+
+Verified: 2026-12-18.
+
+Existing GAD Compose configuration reviewed without
+starting or modifying its development container.
+
+A disposable two-service Compose project reused the
+existing QA runner image without publishing host ports.
+
+The HTTP application deliberately delayed initialization
+by 12 seconds. The dependent probe required
+condition: service_healthy.
+
+Observed lifecycle:
+
+- Application process started before HTTP readiness.
+- Two health checks failed during initialization.
+- Successful health check preceded probe startup.
+- Probe validated HTTP status 200 and response body.
+- Probe and Compose exit codes were 0.
+- Application exit code was 137 during teardown.
+- Docker reported OOMKilled false.
+- Graceful synthetic application shutdown was not established.
+
+A separate detached startup with up --wait completed
+in 16 seconds with exit code 0 and running/healthy status.
+
+Container process state, health status, application
+readiness and test outcome are distinct concepts.
+
+The existing GAD health check establishes HTTP
+availability, not complete dataset readiness.
+
+No additional permanent Compose configuration is required.
+Containerized GAD remains conditional on ownership
+and endpoint qualification.
+
+Reference:
+
+- https://docs.docker.com/compose/how-tos/startup-order/

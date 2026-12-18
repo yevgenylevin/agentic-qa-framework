@@ -11218,3 +11218,30 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.3.3 - Compose Orchestration and Health Checks.
+
+## Lesson 7.3.3 - Compose Orchestration and Health Checks
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Baseline: 63699ef.
+- Docker Compose 2.40.3-desktop.1 verified.
+- Existing GAD configuration reviewed read-only.
+- Disposable two-service Compose experiment completed.
+- Configuration validation exit code: 0.
+- Two expected initialization health-check failures.
+- Successful health check preceded probe startup.
+- Probe and Compose exit codes: 0.
+- Synthetic service shutdown exit code: 137.
+- Docker OOMKilled false.
+- Graceful synthetic shutdown not established.
+- Independent up --wait verification passed in 16 seconds.
+- Application running and healthy after readiness.
+- Experimental Compose resources removed.
+- Existing GAD development container preserved.
+- No permanent runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.3.4 - GAD Topology and Ownership Constraints.
