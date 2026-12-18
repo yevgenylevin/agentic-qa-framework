@@ -11579,3 +11579,29 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.5.3 - Browser Matrix Qualification.
+
+## Lesson 7.5.3 - Browser Matrix Qualification
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Baseline: 6a9836f.
+- Existing runner reused.
+- Ten Playwright modules selected.
+- Collection: 181 tests in 0.26 seconds.
+- Chromium, Firefox and WebKit: 56 executions each.
+- Five fixed Chromium lifecycle scenarios.
+- Eight browser-independent dataset scenarios.
+- Sequential browser regression:
+  181 passed, 1 warning in 115.10 seconds.
+- No failures or skips.
+- Collection and regression exit codes: 0.
+- OOMKilled: false.
+- Historical WebKit Set-Cookie inspection warning reproduced.
+- Existing security and behavioral assertions preserved.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.5.4 - Conditional GAD Execution Qualification.

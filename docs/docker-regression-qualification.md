@@ -90,3 +90,51 @@ budget remain unmeasured.
 
 Two-worker load execution is accepted within the tested
 resource budget.
+
+## Lesson 7.5.3 - Browser Matrix Qualification
+
+Verified: 2026-12-18.
+
+### Execution configuration
+
+- Existing qualified runner reused.
+- Ten Playwright test modules selected.
+- Sequential execution.
+- Chromium, Firefox and WebKit.
+- CPU ceiling: 2 CPU equivalents.
+- Memory ceiling: 3 GiB.
+- Additional swap disabled.
+- Private shared memory: 512 MiB.
+- External network disabled.
+
+### Collection and regression results
+
+- Collection: 181 tests in 0.26 seconds.
+- Chromium: 56 browser-parameterized executions.
+- Firefox: 56 browser-parameterized executions.
+- WebKit: 56 browser-parameterized executions.
+- Five fixed Chromium lifecycle scenarios.
+- Eight browser-independent dataset scenarios.
+- Total: 181 passed, 1 warning in 115.10 seconds.
+- Zero failures or skips.
+- Collection and regression exit codes: 0.
+- OOMKilled: false.
+
+### Known diagnostic limitation
+
+The historical WebKit Set-Cookie response inspection
+warning was reproduced.
+
+The server-generated cookie declaration was independently
+verified, and existing behavioral assertions passed.
+
+The underlying inspection discrepancy remains unresolved.
+Cross-site SameSite enforcement remains unqualified.
+
+No test assertions were weakened or modified.
+
+All three browser engines are accepted for the tested
+containerized synthetic workloads.
+
+Containerized GAD and sandbox-enabled Chromium remain
+outside this qualification scope.
