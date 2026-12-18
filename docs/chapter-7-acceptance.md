@@ -150,7 +150,7 @@ cross-repository runtime dependency is introduced.
 | Reproducible clean-build verification | Passed - 7.7.2 |
 | Full regression and security acceptance | Functional passed; security gate verified; image acceptance blocked - 7.7.3 |
 | Supported execution mode matrix | Completed - 7.7.4 |
-| GitHub Actions readiness contract | Pending - 7.7.5 |
+| GitHub Actions readiness contract | Completed - 7.7.5 |
 | Merge and post-merge verification | Pending - 7.7.6 |
 
 A completed Chapter 7 integration does not by itself
@@ -536,6 +536,33 @@ modes reconciled against Chapter 6 and Chapter 7 evidence.
 No new execution topology is authorized by this matrix.
 
 ARCH-008 remains open.
+
+No runtime, dependency or test modifications.
+No additional regression or coding-agent invocation.
+
+## Lesson 7.7.5 - GitHub Actions Readiness Contract
+
+Verified: 2026-12-18.
+
+The [GitHub Actions readiness contract](github-actions-readiness.md)
+consolidates the requirements for Chapter 8 implementation.
+
+- Existing execution entry points preserved.
+- Hosted runner qualification requirements established.
+- Native-host sequential GAD boundary retained.
+- Qualified container resource budget documented.
+- Execution deadlines and failure classifications retained.
+- Immutable image scanning and strict security gate defined.
+- Approved structured reporting and artifact boundaries retained.
+- CI permissions and trust boundaries identified.
+- DevOps Jenkinsfile reviewed read-only.
+- Registry publication and GitOps writeback excluded.
+
+No hosted execution capability is claimed.
+No GitHub Actions workflows introduced.
+No security exceptions approved.
+
+Issue #80 and ARCH-008 remain open.
 
 No runtime, dependency or test modifications.
 No additional regression or coding-agent invocation.
