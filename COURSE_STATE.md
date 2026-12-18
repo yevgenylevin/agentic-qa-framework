@@ -11170,3 +11170,27 @@ Status: Completed, merged and independently verified.
 - Full container regression qualification remains in Lesson 7.5.
 
 Next: Lesson 7.3 - Container Networking and Orchestration.
+
+## Lesson 7.3.1 - Bridge Networking, DNS and Port Publishing
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Baseline: 2324cdb.
+- Existing runner image reused without rebuilding.
+- Same-network DNS and HTTP connectivity verified.
+- Cross-network DNS isolation verified.
+- Direct cross-network TCP connection blocked by timeout.
+- Both container probe exit codes: 0.
+- Dynamic loopback port publishing verified.
+- Host HTTP response: 200.
+- Experimental resource cleanup completed.
+- Original Docker network inventory restored.
+- Networking documentation created.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+- Full regression deferred to the lesson integration gate.
+
+Next: Lesson 7.3.2 - Host and Container Loopback Boundaries.
