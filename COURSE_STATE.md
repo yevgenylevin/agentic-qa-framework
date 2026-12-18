@@ -11775,3 +11775,37 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.6.2 - Vulnerability Scanning.
+
+## Lesson 7.6.2 - Vulnerability Scanning
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Baseline: 6069627.
+- Official portable Trivy 0.77.0 acquired.
+- Release archive SHA-256 verification passed.
+- DevOps scanning pattern reviewed read-only.
+- Isolated vulnerability database acquisition passed.
+- Database schema 2 and freshness verified.
+- Exact Lesson 7.6.1 runner image scanned.
+- Scan duration: 71.79 seconds.
+- Scan execution exit code: 0.
+- Structured report schema 2 and image identity verified.
+- Total vulnerability findings: 1090.
+- Critical: 0; high: 14; medium: 1019; low: 57.
+- Ubuntu: 1087; Python: 3; Node.js: 0 findings.
+- OS package count: 508.
+- Runtime Python inventory coverage: 52/52.
+- Python scanner records: 89.
+- Additional name/version pairs: 14.
+- Repeated package records: 23.
+- Database fingerprint unchanged after scanning.
+- Third-party SBOM detection limitations documented.
+- Vulnerability applicability and security policy pending.
+- Raw report and scanner retained outside the repository.
+- No runtime, framework dependency or test changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.6.3 - Vulnerability Classification and Scan Policy.

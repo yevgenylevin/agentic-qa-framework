@@ -121,3 +121,118 @@ subsequent vulnerability scanning.
 
 No image rebuild, new dependency, runtime configuration
 change or coding-agent invocation was required.
+
+## Lesson 7.6.2 - Vulnerability Scanning
+
+Verified: 2026-12-18.
+
+### Scanner selection and acquisition
+
+- Trivy 0.77.0, official Windows AMD64 release.
+- Apache 2.0 license.
+- Portable executable downloaded to an owned temporary
+  directory outside the repository.
+- Release ZIP SHA-256 independently matched GitHub
+  release asset metadata:
+
+  a9edb7f1fa8cc1617368dc9012a949448f37e0649f3995028bf15d0915115ceb
+
+- Executable version verification exit code: 0.
+- Independent cryptographic signature not verified.
+- Existing historical Trivy container image preserved.
+- No permanent installation or Docker socket mounting.
+
+The DevOps reference Jenkinsfile Trivy scanning pattern
+was reviewed read-only. Its critical-only failure gate
+was not adopted for the discovery scan.
+
+### Vulnerability database
+
+- Database repository: mirror.gcr.io/aquasec/trivy-db:2.
+- Database schema: 2.
+- Updated: 2026-12-18 07:06:25 UTC.
+- Downloaded: 2026-12-18 11:27:01 UTC.
+- Next update: 2026-12-19 07:06:25 UTC.
+- Database acquisition exit code: 0.
+- Database fresh relative to its next update at scan time.
+
+Database SHA-256:
+
+6e5e24f6085fd612f1af2cbd996c32e260d39c1b60a56ba36ef2b1cf29be5eb8
+
+The database fingerprint remained unchanged after scanning.
+
+### Scan configuration
+
+- Exact Lesson 7.6.1 runner image ID selected.
+- Local Docker Engine image source only.
+- Linux AMD64.
+- Vulnerability scanning only.
+- OS and library package detection.
+- All severity levels included.
+- Unfixed vulnerabilities included.
+- Empty configuration and ignore files.
+- No TRIVY environment overrides detected.
+- Database update disabled during scanning.
+- Offline dependency identification enabled.
+- Telemetry disabled.
+- Discovery exit code policy: zero for findings.
+- JSON schema version 2.
+- Image identity independently matched.
+- Scan duration: 71.79 seconds.
+- Scan execution exit code: 0.
+
+### Scan findings
+
+| Ecosystem | Packages | Critical | High | Medium | Low | Total |
+|-----------|----------|----------|------|--------|-----|-------|
+| Ubuntu    | 508      | 0        | 13   | 1018   | 56  | 1087  |
+| Python    | 89       | 0        | 1    | 1      | 1   | 3     |
+| Node.js   | 2        | 0        | 0    | 0      | 0   | 0     |
+| Total     | 599      | 0        | 14   | 1019   | 57  | 1090  |
+
+Unknown-severity findings: zero.
+
+Counts represent scanner records, not necessarily unique
+components or unique vulnerability identifiers.
+
+Scan report SHA-256:
+
+951fd0ef7ec22e56c3a502c6d4fa32b82348a4e2a34b50db60b2c6c3c1a8e587
+
+### Scanner coverage reconciliation
+
+- Detected OS package count matches the historical
+  inventory of 508 installed packages.
+- Python scanner records: 89.
+- Unique Python name/version pairs: 66.
+- Runtime name/version pairs matched: 52/52.
+- Missing runtime distributions: 0.
+- Additional scanner name/version pairs: 14.
+- Repeated Python package records: 23.
+
+The additional package origins remain subject to
+classification and applicability investigation.
+
+Two third-party SBOM accuracy warnings were observed.
+These warnings are retained as detection limitations.
+
+Complete browser binary vulnerability coverage and
+package-file integrity remain unverified.
+
+### Acceptance and retention
+
+Vulnerability scan execution and structured reporting
+accepted within the tested scope.
+
+Findings do not establish exploitability or remediation
+requirements without further classification.
+
+Security acceptance remains pending Lesson 7.6.3.
+
+The scanner, database and report remain in the owned
+temporary directory for subsequent exercises.
+Raw scan artifacts are not committed to the repository.
+
+No runner rebuild, package upgrade, framework dependency
+change or coding-agent invocation was required.
