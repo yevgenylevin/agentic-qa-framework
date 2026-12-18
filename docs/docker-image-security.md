@@ -236,3 +236,153 @@ Raw scan artifacts are not committed to the repository.
 
 No runner rebuild, package upgrade, framework dependency
 change or coding-agent invocation was required.
+
+## Lesson 7.6.3 - Vulnerability Classification and Scan Policy
+
+Verified: 2026-12-18.
+
+### High-severity classification
+
+Fourteen high-severity records represent five distinct
+vulnerability identifiers.
+
+| Vulnerability | Component | Records | Disposition |
+|---------------|-----------|---------|-------------|
+| CVE-2026-143951 | D-Bus | 7 | Confirmed affected installed version |
+| CVE-2025-3887 | GStreamer | 2 | Confirmed affected installed version |
+| CVE-2026-136270 | glibc | 2 | Confirmed affected installed version |
+| CVE-2026-150246 | shadow-utils | 2 | Confirmed affected installed version |
+| CVE-2025-47273 | setuptools | 1 | Unresolved SBOM-derived finding |
+
+Verified Ubuntu 24.04 fix versions:
+
+- D-Bus: 1.14.10-4ubuntu4.2.
+- glibc: 2.39-0ubuntu8.13.
+- shadow-utils: 1:4.13+dfsg1-4ubuntu3.4.
+- GStreamer: 1.24.2-1ubuntu4+esm1 via Ubuntu Pro ESM Apps.
+
+The GStreamer fix was independently identified through
+the official Ubuntu advisory despite the missing fixed
+version in the Trivy report.
+
+No Ubuntu Pro adoption or package changes were performed.
+
+Official advisory references:
+
+- https://ubuntu.com/security/CVE-2026-143951
+- https://ubuntu.com/security/CVE-2025-3887
+- https://ubuntu.com/security/CVE-2026-136270
+- https://ubuntu.com/security/CVE-2026-150246
+- https://github.com/advisories/GHSA-5rjg-fvgr-3xxf
+- https://github.com/advisories/GHSA-h35f-9h28-mq5c
+- https://github.com/advisories/GHSA-xmj3-9gf7-h52w
+
+### Exposure investigation
+
+- All 13 reported high-severity OS package versions
+  independently confirmed using dpkg-query.
+- Inspection container default identity: root.
+- No D-Bus system socket or configured session address.
+- GStreamer inspection utility absent.
+- Account management utilities present.
+- Nine setuid entries in inspected directories.
+
+These observations describe the inspection container,
+not all possible regression or browser processes.
+
+Controlled workloads and network restrictions may reduce
+exposure but do not establish vulnerability remediation.
+
+### Setuptools provenance investigation
+
+- setuptools not installed on the runtime Python path.
+- setuptools not importable in the inspected runtime.
+- Embedded virtualenv wheels: 82.0.1 and 84.2.1.
+- Both wheel versions exceed the CVE-2025-47273 fix
+  threshold of 78.1.1.
+- Trivy reported two setuptools 70.3.0 metadata records.
+- Both records mapped to historical base layers:
+  layers 2 and 4.
+- Seven SBOM metadata files inspected.
+- Nine setuptools component references identified.
+- Version 70.3.0 references located in pip and
+  virtualenv bundled CycloneDX metadata.
+
+The older executable component was not located.
+The finding remains unresolved rather than being
+classified as a verified false positive.
+
+The observed embedded wheel versions were not represented
+in the earlier Trivy package inventory. Scanner coverage
+limitations remain explicit.
+
+The medium and low setuptools findings have platform-
+specific macOS filesystem and Windows legacy installation
+preconditions respectively. These do not match the
+qualified Linux regression workload. Broader applicability
+and package-file coverage remain unverified.
+
+### Vulnerability acceptance policy
+
+- Critical and high findings block unconditional acceptance.
+- Medium findings receive risk-based review.
+- Low findings are recorded and monitored.
+- Unknown severity requires classification.
+- Unfixed high and critical findings are not suppressed.
+- Invalid reports, incorrect image identities, expired
+  databases and scanner failures block acceptance.
+
+Accepted exceptions must specify vulnerability, affected
+component, version, image identity, supporting evidence,
+compensating controls, owner, approval and expiry.
+
+No exceptions approved for the inspected runner.
+
+Database freshness policy:
+
+- Database age must be between zero and 24 hours.
+- Current time must precede the declared next update.
+- Database fingerprint must remain unchanged during
+  controlled evaluation.
+
+The 24-hour threshold is a project policy decision.
+
+### Gate behaviour verification
+
+Existing discovery report reused using Trivy convert.
+
+| Experiment | Findings | Exit code |
+|------------|----------|-----------|
+| Critical-only control | 0 | 0 |
+| High/Critical gate | 14 | 42 |
+| Missing-image scan | N/A | 1 |
+
+- Database freshness check passed at 5.03 hours.
+- Both filtered reports retained the exact image identity.
+- Missing image scan failed without registry fallback.
+- No successful report created for the failed scan.
+- Original discovery report SHA-256 unchanged.
+
+Exit code 42 identifies matching policy findings in
+the controlled experiment. Other nonzero exit codes
+fail closed.
+
+The critical-only evaluation is a control, not the
+accepted security policy.
+
+Automated CI enforcement remains deferred to Chapter 8.
+The database rejection conditions are defined; exhaustive
+negative freshness testing remains pending.
+
+### Risk tracking and acceptance
+
+- Open issue: SEC-IMG-001, GitHub #80.
+- Strict runner security gate: failed as expected.
+- Security policy behaviour: verified.
+- Unconditional image security acceptance: blocked.
+- Previously qualified functional regression scope retained.
+- No image rebuild, package upgrade or approved exception.
+- No framework runtime changes or coding-agent invocation.
+
+The policy-definition sublesson is accepted independently
+of the unresolved image security findings.

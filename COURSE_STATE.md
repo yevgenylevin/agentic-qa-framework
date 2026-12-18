@@ -11809,3 +11809,38 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.6.3 - Vulnerability Classification and Scan Policy.
+
+## Lesson 7.6.3 - Vulnerability Classification and Scan Policy
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Baseline: 701e605.
+- Five distinct high-severity vulnerability identifiers
+  investigated across 14 scanner records.
+- Official Ubuntu and Python advisories reviewed.
+- All 13 affected OS package versions independently verified.
+- GStreamer ESM fix availability established.
+- Setuptools SBOM-derived discrepancy investigated.
+- Embedded setuptools wheel versions identified.
+- Both setuptools 70.3.0 scanner layer records associated
+  with historical base layers.
+- Seven SBOM metadata files inspected.
+- Older affected executable component not located.
+- Setuptools finding remains unresolved.
+- Explicit vulnerability and exception policy established.
+- Database freshness check passed at 5.03 hours.
+- Critical-only control: zero findings, exit code 0.
+- High/Critical gate: 14 findings, exit code 42.
+- Missing-image scan: exit code 1, no report.
+- Original discovery report integrity preserved.
+- Security risk tracked in GitHub issue #80 (SEC-IMG-001).
+- Strict security acceptance blocked.
+- Existing functional qualification scope retained.
+- Automated CI enforcement deferred to Chapter 8.
+- No package upgrade, image rebuild or approved exception.
+- No runtime changes or coding-agent invocation.
+
+Next: Lesson 7.6.4 - Container Failure Investigation.
