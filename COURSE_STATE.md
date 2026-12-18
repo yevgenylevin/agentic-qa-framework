@@ -11744,3 +11744,34 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 7.6 - Image Security and Troubleshooting.
+
+## Lesson 7.6.1 - Image Inspection and Dependency Provenance
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Baseline: 356ec96.
+- Existing Lesson 7.5 runner identified by full image ID.
+- Five historical base layers matched.
+- Build history verification passed for both images.
+- Historical dependency layers differ.
+- Initial requirements Git blob mismatch reproduced.
+- CRLF conversion independently established as root cause.
+- Archive file identity and normalized Git blob verified.
+- All 46 pinned requirements matched in both images.
+- 52 installed Python distributions per image.
+- 508 installed system packages per image.
+- Python and system inventory fingerprints matched.
+- Browser executable presence checks: 6/6 passed.
+- Dependency integrity checks: 2/2 passed.
+- Both final inventory inspection exit codes: 0.
+- Dependency name/version inventory equivalence accepted.
+- Formal provenance attestation and byte-identical
+  reproducibility remain unverified.
+- Security register: docs/docker-image-security.md.
+- No image rebuild, runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.6.2 - Vulnerability Scanning.
