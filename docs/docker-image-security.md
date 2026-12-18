@@ -512,3 +512,100 @@ No image rebuild or coding-agent invocation occurred.
 
 Issue #80 remains open.
 Unconditional image security acceptance remains blocked.
+
+## Lesson 7.6.5 - Cleanup, Recovery and Security Acceptance
+
+Verified: 2026-12-18.
+
+### Interrupted controller recovery
+
+- Synthetic ownership record persisted atomically.
+- Full container identity recorded before startup.
+- Abrupt controller termination reproduced.
+- Controller exit code: 23.
+- Owned container remained running after interruption.
+- Docker context and daemon identity independently verified.
+- Container name, ID, image and ownership label matched.
+- Network and storage isolation independently verified.
+- Owned container stopped and removed.
+- Original container inventory restored.
+- Temporary recovery record and directory removed.
+
+Complete host shutdown and Docker daemon loss recovery
+were not part of this experiment.
+
+### Controlled test failure classification
+
+- Disposable synthetic Pytest assertion executed.
+- One expected failed assertion in 0.04 seconds.
+- Attached execution and process exit codes: 1.
+- Docker infrastructure error absent.
+- OOMKilled: false.
+- Experimental container removed.
+
+The test failure remains distinct from container startup,
+resource exhaustion and browser provisioning failures.
+
+### Mandatory integration regression
+
+Existing qualified Lesson 7.5 runner reused after
+independent runtime source equivalence verification.
+
+- Native dependency integrity: passed.
+- Native compilation: passed.
+- Container dependency integrity: passed.
+- Container compilation: passed.
+
+| Execution | Passed | Skipped | Duration |
+|-----------|--------|---------|----------|
+| Native parallel | 2580 | 5 | 154.87 seconds |
+| Container parallel | 2584 | 1 | 146.52 seconds |
+| Native sequential GAD | 53 | 0 | 147.41 seconds |
+| Total | 5217 | 6 | 448.80 seconds |
+
+All regression exit codes: zero.
+Container regression OOMKilled: false.
+
+No unexpected failures.
+The controlled assertion failure is excluded from the
+successful regression totals.
+
+### Final resource and artifact verification
+
+- Original and final container inventories matched.
+- Existing GAD development container preserved.
+- Six historical GAD recovery record identities and
+  SHA-256 fingerprints remained unchanged.
+- Discovery report SHA-256 reconfirmed.
+- Vulnerability database SHA-256 reconfirmed.
+- Temporary scanner directory ownership verified.
+- No reparse points detected in the owned directory.
+- Portable scanner, database and raw scan artifacts removed.
+- Historical Trivy and runner images preserved.
+- Git whitespace validation passed.
+
+No raw scan reports were committed to the repository.
+A future remediation verification requires a new scan
+with a sufficiently fresh vulnerability database.
+
+### Final acceptance disposition
+
+Image inspection, vulnerability scanning, security policy
+behaviour, failure investigation and ownership-aware
+recovery are accepted within the tested scope.
+
+Functional integration regression passed.
+
+The existing image failed the strict HIGH/CRITICAL
+security gate. Unconditional security acceptance and
+image promotion remain blocked under issue #80.
+
+No vulnerability exceptions approved.
+No general claim of image security or remediation.
+
+No runtime, framework dependency or test changes.
+No image rebuild or coding-agent invocation.
+ARCH-008 remains open pending subsequent acceptance.
+
+Lesson 7.7 will complete integration reconciliation,
+clean-build verification and the CI/CD handoff contract.

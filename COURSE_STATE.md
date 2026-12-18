@@ -11879,3 +11879,48 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.6.5 - Cleanup, Recovery and Security Acceptance.
+
+## Lesson 7.6.5 - Cleanup, Recovery and Security Acceptance
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Lesson baseline: 356ec96.
+- Tested feature revision: e94ae65.
+- Four preceding sublessons independently verified.
+- Abrupt controller termination reproduced with exit 23.
+- Independent recovery ownership verification passed.
+- Owned interrupted container recovered.
+- Synthetic recovery record and directory removed.
+- Controlled pytest failure: one expected failure in 0.04s.
+- Controlled test exit code: 1, OOMKilled false.
+- Runtime source equivalence with existing image verified.
+- Native and container dependency integrity passed.
+- Native and container compilation passed.
+- Native parallel regression:
+  2580 passed, 5 skipped in 154.87 seconds.
+- Container parallel regression:
+  2584 passed, 1 skipped in 146.52 seconds.
+- Native sequential GAD browser matrix:
+  53 passed in 147.41 seconds.
+- Total regression: 5217 passed, 6 expected skips.
+- Total regression duration: 448.80 seconds.
+- All regression exit codes: zero.
+- Container regression OOMKilled: false.
+- Original container inventory preserved.
+- Six historical recovery record identities and
+  SHA-256 fingerprints unchanged.
+- Scanner database and report fingerprints reconfirmed.
+- Owned temporary scanner directory removed.
+- README and runner documentation updated.
+- No unexpected failures.
+- Security assessment procedures verified.
+- Strict image security acceptance blocked under issue #80.
+- No approved vulnerability exceptions.
+- No runtime, dependency or test changes.
+- No coding-agent invocation.
+- ARCH-008 remains open.
+
+Next: Lesson 7.6 pull request, merge and post-merge acceptance.
