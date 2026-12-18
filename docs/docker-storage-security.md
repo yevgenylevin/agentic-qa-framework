@@ -229,3 +229,108 @@ References:
 
 - https://playwright.dev/python/docs/docker
 - https://docs.docker.com/reference/cli/docker/container/run/
+
+## Safe Report Persistence and Retention
+
+Verified: 2026-12-18.
+
+The existing Chapter 6 reporting implementation was
+qualified using restricted non-root Docker execution
+and disposable storage.
+
+### Docker-managed volume
+
+A dedicated checkout directory was initialized with
+UID 1001, GID 1001 and mode 0700.
+
+The existing Pytest rootdir mechanism selected the
+isolated reporting destination.
+
+Verified publications:
+
+- Sequential execution: 1 passed, manifest version 2.
+- Parallel xdist load execution: 2 passed,
+  manifest version 1.
+
+Both publications succeeded.
+
+Independent read-only verification confirmed:
+
+- Persistent and distinct run identities.
+- Valid storage ownership records.
+- Reporting directories with mode 0700.
+- Reporting files with mode 0600.
+- Files owned by UID 1001.
+- Single-link final files.
+- Matching SHA-256 artifact digests.
+- Complete and coverage-verified reports.
+
+### Retention verification
+
+The existing retention CLI preserved both fresh reports.
+
+An explicit simulated UTC clock verified:
+
+- Preservation before the seven-day boundary.
+- Identification of eligible expired reports.
+- Dry-run without deletion.
+- Removal of both eligible finalized reports.
+- Preservation of an incomplete publication.
+- Preservation of the storage root and coordination lock.
+
+No system clock changes were required.
+
+### Windows-backed bind mount
+
+The tested Docker Desktop filesystem preserved
+requested POSIX ownership and permission modes.
+
+Hard-link creation succeeded.
+
+One sequential test passed and report publication
+succeeded.
+
+Independent Windows inspection confirmed matching
+run identity, SHA-256 digest, completeness, verified
+coverage and passing outcome.
+
+A different Linux identity (UID 1002) was denied
+access to the report directory.
+
+Windows-side ACL security and cross-platform retention
+remain separately unqualified.
+
+### Publication failure isolation
+
+The existing Windows-backed report destination was
+remounted read-only.
+
+Observed behavior:
+
+- Test result: 1 passed.
+- Pytest exit code: 0.
+- Report storage status: allocation_failed.
+- Original report digest unchanged.
+- Original report inventory unchanged.
+
+Test execution and publication outcomes remained
+independent.
+
+### Storage decision
+
+Docker-managed Linux volumes are suitable for the
+tested secure publication and retention workflows.
+
+Windows-backed bind mounts support the tested safe
+report publication and host inspection workflow.
+
+Do not generalize these results to untested filesystem
+drivers or assume Windows ACL qualification.
+
+Preserve existing report ownership, publication,
+redaction and retention contracts.
+
+All experimental resources were removed.
+The existing GAD development container was preserved.
+
+No framework implementation changes were required.

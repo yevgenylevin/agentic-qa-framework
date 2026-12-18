@@ -11418,3 +11418,31 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.4.4 - Safe Report Persistence and Retention.
+
+## Lesson 7.4.4 - Safe Report Persistence and Retention
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.4.
+- Baseline: e647119.
+- Restricted non-root report publication verified.
+- Sequential and parallel volume-backed reports published.
+- Manifest versions 1 and 2 verified.
+- Report identities, permissions and digests verified.
+- Seven-day retention boundary verified.
+- Two expired reports safely removed.
+- Incomplete publication preserved.
+- Windows-backed bind mount publication verified.
+- Independent Windows report inspection passed.
+- Different Linux user access rejected.
+- Read-only publication failure safely isolated.
+- Total targeted Pytest executions: 5 passed.
+- All four Pytest exit codes: 0.
+- Experimental containers, volume and directory removed.
+- Existing GAD development container preserved.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.4.5 - Security Verification and Integration.
