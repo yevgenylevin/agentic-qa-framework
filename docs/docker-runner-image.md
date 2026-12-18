@@ -1,7 +1,7 @@
 ﻿# Containerized QA Runner
 
-Status: Preliminary qualification completed in Lesson 7.2.
-Full container regression qualification remains in Lesson 7.5.
+Status: Containerized regression qualification completed
+within the tested scope of Lesson 7.5.
 
 ## Architecture
 
@@ -42,6 +42,21 @@ Example in PowerShell:
 
 Expected inventory: 2585 default tests.
 
+## Verified regression commands
+
+Sequential execution:
+
+    docker run --rm --init --network none --shm-size 512m agentic-qa-runner:local
+
+Resource-constrained two-worker execution:
+
+    docker run --rm --init --network none --cpus 2 --memory 3g --memory-swap 3g --shm-size 512m agentic-qa-runner:local python -m pytest -q -n 2 --dist load
+
+Expected Linux regression: 2584 passed, 1 skipped.
+
+See [Containerized Regression Qualification](docker-regression-qualification.md)
+for qualification evidence and limitations.
+
 ## Qualification evidence
 
 - All 46 pinned packages verified.
@@ -54,7 +69,7 @@ Expected inventory: 2585 default tests.
 ## Current boundaries
 
 - Native Windows execution remains supported.
-- Full container regression and resource budget qualification pending.
+- Sequential and resource-constrained two-worker regression qualified.
 - Native-host sequential GAD execution remains supported.
 - Containerized GAD is not qualified.
 - Restricted non-root browser and reporting probes verified.

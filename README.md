@@ -927,8 +927,8 @@ interfaces, resource ownership and security contracts.
 
 See the [Chapter 7 curriculum and acceptance plan](docs/chapter-7-plan.md).
 
-Initial runner image implementation and preliminary qualification
-are complete. Full container regression qualification remains pending.
+Linux AMD64 container regression qualification is complete
+within the tested scope of Lesson 7.5.
 
 GitHub Actions implementation remains deferred to
 the subsequent CI/CD chapter.
@@ -936,7 +936,7 @@ the subsequent CI/CD chapter.
 ## Containerized QA Runner
 
 See [Containerized QA Runner](docs/docker-runner-image.md)
-for the preliminary Linux AMD64 runner and verified build procedure.
+for the qualified Linux AMD64 runner and verified build procedure.
 
 See [Docker Networking and Orchestration](docs/docker-networking.md)
 for verified network behavior, readiness mechanisms and
@@ -949,4 +949,5 @@ See [Docker Storage, Configuration and Security](docs/docker-storage-security.md
 for verified storage behavior, credential injection, privilege
 boundaries, safe report publication and retention.
 
-Full container regression qualification remains pending.
+See [Containerized Regression Qualification](docs/docker-regression-qualification.md)
+for verified execution modes, resource budgets and platform parity.

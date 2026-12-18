@@ -11524,3 +11524,178 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 7.5 - Containerized Regression Execution.
+
+## Lesson 7.5.1 - Default Sequential Regression
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Baseline: 20c9e42.
+- Clean committed-source runner build passed.
+- Build duration: 3.0 seconds.
+- Image revision verified.
+- Linux AMD64, Python 3.12.3 and Playwright 1.65.3.
+- Dependency integrity passed.
+- Default collection: 2585 tests in 2.70 seconds.
+- Container sequential regression:
+  2584 passed, 1 skipped in 180.64 seconds.
+- Expected Windows junction skip.
+- Collection and regression exit codes: 0.
+- Container OOMKilled: false.
+- No unexpected failures.
+- Regression qualification register created.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+- Parallel and parity qualification pending.
+
+Next: Lesson 7.5.2 - Parallel Execution and Resource Budgets.
+
+## Lesson 7.5.2 - Parallel Execution and Resource Budgets
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Baseline: d37071e.
+- Existing runner image reused.
+- Two xdist workers with load scheduling.
+- CPU ceiling: 2 CPU equivalents.
+- Memory ceiling: 3 GiB.
+- Additional swap disabled.
+- Private shared memory: 512 MiB.
+- Effective cgroup limits independently verified.
+- Parallel regression:
+  2584 passed, 1 skipped in 130.34 seconds.
+- Expected Windows junction skip.
+- Exit codes: 0.
+- OOMKilled: false.
+- Sequential and parallel outcomes identical.
+- Observed regression duration reduction: 27.8 percent.
+- No unexpected failures.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.5.3 - Browser Matrix Qualification.
+
+## Lesson 7.5.3 - Browser Matrix Qualification
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Baseline: 6a9836f.
+- Existing runner reused.
+- Ten Playwright modules selected.
+- Collection: 181 tests in 0.26 seconds.
+- Chromium, Firefox and WebKit: 56 executions each.
+- Five fixed Chromium lifecycle scenarios.
+- Eight browser-independent dataset scenarios.
+- Sequential browser regression:
+  181 passed, 1 warning in 115.10 seconds.
+- No failures or skips.
+- Collection and regression exit codes: 0.
+- OOMKilled: false.
+- Historical WebKit Set-Cookie inspection warning reproduced.
+- Existing security and behavioral assertions preserved.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.5.4 - Conditional GAD Execution Qualification.
+
+## Lesson 7.5.4 - Conditional GAD Execution Qualification
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed within recorded scope.
+
+- Branch: feature/lesson-7.5.
+- Baseline: 030b46a.
+- Runner Docker CLI and socket absence reconfirmed.
+- Isolation verification exit code: 0.
+- Native-host sequential GAD retained.
+- Native GAD regression exit code: 0.
+- Subsequent three-browser collection:
+  53 tests in 0.06 seconds.
+- Collection exit code: 0.
+- Original Docker container inventory unchanged.
+- Two historical recovery records preserved.
+- Recovery inspections: 2/2 passed.
+- No corresponding containers found.
+- No new recovery records.
+- Detailed regression counts and duration unavailable
+  because the terminal output was cleared.
+- Exact GAD regression results will be reconfirmed
+  during Lesson 7.5.6.
+- Containerized GAD remains unqualified.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.5.5 - Host versus Container Regression Parity.
+
+## Lesson 7.5.5 - Host versus Container Regression Parity
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Baseline: 62173c5.
+- Native and container collection: 2585 identities each.
+- Case-sensitive collection differences: 0.
+- All six distinct platform-specific skip scenarios reconciled.
+- Native targeted regression:
+  67 passed, 5 skipped in 6.12 seconds.
+- Container targeted regression:
+  71 passed, 1 skipped in 2.76 seconds.
+- Both successful regression exit codes: 0.
+- Both successful reporting probes passed.
+- Two controlled assertion failures verified.
+- Both controlled pytest exit codes: 1.
+- Both controlled failure reporting probes passed.
+- Version 2 publications and artifact digests verified.
+- Coverage and report completeness verified.
+- Test outcomes and publication outcomes remain independent.
+- No unexpected failures.
+- No permanent runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.5.6 - Runner Qualification and Acceptance.
+
+## Lesson 7.5.6 - Runner Qualification and Acceptance
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Lesson baseline: 20c9e42.
+- Tested feature revision: 302a47f.
+- Five preceding sublessons independently verified.
+- Native and container dependency integrity passed.
+- Native and container Python compilation passed.
+- Git whitespace validation passed.
+- Native parallel regression:
+  2580 passed, 5 skipped in 142.50 seconds.
+- Container parallel regression:
+  2584 passed, 1 skipped in 129.52 seconds.
+- Native sequential GAD browser matrix:
+  53 passed in 148.43 seconds.
+- Total pre-merge regression:
+  5217 passed, 6 expected skips.
+- Total regression duration: 420.45 seconds.
+- All regression exit codes: 0.
+- Container OOMKilled: false.
+- Detailed GAD regression evidence reconfirmed.
+- Original container and recovery inventories preserved.
+- Supported runner execution modes documented.
+- README and runner documentation updated.
+- No unexpected failures.
+- No runtime, dependency or test modifications.
+- No coding-agent invocation.
+- ARCH-008 remains open.
+
+Next: Lesson 7.5 pull request, merge and post-merge acceptance.
