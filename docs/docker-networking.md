@@ -40,3 +40,38 @@ References:
 
 - https://docs.docker.com/engine/network/drivers/bridge/
 - https://docs.docker.com/engine/network/port-publishing/
+
+## Host and Container Loopback Boundaries
+
+Verified: 2026-12-18.
+
+A loopback-only HTTP service was created in a dedicated
+bridge network with a dynamically published host port.
+
+Observed results:
+
+- Service-container loopback request: HTTP 200.
+- Peer-container DNS resolution: successful.
+- Peer-container loopback connection: refused.
+- Peer-container connection to service IP: refused.
+- Windows host request through published port:
+  RemoteDisconnected.
+
+The service was recreated on the same network with the
+same container name and published host port.
+
+Changing the application binding to 0.0.0.0 produced:
+
+- Peer-container HTTP response: 200.
+- Windows host HTTP response: 200.
+
+Container loopback and host loopback are distinct
+network namespace boundaries. Port publishing does not
+override the application listening address.
+
+Binding to all container IPv4 interfaces does not
+automatically publish the service on all host interfaces.
+
+The host binding remained restricted to 127.0.0.1.
+
+Containerized GAD execution remains unqualified.

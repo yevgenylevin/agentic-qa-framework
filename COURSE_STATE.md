@@ -11194,3 +11194,27 @@ Status: Local technical acceptance completed.
 - Full regression deferred to the lesson integration gate.
 
 Next: Lesson 7.3.2 - Host and Container Loopback Boundaries.
+
+## Lesson 7.3.2 - Host and Container Loopback Boundaries
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Baseline: 138aa19.
+- Container-local loopback HTTP connectivity verified.
+- Peer-container DNS resolution verified.
+- Two expected peer TCP connection refusals verified.
+- Expected host RemoteDisconnected verified.
+- Controlled application binding comparison completed.
+- Original network and published host port preserved
+  across the comparison.
+- Peer and host HTTP connectivity restored.
+- All four Python probe exit codes: 0.
+- Experimental resources removed.
+- Networking documentation extended.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.3.3 - Compose Orchestration and Health Checks.
