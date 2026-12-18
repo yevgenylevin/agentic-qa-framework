@@ -11348,3 +11348,25 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 7.4 - Storage, Configuration and Security.
+
+## Lesson 7.4.1 - Bind Mounts, Volumes and Ephemeral Storage
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.4.
+- Baseline: ea551e6.
+- Existing Linux AMD64 runner image reused.
+- Four storage mechanisms verified.
+- Container restart and removal behavior verified.
+- Bind-mounted data independently verified from Windows.
+- Read-only mount negative checks: 4/4.
+- All four Python verification exit codes: 0.
+- Experimental containers, volume and directory removed.
+- Existing GAD development container preserved.
+- Storage strategy documented.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.4.2 - Configuration Injection and Secret Handling.
