@@ -11664,3 +11664,38 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.5.6 - Runner Qualification and Acceptance.
+
+## Lesson 7.5.6 - Runner Qualification and Acceptance
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Lesson baseline: 20c9e42.
+- Tested feature revision: 302a47f.
+- Five preceding sublessons independently verified.
+- Native and container dependency integrity passed.
+- Native and container Python compilation passed.
+- Git whitespace validation passed.
+- Native parallel regression:
+  2580 passed, 5 skipped in 142.50 seconds.
+- Container parallel regression:
+  2584 passed, 1 skipped in 129.52 seconds.
+- Native sequential GAD browser matrix:
+  53 passed in 148.43 seconds.
+- Total pre-merge regression:
+  5217 passed, 6 expected skips.
+- Total regression duration: 420.45 seconds.
+- All regression exit codes: 0.
+- Container OOMKilled: false.
+- Detailed GAD regression evidence reconfirmed.
+- Original container and recovery inventories preserved.
+- Supported runner execution modes documented.
+- README and runner documentation updated.
+- No unexpected failures.
+- No runtime, dependency or test modifications.
+- No coding-agent invocation.
+- ARCH-008 remains open.
+
+Next: Lesson 7.5 pull request, merge and post-merge acceptance.

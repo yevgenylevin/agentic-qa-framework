@@ -247,3 +247,67 @@ The probes are not production artifact validators.
 Collection, platform-specific outcomes, successful reporting
 and controlled failure semantics are accepted within the
 tested native and containerized execution scopes.
+
+## Lesson 7.5.6 - Runner Qualification and Acceptance
+
+Verified: 2026-12-18.
+
+### Final regression gate
+
+- Native parallel regression:
+  2580 passed, 5 skipped in 142.50 seconds.
+- Container parallel regression:
+  2584 passed, 1 skipped in 129.52 seconds.
+- Native sequential GAD browser matrix:
+  53 passed in 148.43 seconds.
+- Total: 5217 passed, 6 expected skips.
+- Total regression duration: 420.45 seconds.
+- All regression exit codes: 0.
+- Container OOMKilled: false.
+
+Both resource-constrained parallel container regressions
+produced identical outcomes in 130.34 and 129.52 seconds.
+
+The missing detailed GAD evidence from Lesson 7.5.4
+has been reconfirmed.
+
+Native and container dependency integrity and compilation
+passed. Git whitespace validation passed.
+
+Original container and historical recovery record
+inventories remained unchanged.
+
+### Qualified execution modes
+
+- Native Windows default sequential and parallel execution.
+- Linux AMD64 container default sequential execution.
+- Linux AMD64 container two-worker xdist load execution.
+- Containerized synthetic Chromium, Firefox and WebKit tests.
+- Native-host sequential GAD browser matrix.
+- Approved structured success and failure reporting.
+
+### Accepted parallel resource budget
+
+- Two CPU equivalents.
+- 3 GiB memory ceiling.
+- No additional swap.
+- Two xdist workers with load scheduling.
+- 512 MiB private shared memory.
+- External network disabled.
+
+### Remaining boundaries
+
+- Full non-root regression remains unqualified.
+- Sandbox-enabled Chromium remains unqualified.
+- Containerized and distributed GAD remain unsupported.
+- Untrusted web content is outside the runner scope.
+- ARM64 and hosted CI remain unqualified.
+- Minimum resource requirements remain unmeasured.
+- Image vulnerability scanning remains in Lesson 7.6.
+- Clean-build final qualification remains in Lesson 7.7.
+- ARCH-008 remains open.
+
+Runner regression qualification is accepted within the
+tested scope.
+
+No runtime, dependency or test modifications were needed.
