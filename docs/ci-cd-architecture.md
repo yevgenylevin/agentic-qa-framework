@@ -267,3 +267,47 @@ Branch protection and required CI checks remain
 deferred until Lesson 8.7.4.
 
 No executable workflow has been introduced.
+
+## Architecture Review and Acceptance
+
+Lesson: 8.1.5.
+Date: 2026-12-18.
+
+Status: Architecture accepted; hosted implementation pending.
+
+### Accepted architecture
+
+- Standard GitHub-hosted ubuntu-24.04 x64 runners.
+- Independent native, container and GAD jobs.
+- Colocated container build, regression and image scanning.
+- Existing execution commands and resource budgets retained.
+- Sequential GAD execution preserved.
+- Independent functional and security outcomes.
+- Restricted action allowlist and immutable action references.
+- Minimum workflow permissions and no repository secrets.
+- Public CI diagnostic and artifact disclosure boundaries.
+- Gradual workflow qualification before required CI checks.
+
+### Implementation order
+
+1. Introduce a restricted hosted runner inspection workflow.
+2. Qualify Python and Playwright provisioning.
+3. Qualify native hosted regression.
+4. Qualify containerized regression.
+5. Qualify hosted sequential GAD.
+6. Qualify structured reporting and artifact transfer.
+7. Implement strict image security enforcement.
+8. Establish final integration and required checks.
+
+### Acceptance boundaries
+
+- Hosted execution has not yet been qualified.
+- No executable workflow exists.
+- Automated artifact publication remains unqualified.
+- Image security acceptance remains blocked under issue #80.
+- ARCH-008 remains open.
+- Required CI checks remain deferred.
+- Chapter 7 historical regression evidence remains valid
+  for unchanged executable inputs.
+
+Proceed to Lesson 8.2.1 after Lesson 8.1 integration.

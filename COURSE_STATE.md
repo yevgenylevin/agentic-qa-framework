@@ -12329,3 +12329,34 @@ Status: Local acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 8.1.5 - Architecture Review and Acceptance.
+
+## Lesson 8.1.5 - Architecture Review and Acceptance
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Lesson baseline: 860a1b7.
+- Verified pre-acceptance revision: 9464739.
+- Four preceding sublessons independently verified.
+- Local and remote feature branch synchronized.
+- Pre-acceptance changes: two documentation files,
+  374 insertions and zero deletions.
+- Git whitespace validation passed.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git for Windows upgraded through WinGet to address
+  the expiring-token credential compatibility warning.
+- CI/CD architecture and implementation order accepted.
+- Repository security configuration verified.
+- Existing Chapter 7 acceptance boundaries preserved.
+- No runtime, test or dependency modifications.
+- No executable workflows introduced.
+- Historical regression evidence retained under the
+  risk-based regression policy.
+- No duplicate full regression required.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.1 pull request, merge and integration verification.
