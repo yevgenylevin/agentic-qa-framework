@@ -170,3 +170,57 @@ validation to bypass these constraints.
 A future alternative topology requires separate design
 and qualification of its ownership, endpoint identity,
 authenticated transport and recovery mechanisms.
+
+## Networking Failure Investigation and Acceptance
+
+Verified: 2026-12-18.
+
+A disposable Compose application remained operational
+while its health endpoint deliberately returned HTTP 503.
+
+Verified failure behavior:
+
+- Application remained running and unhealthy.
+- Failed health checks returned exit code 1.
+- Dependent QA probe was created but never started.
+- Compose returned the expected exit code 1.
+
+Independent peer diagnostics distinguished:
+
+- DNS resolution success.
+- Available homepage: HTTP 200.
+- Unready health endpoint: HTTP 503.
+- Incorrect HTTP path: HTTP 404.
+- Incorrect TCP port: connection refused.
+
+The diagnostic probe exited with code 0.
+
+Network exposure verification:
+
+- Actual runtime port bindings were empty.
+- Configuration-only candidate without an explicit
+  loopback binding was identified and rejected.
+- Corrected candidate explicitly bound 127.0.0.1.
+- Neither candidate was deployed.
+
+Experimental Compose containers, network and temporary
+configuration files were removed.
+
+## Networking Acceptance
+
+Supported execution paths:
+
+- Native-host sequential GAD integration regression.
+- Containerized Docker-independent default regression,
+  pending full runner qualification in Lesson 7.5.
+
+Containerized GAD remains unqualified.
+
+Existing ownership, recovery, authenticated transport
+and security contracts remain unchanged.
+
+Pre-merge regression:
+
+- Native parallel default: 2580 passed, 5 skipped.
+- Native sequential GAD matrix: 53 passed.
+- No unexpected failures.

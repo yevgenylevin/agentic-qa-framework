@@ -11270,3 +11270,38 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.3.5 - Networking Failure Investigation and Acceptance.
+
+## Lesson 7.3.5 - Networking Failure Investigation and Acceptance
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Lesson baseline: 2324cdb.
+- Tested feature revision: c52024e.
+- Controlled Compose readiness failure reproduced.
+- Expected Compose exit code: 1.
+- Unhealthy dependency prevented probe execution.
+- Endpoint diagnostic checks completed successfully.
+- Diagnostic probe exit code: 0.
+- Configuration-only network exposure checks passed.
+- Experimental resources and files removed.
+- Development container preserved.
+- Dependency integrity and compilation passed.
+- Git whitespace validation passed.
+- Native parallel default regression:
+  2580 passed, 5 skipped in 159.91 seconds.
+- Native sequential GAD browser matrix:
+  53 passed in 134.66 seconds.
+- Total pre-merge regression: 2633 passed, 5 skipped.
+- Total regression duration: 294.57 seconds.
+- Both regression exit codes: 0.
+- Platform-specific skip reasons reconciled.
+- No unexpected failures.
+- Native-host sequential GAD retained.
+- Containerized GAD remains unqualified.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.3 pull request, merge and post-merge acceptance.
