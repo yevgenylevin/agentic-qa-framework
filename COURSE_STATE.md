@@ -11348,3 +11348,137 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 7.4 - Storage, Configuration and Security.
+
+## Lesson 7.4.1 - Bind Mounts, Volumes and Ephemeral Storage
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.4.
+- Baseline: ea551e6.
+- Existing Linux AMD64 runner image reused.
+- Four storage mechanisms verified.
+- Container restart and removal behavior verified.
+- Bind-mounted data independently verified from Windows.
+- Read-only mount negative checks: 4/4.
+- All four Python verification exit codes: 0.
+- Experimental containers, volume and directory removed.
+- Existing GAD development container preserved.
+- Storage strategy documented.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.4.2 - Configuration Injection and Secret Handling.
+
+## Lesson 7.4.2 - Configuration Injection and Secret Handling
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.4.
+- Baseline: d3b6605.
+- Environment injection metadata exposure demonstrated.
+- Mounted credential absent from environment metadata.
+- Configuration precedence verified.
+- Existing credential loading and redaction verified.
+- Credential precedence and rejection checks: 3/3.
+- Original runner configuration checks: 3/3.
+- Image metadata and history sentinel checks passed.
+- All four Python verification exit codes: 0.
+- Experimental containers and temporary files removed.
+- Existing GAD development container preserved.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.4.3 - Non-Root Execution and Privilege Boundaries.
+
+## Lesson 7.4.3 - Non-Root Execution and Privilege Boundaries
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.4.
+- Baseline: 2eb328e.
+- Root and pwuser identity probes passed.
+- Workspace and temporary storage permissions verified.
+- Docker socket absent in both modes.
+- Effective and bounding capabilities reduced to zero.
+- No-new-privileges and seccomp filtering verified.
+- Three browser engines launched successfully as pwuser.
+- Chromium sandbox launch limitation reproduced.
+- User namespace creation rejected.
+- Restricted non-root Playwright regression:
+  18 passed in 15.87 seconds.
+- Full non-root regression remains unqualified.
+- Existing runner architecture retained.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.4.4 - Safe Report Persistence and Retention.
+
+## Lesson 7.4.4 - Safe Report Persistence and Retention
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.4.
+- Baseline: e647119.
+- Restricted non-root report publication verified.
+- Sequential and parallel volume-backed reports published.
+- Manifest versions 1 and 2 verified.
+- Report identities, permissions and digests verified.
+- Seven-day retention boundary verified.
+- Two expired reports safely removed.
+- Incomplete publication preserved.
+- Windows-backed bind mount publication verified.
+- Independent Windows report inspection passed.
+- Different Linux user access rejected.
+- Read-only publication failure safely isolated.
+- Total targeted Pytest executions: 5 passed.
+- All four Pytest exit codes: 0.
+- Experimental containers, volume and directory removed.
+- Existing GAD development container preserved.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.4.5 - Security Verification and Integration.
+
+## Lesson 7.4.5 - Security Verification and Integration
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.4.
+- Lesson baseline: ea551e6.
+- Tested feature revision: 2fa5b13.
+- Security runner build successful.
+- Build-context exclusion probes: 6/6.
+- Framework files inspected: 392.
+- Synthetic sentinel exclusion verified.
+- Image revision label verified.
+- Container security regression:
+  238 passed, 1 skipped in 54.72 seconds.
+- Authenticated browser security:
+  3 passed, 1 skipped in 10.63 seconds.
+- Windows junction skip independently confirmed.
+- Dependency integrity and compilation passed.
+- Native parallel default regression:
+  2580 passed, 5 skipped in 195.30 seconds.
+- Native sequential GAD browser matrix:
+  53 passed in 194.70 seconds.
+- Total pre-merge regression: 2633 passed, 5 skipped.
+- Total native regression duration: 390.00 seconds.
+- All regression exit codes: 0.
+- No unexpected failures.
+- Experimental resources removed.
+- Existing security and ownership contracts preserved.
+- Remaining qualification limitations documented.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.4 pull request, merge and post-merge acceptance.
