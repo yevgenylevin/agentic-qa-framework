@@ -11482,3 +11482,45 @@ Status: Pre-merge technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.4 pull request, merge and post-merge acceptance.
+
+## Lesson 7.4 - Final Integration Checkpoint
+
+Date: 2026-12-18.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #78.
+- Baseline commit:
+  ea551e6332b31ffb73d5d276ed044ddd20d20af0.
+- Final feature commit:
+  c864a2ca2bbf5930c555edac25f65aee3202813b.
+- Merge commit:
+  47cb9211cc726279a2612a98e7a01f7859131427.
+- Regular merge preserving all five sublesson commits.
+- Four changed files, 563 insertions, two deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  962c099e7719a10d26c7c0e624b7dfa874502b00.
+- Pre-merge parallel default regression:
+  2580 passed, 5 skipped in 195.30 seconds.
+- Pre-merge sequential GAD browser matrix:
+  53 passed in 194.70 seconds.
+- Post-merge sequential default regression:
+  2580 passed, 5 skipped in 323.89 seconds.
+- Total successful native regression executions: 5213.
+- Total platform-dependent skipped executions: 10.
+- Total native regression duration: 713.89 seconds.
+- All regression exit codes: 0.
+- No unexpected failures.
+- Storage, configuration and security acceptance completed.
+- Existing Chapter 6 security contracts preserved.
+- Remaining runner qualification limitations documented.
+- Native-host sequential GAD retained.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+- ARCH-008 remains open.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 7.5 - Containerized Regression Execution.
