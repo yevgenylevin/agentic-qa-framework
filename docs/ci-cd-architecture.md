@@ -119,3 +119,88 @@ Official references:
 - https://docs.github.com/en/actions/get-started/understand-github-actions
 - https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
 - https://docs.github.com/en/actions/concepts/runners/github-hosted-runners
+
+## Runner Selection and Execution Topology
+
+Lesson: 8.1.3.
+
+### Selected runner
+
+Standard GitHub-hosted ubuntu-24.04 x64.
+
+Published public-repository runner specification:
+
+- Four CPUs.
+- 16 GB RAM.
+- 14 GB SSD storage.
+- Standard hosted runner usage available without
+  additional runner charges for public repositories.
+
+The explicit Ubuntu version aligns with the existing
+Noble-based Playwright runner environment.
+
+The hosted runner image itself is not immutable.
+Record actual runtime environment characteristics
+during qualification.
+
+### Rejected and deferred alternatives
+
+- ubuntu-latest: avoid unnecessary OS-version drift.
+- ubuntu-slim: insufficient CPU for the existing
+  qualified two-worker configuration.
+- Windows hosted runner: deferred until justified.
+- Self-hosted runner: unnecessary maintenance and
+  security overhead for the initial architecture.
+- Larger paid runners: no demonstrated requirement.
+
+### Selected execution topology
+
+Three independently provisioned hosted jobs:
+
+1. Native regression.
+2. Container build, regression and security assessment.
+3. Native-host sequential GAD regression.
+
+Independent jobs may execute concurrently.
+
+Keep the container build, regression and image scan
+within the same job initially.
+
+Verify that functional regression and security
+assessment use the same immutable image identity.
+
+Preserve independent functional and security outcomes.
+A functional failure must not silently suppress scanning
+of a successfully built image.
+
+Do not require external image publication or
+cross-job Docker image transfer.
+
+### Initial resource configuration
+
+- Native regression: two xdist workers.
+- Container regression: two xdist workers.
+- Container CPU ceiling: two CPU equivalents.
+- Container memory ceiling: 3 GiB.
+- Additional container swap: disabled.
+- Container shared memory: 512 MiB.
+- Container default regression: isolated networking.
+- GAD: sequential native-host execution.
+- GAD browsers: Chromium, Firefox and WebKit.
+
+Measure hosted runtime characteristics, available
+storage, provisioning duration and resource usage
+before confirming hosted execution suitability.
+
+Preserve applicable Windows-specific verification
+when platform-sensitive behavior changes.
+
+Hosted execution remains unqualified.
+
+Final workflow triggers, permissions, timeout budgets,
+artifact policies and required integration checks
+remain subject to subsequent lesson acceptance.
+
+Official reference:
+
+https://docs.github.com/en/actions/reference/runners/github-hosted-runners

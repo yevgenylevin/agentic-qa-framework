@@ -12273,3 +12273,30 @@ Status: Local acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 8.1.3 - Runner Selection and Execution Topology.
+
+## Lesson 8.1.3 - Runner Selection and Execution Topology
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Baseline: 581590d.
+- Official hosted runner specifications reviewed.
+- Standard ubuntu-24.04 x64 runner selected.
+- Alternative runner strategies evaluated.
+- Three-job execution topology established.
+- Container build, regression and scan colocated.
+- Independent functional and security outcomes retained.
+- Existing container resource budgets retained.
+- Native two-worker regression selected.
+- Sequential GAD execution preserved.
+- Hosted environment qualification remains pending.
+- No paid runners or external registry required.
+- No executable workflows introduced.
+- No repository settings changes.
+- No runtime, test or dependency changes.
+- No additional regression required.
+- No coding-agent invocation.
+
+Next: Lesson 8.1.4 - Trust Boundaries, Permissions and Pipeline Design.
