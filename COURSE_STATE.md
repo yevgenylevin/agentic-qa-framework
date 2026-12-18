@@ -11605,3 +11605,33 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.5.4 - Conditional GAD Execution Qualification.
+
+## Lesson 7.5.4 - Conditional GAD Execution Qualification
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed within recorded scope.
+
+- Branch: feature/lesson-7.5.
+- Baseline: 030b46a.
+- Runner Docker CLI and socket absence reconfirmed.
+- Isolation verification exit code: 0.
+- Native-host sequential GAD retained.
+- Native GAD regression exit code: 0.
+- Subsequent three-browser collection:
+  53 tests in 0.06 seconds.
+- Collection exit code: 0.
+- Original Docker container inventory unchanged.
+- Two historical recovery records preserved.
+- Recovery inspections: 2/2 passed.
+- No corresponding containers found.
+- No new recovery records.
+- Detailed regression counts and duration unavailable
+  because the terminal output was cleared.
+- Exact GAD regression results will be reconfirmed
+  during Lesson 7.5.6.
+- Containerized GAD remains unqualified.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.5.5 - Host versus Container Regression Parity.

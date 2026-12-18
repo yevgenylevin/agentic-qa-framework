@@ -138,3 +138,40 @@ containerized synthetic workloads.
 
 Containerized GAD and sandbox-enabled Chromium remain
 outside this qualification scope.
+
+## Lesson 7.5.4 - Conditional GAD Execution Qualification
+
+Verified: 2026-12-18.
+
+### Execution topology
+
+- Native-host sequential GAD execution retained.
+- Containerized GAD remains unqualified.
+- Runner Docker CLI and socket absence reconfirmed.
+- Runner isolation verification exit code: 0.
+- Existing endpoint, ownership and recovery contracts preserved.
+
+### Native execution verification
+
+- Native GAD regression exit code: 0.
+- Subsequent three-browser collection:
+  53 tests in 0.06 seconds.
+- Collection exit code: 0.
+- Original Docker container inventory unchanged.
+- Original GAD development container preserved.
+- No new recovery records.
+
+Two historical recovery records dated 2026-12-15
+were present before and after execution.
+
+Both records passed read-only recovery inspection.
+No corresponding containers were found.
+Historical recovery evidence was intentionally preserved.
+
+The regression terminal summary was accidentally cleared.
+The detailed outcome counts and duration are unavailable.
+Exact regression results will be reconfirmed during the
+final integration gate in Lesson 7.5.6.
+
+No Docker socket mounting, privileged execution,
+transport-policy relaxation or runtime changes were required.
