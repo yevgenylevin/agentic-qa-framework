@@ -11524,3 +11524,30 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 7.5 - Containerized Regression Execution.
+
+## Lesson 7.5.1 - Default Sequential Regression
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Baseline: 20c9e42.
+- Clean committed-source runner build passed.
+- Build duration: 3.0 seconds.
+- Image revision verified.
+- Linux AMD64, Python 3.12.3 and Playwright 1.65.3.
+- Dependency integrity passed.
+- Default collection: 2585 tests in 2.70 seconds.
+- Container sequential regression:
+  2584 passed, 1 skipped in 180.64 seconds.
+- Expected Windows junction skip.
+- Collection and regression exit codes: 0.
+- Container OOMKilled: false.
+- No unexpected failures.
+- Regression qualification register created.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+- Parallel and parity qualification pending.
+
+Next: Lesson 7.5.2 - Parallel Execution and Resource Budgets.
