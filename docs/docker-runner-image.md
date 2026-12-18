@@ -57,8 +57,10 @@ Expected inventory: 2585 default tests.
 - Full container regression and resource budget qualification pending.
 - Native-host sequential GAD execution remains supported.
 - Containerized GAD is not qualified.
-- Non-root execution and browser sandbox qualification pending.
-- Artifact persistence and security verification pending.
+- Restricted non-root browser and reporting probes verified.
+- Full non-root regression and sandbox-enabled Chromium remain unqualified.
+- Targeted safe report persistence, retention and security verification completed.
+- Windows-side ACL security and cross-platform retention remain unqualified.
 - Image vulnerability scanning pending.
 - ARM64 and hosted CI execution remain unqualified.
 - Byte-identical image reproducibility has not been established.

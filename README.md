@@ -944,3 +944,9 @@ GAD topology constraints.
 
 Native-host sequential GAD execution remains supported.
 Containerized GAD execution remains unqualified.
+
+See [Docker Storage, Configuration and Security](docs/docker-storage-security.md)
+for verified storage behavior, credential injection, privilege
+boundaries, safe report publication and retention.
+
+Full container regression qualification remains pending.

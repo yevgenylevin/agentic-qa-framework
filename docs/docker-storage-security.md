@@ -334,3 +334,86 @@ All experimental resources were removed.
 The existing GAD development container was preserved.
 
 No framework implementation changes were required.
+
+## Security Verification and Acceptance
+
+Verified: 2026-12-18.
+
+### Image and build-context verification
+
+A dedicated security runner image was built from
+committed revision 2fa5b13 using the existing pinned
+Dockerfile and dependency layers.
+
+Six synthetic sensitive files were introduced into
+the isolated build context.
+
+- Exclusion probes: 6/6 passed.
+- Framework files inspected: 392.
+- Synthetic sentinel absent from framework files.
+- Synthetic sentinel absent from inspected image metadata
+  and build history.
+- Configuration template preserved.
+- Image revision label verified.
+- Build exit code: 0.
+
+This was a targeted inspection, not an exhaustive
+forensic scan of every inherited image layer.
+
+### Container security regression
+
+Restricted non-root security and reporting regression:
+
+- 238 passed, 1 skipped in 54.72 seconds.
+- Skip: Windows junction test.
+
+Authenticated browser capture restrictions:
+
+- 3 passed, 1 skipped in 10.63 seconds.
+- Chromium, Firefox and WebKit verified.
+- Windows junction skip independently confirmed.
+
+Both regression commands exited with code 0.
+No unexpected security failures occurred.
+
+### Native pre-merge regression
+
+- Dependency integrity passed.
+- Python compilation passed.
+- Git whitespace validation passed.
+- Default parallel regression:
+  2580 passed, 5 skipped in 195.30 seconds.
+- Sequential GAD browser matrix:
+  53 passed in 194.70 seconds.
+- Total: 2633 passed, 5 expected skips.
+- Total duration: 390.00 seconds.
+- Both regression exit codes: 0.
+
+### Acceptance boundaries
+
+The tested container workflows preserve the existing
+Chapter 6 security and reporting contracts.
+
+Restricted non-root execution is qualified only for
+the verified representative workloads.
+
+Full container regression qualification remains in
+Lesson 7.5.
+
+Chromium sandbox-enabled execution, full non-root
+regression and containerized GAD remain unqualified.
+
+Windows-side ACL security and cross-platform retention
+remain separately unqualified.
+
+Image vulnerability scanning remains in Lesson 7.6.
+
+The existing runner must not be used for untrusted web
+content.
+
+Experimental images, build contexts and other resources
+were removed. The existing runner and GAD development
+container were preserved.
+
+No framework implementation or dependency modifications
+were required.
