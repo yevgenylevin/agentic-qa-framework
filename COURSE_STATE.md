@@ -12083,3 +12083,26 @@ security acceptance blocked.
 - No coding-agent invocation.
 
 Next: Lesson 7.7.4 - Supported Execution Mode Matrix.
+
+## Lesson 7.7.4 - Supported Execution Mode Matrix
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.7.
+- Baseline: ea69b12.
+- Supported execution environments reconciled.
+- Historical and current runner qualifications distinguished.
+- Native and container browser matrix documented.
+- Qualified parallel resource budget documented.
+- Platform-specific skip reconciliation retained.
+- Reporting and security applicability documented.
+- Unsupported and deferred execution modes retained.
+- Acceptance register and README updated.
+- Unconditional image security acceptance blocked.
+- Issue #80 and ARCH-008 remain open.
+- No runtime, dependency or test modifications.
+- No additional regression or coding-agent invocation.
+
+Next: Lesson 7.7.5 - GitHub Actions Readiness Contract.

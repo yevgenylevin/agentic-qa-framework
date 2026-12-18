@@ -959,3 +959,7 @@ policy, failure diagnostics and recovery verification.
 Functional runner qualification remains valid within
 the tested scope. Unconditional image security acceptance
 is blocked pending disposition of issue #80.
+
+See [Chapter 7 Architecture and Integration Acceptance](docs/chapter-7-acceptance.md)
+for the consolidated execution mode matrix, final runner
+qualification evidence and security acceptance boundaries.

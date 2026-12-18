@@ -149,7 +149,7 @@ cross-repository runtime dependency is introduced.
 | Requirements and architecture reconciliation | Completed |
 | Reproducible clean-build verification | Passed - 7.7.2 |
 | Full regression and security acceptance | Functional passed; security gate verified; image acceptance blocked - 7.7.3 |
-| Supported execution mode matrix | Pending - 7.7.4 |
+| Supported execution mode matrix | Completed - 7.7.4 |
 | GitHub Actions readiness contract | Pending - 7.7.5 |
 | Merge and post-merge verification | Pending - 7.7.6 |
 
@@ -414,6 +414,131 @@ supported execution matrix and CI/CD readiness contract,
 then complete final integration.
 
 Actual automated CI enforcement remains in Chapter 8.
+
+## Lesson 7.7.4 - Supported Execution Mode Matrix
+
+Verified: 2026-12-18.
+
+### Execution environments
+
+| Environment and execution mode | Disposition |
+| --- | --- |
+| Windows 11 default sequential | Qualified |
+| Windows 11 default parallel, two xdist workers | Qualified |
+| Windows 11 native-host sequential GAD | Qualified |
+| Windows 11 standalone CSV execution | Chapter 6 qualification retained |
+| Ubuntu 24.04 WSL2 | Historical qualification within verified scope |
+| Linux AMD64 historical runner, default sequential | Qualified at previously verified image identity |
+| Linux AMD64 clean runner, two-worker xdist load | Qualified |
+| Linux AMD64 clean runner, browser startup | Qualified for all three engines |
+| Restricted non-root browser and reporting workloads | Previously qualified representative workloads only |
+| Full non-root regression | Unqualified |
+| Sandbox-enabled Chromium | Unqualified |
+| Native Linux outside verified WSL2 paths | Unqualified |
+| ARM64 | Unqualified |
+| Containerized GAD | Unsupported |
+| Distributed GAD | Prohibited |
+| Hosted CI execution | Deferred to Chapter 8 |
+
+Historical runner sequential qualification remains
+valid at the recorded image identity. The final
+clean runner passed parallel regression; a separate
+full sequential run was not repeated at that identity.
+
+### Browser support
+
+| Workload | Chromium | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Native Windows synthetic UI | Qualified | Qualified | Qualified |
+| Native Windows sequential GAD | Qualified | Qualified | Qualified |
+| Historical Linux AMD64 synthetic UI matrix | Qualified | Qualified | Qualified |
+| Clean Linux AMD64 browser startup | Verified | Verified | Verified |
+| Containerized GAD | Unsupported | Unsupported | Unsupported |
+
+The historical containerized synthetic browser matrix
+passed 181 selected executions in Lesson 7.5.3.
+
+The clean runner passed three browser startup probes
+and its full default parallel regression.
+
+The historical WebKit cookie inspection warning remains
+unresolved. Cross-site SameSite enforcement remains
+unqualified.
+
+### Qualified runner resource budget
+
+The clean runner completed its default parallel regression
+in 136.94 seconds using:
+
+- Linux AMD64.
+- Python 3.12.3.
+- Playwright 1.65.3.
+- Two CPU equivalents.
+- 3 GiB memory ceiling.
+- No additional swap.
+- 512 MiB private shared memory.
+- Two xdist workers.
+- Load scheduling.
+- External networking disabled.
+- Default container execution identity.
+- No privileged execution or Docker socket mounting.
+
+Minimum viable resource requirements remain unmeasured.
+
+These are the tested resource settings, not universal
+minimum system requirements.
+
+### Collection and platform-specific outcomes
+
+| Execution | Collected | Passed | Expected skips |
+| --- | --- | --- | --- |
+| Native Windows default | 2585 | 2580 | 5 |
+| Linux AMD64 container default | 2585 | 2584 | 1 |
+| Native sequential GAD matrix | 53 | 53 | 0 |
+
+Windows skips:
+
+- Two directory symlink scenarios.
+- One file symlink scenario.
+- One POSIX permission scenario.
+- One POSIX descriptor-relative publication scenario.
+
+Linux container skip:
+
+- Windows junction scenario.
+
+The native and container default collection identities
+match exactly. No tests were weakened for parity.
+
+### Reporting and security applicability
+
+- Local structured success and failure reporting qualified
+  within the existing sequential and xdist load contracts.
+- Native process exit codes remain authoritative.
+- Report publication success is evaluated independently.
+- Raw authenticated capture remains prohibited.
+- Binary artifact eligibility remains unqualified.
+- Windows-side ACL security remains unqualified.
+- Cross-platform retention remains unqualified.
+- External artifact publication remains deferred.
+- Untrusted web content remains outside runner scope.
+- Unconditional image security acceptance remains blocked.
+
+The clean Linux AMD64 runner is functionally qualified.
+Its image promotion and registry publication remain
+blocked under issue #80.
+
+### Acceptance
+
+Supported, conditional, unsupported and deferred execution
+modes reconciled against Chapter 6 and Chapter 7 evidence.
+
+No new execution topology is authorized by this matrix.
+
+ARCH-008 remains open.
+
+No runtime, dependency or test modifications.
+No additional regression or coding-agent invocation.
 
 ## References
 
