@@ -11370,3 +11370,26 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.4.2 - Configuration Injection and Secret Handling.
+
+## Lesson 7.4.2 - Configuration Injection and Secret Handling
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.4.
+- Baseline: d3b6605.
+- Environment injection metadata exposure demonstrated.
+- Mounted credential absent from environment metadata.
+- Configuration precedence verified.
+- Existing credential loading and redaction verified.
+- Credential precedence and rejection checks: 3/3.
+- Original runner configuration checks: 3/3.
+- Image metadata and history sentinel checks passed.
+- All four Python verification exit codes: 0.
+- Experimental containers and temporary files removed.
+- Existing GAD development container preserved.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.4.3 - Non-Root Execution and Privilege Boundaries.

@@ -68,3 +68,84 @@ References:
 - https://docs.docker.com/engine/storage/bind-mounts/
 - https://docs.docker.com/engine/storage/volumes/
 - https://docs.docker.com/engine/storage/tmpfs/
+
+## Configuration Injection and Secret Handling
+
+Verified: 2026-12-18.
+
+Two network-disabled disposable containers compared
+Docker environment injection with a read-only mounted
+dotenv file.
+
+### Credential delivery
+
+- Docker env-file injection exposed the synthetic
+  credential through container environment metadata.
+- The mounted dotenv credential was absent from
+  container environment metadata.
+- Both delivery mechanisms worked with the existing
+  unified configuration and credential loaders.
+- Metadata inspection did not print credential values.
+
+### Configuration precedence
+
+Verified browser timeout values:
+
+- Base YAML: 30000 milliseconds.
+- Mounted dotenv: 17000 milliseconds.
+- Process environment: 23000 milliseconds.
+- Explicit runtime override: 31000 milliseconds.
+
+The existing credential loader preserved separation
+between general configuration and credential values.
+
+SecretValue string and representation redaction passed.
+
+Additional credential checks:
+
+- Process credential overrides dotenv credential.
+- Blank process credential is rejected.
+- Missing credential is rejected.
+
+All three checks passed.
+
+### Runner image verification
+
+- Local .env file absent.
+- Default API token environment variable absent.
+- Tracked .env.example contains an empty token value.
+- Synthetic sentinel absent from inspected image metadata.
+- Synthetic sentinel absent from inspected build history.
+
+These targeted checks do not constitute an exhaustive
+image-layer security scan.
+
+All four Python verification processes exited with code 0.
+No synthetic credential appeared in captured loader output.
+
+### Credential handling strategy
+
+- Preserve the existing credential loader and precedence.
+- Keep real credentials outside the build context.
+- Do not embed credentials through Dockerfile ARG or ENV.
+- Use dedicated build secret mounts if build-time
+  authentication becomes necessary.
+- Prefer narrowly scoped read-only credential mounts
+  where compatible with the execution environment.
+- Treat Docker environment metadata as potentially sensitive.
+- Do not treat read-only mounts as protection against
+  privileged processes or Docker administrators.
+- Preserve existing diagnostic redaction and safe
+  publication contracts.
+
+No new secret-management dependency is required.
+
+All experimental containers and temporary files were
+removed. The existing GAD development container was
+preserved.
+
+References:
+
+- https://docs.docker.com/build/building/secrets/
+- https://docs.docker.com/compose/how-tos/use-secrets/
+- https://docs.docker.com/reference/cli/docker/container/run/
