@@ -149,3 +149,83 @@ References:
 - https://docs.docker.com/build/building/secrets/
 - https://docs.docker.com/compose/how-tos/use-secrets/
 - https://docs.docker.com/reference/cli/docker/container/run/
+
+## Non-Root Execution and Privilege Boundaries
+
+Verified: 2026-12-18.
+
+### User identity and filesystem permissions
+
+The existing runner defaults to root (UID 0, GID 0).
+The pre-existing Playwright user has UID 1001 and
+GID 1001.
+
+Verified filesystem behavior:
+
+| Directory | Root | pwuser |
+| --- | --- | --- |
+| /workspace | Writable | Permission denied |
+| /tmp | Writable | Writable |
+
+The Docker socket was absent in both execution modes.
+Both identity probes exited with code 0.
+
+### Restricted non-root browser execution
+
+The existing runner successfully executed using:
+
+- pwuser.
+- Network isolation.
+- All Linux capabilities dropped.
+- No new privileges.
+- Default seccomp filtering.
+- Dedicated shared memory allocation.
+
+Effective and bounding capability masks were zero.
+NoNewPrivs was 1 and Seccomp was 2.
+
+Chromium, Firefox and WebKit successfully launched and
+verified synthetic page content.
+
+### Chromium sandbox limitation
+
+Explicit Chromium sandbox-enabled launch failed with
+"No usable sandbox", exit code 1 and SIGTRAP.
+
+Independent user namespace creation failed with
+Operation not permitted.
+
+The exact responsible enforcement layer was not isolated.
+
+Sandbox-enabled Chromium remains unqualified.
+Do not weaken Docker security boundaries to bypass
+this limitation.
+
+### Representative non-root framework regression
+
+Existing Playwright isolation tests executed using all
+three browsers with restricted non-root permissions.
+
+Writable temporary directories were explicitly selected
+for Pytest and Playwright output.
+
+- Result: 18 passed.
+- Duration: 15.87 seconds.
+- Exit code: 0.
+
+### Execution decision
+
+Retain the existing runner image without modifications.
+
+Restricted non-root execution is verified for the tested
+synthetic browser workloads only.
+
+Full non-root regression, sandbox-enabled Chromium and
+persistent reporting compatibility remain unqualified.
+
+Do not use the current runner for untrusted web content.
+
+References:
+
+- https://playwright.dev/python/docs/docker
+- https://docs.docker.com/reference/cli/docker/container/run/

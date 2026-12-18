@@ -11393,3 +11393,28 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.4.3 - Non-Root Execution and Privilege Boundaries.
+
+## Lesson 7.4.3 - Non-Root Execution and Privilege Boundaries
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.4.
+- Baseline: 2eb328e.
+- Root and pwuser identity probes passed.
+- Workspace and temporary storage permissions verified.
+- Docker socket absent in both modes.
+- Effective and bounding capabilities reduced to zero.
+- No-new-privileges and seccomp filtering verified.
+- Three browser engines launched successfully as pwuser.
+- Chromium sandbox launch limitation reproduced.
+- User namespace creation rejected.
+- Restricted non-root Playwright regression:
+  18 passed in 15.87 seconds.
+- Full non-root regression remains unqualified.
+- Existing runner architecture retained.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.4.4 - Safe Report Persistence and Retention.
