@@ -45,3 +45,48 @@ qualification remain pending.
 
 Full non-root regression and containerized GAD remain
 unqualified.
+
+## Lesson 7.5.2 - Parallel Execution and Resource Budgets
+
+Verified: 2026-12-18.
+
+### Resource configuration
+
+- Existing Lesson 7.5.1 runner reused.
+- Pytest-xdist workers: 2.
+- Distribution scheduler: load.
+- CPU ceiling: 2 CPU equivalents.
+- Memory ceiling: 3 GiB.
+- Additional swap: disabled.
+- Private shared memory: 512 MiB.
+- External network disabled.
+
+### Independent resource verification
+
+- cgroup cpu.max: 200000 100000.
+- cgroup memory.max: 3221225472.
+- cgroup memory.swap.max: 0.
+- Docker inspection matched the requested limits.
+
+### Regression results
+
+- 2584 passed, 1 skipped.
+- Duration: 130.34 seconds.
+- Expected Windows junction skip.
+- Pytest and container exit codes: 0.
+- OOMKilled: false.
+- No unexpected failures or worker crashes.
+
+Sequential and parallel regression outcomes are identical.
+
+Observed duration reduction relative to the sequential
+container run: 50.30 seconds, approximately 27.8 percent.
+
+The sequential run did not have identical resource limits.
+This comparison is not a controlled performance benchmark.
+
+Peak resource consumption and the minimum viable memory
+budget remain unmeasured.
+
+Two-worker load execution is accepted within the tested
+resource budget.

@@ -11551,3 +11551,31 @@ Status: Local technical acceptance completed.
 - Parallel and parity qualification pending.
 
 Next: Lesson 7.5.2 - Parallel Execution and Resource Budgets.
+
+## Lesson 7.5.2 - Parallel Execution and Resource Budgets
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Baseline: d37071e.
+- Existing runner image reused.
+- Two xdist workers with load scheduling.
+- CPU ceiling: 2 CPU equivalents.
+- Memory ceiling: 3 GiB.
+- Additional swap disabled.
+- Private shared memory: 512 MiB.
+- Effective cgroup limits independently verified.
+- Parallel regression:
+  2584 passed, 1 skipped in 130.34 seconds.
+- Expected Windows junction skip.
+- Exit codes: 0.
+- OOMKilled: false.
+- Sequential and parallel outcomes identical.
+- Observed regression duration reduction: 27.8 percent.
+- No unexpected failures.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.5.3 - Browser Matrix Qualification.
