@@ -117,3 +117,56 @@ and endpoint qualification.
 Reference:
 
 - https://docs.docker.com/compose/how-tos/startup-order/
+
+## GAD Topology and Ownership Constraints
+
+Verified: 2026-12-18.
+
+The existing DisposableGad manager requires verified local
+Docker access, pinned image identity, container ownership,
+a dynamically allocated loopback endpoint, database
+inspection and recovery evidence.
+
+Native Docker authority verification passed.
+
+The containerized runner had neither an available Docker
+CLI nor the default Docker socket. The existing manager
+refused Docker provisioning as expected.
+
+Authenticated HTTP transport policy verification:
+
+- Literal loopback IP: allowed.
+- localhost hostname: rejected.
+- Docker host alias: rejected.
+- Compose service hostname: rejected.
+- Bridge network IP: rejected.
+
+All five synthetic transport policy checks passed.
+No HTTP requests or credentials were used in these checks.
+
+Native disposable GAD lifecycle verification confirmed:
+
+- Exact container ownership.
+- Verified loopback endpoint.
+- Recovery record creation.
+- HTTP readiness.
+- Database fingerprint availability.
+- Owned container removal.
+- Recovery record removal.
+
+All seven lifecycle checks passed.
+The development container remained unchanged.
+
+Decision:
+
+Retain native-host sequential GAD execution and qualify
+the Docker-independent default regression in the runner.
+
+Containerized GAD remains unsupported under the current
+ownership and endpoint contracts. Do not mount the Docker
+socket, enable privileged execution or weaken transport
+validation to bypass these constraints.
+
+A future alternative topology requires separate design
+and qualification of its ownership, endpoint identity,
+authenticated transport and recovery mechanisms.

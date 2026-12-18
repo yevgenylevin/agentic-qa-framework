@@ -11245,3 +11245,28 @@ Status: Local technical acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 7.3.4 - GAD Topology and Ownership Constraints.
+
+## Lesson 7.3.4 - GAD Topology and Ownership Constraints
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.3.
+- Baseline: 8fb6318.
+- Existing GAD ownership implementation reviewed.
+- Native Docker authority verified.
+- Containerized Docker access refused as expected.
+- Docker CLI and default socket absent from runner.
+- Authenticated transport policy checks: 5/5.
+- Native GAD lifecycle checks: 7/7.
+- All four probe exit codes: 0.
+- Disposable container and recovery record removed.
+- Development container preserved.
+- Native-host sequential GAD topology retained.
+- Containerized GAD remains unqualified.
+- Existing security and ownership contracts preserved.
+- No runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.3.5 - Networking Failure Investigation and Acceptance.
