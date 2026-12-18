@@ -12360,3 +12360,41 @@ Status: Pre-merge technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.1 pull request, merge and integration verification.
+
+## Lesson 8.1 - Final Integration Checkpoint
+
+Date: 2026-12-18.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #83.
+- Baseline commit:
+  860a1b79a3bba0376aa66ba9d436cf36a697266e.
+- Final feature commit:
+  1d5b61c372fc44a36e2e55fd557d5619da7bce36.
+- Merge commit:
+  08d64453df3a4fc809b0951e074f23c204f658b5.
+- Regular merge preserving five sublesson commits.
+- Three documentation files changed.
+- 453 insertions, zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Verified identical feature and merge tree:
+  cf57674c81b4f64018e36e0a3a1b47570e814ba4.
+- Post-merge source differences: zero.
+- Dependency integrity and compilation passed.
+- Repository Actions security configuration verified.
+- GitHub CLI installed and authenticated.
+- Git upgraded and subsequent push completed without
+  the previous expiring-token compatibility warning.
+- CI/CD architecture accepted.
+- No executable changes or workflows introduced.
+- Historical regression evidence retained under the
+  risk-based regression policy.
+- No duplicate regression required.
+- No coding-agent invocation.
+- Hosted execution remains unqualified.
+- Issue #80 and ARCH-008 remain open.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 8.2.1 - Initial Workflow and Hosted Runner Inspection.
