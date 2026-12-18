@@ -386,3 +386,129 @@ negative freshness testing remains pending.
 
 The policy-definition sublesson is accepted independently
 of the unresolved image security findings.
+
+## Lesson 7.6.4 - Container Failure Investigation
+
+Verified: 2026-12-18.
+
+### Experimental isolation
+
+- Exact Lesson 7.5 qualified runner image reused.
+- Unique failure lab identity and ownership labels.
+- Original container inventory captured.
+- No external network access.
+- Explicit resource limits.
+- No Docker socket mounting or privileged execution.
+- Ownership verified before experimental cleanup.
+
+### Container startup failure
+
+A deliberately nonexistent entrypoint was configured.
+
+- Container creation succeeded.
+- Docker startup operation exit code: 1.
+- Recorded container process exit code: 127.
+- Container status: created.
+- OCI runtime executable-not-found error recorded.
+- OOMKilled: false.
+- Experimental container removed.
+
+### Explicit process failure
+
+A valid Python process deliberately returned exit code 7.
+
+- Attached execution exit code: 7.
+- Container process exit code: 7.
+- Container status: exited.
+- Synthetic diagnostic output verified.
+- Infrastructure error absent.
+- OOMKilled: false.
+- Experimental container removed.
+
+### Execution timeout and forced termination
+
+A controlled process ignored the termination signal.
+
+- Startup readiness verified.
+- Process remained running after execution deadline.
+- Shutdown grace period: one second.
+- Docker stop operation exit code: 0.
+- Container process exit code: 137.
+- Container status: exited.
+- OOMKilled: false.
+- Experimental container removed.
+
+### Resource exhaustion
+
+A bounded memory allocation exceeded the container limit.
+
+- Memory ceiling: 64 MiB.
+- Additional swap disabled.
+- Docker resource configuration independently verified.
+- cgroup memory.max: 67108864.
+- cgroup memory.swap.max: 0.
+- Attempted allocation: 128 MiB.
+- Attached execution exit code: 137.
+- Container process exit code: 137.
+- Container status: exited.
+- OOMKilled: true.
+- Experimental container removed.
+
+Identical process exit codes in the timeout and OOM
+experiments represented distinct root causes.
+
+### Browser failure investigation
+
+Identical Chromium probes executed with the qualified
+resource budget.
+
+- CPU ceiling: two CPU equivalents.
+- Memory ceiling: 3 GiB.
+- Additional swap disabled.
+- Private shared memory: 512 MiB.
+- External networking disabled.
+
+Successful control:
+
+- Chromium version: 159.0.8154.6.
+- Browser launch succeeded.
+- Synthetic page assertion passed.
+- Attached execution and process exit codes: 0.
+- OOMKilled: false.
+
+Controlled negative case:
+
+- Browser binaries location deliberately redirected.
+- Container and Python startup succeeded.
+- Playwright browser executable-not-found error reproduced.
+- Browser launch failed before the page assertion.
+- Attached execution and process exit codes: 1.
+- Docker infrastructure error absent.
+- OOMKilled: false.
+
+Both experimental browser containers were removed.
+No browser installation or image modification occurred.
+
+### Cleanup verification
+
+- Original container inventory: one container.
+- Final container inventory: one container.
+- Original and final container identities matched.
+- Owned experimental containers removed: 6/6.
+- No remaining containers with the experiment ownership label.
+- Existing GAD development container preserved.
+
+### Acceptance
+
+Startup, process, timeout, OOM and browser failure
+diagnostic procedures verified.
+
+Operation status, process status, container state and
+diagnostic evidence must be evaluated independently.
+
+No permanent runtime configuration, dependency or
+framework test changes were required.
+No image rebuild or coding-agent invocation occurred.
+
+Issue #80 remains open.
+Unconditional image security acceptance remains blocked.

@@ -11844,3 +11844,38 @@ Status: Local technical acceptance completed.
 - No runtime changes or coding-agent invocation.
 
 Next: Lesson 7.6.4 - Container Failure Investigation.
+
+## Lesson 7.6.4 - Container Failure Investigation
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.6.
+- Baseline: d87c019.
+- Existing qualified runner reused.
+- Ownership-aware experimental cleanup established.
+- Invalid entrypoint failure reproduced.
+- Startup operation exit code: 1.
+- Startup container process exit code: 127.
+- Explicit process failure verified with exit code 7.
+- Execution deadline and forced termination verified.
+- Docker stop exit code: 0.
+- Forced termination process exit: 137, OOMKilled false.
+- Controlled memory exhaustion reproduced.
+- Effective memory ceiling: 64 MiB, zero additional swap.
+- OOM process exit: 137, OOMKilled true.
+- Chromium control launch and page assertion passed.
+- Chromium version: 159.0.8154.6.
+- Missing browser executable failure reproduced.
+- Browser control exit code: 0.
+- Browser failure exit code: 1.
+- Both browser experiments: OOMKilled false.
+- Six owned experimental containers removed.
+- Original container inventory preserved.
+- No unexpected failures.
+- Issue #80 remains open.
+- No runtime, dependency or framework test changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.6.5 - Cleanup, Recovery and Security Acceptance.
