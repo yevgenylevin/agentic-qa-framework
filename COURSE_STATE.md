@@ -11635,3 +11635,32 @@ Status: Local acceptance completed within recorded scope.
 - No coding-agent invocation.
 
 Next: Lesson 7.5.5 - Host versus Container Regression Parity.
+
+## Lesson 7.5.5 - Host versus Container Regression Parity
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.5.
+- Baseline: 62173c5.
+- Native and container collection: 2585 identities each.
+- Case-sensitive collection differences: 0.
+- All six distinct platform-specific skip scenarios reconciled.
+- Native targeted regression:
+  67 passed, 5 skipped in 6.12 seconds.
+- Container targeted regression:
+  71 passed, 1 skipped in 2.76 seconds.
+- Both successful regression exit codes: 0.
+- Both successful reporting probes passed.
+- Two controlled assertion failures verified.
+- Both controlled pytest exit codes: 1.
+- Both controlled failure reporting probes passed.
+- Version 2 publications and artifact digests verified.
+- Coverage and report completeness verified.
+- Test outcomes and publication outcomes remain independent.
+- No unexpected failures.
+- No permanent runtime or dependency changes.
+- No coding-agent invocation.
+
+Next: Lesson 7.5.6 - Runner Qualification and Acceptance.

@@ -175,3 +175,75 @@ final integration gate in Lesson 7.5.6.
 
 No Docker socket mounting, privileged execution,
 transport-policy relaxation or runtime changes were required.
+
+## Lesson 7.5.5 - Host versus Container Regression Parity
+
+Verified: 2026-12-18.
+
+### Collection identity verification
+
+- Native default collection: 2585 test identities.
+- Container default collection: 2585 test identities.
+- Case-sensitive collection differences: 0.
+- Both collection exit codes: 0.
+
+### Platform-specific skip reconciliation
+
+Native Windows skips:
+- Two directory symlink scenarios.
+- One file symlink scenario.
+- One POSIX permission scenario.
+- One POSIX descriptor-relative publication scenario.
+
+All five execute successfully in the Linux container.
+
+The Windows junction scenario passes natively and is
+intentionally skipped in the Linux container.
+
+The platform-specific differences fully reconcile the
+previous full regression outcomes:
+- Native: 2580 passed, 5 skipped.
+- Container: 2584 passed, 1 skipped.
+
+No tests were weakened or modified.
+
+### Successful reporting parity
+
+Storage and retention regression:
+- Native: 67 passed, 5 skipped in 6.12 seconds.
+- Container: 71 passed, 1 skipped in 2.76 seconds.
+- Both native pytest exit codes: 0.
+- Both acceptance probe exit codes: 0.
+
+Both environments verified:
+- Version 2 report publication.
+- Consistent ownership and run identities.
+- Supported schema versions.
+- Matching SHA-256 artifact digests.
+- Verified execution coverage.
+- Complete passing reports.
+- Empty failure evidence execution lists.
+
+### Controlled failure reporting parity
+
+One deliberate assertion failure executed per environment.
+
+- Native: 1 expected failure in 0.09 seconds.
+- Container: 1 expected failure in 0.02 seconds.
+- Both native pytest exit codes: 1.
+- Both structured report outcomes: failed.
+- Both publications successful.
+- Both artifact digests verified.
+- Both acceptance probe exit codes: 0.
+
+Native test outcome and publication success remain
+independent.
+
+Temporary acceptance probes and report directories were
+removed automatically.
+
+The probes are not production artifact validators.
+
+Collection, platform-specific outcomes, successful reporting
+and controlled failure semantics are accepted within the
+tested native and containerized execution scopes.
