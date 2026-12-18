@@ -12202,3 +12202,25 @@ Chapter 7 is complete within its documented functional
 and security acceptance boundaries.
 
 Next: Chapter 8 - CI/CD.
+
+## Chapter 8 - Planning Checkpoint
+
+Date: 2026-12-18.
+
+Status: Curriculum approved; implementation not started.
+
+- Baseline: 4b45cce.
+- Local and remote main identities matched.
+- Initial working tree clean.
+- Chapter 7 acceptance retained.
+- Planned lessons: 7.
+- Planned sublessons: 36.
+- Completed sublessons: 0.
+- CI/CD readiness contract reviewed.
+- Risk-based regression policy retained.
+- No executable changes.
+- No additional regression required.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.1.1 - Existing CI/CD Infrastructure Inventory.

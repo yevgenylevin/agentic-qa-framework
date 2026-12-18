@@ -8610,3 +8610,20 @@ unqualified. Windows junction handling and POSIX security
 behavior require their applicable platform evidence.
 
 No runner image has been selected or built.
+
+## Chapter 8 - Curriculum and Architecture Planning
+
+Date: 2026-12-18.
+
+- Seven lessons and 36 sublessons approved.
+- GitHub Actions is the selected CI/CD platform.
+- Qualified CI will automate applicable mandatory
+  regression gates.
+- Preserve native development and targeted local testing.
+- Independently qualify hosted, container and GAD execution.
+- Preserve safe reporting, security and resource ownership.
+- Reuse applicable DevOps pipeline patterns read-only.
+- Apply the risk-based regression policy.
+- Formal knowledge assessments remain deferred.
+
+Detailed curriculum: docs/chapter-8-plan.md.

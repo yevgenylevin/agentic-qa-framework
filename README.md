@@ -963,3 +963,10 @@ is blocked pending disposition of issue #80.
 See [Chapter 7 Architecture and Integration Acceptance](docs/chapter-7-acceptance.md)
 for the consolidated execution mode matrix, final runner
 qualification evidence and security acceptance boundaries.
+
+## Chapter 8 - CI/CD
+
+See the [Chapter 8 curriculum and acceptance plan](docs/chapter-8-plan.md)
+for GitHub Actions architecture, hosted regression,
+container qualification, GAD integration, secure reporting,
+security gates and final CI/CD integration.
