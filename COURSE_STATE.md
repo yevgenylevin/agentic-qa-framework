@@ -12300,3 +12300,32 @@ Status: Local acceptance completed.
 - No coding-agent invocation.
 
 Next: Lesson 8.1.4 - Trust Boundaries, Permissions and Pipeline Design.
+
+## Lesson 8.1.4 - Trust Boundaries, Permissions and Pipeline Design
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Baseline: af7d7a4.
+- GitHub CLI 2.108.0 installed.
+- GitHub CLI authentication completed.
+- Existing Git remote connectivity verified.
+- Repository Actions permissions restricted.
+- Full-length action SHA enforcement enabled.
+- Checkout and Setup Python allowlist verified.
+- Repository retention reduced to 30 days.
+- All external contributor approval policy verified.
+- Read-only default workflow permissions preserved.
+- Automated pull request creation and approval disabled.
+- Final settings verified through authenticated REST API.
+- Initial workflow trust boundaries established.
+- Public CI diagnostic and artifact boundaries retained.
+- Required integration checks remain deferred.
+- No executable workflows introduced.
+- No framework runtime, test or dependency changes.
+- No additional regression required.
+- No coding-agent invocation.
+
+Next: Lesson 8.1.5 - Architecture Review and Acceptance.

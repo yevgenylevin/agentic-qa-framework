@@ -204,3 +204,66 @@ remain subject to subsequent lesson acceptance.
 Official reference:
 
 https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+
+## Trust Boundaries, Permissions and Pipeline Design
+
+Lesson: 8.1.4.
+
+### Verified repository configuration
+
+- GitHub Actions enabled.
+- Selected actions and reusable workflows policy.
+- Full-length action commit SHA enforcement enabled.
+- Broad GitHub-owned action category disabled.
+- Marketplace verified creator category disabled.
+- Explicit external action allowlist:
+  - actions/checkout@*
+  - actions/setup-python@*
+- Repository retention: 30 days.
+- Fork PR approval required for all external contributors.
+- Default workflow token permissions: read-only.
+- Automated pull request creation and approval disabled.
+
+Repository configuration verified through authenticated
+GitHub CLI REST API responses.
+
+### Workflow security requirements
+
+- Initially restrict workflow triggers to the trusted
+  qualification feature branch.
+- Specify explicit minimum permissions.
+- Disable persistent checkout credentials.
+- Verify action sources and immutable commit references.
+- Do not introduce repository secrets.
+- Do not use pull_request_target.
+- Do not interpolate untrusted event data into shell commands.
+- Do not introduce automatic repository mutations.
+- Preserve independent functional and security outcomes.
+- Preserve native execution exit codes.
+- Use explicit runtime and resource limits.
+
+### Diagnostic and artifact boundaries
+
+- Treat hosted CI logs as public disclosure boundaries.
+- Qualify safe output before enabling hosted regression.
+- Do not print credentials or arbitrary environment dumps.
+- Do not publish raw authenticated captures.
+- Do not enable artifact publication before qualification.
+- Review additional actions before expanding the allowlist.
+- Establish explicit approved artifact retention during
+  Lesson 8.5.
+
+### Administrative tooling
+
+GitHub CLI 2.108.0 installed and authenticated on the
+Windows development workstation.
+
+Repository settings can now be managed and verified
+through authenticated REST API requests.
+
+Existing Git remote connectivity verified.
+
+Branch protection and required CI checks remain
+deferred until Lesson 8.7.4.
+
+No executable workflow has been introduced.
