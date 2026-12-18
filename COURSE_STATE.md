@@ -11924,3 +11924,51 @@ Status: Pre-merge technical acceptance completed.
 - ARCH-008 remains open.
 
 Next: Lesson 7.6 pull request, merge and post-merge acceptance.
+
+## Lesson 7.6 - Final Integration Checkpoint
+
+Date: 2026-12-18.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #81.
+- Baseline commit:
+  356ec968d28a871e00f714800582722627069048.
+- Final feature commit:
+  b0be712b58053ceddbc30ffc31df2cd70deb8310.
+- Merge commit:
+  703f24a5a70fc389695d9035e39bb78ff60612cb.
+- Regular merge preserving all five sublesson commits.
+- Four changed files, 804 insertions and one deletion.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Feature and merged tree hashes identical.
+- Verified tree:
+  1dfb2077e2aba712babc6dbf438de17db034df94.
+- Pre-merge native parallel regression:
+  2580 passed, 5 skipped in 154.87 seconds.
+- Pre-merge container parallel regression:
+  2584 passed, 1 skipped in 146.52 seconds.
+- Pre-merge native GAD browser matrix:
+  53 passed in 147.41 seconds.
+- Post-merge native parallel regression:
+  2580 passed, 5 skipped in 163.37 seconds.
+- Total successful integration executions: 7797.
+- Total expected skipped executions: 11.
+- Total integration regression duration: 612.17 seconds.
+- No unexpected regression failures.
+- Image inspection and dependency inventory verified.
+- Vulnerability scanning and classification completed.
+- Strict security policy behaviour verified.
+- Container failure diagnostics and recovery verified.
+- Existing resource ownership contracts preserved.
+- Functional regression qualification retained.
+- Unconditional image security acceptance blocked.
+- Issue #80 (SEC-IMG-001) remains open.
+- No approved vulnerability exceptions.
+- No runtime, dependency or test modifications.
+- No image rebuild or coding-agent invocation.
+- ARCH-008 remains open.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 7.7 - Final Integration and CI/CD Handoff.
