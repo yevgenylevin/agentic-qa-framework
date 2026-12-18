@@ -1,0 +1,313 @@
+﻿# Chapter 8 - CI/CD Architecture
+
+## Existing Infrastructure Inventory
+
+Date: 2026-12-18.
+Lesson: 8.1.1.
+Baseline: 860a1b7.
+
+### Repository infrastructure
+
+- No committed GitHub Actions workflows.
+- No historical GitHub Actions workflow runs.
+- Main branch protection not enabled.
+- No repository rulesets returned.
+- GitHub CLI unavailable on the development workstation.
+- Existing Dockerfile and build-context exclusions.
+- Digest-pinned Playwright 1.65.3 base image.
+- Multi-stage dependency and runner image build.
+- Existing 46 pinned Python requirements.
+- Default pytest discovery restricted to tests/.
+- Existing GAD Compose configuration.
+- Existing CI/CD readiness contract.
+
+### Repository Actions configuration
+
+Verified through repository settings screenshots:
+
+- Actions enabled.
+- All actions and reusable workflows allowed.
+- Full-length commit SHA enforcement disabled.
+- Check, workflow, status, artifact and log retention:
+  90 days.
+- Fork PR approval required for first-time contributors.
+- Default GITHUB_TOKEN permissions:
+  read repository contents and packages.
+- Actions permitted to create and approve pull requests.
+
+These settings represent the initial inventory, not the
+approved CI security configuration.
+
+Configuration decisions and changes belong to Lesson 8.1.4.
+
+### Existing execution interfaces
+
+- Native sequential default regression.
+- Native parallel default regression.
+- Containerized default regression.
+- Native sequential GAD integration.
+- Dependency integrity verification.
+- Python compilation.
+- Structured reporting and failure evidence.
+- Image security inspection and vulnerability scanning.
+
+See github-actions-readiness.md for exact execution
+commands, resource budgets and acceptance requirements.
+
+### DevOps reference pipeline
+
+Read-only reference: hello-world-gitops/Jenkinsfile.
+
+Existing stages:
+
+1. Checkout.
+2. Docker image build.
+3. Trivy security scan.
+4. Registry publication.
+5. GitOps configuration update.
+
+Reuse checkout, build, scanning and failure-gate patterns.
+
+Do not reuse the CRITICAL-only vulnerability gate,
+registry publication or GitOps writeback.
+
+The QA framework requires independent functional
+acceptance and strict HIGH/CRITICAL security assessment.
+
+### Inventory conclusion
+
+Existing framework and container execution interfaces
+provide the foundation for CI implementation.
+
+Hosted runner execution, workflow behavior, artifact
+publication and automated security gates remain unqualified.
+
+No new workflows, dependencies or repository settings
+changes are required during this inventory.
+
+## Workflow Lifecycle, Events, Jobs and Runners
+
+Lesson: 8.1.2.
+
+- Repository events initiate workflow runs.
+- Workflows define jobs, steps and execution conditions.
+- Steps normally execute sequentially within one job.
+- Independent jobs may execute concurrently.
+- Job dependencies are expressed through needs.
+- Standard GitHub-hosted VM jobs use fresh environments.
+- Separate jobs do not implicitly share files, installed
+  dependencies or locally built Docker images.
+- Cross-job data transfer requires an explicit contract.
+- Dependency caches do not replace validated artifacts.
+- Workflow event and checked-out revision identities
+  must be recorded.
+- Push and pull request events have distinct semantics.
+- Manual workflow dispatch requires workflow availability
+  on the default branch.
+- Privileged pull request target execution is outside
+  the initial workflow scope.
+- Test process failure must remain visible to CI.
+- Reporting and cleanup must not mask execution failure.
+
+Runner selection and final job topology remain subject
+to Lesson 8.1.3 architecture evaluation.
+
+No executable workflow has been introduced.
+
+Official references:
+
+- https://docs.github.com/en/actions/get-started/understand-github-actions
+- https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
+- https://docs.github.com/en/actions/concepts/runners/github-hosted-runners
+
+## Runner Selection and Execution Topology
+
+Lesson: 8.1.3.
+
+### Selected runner
+
+Standard GitHub-hosted ubuntu-24.04 x64.
+
+Published public-repository runner specification:
+
+- Four CPUs.
+- 16 GB RAM.
+- 14 GB SSD storage.
+- Standard hosted runner usage available without
+  additional runner charges for public repositories.
+
+The explicit Ubuntu version aligns with the existing
+Noble-based Playwright runner environment.
+
+The hosted runner image itself is not immutable.
+Record actual runtime environment characteristics
+during qualification.
+
+### Rejected and deferred alternatives
+
+- ubuntu-latest: avoid unnecessary OS-version drift.
+- ubuntu-slim: insufficient CPU for the existing
+  qualified two-worker configuration.
+- Windows hosted runner: deferred until justified.
+- Self-hosted runner: unnecessary maintenance and
+  security overhead for the initial architecture.
+- Larger paid runners: no demonstrated requirement.
+
+### Selected execution topology
+
+Three independently provisioned hosted jobs:
+
+1. Native regression.
+2. Container build, regression and security assessment.
+3. Native-host sequential GAD regression.
+
+Independent jobs may execute concurrently.
+
+Keep the container build, regression and image scan
+within the same job initially.
+
+Verify that functional regression and security
+assessment use the same immutable image identity.
+
+Preserve independent functional and security outcomes.
+A functional failure must not silently suppress scanning
+of a successfully built image.
+
+Do not require external image publication or
+cross-job Docker image transfer.
+
+### Initial resource configuration
+
+- Native regression: two xdist workers.
+- Container regression: two xdist workers.
+- Container CPU ceiling: two CPU equivalents.
+- Container memory ceiling: 3 GiB.
+- Additional container swap: disabled.
+- Container shared memory: 512 MiB.
+- Container default regression: isolated networking.
+- GAD: sequential native-host execution.
+- GAD browsers: Chromium, Firefox and WebKit.
+
+Measure hosted runtime characteristics, available
+storage, provisioning duration and resource usage
+before confirming hosted execution suitability.
+
+Preserve applicable Windows-specific verification
+when platform-sensitive behavior changes.
+
+Hosted execution remains unqualified.
+
+Final workflow triggers, permissions, timeout budgets,
+artifact policies and required integration checks
+remain subject to subsequent lesson acceptance.
+
+Official reference:
+
+https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+
+## Trust Boundaries, Permissions and Pipeline Design
+
+Lesson: 8.1.4.
+
+### Verified repository configuration
+
+- GitHub Actions enabled.
+- Selected actions and reusable workflows policy.
+- Full-length action commit SHA enforcement enabled.
+- Broad GitHub-owned action category disabled.
+- Marketplace verified creator category disabled.
+- Explicit external action allowlist:
+  - actions/checkout@*
+  - actions/setup-python@*
+- Repository retention: 30 days.
+- Fork PR approval required for all external contributors.
+- Default workflow token permissions: read-only.
+- Automated pull request creation and approval disabled.
+
+Repository configuration verified through authenticated
+GitHub CLI REST API responses.
+
+### Workflow security requirements
+
+- Initially restrict workflow triggers to the trusted
+  qualification feature branch.
+- Specify explicit minimum permissions.
+- Disable persistent checkout credentials.
+- Verify action sources and immutable commit references.
+- Do not introduce repository secrets.
+- Do not use pull_request_target.
+- Do not interpolate untrusted event data into shell commands.
+- Do not introduce automatic repository mutations.
+- Preserve independent functional and security outcomes.
+- Preserve native execution exit codes.
+- Use explicit runtime and resource limits.
+
+### Diagnostic and artifact boundaries
+
+- Treat hosted CI logs as public disclosure boundaries.
+- Qualify safe output before enabling hosted regression.
+- Do not print credentials or arbitrary environment dumps.
+- Do not publish raw authenticated captures.
+- Do not enable artifact publication before qualification.
+- Review additional actions before expanding the allowlist.
+- Establish explicit approved artifact retention during
+  Lesson 8.5.
+
+### Administrative tooling
+
+GitHub CLI 2.108.0 installed and authenticated on the
+Windows development workstation.
+
+Repository settings can now be managed and verified
+through authenticated REST API requests.
+
+Existing Git remote connectivity verified.
+
+Branch protection and required CI checks remain
+deferred until Lesson 8.7.4.
+
+No executable workflow has been introduced.
+
+## Architecture Review and Acceptance
+
+Lesson: 8.1.5.
+Date: 2026-12-18.
+
+Status: Architecture accepted; hosted implementation pending.
+
+### Accepted architecture
+
+- Standard GitHub-hosted ubuntu-24.04 x64 runners.
+- Independent native, container and GAD jobs.
+- Colocated container build, regression and image scanning.
+- Existing execution commands and resource budgets retained.
+- Sequential GAD execution preserved.
+- Independent functional and security outcomes.
+- Restricted action allowlist and immutable action references.
+- Minimum workflow permissions and no repository secrets.
+- Public CI diagnostic and artifact disclosure boundaries.
+- Gradual workflow qualification before required CI checks.
+
+### Implementation order
+
+1. Introduce a restricted hosted runner inspection workflow.
+2. Qualify Python and Playwright provisioning.
+3. Qualify native hosted regression.
+4. Qualify containerized regression.
+5. Qualify hosted sequential GAD.
+6. Qualify structured reporting and artifact transfer.
+7. Implement strict image security enforcement.
+8. Establish final integration and required checks.
+
+### Acceptance boundaries
+
+- Hosted execution has not yet been qualified.
+- No executable workflow exists.
+- Automated artifact publication remains unqualified.
+- Image security acceptance remains blocked under issue #80.
+- ARCH-008 remains open.
+- Required CI checks remain deferred.
+- Chapter 7 historical regression evidence remains valid
+  for unchanged executable inputs.
+
+Proceed to Lesson 8.2.1 after Lesson 8.1 integration.

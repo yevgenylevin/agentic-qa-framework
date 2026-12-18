@@ -970,3 +970,7 @@ See the [Chapter 8 curriculum and acceptance plan](docs/chapter-8-plan.md)
 for GitHub Actions architecture, hosted regression,
 container qualification, GAD integration, secure reporting,
 security gates and final CI/CD integration.
+
+See the [Chapter 8 CI/CD architecture](docs/ci-cd-architecture.md)
+for selected runners, execution topology, security policy
+and hosted qualification requirements.

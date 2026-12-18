@@ -12224,3 +12224,139 @@ Status: Curriculum approved; implementation not started.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.1.1 - Existing CI/CD Infrastructure Inventory.
+
+## Lesson 8.1.1 - Existing CI/CD Infrastructure Inventory
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Baseline: 860a1b7.
+- Initial working tree clean.
+- Independent remote repository inventory completed.
+- No existing workflows or workflow runs.
+- No main branch protection enabled.
+- No repository rulesets returned.
+- Existing execution interfaces reviewed.
+- Dockerfile and pytest discovery verified.
+- Repository Actions settings inspected read-only.
+- DevOps Jenkinsfile reviewed read-only.
+- CI/CD inventory: docs/ci-cd-architecture.md.
+- Hosted execution remains unqualified.
+- No repository settings changes.
+- No runtime, test or dependency changes.
+- No additional regression required.
+- No coding-agent invocation.
+
+Next: Lesson 8.1.2 - Workflow Lifecycle, Events, Jobs and Runners.
+
+## Lesson 8.1.2 - Workflow Lifecycle, Events, Jobs and Runners
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Baseline: 80c9ffe.
+- Workflow lifecycle and event semantics reviewed.
+- Job dependencies and runner isolation reviewed.
+- Jenkins and GitHub Actions concepts reconciled.
+- Manual dispatch availability constraint identified.
+- Cross-job resource isolation documented.
+- Failure propagation principles established.
+- Official GitHub documentation reviewed.
+- No executable workflows introduced.
+- No repository settings changes.
+- No runtime, test or dependency changes.
+- No additional regression required.
+- No coding-agent invocation.
+
+Next: Lesson 8.1.3 - Runner Selection and Execution Topology.
+
+## Lesson 8.1.3 - Runner Selection and Execution Topology
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Baseline: 581590d.
+- Official hosted runner specifications reviewed.
+- Standard ubuntu-24.04 x64 runner selected.
+- Alternative runner strategies evaluated.
+- Three-job execution topology established.
+- Container build, regression and scan colocated.
+- Independent functional and security outcomes retained.
+- Existing container resource budgets retained.
+- Native two-worker regression selected.
+- Sequential GAD execution preserved.
+- Hosted environment qualification remains pending.
+- No paid runners or external registry required.
+- No executable workflows introduced.
+- No repository settings changes.
+- No runtime, test or dependency changes.
+- No additional regression required.
+- No coding-agent invocation.
+
+Next: Lesson 8.1.4 - Trust Boundaries, Permissions and Pipeline Design.
+
+## Lesson 8.1.4 - Trust Boundaries, Permissions and Pipeline Design
+
+Date: 2026-12-18.
+
+Status: Local acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Baseline: af7d7a4.
+- GitHub CLI 2.108.0 installed.
+- GitHub CLI authentication completed.
+- Existing Git remote connectivity verified.
+- Repository Actions permissions restricted.
+- Full-length action SHA enforcement enabled.
+- Checkout and Setup Python allowlist verified.
+- Repository retention reduced to 30 days.
+- All external contributor approval policy verified.
+- Read-only default workflow permissions preserved.
+- Automated pull request creation and approval disabled.
+- Final settings verified through authenticated REST API.
+- Initial workflow trust boundaries established.
+- Public CI diagnostic and artifact boundaries retained.
+- Required integration checks remain deferred.
+- No executable workflows introduced.
+- No framework runtime, test or dependency changes.
+- No additional regression required.
+- No coding-agent invocation.
+
+Next: Lesson 8.1.5 - Architecture Review and Acceptance.
+
+## Lesson 8.1.5 - Architecture Review and Acceptance
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-8.1.
+- Lesson baseline: 860a1b7.
+- Verified pre-acceptance revision: 9464739.
+- Four preceding sublessons independently verified.
+- Local and remote feature branch synchronized.
+- Pre-acceptance changes: two documentation files,
+  374 insertions and zero deletions.
+- Git whitespace validation passed.
+- Dependency integrity passed.
+- Python compilation passed.
+- Git for Windows upgraded through WinGet to address
+  the expiring-token credential compatibility warning.
+- CI/CD architecture and implementation order accepted.
+- Repository security configuration verified.
+- Existing Chapter 7 acceptance boundaries preserved.
+- No runtime, test or dependency modifications.
+- No executable workflows introduced.
+- Historical regression evidence retained under the
+  risk-based regression policy.
+- No duplicate full regression required.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.1 pull request, merge and integration verification.
