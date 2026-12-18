@@ -11972,3 +11972,193 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 7.7 - Final Integration and CI/CD Handoff.
+
+## Lesson 7.7.1 - Requirements and Architecture Reconciliation
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.7.
+- Baseline:
+  fd74b495332ad705f1a50f58d9f33199eb1ac70e.
+- Local and remote baseline identities matched.
+- Initial working tree clean.
+- Independent source change reconciliation passed.
+- Chapter 7 change inventory: 13 files,
+  3736 insertions and zero deletions.
+- Existing runtime, tests and pinned dependencies unchanged.
+- Chapter 7 requirements reconciled.
+- Chapter 6 architecture contracts preserved.
+- Historical functional qualification retained.
+- Acceptance register: docs/chapter-7-acceptance.md.
+- Outstanding issues #64, #65, #69 and #80 retained.
+- Unconditional image security acceptance blocked.
+- No approved vulnerability exceptions.
+- ARCH-008 remains open.
+- Final Chapter 7 acceptance gates established.
+- GitHub Actions implementation deferred to Chapter 8.
+- No runtime changes, image rebuild or coding-agent
+  invocation.
+
+Next: Lesson 7.7.2 - Reproducible Clean-Build Verification.
+
+## Lesson 7.7.2 - Reproducible Clean-Build Verification
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.7.
+- Source revision:
+  ed0cdbb054fd6c3558df0d306edab68796d535a5.
+- Independent clean checkout verified.
+- Committed source integrity: 397/397 files.
+- Raw Git blob mismatches: zero.
+- Cache-disabled clean build passed in 45.67 seconds.
+- Clean image ID:
+  sha256:e5a85c83b0dfcbd317e3eb3fc7582b2cec4a3aade0c5bb4bd5587a7236c0888f.
+- Image source revision and platform verified.
+- Five historical base layers matched.
+- Python and OS dependency inventories equivalent.
+- All 46 pinned requirements verified.
+- Dependency integrity passed.
+- Runtime source equivalence: 360/360 files.
+- Native and container collection: 2585 identities each.
+- Collection differences: zero.
+- Browser startup and page assertions: 3/3 passed.
+- All verification exit codes: zero.
+- Original container inventory preserved.
+- Previous runner preserved.
+- Owned temporary build directory removed.
+- Clean runner retained for Lesson 7.7.3.
+- No runtime, dependency or test modifications.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 7.7.3 - Full Regression and Security Acceptance.
+
+## Lesson 7.7.3 - Full Regression and Security Acceptance
+
+Date: 2026-12-18.
+
+Status: Local technical verification completed.
+Functional acceptance passed; unconditional image
+security acceptance blocked.
+
+- Branch: feature/lesson-7.7.
+- Baseline: 5d03d5c.
+- Clean runner image identity verified.
+- Native and container dependency integrity passed.
+- Native and container compilation passed.
+- Native parallel regression:
+  2580 passed, 5 skipped in 159.97 seconds.
+- Clean container parallel regression:
+  2584 passed, 1 skipped in 136.94 seconds.
+- Native sequential GAD matrix:
+  53 passed in 141.85 seconds.
+- Total regression: 5217 passed, 6 expected skips.
+- Total regression duration: 438.76 seconds.
+- All regression exit codes: zero.
+- Container OOMKilled: false.
+- Trivy 0.77.0 acquisition and integrity verified.
+- Fresh database acquisition and freshness verified.
+- Database fingerprint matched Lesson 7.6.
+- Exact clean runner vulnerability scan passed
+  as a discovery procedure in 72.31 seconds.
+- Vulnerability records: 1090.
+- Critical: 0; high: 14; medium: 1019; low: 57.
+- Historical severity and ecosystem counts matched.
+- Five historical high-severity identifiers reproduced.
+- Strict security gate exit code: 42.
+- Blocking finding reconciliation differences: zero.
+- Final security evidence integrity passed.
+- Original container and recovery inventories preserved.
+- Owned temporary scanner artifacts removed.
+- Both runner images retained.
+- Unconditional image security acceptance blocked.
+- Issue #80 and ARCH-008 remain open.
+- No approved vulnerability exceptions.
+- No runtime, dependency or test modifications.
+- No coding-agent invocation.
+
+Next: Lesson 7.7.4 - Supported Execution Mode Matrix.
+
+## Lesson 7.7.4 - Supported Execution Mode Matrix
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.7.
+- Baseline: ea69b12.
+- Supported execution environments reconciled.
+- Historical and current runner qualifications distinguished.
+- Native and container browser matrix documented.
+- Qualified parallel resource budget documented.
+- Platform-specific skip reconciliation retained.
+- Reporting and security applicability documented.
+- Unsupported and deferred execution modes retained.
+- Acceptance register and README updated.
+- Unconditional image security acceptance blocked.
+- Issue #80 and ARCH-008 remain open.
+- No runtime, dependency or test modifications.
+- No additional regression or coding-agent invocation.
+
+Next: Lesson 7.7.5 - GitHub Actions Readiness Contract.
+
+## Lesson 7.7.5 - GitHub Actions Readiness Contract
+
+Date: 2026-12-18.
+
+Status: Local technical acceptance completed.
+
+- Branch: feature/lesson-7.7.
+- Baseline: dfbcae9.
+- CI/CD contract: docs/github-actions-readiness.md.
+- Existing execution and reporting contracts reviewed.
+- DevOps Jenkinsfile reviewed read-only.
+- Regression entry points and resource budgets retained.
+- Hosted execution qualification requirements documented.
+- Image scanning and strict gate semantics documented.
+- Safe artifact handling and retention requirements retained.
+- CI trust and permission boundaries defined.
+- Chapter 7 acceptance register updated.
+- No GitHub Actions workflows introduced.
+- No registry publication or GitOps writeback.
+- Issue #80 and ARCH-008 remain open.
+- No runtime, dependency or test modifications.
+- No additional regression or coding-agent invocation.
+
+Next: Lesson 7.7.6 - Final Integration and Chapter 7 Closure.
+
+## Lesson 7.7.6 - Final Integration and Chapter 7 Closure
+
+Date: 2026-12-18.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-7.7.
+- Lesson baseline: fd74b49.
+- Verified pre-acceptance revision: 81ab81e.
+- Five preceding sublessons independently verified.
+- Local and remote feature branches synchronized.
+- Final source change inventory reconciled.
+- Runtime source comparison exit code: zero.
+- Documentation references: 16/16 valid.
+- Git whitespace validation passed.
+- Mandatory full regression completed in 7.7.3.
+- Total pre-merge regression: 5217 passed, 6 expected skips.
+- Total regression duration: 438.76 seconds.
+- No unexpected regression failures.
+- Clean runner functionally qualified.
+- Strict image security gate verified with exit code 42.
+- Unconditional image security acceptance blocked.
+- Issue #80 and ARCH-008 remain open.
+- No approved vulnerability exceptions.
+- Chapter 8 readiness contract established.
+- No runtime, dependency or test modifications.
+- No GitHub Actions workflows introduced.
+- No coding-agent invocation.
+
+Next: Lesson 7.7 pull request, merge and post-merge acceptance.
