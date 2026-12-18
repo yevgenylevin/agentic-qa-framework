@@ -151,7 +151,7 @@ cross-repository runtime dependency is introduced.
 | Full regression and security acceptance | Functional passed; security gate verified; image acceptance blocked - 7.7.3 |
 | Supported execution mode matrix | Completed - 7.7.4 |
 | GitHub Actions readiness contract | Completed - 7.7.5 |
-| Merge and post-merge verification | Pre-merge accepted; integration pending - 7.7.6 |
+| Merge and post-merge verification | Passed - 7.7.6 |
 
 A completed Chapter 7 integration does not by itself
 authorize image promotion or close issue #80.
@@ -632,6 +632,48 @@ remain mandatory.
 
 No additional regression or coding-agent invocation
 was necessary during this reconciliation.
+
+### Final post-merge acceptance
+
+Verified: 2026-12-18.
+
+- Pull request: #82.
+- Final feature commit:
+  3eb71188e141f49a9a3599635aa5fc73ce17793d.
+- Merge commit:
+  baeac87c30f2b204f9cf99791640ce705affd841.
+- Regular merge preserving all six sublesson commits.
+- Four documentation files changed.
+- 1140 insertions and zero deletions.
+- Local and remote main synchronized.
+- Independent remote merge verification passed.
+- Feature and merged tree hashes identical:
+  40d77b8357d2b69f7a33b37499757a40f98e2e20.
+- Post-merge source differences: zero.
+- Working tree clean.
+
+The user approved the risk-based regression policy
+on 2026-12-18.
+
+This decision supersedes the previously planned duplicate
+post-merge native regression requirement for this lesson.
+
+Valid pre-merge regression evidence is retained:
+
+- Native default: 2580 passed, 5 expected skips.
+- Clean container: 2584 passed, 1 expected skip.
+- Native sequential GAD: 53 passed.
+- All regression execution exit codes: zero.
+
+No new post-merge functional regression was executed.
+
+Chapter 7 functional integration is complete.
+Unconditional image security acceptance and promotion
+remain blocked under issue #80.
+
+ARCH-008 remains open.
+No vulnerability exceptions approved.
+No Chapter 8 CI/CD workflows implemented.
 
 ## References
 

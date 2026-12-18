@@ -10,7 +10,11 @@ Effective from Lesson 3.3.2 onward, use lightweight GitHub Flow:
   request targeting `main` after technical acceptance and independent
   remote verification. Separate authorization for PR creation
   is not required.
-- Require full regression, dependency integrity, compilation, source review, documentation consistency, and Git whitespace validation before merging. Require CI checks as well once CI is introduced.
+- Require full regression at applicable gates under the
+  risk-based regression policy. Preserve dependency integrity,
+  compilation, source review, documentation consistency and
+  Git whitespace validation before merging. Require CI checks
+  as well once CI is introduced.
 - Merge completed lesson pull requests with regular merge commits to preserve sublesson history.
 - After successful merge verification, delete the completed feature branch.
 - Never merge, force-push, delete branches, commit, or push without explicit user authorization.
@@ -83,6 +87,30 @@ while reducing unnecessary administrative overhead.
 
 This refinement does not change the approved curriculum,
 completed lessons or verified regression baseline.
+
+## Risk-based regression policy
+
+Agreed on 2026-12-18, effective from Lesson 7.7.6 onward.
+
+- Require applicable functional regression when executable
+  behavior, tests, dependencies, runtime configuration or
+  execution infrastructure changes.
+- Documentation-only changes may reuse valid regression
+  evidence when executable inputs and relevant execution
+  conditions remain unchanged.
+- Do not repeat successful pre-merge regression solely because
+  a regular merge creates a new commit, provided the merged
+  tree matches the verified feature tree.
+- Repeat applicable regression when source equivalence cannot
+  be established, previous evidence is invalidated or a
+  meaningful execution environment change occurs.
+- Record the scope, evidence and rationale for omitted
+  duplicate regression.
+- Preserve independent merge verification, documentation
+  validation, required CI checks, security gates, dependency
+  integrity and all Git authorization requirements.
+- Never represent reused regression evidence as a newly
+  executed regression.
 
 ## QA-focused learning and development policy
 
