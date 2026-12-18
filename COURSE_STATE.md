@@ -12037,3 +12037,49 @@ Status: Local technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 7.7.3 - Full Regression and Security Acceptance.
+
+## Lesson 7.7.3 - Full Regression and Security Acceptance
+
+Date: 2026-12-18.
+
+Status: Local technical verification completed.
+Functional acceptance passed; unconditional image
+security acceptance blocked.
+
+- Branch: feature/lesson-7.7.
+- Baseline: 5d03d5c.
+- Clean runner image identity verified.
+- Native and container dependency integrity passed.
+- Native and container compilation passed.
+- Native parallel regression:
+  2580 passed, 5 skipped in 159.97 seconds.
+- Clean container parallel regression:
+  2584 passed, 1 skipped in 136.94 seconds.
+- Native sequential GAD matrix:
+  53 passed in 141.85 seconds.
+- Total regression: 5217 passed, 6 expected skips.
+- Total regression duration: 438.76 seconds.
+- All regression exit codes: zero.
+- Container OOMKilled: false.
+- Trivy 0.77.0 acquisition and integrity verified.
+- Fresh database acquisition and freshness verified.
+- Database fingerprint matched Lesson 7.6.
+- Exact clean runner vulnerability scan passed
+  as a discovery procedure in 72.31 seconds.
+- Vulnerability records: 1090.
+- Critical: 0; high: 14; medium: 1019; low: 57.
+- Historical severity and ecosystem counts matched.
+- Five historical high-severity identifiers reproduced.
+- Strict security gate exit code: 42.
+- Blocking finding reconciliation differences: zero.
+- Final security evidence integrity passed.
+- Original container and recovery inventories preserved.
+- Owned temporary scanner artifacts removed.
+- Both runner images retained.
+- Unconditional image security acceptance blocked.
+- Issue #80 and ARCH-008 remain open.
+- No approved vulnerability exceptions.
+- No runtime, dependency or test modifications.
+- No coding-agent invocation.
+
+Next: Lesson 7.7.4 - Supported Execution Mode Matrix.

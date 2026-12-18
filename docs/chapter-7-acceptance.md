@@ -148,7 +148,7 @@ cross-repository runtime dependency is introduced.
 | --- | --- |
 | Requirements and architecture reconciliation | Completed |
 | Reproducible clean-build verification | Passed - 7.7.2 |
-| Full regression and security acceptance | Pending - 7.7.3 |
+| Full regression and security acceptance | Functional passed; security gate verified; image acceptance blocked - 7.7.3 |
 | Supported execution mode matrix | Pending - 7.7.4 |
 | GitHub Actions readiness contract | Pending - 7.7.5 |
 | Merge and post-merge verification | Pending - 7.7.6 |
@@ -265,6 +265,155 @@ Issue #80 and ARCH-008 remain open.
 
 No runtime, dependency or test modifications.
 No coding-agent invocation.
+
+## Lesson 7.7.3 - Full Regression and Security Acceptance
+
+Verified: 2026-12-18.
+
+### Tested identities
+
+- Feature revision: 5d03d5c.
+- Clean runner source revision:
+  ed0cdbb054fd6c3558df0d306edab68796d535a5.
+- Clean runner image ID:
+  sha256:e5a85c83b0dfcbd317e3eb3fc7582b2cec4a3aade0c5bb4bd5587a7236c0888f.
+- Intervening source changes restricted to documentation.
+- Git whitespace validation passed.
+
+### Functional integration regression
+
+Native and container dependency integrity passed.
+Native and container Python compilation passed.
+
+| Execution | Passed | Skipped | Duration |
+| --- | --- | --- | --- |
+| Native parallel | 2580 | 5 | 159.97 seconds |
+| Clean container parallel | 2584 | 1 | 136.94 seconds |
+| Native sequential GAD matrix | 53 | 0 | 141.85 seconds |
+| Total | 5217 | 6 | 438.76 seconds |
+
+All regression exit codes: zero.
+Container process exit code: zero.
+Container OOMKilled: false.
+
+The previously documented platform-specific skips
+remain expected and unchanged.
+
+The clean runner is functionally qualified within
+the tested Linux AMD64 controlled workload.
+
+### Scanner and database verification
+
+- Trivy 0.77.0 portable Windows AMD64 executable.
+- Release asset SHA-256 matched independently.
+- Scanner version verification passed.
+- No Trivy environment overrides.
+- Empty configuration and ignore files.
+- Vulnerability database schema: 2.
+- Database repository: mirror.gcr.io/aquasec/trivy-db:2.
+- Database updated: 2026-12-18 07:06:25 UTC.
+- Database downloaded: 2026-12-18 13:35:14 UTC.
+- Database age before scan: 6.48 hours.
+- Database age after scan: 6.54 hours.
+- Final freshness verification passed.
+
+Database SHA-256:
+
+6e5e24f6085fd612f1af2cbd996c32e260d39c1b60a56ba36ef2b1cf29be5eb8
+
+The database fingerprint matches the previously used
+Lesson 7.6 database and remained unchanged.
+
+### Clean runner vulnerability assessment
+
+- Exact immutable local image identity verified.
+- Local Docker image source only.
+- No registry fallback.
+- Linux AMD64.
+- OS and library vulnerability scanning.
+- All severity levels and unfixed findings included.
+- Offline dependency identification.
+- Database update disabled during scanning.
+- Scan duration: 72.31 seconds.
+- Discovery exit code: 0.
+- Structured report schema: 2.
+
+| Severity | Previous runner | Clean runner |
+| --- | --- | --- |
+| Critical | 0 | 0 |
+| High | 14 | 14 |
+| Medium | 1019 | 1019 |
+| Low | 57 | 57 |
+| Unknown | 0 | 0 |
+| Total | 1090 | 1090 |
+
+Ecosystem findings and package record counts also matched
+the historical assessment.
+
+All five previously investigated high-severity
+vulnerability identifiers were reproduced with
+matching record counts.
+
+The unresolved setuptools SBOM-derived finding remains
+unresolved. No false-positive classification is asserted.
+
+Both historical third-party SBOM accuracy warnings
+were reproduced.
+
+Discovery report SHA-256:
+
+438c57743ce82b1d345b6f927caba192a2df70cad80c1a2f585afc0e4dae865c
+
+### Strict security gate evaluation
+
+- HIGH/CRITICAL gate blocking records: 14.
+- Gate exit code: 42.
+- Filtered report image identity verified.
+- Discovery and filtered blocking record differences: 0.
+- Original discovery report fingerprint unchanged.
+- Vulnerability database fingerprint unchanged.
+- Final evidence integrity verification passed.
+
+The controlled comparison establishes equivalent
+observed vulnerability counts and blocking finding
+identifiers across the two assessed runner images.
+
+It does not establish comprehensive security coverage,
+byte-identical image contents or vulnerability remediation.
+
+### Resource and artifact preservation
+
+- Owned regression container removed.
+- Original container inventory preserved.
+- Six historical GAD recovery records unchanged.
+- Previous qualified runner preserved.
+- Clean runner retained.
+- Owned temporary scanner directory removed.
+- Raw scan artifacts not committed.
+
+### Final technical acceptance disposition
+
+Functional integration regression: passed.
+
+Image vulnerability assessment and strict policy
+enforcement: verified.
+
+Unconditional image security acceptance: blocked.
+Image promotion and registry publication: blocked.
+
+SEC-IMG-001, GitHub issue #80, remains open.
+ARCH-008 remains open.
+
+No vulnerability exceptions approved.
+No dependency upgrade or security policy relaxation.
+No runtime or test modifications.
+No coding-agent invocation.
+
+The remaining Chapter 7 lessons will document the
+supported execution matrix and CI/CD readiness contract,
+then complete final integration.
+
+Actual automated CI enforcement remains in Chapter 8.
 
 ## References
 
