@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   native-regression:
-    name: Qualify native environment
+    name: Qualify native hosted regression
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -163,3 +163,18 @@ jobs:
                   finally:
                       browser.close()
           PY
+
+      - name: Verify CI console output boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python .github/scripts/native_regression.py --self-test
+
+      - name: Execute native default regression
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python .github/scripts/native_regression.py
