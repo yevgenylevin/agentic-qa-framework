@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   gad-integration:
-    name: Qualify hosted Docker environment
+    name: Qualify hosted GAD provisioning
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - name: Checkout source
@@ -83,3 +83,104 @@ jobs:
 
           echo "GAD configuration validation: PASS"
           echo "Hosted Docker environment qualification: PASS"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+
+      - name: Create isolated Python environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python --version
+          python -m venv "$RUNNER_TEMP/qa-venv"
+
+          printf '%s\n' "$RUNNER_TEMP/qa-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Install pinned Python dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -c "import sys; assert sys.version_info[:2] == (3, 12); assert sys.prefix != sys.base_prefix"
+
+          python --version
+          python -m pip --version
+          python -m pip --isolated install --disable-pip-version-check --no-cache-dir -r requirements.txt
+          python -m playwright --version
+
+      - name: Verify installed dependency integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m pip check
+
+          python - <<'PY'
+          import re
+          from importlib.metadata import version
+          from pathlib import Path
+
+          verified = 0
+
+          for number, line in enumerate(
+              Path("requirements.txt").read_text(encoding="utf-8-sig").splitlines(),
+              start=1,
+          ):
+              line = line.strip()
+
+              if not line or line.startswith("#"):
+                  continue
+
+              match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\s]+)", line)
+
+              if match is None:
+                  raise SystemExit(f"Invalid exact pin at line {number}")
+
+              name, expected = match.groups()
+              actual = version(name)
+
+              if actual != expected:
+                  raise SystemExit(
+                      f"Dependency mismatch: {name}: expected {expected}, got {actual}"
+                  )
+
+              verified += 1
+
+          if verified == 0:
+              raise SystemExit("No dependency pins verified")
+
+          print(f"Verified exact dependency pins: {verified}")
+          PY
+
+      - name: Verify Python compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m compileall -q exercises tests integration_tests conftest.py
+          test -z "$(git status --porcelain)"
+
+          echo "Python compilation: PASS"
+
+
+      - name: Verify GAD CI output boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python .github/scripts/native_regression.py --self-test
+          python .github/scripts/gad_provisioning.py --self-test
+
+      - name: Qualify GAD provisioning and readiness
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python .github/scripts/gad_provisioning.py
+
+          test -z "$(git status --porcelain)"
