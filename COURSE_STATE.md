@@ -14286,3 +14286,51 @@ Status: Technical acceptance completed within the verified scope.
   explicit user approval under the risk-based regression policy.
 
 Next: Lesson 8.7.4 - Required Checks and Merge Governance.
+
+## Lesson 8.7.4 - Required Checks and Merge Governance
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  7b8c21624bf3a0c6dacc732aac0b3717fb0136bf.
+- GitHub repository ruleset ID: 29989353.
+- Ruleset name: Main Branch - Agentic QA Governance.
+- Enforcement: active.
+- Target: refs/heads/main.
+- Independent remote ruleset configuration verification passed.
+- Effective branch rules verified through authenticated CLI output.
+- Main branch protection enabled.
+- Pull requests required.
+- Required status checks:
+  - Native regression and local reporting.
+  - Container regression and image security.
+  - Sequential GAD integration.
+- All three checks bound to GitHub Actions application ID 15368.
+- Strict up-to-date branch requirement enabled.
+- Regular merge commits required.
+- Force pushes and main branch deletion prohibited.
+- Zero bypass actors, including administrator bypass.
+- Zero mandatory approving reviewers for single-maintainer operation.
+- Review conversation resolution required.
+- Stale review approval dismissal enabled.
+- Independent source review and explicit merge authorization preserved.
+- Feature branch remains unaffected by the ruleset.
+- Main revision unchanged:
+  afe59e5e86cd7b08b2fb09abfd46d1e3984e689d.
+- No workflow, runtime, dependency or test modifications.
+- No additional hosted regression initiated.
+- Actual pull request merge enforcement remains unqualified
+  until Lesson 8.7.5.
+- Latest production security gate exit code: 42.
+- Latest blocking vulnerability records: 14.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Successful final integration remains blocked by unresolved
+  security findings under the newly enforced merge policy.
+- No security exemptions or administrator bypass approved.
+- Duplicate documentation-only CI execution omitted with
+  explicit user approval under the risk-based regression policy.
+
+Next: Lesson 8.7.5 - End-to-End Pipeline Verification.

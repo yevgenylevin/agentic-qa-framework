@@ -409,3 +409,44 @@ Forced cancellation does not guarantee normal cleanup completion.
 Normal hosted execution was qualified under the revised
 budgets. Actual supersession and deliberate timeout
 enforcement remain unqualified.
+
+## Required Checks and Merge Governance
+
+Lesson 8.7.4 establishes an active repository ruleset
+protecting the main branch.
+
+GitHub ruleset ID: 29989353.
+
+Required checks:
+
+- Native regression and local reporting.
+- Container regression and image security.
+- Sequential GAD integration.
+
+All three checks must originate from the GitHub Actions
+application, ID 15368.
+
+Pull requests must be up to date with main.
+Only regular merge commits are permitted.
+
+Force pushes, main branch deletion and administrator bypass
+are prohibited.
+
+Zero mandatory approving reviewers are configured for
+single-maintainer operation. Independent source review
+and explicit human merge authorization remain mandatory.
+
+Unresolved review conversations prevent merging.
+Stale review approvals are dismissed after reviewable changes.
+
+The ruleset does not affect feature branches.
+
+Functional qualification does not override the production
+security gate. A failing required security check prevents
+successful integration into main.
+
+No security exceptions or bypass mechanisms are approved.
+
+Ruleset configuration and main branch protection are verified.
+Actual pull request enforcement remains subject to
+end-to-end verification in Lesson 8.7.5.
