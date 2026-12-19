@@ -14021,3 +14021,64 @@ Lesson 8.6 security gate technical acceptance completed.
 Unconditional image security acceptance is not granted.
 
 Next: Lesson 8.6 pull request, merge and final integration verification.
+
+## Lesson 8.6 - Final Integration Checkpoint
+
+Date: 2026-12-19.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #88.
+- Baseline commit:
+  457c35588fde44e47d362476aa74187aa61885bc.
+- Final feature commit:
+  ee333d00790f8b6faaaf6a643bdf66fc29e831a7.
+- Merge commit:
+  1cb240ea1667a6311f26e068c4dd991230e59bbf.
+- Regular merge preserving all nine lesson commits.
+- Six changed files, 1333 insertions and two deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Verified identical feature and merge tree:
+  40f64db5e7a7f4a6d46ffaea317fc1ba02244fbd.
+- Post-merge source differences: zero.
+- All five security and quality gate sublessons technically accepted.
+- Four hosted qualification runs independently verified.
+- Two successful hosted workflow qualifications.
+- Two expected blocking-security workflow failures.
+- Final hosted qualification run: 50483982001.
+- Final controlled security qualification: 18/18 passed.
+- Pinned Trivy 0.77.0 provisioning accepted.
+- Database freshness and fingerprint verification accepted.
+- Immutable image and committed source verification accepted.
+- Independent blocking vulnerability reconciliation accepted.
+- Security exit codes 0, 1 and 42 qualified within tested scenarios.
+- Actual Docker-only missing-image failure verified.
+- No successful report produced for the missing-image scan.
+- Latest assessed production vulnerability records: 1198.
+- Latest blocking vulnerability records: 14 HIGH.
+- Latest CRITICAL and UNKNOWN severity records: zero.
+- Latest production gate exit code: 42.
+- Production gate correctly fails closed.
+- No vulnerability policy relaxation or exceptions approved.
+- Original production security evidence preserved during controls.
+- Zero external artifacts across all qualification runs.
+- Raw scanner reports and diagnostics withheld.
+- Native hosted regression baseline: 2584 passed, 1 expected skip.
+- Containerized hosted regression baseline: 2584 passed, 1 expected skip.
+- Sequential hosted GAD regression baseline: 53 passed, zero skips.
+- Existing platform-specific skip rationale preserved.
+- No framework runtime, dependency or permanent test changes.
+- Documentation-only duplicate CI executions omitted with explicit approval.
+- No duplicate post-merge regression required.
+- Complete scanner provisioning failure remains unqualified.
+- Independent scanner release signature verification remains unqualified.
+- Historical security evidence applies to recorded image and database identities.
+- Unconditional image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, remains open.
+- ARCH-008 remains open.
+- Main and pull request triggers remain deferred.
+- Required checks and final pipeline orchestration remain deferred.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 8.7.1 - Complete Pipeline Orchestration.
