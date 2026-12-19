@@ -8627,3 +8627,44 @@ Date: 2026-12-18.
 - Formal knowledge assessments remain deferred.
 
 Detailed curriculum: docs/chapter-8-plan.md.
+
+## Chapter 9 - Curriculum and Architecture Planning
+
+Date: 2026-12-19.
+
+The approved curriculum introduces an agentic orchestration
+layer above the existing qualified QA framework.
+
+The user-supplied TESPECT reference diagram informed
+the following architectural concepts:
+
+- State-driven STLC.
+- Requirement clarification gates.
+- Risk-based planning and negative scenario design.
+- Requirement-to-test traceability.
+- Controlled test execution.
+- Evidence-based failure classification.
+- Feedback loops and closure reporting.
+
+The implementation will additionally represent insufficient
+evidence as an explicit classification.
+
+LLMs will propose and interpret actions. Deterministic
+framework components will enforce permissions, workflow
+gates and actual execution outcomes.
+
+Provider selection and orchestration dependencies remain
+subject to architectural evaluation.
+
+The existing GAD search failure is a candidate practical
+evaluation scenario, subject to independent reproduction.
+
+MCP and final portfolio integration remain assigned to
+Chapter 10.
+
+Eight lessons and 40 sublessons approved.
+
+Formal knowledge assessment remains deferred.
+No coding-agent invocation required for planning.
+
+Detailed curriculum: docs/chapter-9-plan.md.

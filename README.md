@@ -1008,3 +1008,20 @@ Verified workflow evidence:
 - [Main branch CI](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50511063228)
 - [Strict image security acceptance](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50512945763)
   (expected security policy failure, exit code 42).
+
+## Chapter 9 - Agentic QA Engineering
+
+See the [Chapter 9 curriculum and acceptance plan](docs/chapter-9-plan.md)
+for agentic AI architecture, LLM integration, state-driven
+STLC orchestration, controlled tool execution, intelligent
+test planning, failure triage and agent evaluation.
+
+The agentic layer will reuse the existing qualified QA
+framework rather than replace its execution infrastructure.
+
+Deterministic test outcomes, validated evidence, resource
+ownership and security policies remain authoritative.
+
+Chapter 9 is approved for implementation.
+
+MCP and final portfolio integration are planned for Chapter 10.

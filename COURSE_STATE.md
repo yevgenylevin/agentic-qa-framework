@@ -14579,3 +14579,29 @@ the verified and explicitly approved scope.
   governance, without bypassing required checks.
 
 Next: Subsequent chapter planning and user approval.
+
+## Chapter 9 - Agentic QA Engineering Planning
+
+Date: 2026-12-19.
+
+Status: Curriculum approved; implementation not started.
+
+- Baseline: b64b3013e3a85bed552a847da2931e06ffff831b.
+- Chapter 8 completed and independently verified.
+- Eight lessons and 40 sublessons approved.
+- Completed sublessons: 0/40.
+- Chapter progress: 0%.
+- State-driven STLC selected as the architectural foundation.
+- Existing QA execution infrastructure will be reused.
+- Agent tools will operate through validated, approved interfaces.
+- Agent evaluation remains distinct from deterministic regression.
+- Existing merge governance and security policies remain applicable.
+- Strict image security acceptance remains blocked.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Chapter 10 reserved for MCP and final project integration.
+- Total course chapters: 10.
+- No runtime, dependency, workflow or test changes.
+
+Detailed curriculum: docs/chapter-9-plan.md.
+
+Next: Lesson 9.1.1 - Existing Framework Inventory and Agentic Readiness.
