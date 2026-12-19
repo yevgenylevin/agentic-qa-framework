@@ -416,6 +416,17 @@ def session_checks():
             ),
             False,
         ),
+        (
+            "Unsupported failure publication transfer",
+            FAIL_SOURCE,
+            ["--qa-report", "--qa-persist-report", "-n", "0"],
+            expected(
+                1, "complete", "failed",
+                passed=1, failed=1,
+                coverage=True, complete=True,
+            ),
+            False,
+        ),
     )
 
     for name, source, arguments, wanted, ready in cases:
@@ -424,39 +435,7 @@ def session_checks():
                 name, source, arguments, wanted, Path(staging), ready
             )
 
-    print("Actual pytest transfer checks: PASS (4/4)")
-
-
-def prepare_approved_artifact():
-    required = {
-        "GITHUB_ACTIONS": "true",
-        "GITHUB_REPOSITORY": "yevgenylevin/agentic-qa-framework",
-        "GITHUB_REF": "refs/heads/feature/lesson-8.5",
-        "GITHUB_EVENT_NAME": "push",
-        "GITHUB_RUN_ATTEMPT": "1",
-    }
-
-    if any(os.environ.get(key) != value for key, value in required.items()):
-        raise TransferPreparationError("Unapproved preparation environment")
-
-    verify_session(
-        "Approved failing artifact",
-        FAIL_SOURCE,
-        [
-            "--qa-report",
-            "--qa-persist-report",
-            "--qa-failure-evidence",
-            "-n", "0",
-        ],
-        expected(
-            1, "complete", "failed",
-            passed=1, failed=1,
-            coverage=True, complete=True,
-        ),
-        Path(os.environ["RUNNER_TEMP"]),
-    )
-
-    print("Approved synthetic artifact preparation: PASS")
+    print("Actual pytest transfer checks: PASS (5/5)")
 
 
 def main():
@@ -469,11 +448,7 @@ def main():
         if arguments == ["--self-test"]:
             staging_checks()
             session_checks()
-            print("Artifact transfer qualification: PASS (10/10)")
-            return 0
-
-        if arguments == ["--prepare"]:
-            prepare_approved_artifact()
+            print("Artifact transfer qualification: PASS (11/11)")
             return 0
 
         print("Unsupported invocation")

@@ -220,58 +220,13 @@ jobs:
 
           test -z "$(git status --porcelain)"
 
-      - name: Prepare approved qualification artifact
-        id: prepare_transfer
-        if: "${{ success() && github.run_attempt == '1' && github.event.head_commit.message == 'ci: qualify failure evidence and retention' }}"
-        timeout-minutes: 5
+      - name: Verify no public artifact preparation
         shell: bash
         run: |
           set -euo pipefail
 
-          python .github/scripts/artifact_transfer_qualification.py --prepare
-
+          test ! -e "$RUNNER_TEMP/qa-validated-transfer"
+          test ! -L "$RUNNER_TEMP/qa-validated-transfer"
           test -z "$(git status --porcelain)"
 
-      - name: Upload approved qualification artifact
-        id: upload_qualification_artifact
-        if: "${{ success() && steps.prepare_transfer.outcome == 'success' && github.run_attempt == '1' && github.event.head_commit.message == 'ci: qualify failure evidence and retention' }}"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: qa-failure-qualification-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/qa-validated-transfer/owner.json
-            ${{ runner.temp }}/qa-validated-transfer/report.json
-            ${{ runner.temp }}/qa-validated-transfer/failure-evidence.json
-            ${{ runner.temp }}/qa-validated-transfer/publication.json
-          if-no-files-found: error
-          retention-days: 7
-          overwrite: false
-          include-hidden-files: false
-          archive: true
-
-      - name: Verify artifact transfer result
-        if: ${{ success() && steps.upload_qualification_artifact.outcome == 'success' }}
-        shell: bash
-        env:
-          QA_ARTIFACT_ID: ${{ steps.upload_qualification_artifact.outputs.artifact-id }}
-          QA_ARTIFACT_DIGEST: ${{ steps.upload_qualification_artifact.outputs.artifact-digest }}
-        run: |
-          set -euo pipefail
-
-          python - <<'PY'
-          import os
-          import re
-
-          artifact_id = os.environ["QA_ARTIFACT_ID"]
-          digest = os.environ["QA_ARTIFACT_DIGEST"]
-
-          if re.fullmatch(r"[1-9][0-9]*", artifact_id) is None:
-              raise SystemExit("Invalid uploaded artifact identity")
-
-          if re.fullmatch(r"[0-9a-f]{64}", digest) is None:
-              raise SystemExit("Invalid uploaded artifact digest")
-
-          print(f"Uploaded artifact ID: {artifact_id}")
-          print(f"Uploaded archive SHA-256: {digest}")
-          print("Artifact transfer result verification: PASS")
-          PY
+          echo "External artifact staging absent: PASS"

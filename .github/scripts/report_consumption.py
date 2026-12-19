@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
+from unittest.mock import patch
 
 import pytest
 
@@ -14,6 +15,7 @@ import pytest
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPOSITORY_ROOT))
 
+from exercises.diagnostics.context import new_identity
 from exercises.diagnostics.pytest_reporting import (
     get_report_publication,
     get_safe_run_report,
@@ -21,6 +23,7 @@ from exercises.diagnostics.pytest_reporting import (
 from exercises.diagnostics.reporting import (
     SCHEMA_VERSION,
     SafeRunReport,
+    SessionStatus,
 )
 
 PREFIX = "QA_REPORT_SUMMARY:"
@@ -204,7 +207,39 @@ def expected(
     }
 
 
-def verify_probe(name, source, arguments, wanted, drop=False):
+def run_fault_child(fault, arguments):
+    """Inject a controlled consumer fault without changing pytest's outcome."""
+
+    if fault == "inconsistent":
+        replacement = SafeRunReport(
+            new_identity(),
+            session_status=SessionStatus.FINISHED,
+            coverage_verified=True,
+        )
+        override = patch.object(
+            sys.modules[__name__],
+            "get_safe_run_report",
+            return_value=replacement,
+        )
+    elif fault == "read_error":
+        override = patch.object(
+            sys.modules[__name__],
+            "get_safe_run_report",
+            side_effect=RuntimeError(os.environ["QA_REPORT_SENTINEL"]),
+        )
+    else:
+        return 2
+
+    with override as getter:
+        code = run_child(arguments)
+
+        if getter.call_count != 1:
+            return 2
+
+    return code
+
+
+def verify_probe(name, source, arguments, wanted, drop=False, *, fault=None):
     sentinel = uuid4().hex
 
     with TemporaryDirectory(prefix="qa-ci-report-") as directory:
@@ -231,11 +266,16 @@ def verify_probe(name, source, arguments, wanted, drop=False):
             "QA_REPORT_DROP_PROJECTION": "1" if drop else "0",
         })
 
+        invocation = (
+            ["--probe-child"] if fault is None
+            else ["--fault-child", fault]
+        )
+
         result = subprocess.run(
             [
                 sys.executable,
                 str(Path(__file__).resolve()),
-                "--probe-child",
+                *invocation,
                 *arguments,
             ],
             cwd=workspace,
@@ -349,7 +389,30 @@ def self_test():
         expected(0, "unavailable"),
     )
 
-    print("Structured report consumption self-test: PASS (9/9)")
+    for source, code in ((PASS_SOURCE, 0), (FAIL_SOURCE, 1)):
+        verify_probe(
+            f"Inconsistent report, native exit={code}",
+            source,
+            ["--qa-report", "-n", "0"],
+            expected(
+                code, "inconsistent", "no_tests",
+                coverage=True, complete=True,
+            ),
+            fault="inconsistent",
+        )
+
+        verify_probe(
+            f"Consumer read error, native exit={code}",
+            source,
+            ["--qa-report", "-n", "0"],
+            {
+                "native_exit_code": code,
+                "report_status": "consumer_error",
+            },
+            fault="read_error",
+        )
+
+    print("Structured report consumption self-test: PASS (13/13)")
     return 0
 
 
@@ -365,6 +428,9 @@ def main():
 
     if arguments and arguments[0] == "--probe-child":
         return run_child(arguments[1:])
+
+    if len(arguments) >= 2 and arguments[0] == "--fault-child":
+        return run_fault_child(arguments[1], arguments[2:])
 
     print("Unsupported invocation")
     return 2
