@@ -12727,3 +12727,53 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.3.3 - Container Regression and Resource Budgets.
+
+## Lesson 8.3.3 - Container Regression and Resource Budgets
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: 5795c40.
+- Tested commit:
+  35added4dd4f02335f281d27448048308a871ce8.
+- Workflow run: 50463031389.
+- Job: 155706728441.
+- Independent remote commit and execution verification passed.
+- CI-only container regression adapter introduced.
+- Existing native CI output projection reused.
+- Local compilation and output self-test passed.
+- Verified image ID:
+  sha256:6274f814243b936b4346e26bcd898446971beac55662fe0870fc1259f4b73fc6.
+- Committed source verification: 398/398 files.
+- Actual regression container resource configuration verified.
+- CPU limit: 2.
+- Memory limit: 3 GiB.
+- Combined memory and swap limit: 3 GiB.
+- Private shared memory: 512 MiB.
+- Networking disabled.
+- Init enabled and privileged execution disabled.
+- External mounts: zero.
+- Parallel execution: two xdist workers, load distribution.
+- Container regression: 2584 passed, 1 expected skip.
+- Windows junction skip reconciled.
+- Unexpected failures and skips: zero.
+- Pytest warnings: zero.
+- Container exit code: 0.
+- Docker attach exit code: 0.
+- OOM termination: false.
+- Regression duration: 95.54 seconds.
+- Observed complete job log duration: 138.38 seconds.
+- Raw pytest console output withheld.
+- Synthetic disclosure sentinels absent from CI logs.
+- Regression container cleanup passed.
+- All workflow steps completed successfully.
+- No artifacts or registry publication.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- Minimum viable resources and peak consumption unmeasured.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.3.4 - Build Caching and Reproducibility.
