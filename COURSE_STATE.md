@@ -14411,3 +14411,171 @@ Next: Lesson 8.7.6 - Final Integration and Chapter 8 Closure.
 
 Successful final integration requires resolution of the
 blocking image security findings.
+
+## Lesson 8.7.6 - Final Integration and Chapter 8 Closure
+
+Date: 2026-12-19.
+
+Status: Technically completed, merged and independently verified
+within the approved acceptance scope.
+
+### Architecture decision
+
+Source integration eligibility and unconditional image security
+acceptance are separate decisions.
+
+The user explicitly approved the revised architecture.
+Verified HIGH or CRITICAL vulnerability findings remain visible
+in routine CI and continue to block strict image acceptance.
+
+Routine source integration requires verified functional regression,
+valid security evidence, successful controlled security qualification,
+and zero UNKNOWN findings.
+
+The strict security evaluator retains exit codes 0, 1 and 42.
+No vulnerability suppression or administrator bypass approved.
+
+### Implementation qualification
+
+- Implementation commit:
+  8e560d7ca2af9eb993df7133c5e87c56a12d5c59.
+- Five implementation and documentation files changed.
+- 152 insertions and 17 deletions.
+- Independent Bash syntax verification: 54/54.
+- Independent controlled verdict scenarios: 22/22.
+- Independent event/ref scenarios: 8/8.
+- Independent strict evaluator synthetic scenarios: 7/7.
+- Existing runtime and dependency contracts preserved.
+- Separate manual strict image security workflow introduced.
+- Existing security evaluator policy retained.
+
+### Pull request qualification
+
+- Pull request: #89.
+- Hosted workflow run: 50510032956.
+- Simulated merge revision:
+  4bcb170aaebb99e6994997d48bd1a785aac1bfe3.
+- Native regression: 2584 passed, one expected skip.
+- Container regression: 2584 passed, one expected skip.
+- Sequential GAD regression: 53 passed, zero skips.
+- Structured reporting qualification: 77/77.
+- Controlled security qualification: 18/18.
+- Production strict security verdict: 42.
+- Verified blocking vulnerability records: 14.
+- Source integration security evidence accepted.
+- All three hosted jobs completed successfully.
+- Zero external artifacts published.
+
+### Merge governance and integration
+
+- Active ruleset ID: 29989353.
+- Three required checks bound to GitHub Actions ID 15368.
+- Container required check renamed to:
+  Container regression and security evidence.
+- Ruleset configuration otherwise preserved.
+- Strict up-to-date branch policy retained.
+- Regular merge commits required.
+- Zero bypass actors.
+- PR #89 independently verified as mergeable and clean.
+- Baseline main commit:
+  afe59e5e86cd7b08b2fb09abfd46d1e3984e689d.
+- Final feature commit:
+  8e560d7ca2af9eb993df7133c5e87c56a12d5c59.
+- Merge commit:
+  829c3633da04f6b5f45610c50aee554a1da1a990.
+- All ten feature commits preserved.
+- Identical feature, simulated merge and final merge tree:
+  76a17a784061743c9f20750e545894d13a225d3b.
+- Independent remote merge verification passed.
+
+### Main branch qualification
+
+- Hosted workflow run: 50511063228.
+- Actual main push event and exact source revision verified.
+- Overall workflow conclusion: success.
+- All three hosted jobs completed successfully.
+- Native regression: 2584 passed, one expected skip, 100.47 seconds.
+- Container regression: 2584 passed, one expected skip, 100.31 seconds.
+- Sequential GAD regression: 53 passed, zero skips, 82.38 seconds.
+- Platform-specific skip rationale preserved.
+- Exact dependency pins verified: 46/46.
+- Structured reporting qualification: 77/77.
+- Controlled security qualification: 18/18.
+- Runner image builds: one.
+- Runner image ID:
+  sha256:fe7e8614e510e97ff5ec5d5dd330b163eff4d7f81a41799e4b3567b8efcfb667.
+- Committed source verification: 398/398.
+- Unexpected source files: zero.
+- Container regression and security image identity matched.
+- Container resource limits, isolation and cleanup verified.
+- GAD dataset verification and ownership-aware cleanup passed.
+- Discovery report SHA-256:
+  f916d86eadfe746cdfbf5385758a785a4bae39969126d72ef3d8ed3d7bf647cd.
+- Source integration security evidence accepted.
+- Strict security verdict 42 remained visible as a warning.
+- Zero external artifacts published.
+
+### Independent strict image security qualification
+
+- Workflow: Agentic QA - Image Security Acceptance.
+- Hosted workflow run: 50512945763.
+- Actual workflow_dispatch event on main verified.
+- Exact merged source revision verified.
+- Separately built runner image ID:
+  sha256:5adbb25cd69eb262cbb99dbf5621b101f845ba041c2100a9105fd2a50404609c.
+- Committed source verification: 398/398.
+- Unexpected source files: zero.
+- Trivy 0.77.0 provisioning and archive integrity verified.
+- Controlled security qualification: 18/18.
+- Database freshness and identity verified.
+- Database SHA-256:
+  caf653d505e6a75b159b489929ff41a5168957b7dd1ef90dd8b3bcf92086dbd0.
+- Discovery report SHA-256:
+  1883d976d3b37cd041dbca068133c08c1a3b82cc3b0ffc810cbb8ae1391674bc.
+- Vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Strict security gate exit code: 42.
+- Expected workflow conclusion: failure.
+- Only vulnerability policy enforcement failed.
+- Zero external artifacts published.
+
+### Remaining acceptance boundaries
+
+- Unconditional runner image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Strict acceptance evidence applies to the exact evaluated image
+  and vulnerability database.
+- Complete scanner provisioning failure and independent release
+  signature verification remain unqualified.
+- Actual hosted functional failure propagation, superseded-run
+  cancellation and deliberate timeout enforcement remain unqualified.
+- Actual external artifact expiration and deletion remain unobserved.
+- Real regression artifact publication remains deferred.
+- No registry publication, deployment, image promotion or GitOps
+  writeback introduced.
+- No claim of vulnerability-free operation or production readiness.
+
+## Chapter 8 - Final Acceptance
+
+Date: 2026-12-19.
+
+Status: All planned sublessons technically completed within
+the verified and explicitly approved scope.
+
+- Lessons completed: 7/7.
+- Sublessons completed: 36/36.
+- Chapter progress: 100%.
+- Native and container hosted regression qualified.
+- Sequential hosted GAD integration qualified.
+- Structured reporting and controlled security gates qualified.
+- Permanent pull request and main push execution qualified.
+- Required checks and regular merge governance operational.
+- Independent strict image security acceptance workflow qualified.
+- Unresolved image security findings remain explicitly tracked.
+- Existing Windows regression baseline preserved.
+- Final documentation integrated through normal protected-branch
+  governance, without bypassing required checks.
+
+Next: Subsequent chapter planning and user approval.
