@@ -14629,3 +14629,26 @@ Status: Technical inventory completed; integration pending.
 Inventory: docs/agentic-readiness-inventory.md.
 
 Next: Lesson 9.1.2 - LLMs, Agents, Workflows, Tools and Orchestration.
+
+## Lesson 9.1.2 - LLMs, Agents, Workflows, Tools and Orchestration
+
+Date: 2026-12-19.
+
+Status: Technical learning completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: be181f3cd6fc7da8a1ca10dfb9ad3a4805da3c57.
+- Conceptual agent loop implemented as a temporary experiment.
+- Deterministic model substitute and simulated observations.
+- Three expected scenarios verified: 3/3.
+- Passing and failing test outcomes preserved.
+- Insufficient evidence classification demonstrated.
+- Unauthorized shell action rejected.
+- Workflow completion distinguished from test success.
+- Actual LLM integration and budget exhaustion remain unqualified.
+- No API calls, token consumption or new dependencies.
+- No permanent runtime or test changes.
+- No coding-agent invocation.
+- Duplicate local regression omitted under risk-based policy.
+
+Next: Lesson 9.1.3 - State-Driven STLC Methodology.
