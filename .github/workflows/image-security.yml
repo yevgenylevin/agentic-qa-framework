@@ -288,6 +288,17 @@ jobs:
 
           echo "Image and database identity qualification: PASS"
 
+      - name: Qualify controlled security and infrastructure failures
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_id="$(cat "$RUNNER_TEMP/qa-runner.iid")"
+
+          python3 -B .github/scripts/security_qualification.py \
+            "$RUNNER_TEMP" "$QA_SECURITY_DIR" "$QA_TRIVY_BIN" "$image_id"
+
       - name: Enforce vulnerability policy
         timeout-minutes: 3
         shell: bash

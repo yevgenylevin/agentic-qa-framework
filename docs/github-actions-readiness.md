@@ -188,6 +188,14 @@ also fail the gate with 1 when there are no verified HIGH or CRITICAL
 findings. When both are present, the gate reports the need to classify
 UNKNOWN and preserves exit code 42.
 
+The controlled qualification step runs before the real gate. It uses
+the pinned converter with synthetic reports, tests input rejection and
+mocked converter failures, and runs a Docker-only missing-image scan
+with an isolated copy of the database. The checksum control exercises
+the same checksum command as provisioning on a disposable file. It
+covers the checksum mechanism only. The real gate evaluates the
+original discovery report and retains its own exit status.
+
 The clean runner currently has 14 HIGH records
 and zero CRITICAL records. Its strict gate returned 42.
 
