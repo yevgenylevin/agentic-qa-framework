@@ -13296,3 +13296,71 @@ Status: Technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.5.2 - Publication Manifest and Integrity Validation.
+
+## Lesson 8.5.2 - Publication Manifest and Integrity Validation
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  dbb9491e5731f207a7b087416b6fd0ddf39d1df1.
+- Tested commit:
+  37bad0e7f6af45eb3b419cc56d5ef31bf0a67a8c.
+- Workflow run: 50472962781.
+- Job: 155737995931.
+- Independent remote commit and execution verification passed.
+- Two CI-only modules introduced.
+- Existing reporting qualification workflow extended.
+- Existing storage, coordination and serialization helpers reused.
+- Targeted local baseline: 16 passed in 11.84 seconds.
+- Initial local validation experiment: 4/4 passed.
+- Local publication qualification: 25/25 passed.
+- Local compilation passed.
+- Hosted Ubuntu 24.04.5 LTS x64 verified.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- Existing structured consumption qualification: 9/9 passed.
+- Hosted actual pytest publication scenarios: 8/8 passed.
+- Hosted publication mutation checks: 14/14 passed.
+- Hosted coordination and snapshot checks: 3/3 passed.
+- Hosted POSIX symbolic-link rejection: PASS.
+- Total hosted controlled scenarios: 35/35 passed.
+- Finalized version 2 manifest required.
+- Exact run identity and ownership verification accepted.
+- Exact approved run-owned file inventory enforced.
+- Both payload SHA-256 digests verified.
+- Both payloads matched trusted canonical in-memory projections.
+- Unsupported manifest versions rejected.
+- Missing, unexpected and malformed files rejected.
+- Manifest path injection rejected.
+- Invalid root and owner records rejected.
+- Incorrect run identity and future timestamp rejected.
+- Coherently modified report and failure evidence rejected.
+- Hard-link and POSIX symbolic-link substitution rejected.
+- Active controller validation correctly refused.
+- Immutable validated snapshot isolation verified.
+- No modification of publication contents by the validator.
+- Passing, failing and incomplete publication evidence verified.
+- Publication allocation failure preserved native test failure.
+- Native test outcome and publication validation remained independent.
+- Raw pytest failure output withheld.
+- Synthetic disclosure exclusion checks passed.
+- External artifact inventory: zero.
+- Complete hosted job duration: 25 seconds.
+- All workflow steps completed successfully.
+- Windows symbolic-link creation remains unqualified.
+- Validation requires trusted current in-memory report evidence.
+- Arbitrary offline report ingestion remains out of scope.
+- Manifest integrity does not establish publisher authenticity.
+- External artifact transfer remains deferred.
+- No full regression repeated.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.5.3 - Secure Artifact Transfer.
