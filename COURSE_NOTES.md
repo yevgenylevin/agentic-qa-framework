@@ -8668,3 +8668,46 @@ Formal knowledge assessment remains deferred.
 No coding-agent invocation required for planning.
 
 Detailed curriculum: docs/chapter-9-plan.md.
+
+## Lesson 9.1.2 - LLMs, Agents, Workflows, Tools and Orchestration
+
+Date: 2026-12-19.
+
+An LLM produces proposed actions and interpretations.
+An agent uses observations and tools to pursue an objective.
+A workflow defines permitted stages and transitions.
+An orchestrator enforces permissions, budgets and termination.
+
+The existing QA framework remains responsible for actual
+test execution and authoritative test results.
+
+### Conceptual agent loop
+
+1. Receive a QA objective.
+2. Propose an action.
+3. Validate the action against deterministic policy.
+4. Execute an approved tool.
+5. Observe the result.
+6. Continue, pause or terminate within the execution budget.
+
+### Controlled experiment
+
+A temporary Python experiment used a deterministic model
+substitute and simulated tool responses.
+
+Three scenarios were verified:
+
+- Passing test: execute, observe and finish.
+- Failed test: execute, investigate and finish with
+  insufficient evidence classification.
+- Unauthorized shell action: rejected before execution.
+
+Workflow completion does not establish test success.
+Investigation does not automatically establish root cause.
+
+The experiment demonstrated the conceptual agent loop.
+It did not qualify actual LLM integration, real tool
+execution, production authorization or budget exhaustion.
+
+No external API calls or tokens consumed.
+No permanent experiment files or runtime changes.

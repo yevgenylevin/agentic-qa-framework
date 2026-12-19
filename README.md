@@ -1025,3 +1025,7 @@ ownership and security policies remain authoritative.
 Chapter 9 is approved for implementation.
 
 MCP and final portfolio integration are planned for Chapter 10.
+
+See the [Agentic QA Target Architecture](docs/agentic-target-architecture.md)
+for the selected orchestration approach, component boundaries,
+security restrictions and implementation sequence.

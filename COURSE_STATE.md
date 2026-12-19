@@ -14605,3 +14605,126 @@ Status: Curriculum approved; implementation not started.
 Detailed curriculum: docs/chapter-9-plan.md.
 
 Next: Lesson 9.1.1 - Existing Framework Inventory and Agentic Readiness.
+
+## Lesson 9.1.1 - Existing Framework Inventory and Agentic Readiness
+
+Date: 2026-12-19.
+
+Status: Technical inventory completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: 1f1f5e72f1ab5b6a796647208e768c75a550ea55.
+- Repository inventory: 422 tracked files.
+- Python 3.12.1 verified.
+- Dependency integrity passed.
+- Chapter 9 planning CI run 50533429645: three successful jobs.
+- Reusable framework capabilities and integration boundaries identified.
+- Existing agent-facing integration gaps documented.
+- State-driven STLC remains the approved architectural direction.
+- No new dependencies, runtime changes or permanent tests.
+- No coding-agent invocation.
+- Existing security acceptance limitations preserved.
+- Duplicate local regression omitted under risk-based regression policy.
+
+Inventory: docs/agentic-readiness-inventory.md.
+
+Next: Lesson 9.1.2 - LLMs, Agents, Workflows, Tools and Orchestration.
+
+## Lesson 9.1.2 - LLMs, Agents, Workflows, Tools and Orchestration
+
+Date: 2026-12-19.
+
+Status: Technical learning completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: be181f3cd6fc7da8a1ca10dfb9ad3a4805da3c57.
+- Conceptual agent loop implemented as a temporary experiment.
+- Deterministic model substitute and simulated observations.
+- Three expected scenarios verified: 3/3.
+- Passing and failing test outcomes preserved.
+- Insufficient evidence classification demonstrated.
+- Unauthorized shell action rejected.
+- Workflow completion distinguished from test success.
+- Actual LLM integration and budget exhaustion remain unqualified.
+- No API calls, token consumption or new dependencies.
+- No permanent runtime or test changes.
+- No coding-agent invocation.
+- Duplicate local regression omitted under risk-based policy.
+
+Next: Lesson 9.1.3 - State-Driven STLC Methodology.
+
+## Lesson 9.1.3 - State-Driven STLC Methodology
+
+Date: 2026-12-19.
+
+Status: Technical learning completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: a027f6bdfbd0ffc173dcde1c88e9ffd691957c75.
+- Six STLC phases and five progression gates defined.
+- TESPECT reference concepts incorporated independently.
+- Controlled feedback and revision invalidation defined.
+- Requirement, design and execution coverage distinguished.
+- Workflow status, test outcome and QA recommendation separated.
+- Explicit insufficient evidence classification retained.
+- Temporary state-transition experiment: 8/8 passed.
+- Production state machine qualification remains pending.
+- No runtime changes, dependencies or permanent tests.
+- No coding-agent invocation.
+- Duplicate local regression omitted under risk-based policy.
+
+Methodology: docs/agentic-stlc-methodology.md.
+
+Next: Lesson 9.1.4 - Agent Permissions and Trust Boundaries.
+
+## Lesson 9.1.4 - Agent Permissions and Trust Boundaries
+
+Date: 2026-12-19.
+
+Status: Technical learning completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: a460f218d451741bc64bedb737c80bb0f330065c.
+- Agent capability authorization policy defined.
+- Least privilege and deterministic authorization adopted.
+- Untrusted model and application inputs identified.
+- Existing GAD, reporting and Git governance restrictions preserved.
+- OWASP prompt injection and excessive agency guidance reviewed.
+- Temporary authorization experiment: 13/13 passed.
+- Four allowed and nine denied scenarios verified.
+- Simulated state, argument, identity and budget restrictions verified.
+- Actual privileged execution and production authorization unqualified.
+- No API calls, runtime changes, dependencies or permanent tests.
+- No coding-agent invocation.
+- Duplicate local regression omitted under risk-based policy.
+
+Security policy: docs/agentic-trust-boundaries.md.
+
+Next: Lesson 9.1.5 - Target Architecture and Acceptance.
+
+## Lesson 9.1.5 - Target Architecture and Acceptance
+
+Date: 2026-12-19.
+
+Status: Architecture completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: bb0b008dbacc82e997dd578b7b7d6d70613eec7d.
+- Agentic target architecture defined.
+- Existing QA execution framework remains authoritative.
+- Python orchestration and existing schema validation selected.
+- Provider-independent LLM integration selected.
+- Specialized responsibilities within one initial agentic workflow.
+- Additional orchestration frameworks deferred.
+- Proposed implementation package: exercises/agentic_qa.
+- Implementation sequence and acceptance requirements defined.
+- Conceptual experiments: 24/24 passed across Lessons 9.1.2-9.1.4.
+- Production agentic runtime qualification remains pending.
+- No new dependencies or runtime changes.
+- No coding-agent invocation.
+- Existing security and integration requirements preserved.
+
+Architecture: docs/agentic-target-architecture.md.
+
+Lesson 9.1 technical scope completed: 5/5 sublessons.
+Final integration pending.
