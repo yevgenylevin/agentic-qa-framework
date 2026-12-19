@@ -311,3 +311,202 @@ Status: Architecture accepted; hosted implementation pending.
   for unchanged executable inputs.
 
 Proceed to Lesson 8.2.1 after Lesson 8.1 integration.
+
+## Unified Pipeline Orchestration
+
+Lesson 8.7.1 introduces `Agentic QA CI` in
+`.github/workflows/qa-ci.yml`. It runs only for pushes to
+`feature/lesson-8.7`. Each of the three independent jobs uses
+a standard GitHub-hosted Ubuntu 24.04 AMD64 runner, verifies
+the source revision and environment, and retains the
+qualification workflows' SHA-pinned actions and read-only
+permissions. The original qualification workflows retain
+their existing triggers.
+
+| Job | Execution and prerequisites | Provisional timeout |
+| --- | --- | --- |
+| `native-regression` | Runs the qualified two-worker regression. Reporting compilation requires verified Python dependencies. Each local reporting control requires successful reporting compilation and an active run, so a failed regression or another failed reporting control does not suppress it. | 60 minutes |
+| `container-regression-security` | Builds one local Linux AMD64 image. The source verification step publishes the immutable ID after image identity, committed source, and inspection cleanup checks pass. Container regression and all production security consumers use that ID. | 60 minutes |
+| `gad-integration` | Runs the qualified native-host GAD regression sequentially across Chromium, Firefox, and WebKit with local Docker, dataset restoration, and ownership-aware cleanup. | 30 minutes |
+
+Trivy provisioning starts after successful image and source
+verification even if container regression fails. Scanner
+verification, database acquisition, and discovery depend on
+successful upstream security steps. Controlled security
+qualification and production policy evaluation each depend on
+verified discovery. A failed control leaves the production
+gate free to evaluate otherwise valid evidence. The explicit
+`!cancelled()` checks let those steps run after earlier
+failures while stopping them on cancellation.
+
+Regression, reporting, infrastructure, controlled security,
+and production policy outcomes remain visible at their own
+steps. The production gate retains exit codes `0`, `1`,
+and `42`. Raw reports and diagnostics stay local to their
+runner. The pipeline has no cross-job image transfer, external
+artifact upload, registry publication, deployment, or GitOps
+writeback.
+
+The initial implementation awaits hosted qualification.
+Main and pull request triggers, required checks, and
+repository rules remain deferred. Issue #80 and ARCH-008
+remain open.
+
+## Pull Request and Main Branch Triggers
+
+Lesson 8.7.2 extends the unified workflow to support
+pushes to main and pull requests targeting main.
+
+Pull request activities: opened, synchronize and reopened.
+
+The temporary feature/lesson-8.7 push trigger remains
+available during pipeline qualification.
+
+Each job verifies the permitted event and source ref,
+the exact GITHUB_SHA checkout and clean working tree.
+
+Pull request execution targets the simulated merge revision.
+Privileged pull_request_target execution remains prohibited.
+
+All existing execution, security, ownership and reporting
+contracts are preserved.
+
+Hosted feature push execution is qualified.
+Actual hosted pull request and main push execution remain
+subject to final integration verification.
+
+The temporary feature push trigger must be retired before
+final Chapter 8 integration to avoid duplicate execution.
+
+## Timeouts, Concurrency and Execution Efficiency
+
+Lesson 8.7.3 introduces workflow-level concurrency groups
+and evidence-informed execution budgets.
+
+Superseded feature and pull request executions are configured
+for cancellation within their respective source-ref groups.
+
+Main branch executions use unique run-specific groups and
+are not automatically cancelled by subsequent main pushes.
+
+The three hosted jobs remain independent and parallel.
+
+Job timeout budgets:
+
+- Native regression and reporting: 45 minutes.
+- Container regression and security: 55 minutes.
+- Sequential GAD integration: 30 minutes.
+
+Targeted provisioning, image build and reporting step
+timeouts were adjusted without changing functional regression
+or security-specific timeout contracts.
+
+No caching or increased worker counts were introduced.
+
+Cancellation does not establish successful verification.
+Forced cancellation does not guarantee normal cleanup completion.
+
+Normal hosted execution was qualified under the revised
+budgets. Actual supersession and deliberate timeout
+enforcement remain unqualified.
+
+## Required Checks and Merge Governance
+
+Lesson 8.7.4 establishes an active repository ruleset
+protecting the main branch.
+
+GitHub ruleset ID: 29989353.
+
+Required checks:
+
+- Native regression and local reporting.
+- Container regression and image security.
+- Sequential GAD integration.
+
+All three checks must originate from the GitHub Actions
+application, ID 15368.
+
+Pull requests must be up to date with main.
+Only regular merge commits are permitted.
+
+Force pushes, main branch deletion and administrator bypass
+are prohibited.
+
+Zero mandatory approving reviewers are configured for
+single-maintainer operation. Independent source review
+and explicit human merge authorization remain mandatory.
+
+Unresolved review conversations prevent merging.
+Stale review approvals are dismissed after reviewable changes.
+
+The ruleset does not affect feature branches.
+
+Functional qualification does not override the production
+security gate. A failing required security check prevents
+successful integration into main.
+
+No security exceptions or bypass mechanisms are approved.
+
+Ruleset configuration and main branch protection are verified.
+Actual pull request enforcement remains subject to
+end-to-end verification in Lesson 8.7.5.
+
+## End-to-End Pull Request Verification
+
+Lesson 8.7.5 retires the temporary feature branch push trigger
+and restricts permanent execution to main pushes and pull
+requests targeting main.
+
+All three source identity guards reject feature branch
+push references.
+
+Pull request #89 and workflow run 50506353393 qualified
+actual pull request execution against the simulated merge
+revision.
+
+Native regression, container regression, sequential GAD
+integration, structured reporting and controlled security
+qualification passed.
+
+The production security gate returned exit code 42 for
+14 HIGH vulnerability records.
+
+All three required checks completed. GitHub reported
+the pull request as mergeable without source conflicts,
+but blocked by merge governance.
+
+The expected security-based merge restriction is verified.
+
+No merge attempt, policy relaxation, exception or
+administrator bypass was performed.
+
+Successful main push execution remains pending final
+integration and resolution of the blocking image findings.
+
+SEC-IMG-001, issue #80, and ARCH-008 remain open.
+
+## Source Integration and Image Security Acceptance
+
+Lesson 8.7.6 separates the source CI decision from strict
+acceptance of an evaluated runner image.
+
+| Decision | Evidence and scope |
+| --- | --- |
+| Source integration eligibility | The three routine CI jobs must pass. The container job requires verified functional regression, infrastructure, discovery, controlled qualification, and a valid strict verdict with zero UNKNOWN findings. Verified HIGH or CRITICAL findings remain visible and may coexist with passing source CI. |
+| Vulnerability assessment completion | The strict evaluator verifies the immutable image ID, database freshness and fingerprints, discovery integrity, and reconciliation of filtered blocking records. The source assessment consumes its in-process verdict with the original strict exit code, severity counts, and image ID. A warning and job summary identify blocked image acceptance. |
+| Unconditional image security acceptance | `Agentic QA - Image Security Acceptance` is manually dispatched on `main` once the workflow revision is available on the default branch. The historical `feature/lesson-8.6` push qualification remains available. The workflow uses the direct strict gate with exit codes 0 for verified nonblocking results, 1 for invalid evidence or unresolved UNKNOWN without blockers, and 42 for verified HIGH or CRITICAL findings. |
+| Future image promotion eligibility | Requires strict acceptance for the exact image proposed for promotion and a separately authorized promotion process. The manual workflow builds its own image, and its result applies to that verified image and database. |
+
+Routine CI continues on `main` pushes and pull requests
+targeting `main`. The container job builds once and uses the
+same immutable image ID for regression and security. A
+functional failure still permits assessment after verified
+discovery. A controlled qualification failure rejects source
+evidence even if the strict evaluator can reconcile the report.
+Raw reports and diagnostics stay on the runner.
+
+The revised workflows await hosted qualification. The active
+ruleset still requires the previous container check name,
+and PR #89 remains blocked. Any required-check update follows
+independent hosted verification and explicit authorization.
+SEC-IMG-001, issue #80, and ARCH-008 remain open.

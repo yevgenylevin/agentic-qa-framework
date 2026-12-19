@@ -96,11 +96,10 @@ def convert_report(scanner, root, discovery_path, filtered_path):
     return result.returncode
 
 
-def main():
+def evaluate(root, scanner, image_id):
+    """Return the strict exit code and a verdict only for reconciled evidence."""
     phase = "input verification"
     try:
-        root, scanner = map(Path, sys.argv[1:3])
-        image_id = sys.argv[3]
         discovery_path = root / "discovery.json"
         filtered_path = root / "blocking.json"
         snapshot = read_json(root / "discovery-identity.json")
@@ -109,7 +108,8 @@ def main():
             snapshot["image_id"] == image_id and isinstance(digest, str),
             "Discovery identity snapshot mismatch",
         )
-        discovery = validate_image_report(read_json(discovery_path, digest), image_id)
+        report = read_json(discovery_path, digest)
+        discovery = validate_image_report(report, image_id)
         counts, expected = summarize_findings(discovery)
         verify_local_image(image_id)
         database = verify_database(root)
@@ -118,7 +118,7 @@ def main():
         status = convert_report(scanner, root, discovery_path, filtered_path)
         if status not in (0, BLOCKING_EXIT_CODE):
             print(f"Security gate infrastructure failure (Trivy exit code {status})")
-            return 1
+            return 1, None
 
         phase = "evidence reconciliation"
         filtered = validate_image_report(read_json(filtered_path), image_id)
@@ -140,8 +140,12 @@ def main():
         subprocess.SubprocessError,
     ):
         print(f"Security gate failed during {phase}; raw details withheld")
-        return 1
+        return 1, None
 
+    verdict = {
+        "image_id": report["Metadata"]["ImageID"],
+        "counts": {name: counts[name] for name in SEVERITIES},
+    }
     print("Discovery report, database, and image identity unchanged: PASS")
     print("Blocking findings reconciliation: PASS")
     print("Vulnerability records " + " ".join(f"{name}={counts[name]}" for name in SEVERITIES))
@@ -149,12 +153,23 @@ def main():
         print("UNKNOWN severity requires classification")
     if expected:
         print("Security gate blocked by HIGH or CRITICAL vulnerabilities (exit code 42)")
-        return BLOCKING_EXIT_CODE
+        return BLOCKING_EXIT_CODE, verdict
     if counts["UNKNOWN"]:
         print("Security gate failed because UNKNOWN severity is unresolved")
-        return 1
+        return 1, verdict
     print("Security gate: PASS")
-    return 0
+    return 0, verdict
+
+
+def main():
+    try:
+        root, scanner = map(Path, sys.argv[1:3])
+        image_id = sys.argv[3]
+    except (IndexError, ValueError):
+        print("Security gate failed during input verification; raw details withheld")
+        return 1
+    status, _ = evaluate(root, scanner, image_id)
+    return status
 
 
 if __name__ == "__main__":

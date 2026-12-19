@@ -14082,3 +14082,332 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.7.1 - Complete Pipeline Orchestration.
+
+## Lesson 8.7.1 - Complete Pipeline Orchestration
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  afe59e5e86cd7b08b2fb09abfd46d1e3984e689d.
+- Tested implementation commit:
+  cae8fc2f199f0b7317ed25f34c6909756ba1aeef.
+- Workflow: Agentic QA CI.
+- Hosted workflow run: 50486742292.
+- Independent remote source and execution verification passed.
+- Two implementation files changed, 896 insertions.
+- Three independent Ubuntu 24.04 AMD64 hosted jobs.
+- Workflow restricted to pushes to feature/lesson-8.7.
+- Existing qualification workflows preserved.
+- Independent YAML and Bash syntax verification passed.
+- Bash syntax verification: 42/42.
+- Codex-reported simulated execution paths: 24/24.
+- Native hosted regression: 2584 passed, 1 expected skip.
+- Native regression duration: 98.31 seconds.
+- Container regression: 2584 passed, 1 expected skip.
+- Container regression duration: 73.43 seconds.
+- Native and container pytest process exit codes: zero.
+- Existing platform-specific skip rationale preserved.
+- Exact dependency pins verified: 46/46.
+- One QA runner image build.
+- Runner image ID:
+  sha256:9abcd3144d24d6db223f3b52e86ea840d420b309f57d87659b38ea40d4d18949.
+- Committed image source verification: 398/398.
+- Unexpected source files: zero.
+- Container regression and security image identity matched.
+- Container resource budgets and network isolation verified.
+- Container cleanup passed.
+- Sequential hosted GAD regression: 53 passed, zero skips.
+- GAD regression duration: 103.31 seconds.
+- Chromium, Firefox and WebKit: 16 cases each.
+- Browser-independent GAD cases: five.
+- GAD provisioning, dataset verification and cleanup passed.
+- Structured reporting qualification: 77/77.
+- Structured report consumption: 13/13.
+- Publication integrity: 26/26.
+- Secure transfer staging: 11/11.
+- Failure evidence and retention: 27/27.
+- POSIX symbolic-link verification passed.
+- Controlled security qualification: 18/18.
+- Trivy 0.77.0 provisioning and integrity verified.
+- Vulnerability database freshness and identity verified.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Discovery report SHA-256:
+  03fb57a81e43c07b443501fde66cdb7ca848c9ab350cda97c1d6b00af276ba76.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production security gate exit code: 42.
+- Expected overall workflow conclusion: failure.
+- Native and GAD jobs completed successfully.
+- Container job failed only at the production security gate.
+- Zero external artifacts published.
+- No cross-job image transfer or deployment.
+- No vulnerability suppression or policy relaxation.
+- No framework runtime, dependency or permanent test changes.
+- Integrated functional failure propagation source-reviewed
+  and locally simulated; actual hosted failure-path execution
+  remains an end-to-end verification consideration.
+- Unconditional image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Security evidence applies to the tested image and database.
+- Duplicate documentation-only CI execution omitted with
+  explicit user approval under the risk-based regression policy.
+
+Next: Lesson 8.7.2 - Pull Request and Main Branch Triggers.
+
+## Lesson 8.7.2 - Pull Request and Main Branch Triggers
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  a3fc10014ab96afe11d10f27e2e814f0b58a4d73.
+- Tested implementation commit:
+  8859e4b4a256ea91e59b3629d293c1d122b2348b.
+- Hosted workflow run: 50488294148.
+- Independent remote source and execution verification passed.
+- One workflow file changed, 77 insertions and six deletions.
+- Push triggers enabled for main and feature/lesson-8.7.
+- Pull request triggers enabled for main:
+  opened, synchronize and reopened.
+- Three identical event-specific source identity guards.
+- Commit identity and clean checkout verification preserved.
+- Independent Bash syntax verification: 42/42.
+- Independent controlled event/ref scenarios: 10/10.
+- Unsupported events and refs correctly rejected.
+- All other workflow content unchanged.
+- Hosted feature push source verification: three jobs passed.
+- Actual hosted pull request and main push qualification deferred
+  to subsequent integration verification.
+- Native regression: 2584 passed, one expected skip, 96.88 seconds.
+- Container regression: 2584 passed, one expected skip, 89.47 seconds.
+- Sequential GAD regression: 53 passed, zero skips, 103.40 seconds.
+- Structured reporting qualification: 77/77.
+- Controlled security qualification: 18/18.
+- Exact dependency pins verified: 46/46.
+- Runner image builds: one.
+- Runner image ID:
+  sha256:afa835a828eaeb5af6a8ff764b5c8a15d34f8c5547db96be68e3ecba6f1cf4e9.
+- Committed source verification: 398/398.
+- Unexpected source files: zero.
+- Regression and security image identity matched.
+- Container resource budgets and cleanup verified.
+- GAD dataset verification and ownership-aware cleanup passed.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Discovery report SHA-256:
+  f771efd4badec01f16ad98595c570e0d84b5f611b7c15a04b51cda3096c1839c.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production security gate exit code: 42.
+- Expected overall hosted workflow conclusion: failure.
+- Zero external artifacts published.
+- Security policies and permissions preserved.
+- No framework runtime, dependency or permanent test changes.
+- No main branch modification or pull request creation.
+- Temporary feature push trigger retained for qualification.
+- Unconditional image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Duplicate documentation-only CI execution omitted with
+  explicit user approval under the risk-based regression policy.
+
+Next: Lesson 8.7.3 - Timeouts, Concurrency and Execution Efficiency.
+
+## Lesson 8.7.3 - Timeouts, Concurrency and Execution Efficiency
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  346e80787e2c22399e0e48f0bacae5bb27c4a36e.
+- Tested implementation commit:
+  bb1ac6a10aaa02615c8271cd0ab6b8de3650ec6e.
+- Hosted workflow run: 50489379716.
+- Independent remote source and execution verification passed.
+- One workflow file changed, 14 insertions and six deletions.
+- Workflow-level concurrency configuration introduced.
+- Superseded feature and pull request runs configured
+  for cancellation within their respective ref groups.
+- Main branch runs use independent run-specific groups.
+- Independent job execution preserved.
+- Job timeout budgets: native 45, container 55, GAD 30 minutes.
+- Eight targeted step timeout changes verified.
+- Independent YAML validation and Bash syntax verification passed.
+- Bash syntax verification: 42/42.
+- All other workflow content unchanged.
+- Hosted execution completed within revised timeout budgets.
+- Native job log duration: 207.50 seconds.
+- Container job log duration: 187.49 seconds.
+- GAD job log duration: 178.54 seconds.
+- Native regression: 2584 passed, one expected skip, 101.28 seconds.
+- Container regression: 2584 passed, one expected skip, 92.05 seconds.
+- Sequential GAD regression: 53 passed, zero skips, 82.37 seconds.
+- Structured reporting qualification: 77/77.
+- Controlled security qualification: 18/18.
+- Exact dependency pins verified: 46/46.
+- Runner image builds: one.
+- Runner image ID:
+  sha256:07870738041aaba3d5088d901f51560a924f5fe414bc38367078af5925cb1300.
+- Committed source verification: 398/398.
+- Unexpected source files: zero.
+- Regression and security image identity matched.
+- Container resource budgets, isolation and cleanup verified.
+- GAD dataset verification and ownership-aware cleanup passed.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Discovery report SHA-256:
+  f97b927da00ec09428f8001576df794c2e6f480394562a8217b1955401af0df9.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production security gate exit code: 42.
+- Expected overall hosted workflow conclusion: failure.
+- Zero external artifacts published.
+- Actual superseded-run cancellation and deliberate timeout
+  enforcement remain unqualified.
+- No framework runtime, dependency or permanent test changes.
+- No caching, worker-count changes or additional dependencies.
+- Existing security, ownership and reporting safeguards preserved.
+- Unconditional image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Duplicate documentation-only CI execution omitted with
+  explicit user approval under the risk-based regression policy.
+
+Next: Lesson 8.7.4 - Required Checks and Merge Governance.
+
+## Lesson 8.7.4 - Required Checks and Merge Governance
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  7b8c21624bf3a0c6dacc732aac0b3717fb0136bf.
+- GitHub repository ruleset ID: 29989353.
+- Ruleset name: Main Branch - Agentic QA Governance.
+- Enforcement: active.
+- Target: refs/heads/main.
+- Independent remote ruleset configuration verification passed.
+- Effective branch rules verified through authenticated CLI output.
+- Main branch protection enabled.
+- Pull requests required.
+- Required status checks:
+  - Native regression and local reporting.
+  - Container regression and image security.
+  - Sequential GAD integration.
+- All three checks bound to GitHub Actions application ID 15368.
+- Strict up-to-date branch requirement enabled.
+- Regular merge commits required.
+- Force pushes and main branch deletion prohibited.
+- Zero bypass actors, including administrator bypass.
+- Zero mandatory approving reviewers for single-maintainer operation.
+- Review conversation resolution required.
+- Stale review approval dismissal enabled.
+- Independent source review and explicit merge authorization preserved.
+- Feature branch remains unaffected by the ruleset.
+- Main revision unchanged:
+  afe59e5e86cd7b08b2fb09abfd46d1e3984e689d.
+- No workflow, runtime, dependency or test modifications.
+- No additional hosted regression initiated.
+- Actual pull request merge enforcement remains unqualified
+  until Lesson 8.7.5.
+- Latest production security gate exit code: 42.
+- Latest blocking vulnerability records: 14.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Successful final integration remains blocked by unresolved
+  security findings under the newly enforced merge policy.
+- No security exemptions or administrator bypass approved.
+- Duplicate documentation-only CI execution omitted with
+  explicit user approval under the risk-based regression policy.
+
+Next: Lesson 8.7.5 - End-to-End Pipeline Verification.
+
+## Lesson 8.7.5 - End-to-End Pipeline Verification
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  df46146d14e854365701d85d32cf8a70a9d8224a.
+- Tested implementation commit:
+  cffb1f11602e81019112701df0572e29f49c3895.
+- Temporary feature push trigger retired.
+- Three source identity guards updated.
+- Permanent main push and pull request triggers preserved.
+- Independent Bash syntax verification: 42/42.
+- Independent controlled event/ref scenarios: 10/10.
+- All other workflow content unchanged.
+- No additional feature push workflow execution.
+- Pull request: #89.
+- Hosted pull request workflow run: 50506353393.
+- Actual pull request event and source identity verified.
+- Simulated merge revision:
+  93cea8e9e661dda36734635098a080a9726066a9.
+- Identical feature and simulated merge tree:
+  ee60b23b155deccb047c9fde5e2d5b0cc4de8e58.
+- Three source identity guards passed during hosted execution.
+- Native regression: 2584 passed, one expected skip, 84.55 seconds.
+- Container regression: 2584 passed, one expected skip, 96.93 seconds.
+- Sequential GAD regression: 53 passed, zero skips, 90.88 seconds.
+- Existing platform-specific skip rationale preserved.
+- Structured reporting qualification: 77/77.
+- Controlled security qualification: 18/18.
+- Exact dependency pins verified: 46/46.
+- Runner image builds: one.
+- Runner image ID:
+  sha256:9e09f71d3f1117defabf2e8b999e5fec9ddaf17c16822837d54936e8f591a207.
+- Committed source verification: 398/398.
+- Unexpected source files: zero.
+- Regression and security image identity matched.
+- Container resource limits, isolation and cleanup verified.
+- GAD dataset verification and ownership-aware cleanup passed.
+- Trivy 0.77.0 provisioning and integrity verified.
+- Vulnerability database freshness and identity verified.
+- Vulnerability database SHA-256:
+  caf653d505e6a75b159b489929ff41a5168957b7dd1ef90dd8b3bcf92086dbd0.
+- Discovery report SHA-256:
+  5872c302802f5c727154f8bfb6a6cf7d84032dac946d0b257234838eda179671.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production security gate exit code: 42.
+- Native and GAD jobs completed successfully.
+- Container job failed only at the production security gate.
+- Expected overall workflow conclusion: failure.
+- Zero external artifacts published.
+- All three required checks completed and originated from
+  GitHub Actions application ID 15368.
+- PR has no source merge conflicts.
+- PR merge governance status: blocked.
+- Actual required-check merge restriction independently verified.
+- No merge attempt or administrator bypass.
+- Main revision remains unchanged.
+- Successful main push qualification remains pending.
+- Actual hosted functional failure propagation, superseded-run
+  cancellation and deliberate timeout enforcement remain unqualified.
+- No vulnerability suppression or policy relaxation.
+- Unconditional image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Documentation checkpoint push deferred with explicit user approval
+  to avoid duplicate PR regression and missing required checks.
+
+Next: Lesson 8.7.6 - Final Integration and Chapter 8 Closure.
+
+Successful final integration requires resolution of the
+blocking image security findings.

@@ -1,16 +1,17 @@
-﻿name: Image Security - Qualification
+﻿name: Agentic QA - Image Security Acceptance
 
 on:
   push:
     branches:
       - feature/lesson-8.6
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   image-security:
-    name: Qualify image security assessment
+    name: Enforce strict image security acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 30
 
@@ -25,8 +26,18 @@ jobs:
         run: |
           set -euo pipefail
 
-          test "$GITHUB_EVENT_NAME" = "push"
-          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.6"
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              test "$GITHUB_REF" = "refs/heads/feature/lesson-8.6"
+              ;;
+            workflow_dispatch)
+              test "$GITHUB_REF" = "refs/heads/main"
+              ;;
+            *)
+              echo "Unsupported image security workflow event"
+              exit 1
+              ;;
+          esac
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain)"
 
