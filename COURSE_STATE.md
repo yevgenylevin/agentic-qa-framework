@@ -13137,3 +13137,59 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.4.5 - GAD CI Qualification.
+
+## Lesson 8.4.5 - GAD CI Qualification
+
+Date: 2026-12-19.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 68a17be.
+- Final tested commit:
+  19d9eb618a5c3d69206ef383d3c6d227afc4e5b3.
+- Final workflow run: 50468429439.
+- Final job: 155723703926.
+- Independent remote commit and execution verification passed.
+- Temporary controlled failure experiment removed.
+- Restored workflow matched previously qualified workflow exactly.
+- Verified workflow blob:
+  55e32425ed8f36a3f28d3e7d90fa9fd6f750a7a0.
+- Reusable controlled failure adapter retained.
+- Hosted Docker environment qualification reconfirmed.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- GAD image identity unchanged.
+- GAD provisioning and readiness passed.
+- Provisioning duration: 25.21 seconds.
+- Default dataset verification passed.
+- Browser smoke checks: 3/3.
+- Safe console output self-tests passed.
+- Sequential collection: 53 tests.
+- Chromium cases: 16.
+- Firefox cases: 16.
+- WebKit cases: 16.
+- Browser-independent cases: 5.
+- Final sequential GAD regression: 53 passed.
+- Unexpected failures and skips: zero.
+- Pytest warnings: zero.
+- Native pytest exit code: 0.
+- Regression duration: 97.97 seconds.
+- Observed complete job log duration: 195.16 seconds.
+- Pre-regression and post-regression resource checks passed.
+- All workflow steps completed successfully.
+- Raw GAD and pytest output withheld.
+- Synthetic disclosure sentinels absent from CI logs.
+- Two successful full hosted GAD regressions verified.
+- Controlled assertion failure and dataset restoration accepted.
+- Controlled interruption and explicit recovery accepted.
+- Hosted GAD integration qualification accepted.
+- Arbitrary runner cancellation and host-loss recovery unqualified.
+- No artifacts published.
+- No framework runtime, dependency or permanent test changes.
+- No local regression or coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.4 pull request, merge and integration verification.
