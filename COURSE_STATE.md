@@ -14159,3 +14159,65 @@ Status: Technical acceptance completed within the verified scope.
   explicit user approval under the risk-based regression policy.
 
 Next: Lesson 8.7.2 - Pull Request and Main Branch Triggers.
+
+## Lesson 8.7.2 - Pull Request and Main Branch Triggers
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  a3fc10014ab96afe11d10f27e2e814f0b58a4d73.
+- Tested implementation commit:
+  8859e4b4a256ea91e59b3629d293c1d122b2348b.
+- Hosted workflow run: 50488294148.
+- Independent remote source and execution verification passed.
+- One workflow file changed, 77 insertions and six deletions.
+- Push triggers enabled for main and feature/lesson-8.7.
+- Pull request triggers enabled for main:
+  opened, synchronize and reopened.
+- Three identical event-specific source identity guards.
+- Commit identity and clean checkout verification preserved.
+- Independent Bash syntax verification: 42/42.
+- Independent controlled event/ref scenarios: 10/10.
+- Unsupported events and refs correctly rejected.
+- All other workflow content unchanged.
+- Hosted feature push source verification: three jobs passed.
+- Actual hosted pull request and main push qualification deferred
+  to subsequent integration verification.
+- Native regression: 2584 passed, one expected skip, 96.88 seconds.
+- Container regression: 2584 passed, one expected skip, 89.47 seconds.
+- Sequential GAD regression: 53 passed, zero skips, 103.40 seconds.
+- Structured reporting qualification: 77/77.
+- Controlled security qualification: 18/18.
+- Exact dependency pins verified: 46/46.
+- Runner image builds: one.
+- Runner image ID:
+  sha256:afa835a828eaeb5af6a8ff764b5c8a15d34f8c5547db96be68e3ecba6f1cf4e9.
+- Committed source verification: 398/398.
+- Unexpected source files: zero.
+- Regression and security image identity matched.
+- Container resource budgets and cleanup verified.
+- GAD dataset verification and ownership-aware cleanup passed.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Discovery report SHA-256:
+  f771efd4badec01f16ad98595c570e0d84b5f611b7c15a04b51cda3096c1839c.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production security gate exit code: 42.
+- Expected overall hosted workflow conclusion: failure.
+- Zero external artifacts published.
+- Security policies and permissions preserved.
+- No framework runtime, dependency or permanent test changes.
+- No main branch modification or pull request creation.
+- Temporary feature push trigger retained for qualification.
+- Unconditional image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Duplicate documentation-only CI execution omitted with
+  explicit user approval under the risk-based regression policy.
+
+Next: Lesson 8.7.3 - Timeouts, Concurrency and Execution Efficiency.

@@ -351,3 +351,29 @@ The initial implementation awaits hosted qualification.
 Main and pull request triggers, required checks, and
 repository rules remain deferred. Issue #80 and ARCH-008
 remain open.
+
+## Pull Request and Main Branch Triggers
+
+Lesson 8.7.2 extends the unified workflow to support
+pushes to main and pull requests targeting main.
+
+Pull request activities: opened, synchronize and reopened.
+
+The temporary feature/lesson-8.7 push trigger remains
+available during pipeline qualification.
+
+Each job verifies the permitted event and source ref,
+the exact GITHUB_SHA checkout and clean working tree.
+
+Pull request execution targets the simulated merge revision.
+Privileged pull_request_target execution remains prohibited.
+
+All existing execution, security, ownership and reporting
+contracts are preserved.
+
+Hosted feature push execution is qualified.
+Actual hosted pull request and main push execution remain
+subject to final integration verification.
+
+The temporary feature push trigger must be retired before
+final Chapter 8 integration to avoid duplicate execution.
