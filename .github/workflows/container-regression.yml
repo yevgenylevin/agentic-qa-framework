@@ -126,3 +126,22 @@ jobs:
 
           test -z "$(git status --porcelain)"
           echo "Source inspection and cleanup: PASS"
+
+      - name: Verify CI console output boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 .github/scripts/native_regression.py --self-test
+
+      - name: Execute hosted container regression
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_id="$(cat "$RUNNER_TEMP/qa-runner.iid")"
+
+          python3 .github/scripts/container_regression.py "$image_id"
+
+          test -z "$(git status --porcelain)"
