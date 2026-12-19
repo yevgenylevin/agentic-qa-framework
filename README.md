@@ -974,3 +974,37 @@ security gates and final CI/CD integration.
 See the [Chapter 8 CI/CD architecture](docs/ci-cd-architecture.md)
 for selected runners, execution topology, security policy
 and hosted qualification requirements.
+
+### CI/CD integration status
+
+Chapter 8 is technically completed within its verified scope
+(36/36 sublessons).
+
+The integrated GitHub Actions pipeline automatically executes
+native regression and local reporting, container regression
+and security evidence assessment, and sequential GAD integration
+for pull requests targeting main and pushes to main.
+
+- Native regression: 2584 passed, one expected skip.
+- Container regression: 2584 passed, one expected skip.
+- Sequential GAD integration: 53 passed.
+- Structured reporting qualification: 77/77.
+- Controlled security qualification: 18/18.
+- Three required CI checks enforced through main branch protection.
+
+Source integration and strict image security acceptance are
+separate decisions. Routine source CI has been independently
+qualified successfully. The independently qualified manual strict
+security workflow continues to reject images containing verified
+HIGH or CRITICAL vulnerabilities.
+
+Unconditional image security acceptance remains blocked under
+[SEC-IMG-001](https://github.com/yevgenylevin/agentic-qa-framework/issues/80)
+and ARCH-008. No image promotion or deployment is implemented.
+
+Verified workflow evidence:
+
+- [Pull request CI](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50510032956)
+- [Main branch CI](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50511063228)
+- [Strict image security acceptance](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50512945763)
+  (expected security policy failure, exit code 42).

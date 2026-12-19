@@ -505,8 +505,26 @@ discovery. A controlled qualification failure rejects source
 evidence even if the strict evaluator can reconcile the report.
 Raw reports and diagnostics stay on the runner.
 
-The revised workflows await hosted qualification. The active
-ruleset still requires the previous container check name,
-and PR #89 remains blocked. Any required-check update follows
-independent hosted verification and explicit authorization.
-SEC-IMG-001, issue #80, and ARCH-008 remain open.
+The revised workflows were independently qualified on 2026-12-19.
+
+- PR #89 source CI run 50510032956: success.
+- Required-check name updated with explicit authorization.
+- Ruleset 29989353 remains active with three GitHub Actions
+  required checks, strict up-to-date enforcement, regular merge
+  commits and zero bypass actors.
+- PR #89 merged with all ten feature commits preserved.
+- Merge commit:
+  829c3633da04f6b5f45610c50aee554a1da1a990.
+- Main push source CI run 50511063228: success.
+- Manual strict image security run 50512945763:
+  expected failure at vulnerability enforcement, exit code 42.
+- All controlled security scenarios passed.
+- Fourteen HIGH vulnerability records remained verified.
+- No external artifacts published.
+
+The successful source CI result does not establish unconditional
+image security acceptance. The strict workflow evaluates the
+separately built image and its verified vulnerability database.
+
+Chapter 8 technical acceptance is complete within the approved
+scope. SEC-IMG-001, issue #80, and ARCH-008 remain open.
