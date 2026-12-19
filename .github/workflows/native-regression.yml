@@ -132,15 +132,6 @@ jobs:
 
           echo "Python compilation: PASS"
 
-      - name: Controlled failure propagation experiment
-        timeout-minutes: 2
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          python .github/scripts/native_regression.py --self-test
-          python .github/scripts/native_regression.py --failure-probe
-
       - name: Install Playwright browsers and system dependencies
         shell: bash
         run: |
