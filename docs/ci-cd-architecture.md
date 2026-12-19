@@ -377,3 +377,35 @@ subject to final integration verification.
 
 The temporary feature push trigger must be retired before
 final Chapter 8 integration to avoid duplicate execution.
+
+## Timeouts, Concurrency and Execution Efficiency
+
+Lesson 8.7.3 introduces workflow-level concurrency groups
+and evidence-informed execution budgets.
+
+Superseded feature and pull request executions are configured
+for cancellation within their respective source-ref groups.
+
+Main branch executions use unique run-specific groups and
+are not automatically cancelled by subsequent main pushes.
+
+The three hosted jobs remain independent and parallel.
+
+Job timeout budgets:
+
+- Native regression and reporting: 45 minutes.
+- Container regression and security: 55 minutes.
+- Sequential GAD integration: 30 minutes.
+
+Targeted provisioning, image build and reporting step
+timeouts were adjusted without changing functional regression
+or security-specific timeout contracts.
+
+No caching or increased worker counts were introduced.
+
+Cancellation does not establish successful verification.
+Forced cancellation does not guarantee normal cleanup completion.
+
+Normal hosted execution was qualified under the revised
+budgets. Actual supersession and deliberate timeout
+enforcement remain unqualified.

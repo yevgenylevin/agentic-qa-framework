@@ -14221,3 +14221,68 @@ Status: Technical acceptance completed within the verified scope.
   explicit user approval under the risk-based regression policy.
 
 Next: Lesson 8.7.3 - Timeouts, Concurrency and Execution Efficiency.
+
+## Lesson 8.7.3 - Timeouts, Concurrency and Execution Efficiency
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  346e80787e2c22399e0e48f0bacae5bb27c4a36e.
+- Tested implementation commit:
+  bb1ac6a10aaa02615c8271cd0ab6b8de3650ec6e.
+- Hosted workflow run: 50489379716.
+- Independent remote source and execution verification passed.
+- One workflow file changed, 14 insertions and six deletions.
+- Workflow-level concurrency configuration introduced.
+- Superseded feature and pull request runs configured
+  for cancellation within their respective ref groups.
+- Main branch runs use independent run-specific groups.
+- Independent job execution preserved.
+- Job timeout budgets: native 45, container 55, GAD 30 minutes.
+- Eight targeted step timeout changes verified.
+- Independent YAML validation and Bash syntax verification passed.
+- Bash syntax verification: 42/42.
+- All other workflow content unchanged.
+- Hosted execution completed within revised timeout budgets.
+- Native job log duration: 207.50 seconds.
+- Container job log duration: 187.49 seconds.
+- GAD job log duration: 178.54 seconds.
+- Native regression: 2584 passed, one expected skip, 101.28 seconds.
+- Container regression: 2584 passed, one expected skip, 92.05 seconds.
+- Sequential GAD regression: 53 passed, zero skips, 82.37 seconds.
+- Structured reporting qualification: 77/77.
+- Controlled security qualification: 18/18.
+- Exact dependency pins verified: 46/46.
+- Runner image builds: one.
+- Runner image ID:
+  sha256:07870738041aaba3d5088d901f51560a924f5fe414bc38367078af5925cb1300.
+- Committed source verification: 398/398.
+- Unexpected source files: zero.
+- Regression and security image identity matched.
+- Container resource budgets, isolation and cleanup verified.
+- GAD dataset verification and ownership-aware cleanup passed.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Discovery report SHA-256:
+  f97b927da00ec09428f8001576df794c2e6f480394562a8217b1955401af0df9.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production security gate exit code: 42.
+- Expected overall hosted workflow conclusion: failure.
+- Zero external artifacts published.
+- Actual superseded-run cancellation and deliberate timeout
+  enforcement remain unqualified.
+- No framework runtime, dependency or permanent test changes.
+- No caching, worker-count changes or additional dependencies.
+- Existing security, ownership and reporting safeguards preserved.
+- Unconditional image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Duplicate documentation-only CI execution omitted with
+  explicit user approval under the risk-based regression policy.
+
+Next: Lesson 8.7.4 - Required Checks and Merge Governance.
