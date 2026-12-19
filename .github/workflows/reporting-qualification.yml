@@ -166,9 +166,63 @@ jobs:
 
           test -z "$(git status --porcelain)"
 
+      - name: Qualify failure evidence and local retention
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import re
+          import subprocess
+          import sys
+
+          targets = [
+              "tests/test_failure_evidence.py",
+              "tests/test_report_retention.py::test_dry_run_then_expire_at_exact_seven_day_boundary",
+              "tests/test_report_retention.py::test_manifest_versions_coexist_and_both_expire",
+              "tests/test_report_retention.py::test_attachment_removal_invalidates_manifest_before_payloads",
+              "tests/test_report_retention.py::test_active_controller_defers_cleanup",
+              "tests/test_report_retention.py::test_report_outcome_does_not_control_expiration",
+              "tests/test_report_retention.py::test_invalid_or_future_publication_metadata_is_preserved",
+              "tests/test_report_retention.py::test_report_without_finalization_record_remains_incomplete",
+              "tests/test_report_retention.py::test_cleanup_cli_outputs_only_bounded_counts",
+          ]
+
+          try:
+              result = subprocess.run(
+                  [
+                      sys.executable, "-m", "pytest",
+                      "-n", "0", "-q", "--color=no",
+                      "-p", "no:cacheprovider",
+                      *targets,
+                  ],
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.STDOUT,
+                  encoding="utf-8",
+                  errors="replace",
+                  timeout=120,
+                  check=False,
+              )
+          except (OSError, subprocess.TimeoutExpired):
+              raise SystemExit("Retention qualification execution failed") from None
+
+          if (
+              result.returncode != 0
+              or re.search(r"(?m)^27 passed in [0-9.]+s$", result.stdout) is None
+          ):
+              raise SystemExit(
+                  "Failure evidence and retention qualification failed; raw output withheld"
+              )
+
+          print("Failure evidence and local retention: PASS (27/27)")
+          PY
+
+          test -z "$(git status --porcelain)"
+
       - name: Prepare approved qualification artifact
         id: prepare_transfer
-        if: "${{ success() && github.run_attempt == '1' && github.event.head_commit.message == 'ci: qualify secure artifact transfer' }}"
+        if: "${{ success() && github.run_attempt == '1' && github.event.head_commit.message == 'ci: qualify failure evidence and retention' }}"
         timeout-minutes: 5
         shell: bash
         run: |
@@ -180,17 +234,17 @@ jobs:
 
       - name: Upload approved qualification artifact
         id: upload_qualification_artifact
-        if: "${{ success() && steps.prepare_transfer.outcome == 'success' && github.run_attempt == '1' && github.event.head_commit.message == 'ci: qualify secure artifact transfer' }}"
+        if: "${{ success() && steps.prepare_transfer.outcome == 'success' && github.run_attempt == '1' && github.event.head_commit.message == 'ci: qualify failure evidence and retention' }}"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: qa-report-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          name: qa-failure-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/qa-validated-transfer/owner.json
             ${{ runner.temp }}/qa-validated-transfer/report.json
             ${{ runner.temp }}/qa-validated-transfer/failure-evidence.json
             ${{ runner.temp }}/qa-validated-transfer/publication.json
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
           overwrite: false
           include-hidden-files: false
           archive: true

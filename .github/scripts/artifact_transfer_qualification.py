@@ -45,7 +45,44 @@ PREFIX = "QA_TRANSFER_SUMMARY:"
 QUALIFICATION_FILE_LIMIT = 64 * 1024
 
 
-def verify_staged_files(staging_root, metadata, sentinel=None):
+def verify_controlled_failure_evidence(payload):
+    """Check the expected synthetic assertion-failure projection."""
+
+    evidence = json.loads(payload)
+
+    if (
+        evidence["outcome"] != "failed"
+        or evidence["session_status"] != "finished"
+        or evidence["coverage_verified"] is not True
+        or evidence["complete"] is not True
+        or evidence["issues"] != []
+        or len(evidence["executions"]) != 1
+    ):
+        raise TransferPreparationError("Unexpected failure evidence")
+
+    execution = evidence["executions"][0]
+
+    if (
+        execution["outcome"] != "failed"
+        or execution["complete"] is not True
+        or execution["missing_phases"] != []
+        or len(execution["failed_phases"]) != 1
+    ):
+        raise TransferPreparationError("Unexpected failed execution")
+
+    phase = execution["failed_phases"][0]
+
+    if (
+        phase["phase"] != "call"
+        or phase["categories"] != ["assertion"]
+        or phase["truncated"] is not False
+    ):
+        raise TransferPreparationError("Unexpected failure classification")
+
+
+def verify_staged_files(
+    staging_root, metadata, sentinel=None, *, require_failure=False
+):
     """Independently reconcile staged synthetic artifact bytes."""
 
     if type(metadata) is not dict or metadata.keys() != APPROVED_FILES:
@@ -102,7 +139,13 @@ def verify_staged_files(staging_root, metadata, sentinel=None):
             if sentinel is not None and sentinel in payload:
                 raise TransferPreparationError("Staged artifact disclosure")
 
+            if require_failure and name == "failure-evidence.json":
+                verify_controlled_failure_evidence(payload)
+
         _verify_files(directory, identities)
+
+    if require_failure:
+        print("Sanitized assertion failure evidence: PASS")
 
 
 def run_child(arguments):
@@ -234,6 +277,7 @@ def verify_session(name, source, arguments, wanted, staging_root, ready=True):
                 staging_root,
                 metadata,
                 sentinel.encode("ascii"),
+                require_failure=source == FAIL_SOURCE,
             )
         elif metadata != {} or (
             staging_root / TRANSFER_DIRECTORY
@@ -396,8 +440,8 @@ def prepare_approved_artifact():
         raise TransferPreparationError("Unapproved preparation environment")
 
     verify_session(
-        "Approved passing artifact",
-        PASS_SOURCE,
+        "Approved failing artifact",
+        FAIL_SOURCE,
         [
             "--qa-report",
             "--qa-persist-report",
@@ -405,8 +449,8 @@ def prepare_approved_artifact():
             "-n", "0",
         ],
         expected(
-            0, "complete", "passed",
-            passed=2, skipped=1,
+            1, "complete", "failed",
+            passed=1, failed=1,
             coverage=True, complete=True,
         ),
         Path(os.environ["RUNNER_TEMP"]),
