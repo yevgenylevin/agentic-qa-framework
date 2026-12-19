@@ -1,0 +1,51 @@
+﻿name: Native Hosted Regression - Qualification
+
+on:
+  push:
+    branches:
+      - feature/lesson-8.2
+
+permissions:
+  contents: read
+
+jobs:
+  native-regression:
+    name: Inspect hosted runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.2"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+
+          printf 'Verified commit: %s\n' "$GITHUB_SHA"
+
+      - name: Inspect hosted environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          source /etc/os-release
+          test "$ID" = "ubuntu"
+          test "$VERSION_ID" = "24.04"
+          test "$(uname -m)" = "x86_64"
+
+          printf 'Operating system: %s\n' "$PRETTY_NAME"
+          uname -m
+          nproc
+          free -h
+          df -h .
+          git --version
+          python3 --version
