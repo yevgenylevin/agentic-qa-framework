@@ -13241,3 +13241,58 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.5.1 - Structured Report Consumption.
+
+## Lesson 8.5.1 - Structured Report Consumption
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  179f8a01b97d6344b51b1fcc1ebed77d07d0af1c.
+- Tested commit:
+  9ef6b56fa784f404a0188a8cf29216a3ac86833a.
+- Workflow run: 50471647389.
+- Job: 155733865733.
+- Independent remote commit and execution verification passed.
+- Two new CI-only files introduced.
+- Existing SafeRunReport model and controller interface reused.
+- Existing reporting schema version 1 preserved.
+- Targeted local baseline: 11 passed in 15.00 seconds.
+- Local structured consumption qualification: 9/9 passed.
+- Hosted Ubuntu 24.04.5 LTS x64 verified.
+- Python 3.12.16 provisioned.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- Hosted structured consumption qualification: 9/9 passed.
+- Sequential and two-worker consumption verified.
+- Passing and failing session evidence verified.
+- Native pytest exit codes 0, 1 and 5 preserved.
+- Empty collection correctly identified.
+- Collection-only execution correctly classified as incomplete.
+- Missing projections correctly classified as incomplete.
+- Known failure preserved in incomplete execution evidence.
+- Disabled reporting correctly classified as unavailable.
+- Test outcome, evidence completeness and publication status
+  represented independently.
+- Synthetic disclosure exclusion checks passed.
+- Raw pytest failure output withheld.
+- Report persistence remained disabled.
+- Published workflow artifacts: zero.
+- Complete hosted job duration: 17 seconds.
+- All workflow steps completed successfully.
+- No full regression repeated.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- In-memory consumption qualification limited to controlled scenarios.
+- Explicit inconsistency and consumer-error fault injection
+  remain unqualified.
+- Persisted report schema and manifest validation remain deferred.
+- External artifact transfer remains deferred.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.5.2 - Publication Manifest and Integrity Validation.
