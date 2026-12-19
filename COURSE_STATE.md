@@ -12398,3 +12398,205 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.2.1 - Initial Workflow and Hosted Runner Inspection.
+
+## Lesson 8.2.1 - Initial Workflow and Hosted Runner Inspection
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.2.
+- Baseline: 43ce2de.
+- Tested commit:
+  ca2b863c6cea5764e3cdd4831b789e3ea178604a.
+- First executable GitHub Actions workflow introduced.
+- Workflow: .github/workflows/native-regression.yml.
+- Workflow run: 50457072407.
+- Job: 155687940420.
+- Independent remote commit and execution verification passed.
+- All workflow steps completed successfully.
+- Checkout v7.0.1 pinned to verified immutable commit SHA.
+- Restricted feature branch push trigger verified.
+- Read-only token permissions verified.
+- Checkout credential removal verified.
+- Hosted commit identity and clean checkout verified.
+- Hosted runner: Ubuntu 24.04.5 LTS, x86-64.
+- Runner version: 2.338.2.
+- Runner image: 20261129.29.1.
+- Available CPUs: 4.
+- Total memory: 15 GiB.
+- Available memory: 14 GiB.
+- Available filesystem space: 85 GiB.
+- Preinstalled Python: 3.12.3.
+- Git: 2.56.1.
+- No artifacts published.
+- No framework runtime, dependency or test changes.
+- No additional regression required.
+- No coding-agent invocation.
+- Hosted regression qualification remains pending.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.2.2 - Python and Playwright Provisioning.
+
+## Lesson 8.2.2 - Python and Playwright Provisioning
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.2.
+- Baseline: ee60883.
+- Tested commit:
+  cc28a9d90f715e81bb04e5b89d39b9c6fa954994.
+- Workflow run: 50457487921.
+- Job: 155689211110.
+- Independent remote execution verification passed.
+- Setup Python v7.1.0 immutable SHA verified.
+- Python 3.12.16 provisioned successfully.
+- Isolated virtual environment verified.
+- pip 25.0.1.
+- All 46 pinned requirements installed successfully.
+- Independent installation log reconciliation:
+  46 exact name/version matches, zero mismatches.
+- Playwright 1.65.3 verified.
+- Browser system dependency installation passed.
+- Chromium 159.0.8154.6: PASS.
+- Firefox 159.0: PASS.
+- WebKit 27.2: PASS.
+- Headless synthetic page assertions: 3/3 passed.
+- All workflow steps completed successfully.
+- Observed job log duration: 51.65 seconds.
+- No GitHub Actions warning or error annotations.
+- No artifacts published.
+- No dependency caching enabled.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- Dependency integrity and compilation acceptance pending.
+- Hosted regression qualification remains pending.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.2.3 - Dependency and Compilation Verification.
+
+## Lesson 8.2.3 - Dependency and Compilation Verification
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.2.
+- Baseline: 9436bac.
+- Tested commit:
+  8b8019f959c31402f2daf057d8b7299f660e78d0.
+- Workflow run: 50458468524.
+- Job: 155692300219.
+- Independent remote commit and execution verification passed.
+- Previous provisioning checkpoint independently verified.
+- Python 3.12.16 reconfirmed.
+- Dependency integrity: no broken requirements found.
+- Installed dependency version reconciliation: 46/46.
+- Dependency count derived from committed requirements.
+- Python compilation passed.
+- Clean repository state after compilation verified.
+- Fail-fast gate ordering established.
+- Chromium, Firefox and WebKit smoke checks: 3/3.
+- All workflow steps completed successfully.
+- Observed job log duration: 60.83 seconds.
+- No artifacts published.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- Hosted full regression remains pending.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.2.4 - Default Hosted Regression and Skip Reconciliation.
+
+## Lesson 8.2.4 - Default Hosted Regression and Skip Reconciliation
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.2.
+- Baseline: a52075b.
+- Tested commit:
+  28ec81b322f7c29491841925f8ac01ac81d042e2.
+- Workflow run: 50459688997.
+- Job: 155696162678.
+- Independent remote commit and execution verification passed.
+- CI-only console output adapter introduced.
+- Local adapter self-test and compilation passed.
+- Hosted console output self-test passed.
+- Synthetic stdout and stderr sentinels absent from CI logs.
+- Raw pytest console output withheld.
+- Native regression: 2584 passed, 1 expected skip.
+- Total expected test outcomes: 2585.
+- Unexpected failures and skips: zero.
+- Pytest warnings: zero.
+- Native pytest exit code: zero.
+- Windows junction skip reconciled.
+- Regression duration: 98.89 seconds.
+- Observed complete job log duration: 173.72 seconds.
+- Additional local Windows regression:
+  2580 passed, 5 expected skips in 158.41 seconds.
+- Hosted Linux outcome counts match container baseline.
+- All workflow steps completed successfully.
+- No artifacts published.
+- No framework runtime, dependency or test modifications.
+- No coding-agent invocation.
+- Controlled failure propagation acceptance pending.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.2.5 - Failure Propagation and Acceptance.
+
+## Lesson 8.2.5 - Failure Propagation and Acceptance
+
+Date: 2026-12-19.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-8.2.
+- Baseline: 0fe798f.
+- Controlled failure commit:
+  d2d0cf7a6b05559495ae4f84a893637473aadbc5.
+- Controlled failure run: 50460471274.
+- Controlled failure job: 155698650910.
+- Local and hosted failure probes verified.
+- Native pytest exit code: 1.
+- Expected GitHub Actions failure verified.
+- Subsequent regression skipped.
+- Synthetic diagnostic sentinel absent from public logs.
+- Temporary failure experiment removed.
+- Restored workflow blob matched qualified workflow.
+- Restored source commit:
+  12784052695f9c41c4bcbf969022d31c374addbd.
+- Restoration run: 50460593995.
+- Attempt 1 failed during dependency provisioning.
+- Playwright Linux wheel SHA-256 mismatch detected.
+- Official expected SHA-256:
+  e1615b0858acfc20ca2b81bfdb74a0792a5e614889f296300d222446a55a77bf.
+- Rejected download SHA-256:
+  4cee8a0c88bedbe00d050a0c13706459d5b54bc2742f00506ceff5636273b7f7.
+- Independent official wheel metadata and provenance verified.
+- Independent HTTPS wheel download matched expected SHA-256.
+- Temporary verification download removed.
+- One unchanged-source retry authorized.
+- Restore run attempt 2, job 155700057695: SUCCESS.
+- Package checksum failure did not recur.
+- Original download discrepancy root cause unconfirmed.
+- No integrity checks or dependency versions changed.
+- Dependency integrity and compilation passed.
+- Browser smoke checks: 3/3 passed.
+- Safe console output self-test passed.
+- Native hosted regression: 2584 passed, 1 expected skip.
+- Native pytest exit code: 0.
+- Pytest warnings: zero.
+- Regression duration: 105.85 seconds.
+- Observed complete job log duration: 179.34 seconds.
+- No unexpected regression failures.
+- No artifacts published.
+- Native hosted regression qualification accepted.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.2 pull request, merge and integration verification.
