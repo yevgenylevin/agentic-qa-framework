@@ -13449,3 +13449,92 @@ Status: Technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.5.4 - Failure Evidence and Retention.
+
+## Lesson 8.5.4 - Failure Evidence and Retention
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  0082193a243bc38d5c3fbc082e0722310422675a.
+- Tested commit:
+  47585b17422eec27760d821053467d720bd7eaa7.
+- Workflow run: 50477030679.
+- Job: 155750623010.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Two existing CI-only files extended.
+- 107 insertions and 9 deletions.
+- Existing framework reporting, storage, validation and
+  transfer functionality reused.
+- Targeted local regression: 27 passed in 2.88 seconds.
+- Local transfer qualification: 10/10 passed.
+- Local compilation passed.
+- Hosted Ubuntu 24.04.5 LTS x64 verified.
+- Python 3.12.16 provisioned.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- Hosted structured report consumption: 9/9 passed.
+- Hosted publication validation: 26/26 passed.
+- Hosted transfer qualification: 10/10 passed.
+- Hosted failure evidence and retention regression: 27/27 passed.
+- Total hosted targeted tests and controlled checks: 72/72 passed.
+- Exact local seven-day expiration boundary verified using
+  a controlled clock.
+- Dry-run and explicit cleanup behavior verified.
+- Version 1 and version 2 publication coexistence verified.
+- Active-controller cleanup refusal verified.
+- Invalid and future publication metadata preserved.
+- Incomplete publication preserved.
+- Interrupted attachment removal safeguards verified.
+- Cleanup output restricted to bounded summary counts.
+- Explicit approval obtained for one synthetic failure artifact
+  with seven-day retention.
+- Existing SHA-pinned upload action reused.
+- Previous passing-artifact upload condition replaced.
+- Native pytest exit code 1 preserved.
+- Controlled execution: 1 passed, 1 failed, zero skips.
+- Complete failure evidence and coverage verified.
+- Exactly one failed execution represented.
+- Call-phase assertion classification verified.
+- No missing phases or truncation.
+- Successful publication remained independent of failed test outcome.
+- Synthetic disclosure exclusion checks passed.
+- Raw pytest failure output withheld.
+- Exactly one artifact uploaded.
+- Artifact ID: 17305845489.
+- Artifact name: qa-failure-qualification-50477030679-1.
+- Archive size: 1478 bytes.
+- Archive SHA-256:
+  c09af7ef76f0f312dbca94e377130c34eb8e68bcef548106bd2a1d5bcf1694fe.
+- Archive independently downloaded and inspected.
+- Downloaded archive digest matched hosted and API evidence.
+- Exact approved four-file inventory verified.
+- All four downloaded file sizes and SHA-256 digests matched
+  hosted preparation evidence.
+- Manifest and run ownership identity independently verified.
+- Downloaded failure evidence independently reconciled.
+- Seven-day external retention independently verified.
+- Artifact created: 2026-12-19T10:36:33Z.
+- Artifact expires: 2026-12-26T10:36:32Z.
+- Actual external expiration and deletion remain unobserved.
+- Repository-wide retention policy unchanged.
+- Existing action permissions and SHA pinning preserved.
+- Complete hosted job duration: 24 seconds.
+- All 19 workflow steps completed successfully.
+- Upload remains restricted to the designated commit message
+  and first workflow attempt.
+- No real regression artifacts published.
+- Unexpected full-regression failure publication remains unqualified.
+- No automatic local report cleanup introduced.
+- No full regression repeated.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.5.5 - Reporting Acceptance.
