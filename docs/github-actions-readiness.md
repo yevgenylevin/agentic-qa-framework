@@ -176,8 +176,59 @@ Historical controlled gate semantics:
 - Strict gate exit code 42: blocking findings detected.
 - Other nonzero scanner exit codes: fail closed.
 
-The clean runner currently has 14 HIGH records
-and zero CRITICAL records. Its strict gate returned 42.
+The feature-branch gate uses Trivy convert on the validated discovery
+report and independently reconciles the filtered HIGH and CRITICAL
+records, including unfixed findings and duplicates. CI reports aggregate
+counts for the five severities. Raw reports and scanner diagnostics stay
+in the runner's temporary directory without artifact uploads.
+
+The gate returns 42 for verified blocking findings and 1 for
+infrastructure failures or invalid evidence. Unresolved UNKNOWN findings
+also fail the gate with 1 when there are no verified HIGH or CRITICAL
+findings. When both are present, the gate reports the need to classify
+UNKNOWN and preserves exit code 42.
+
+The controlled qualification step runs before the real gate. It uses
+the pinned converter with synthetic reports, tests input rejection and
+mocked converter failures, and runs a Docker-only missing-image scan
+with an isolated copy of the database. The checksum control exercises
+the same checksum command as provisioning on a disposable file. It
+covers the checksum mechanism only. The real gate evaluates the
+original discovery report and retains its own exit status.
+
+### Hosted security gate acceptance - Lesson 8.6
+
+The four feature-branch hosted qualification runs established:
+
+- Pinned Trivy 0.77.0 provisioning with verified archive integrity.
+- Fresh database schema, timestamps and fingerprint verification.
+- Committed image source and immutable image identity verification.
+- Independent reconciliation of blocking vulnerability records.
+- Eighteen controlled security and infrastructure scenarios.
+- Correct propagation of exit codes 0, 1 and 42.
+- Separation of synthetic controls from real image assessment.
+- No raw security artifact publication.
+
+The latest qualified assessment, workflow run 50483982001,
+recorded 1198 vulnerability records: 14 HIGH, zero CRITICAL,
+1125 MEDIUM, 59 LOW and zero UNKNOWN.
+
+The production gate returned exit code 42 as required.
+Controlled nonblocking reports do not establish that the
+real runner is free of blocking vulnerabilities.
+
+The automated security gate is technically accepted within
+the qualified scenarios. Complete scanner provisioning failure
+and independent release signature verification remain unqualified.
+The checksum control verifies the mechanism only.
+
+The qualified security evidence applies to the exact assessed
+image and database identities recorded in COURSE_STATE.md.
+A newly built image requires its own security assessment.
+
+Unconditional image security acceptance remains blocked.
+ARCH-008 remains open pending final pipeline integration
+and resolution of outstanding security acceptance limitations.
 
 SEC-IMG-001, issue #80, remains open.
 

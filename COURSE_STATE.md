@@ -13681,3 +13681,343 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.6.1 - Automated Trivy Provisioning.
+
+## Lesson 8.6.1 - Automated Trivy Provisioning
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.6.
+- Baseline commit:
+  457c35588fde44e47d362476aa74187aa61885bc.
+- Tested commit:
+  5b4690ba3b305945b1c95a1b3a7a835b4dba215c.
+- Workflow run: 50479293901.
+- Job: 155757638815.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- One new CI workflow introduced.
+- 107 insertions and zero deletions.
+- Local workflow YAML and trigger validation passed.
+- Git whitespace validation passed.
+- Hosted Ubuntu 24.04.5 LTS x86_64 verified.
+- Official Trivy 0.77.0 Linux AMD64 release selected.
+- Release asset: trivy_0.77.0_Linux-64bit.tar.gz.
+- Release asset ID: 816999499.
+- Official release archive SHA-256:
+  c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6.
+- Release acquisition restricted to HTTPS.
+- Pinned archive integrity verified before extraction.
+- Run-owned temporary scanner directory created.
+- Executable regular-file and executable permission checks passed.
+- Symbolic-link executable rejected by provisioning contract.
+- Exact scanner version verified: 0.77.0.
+- Explicit executable path propagated between workflow steps.
+- No third-party installer or additional action introduced.
+- No sudo or permanent installation required.
+- Existing checkout action SHA pinning preserved.
+- Read-only repository permissions preserved.
+- Trusted feature branch trigger verified.
+- Hosted working tree remained clean.
+- All eight workflow steps completed successfully.
+- Complete hosted job duration: 7 seconds.
+- External artifact inventory: zero.
+- Independent cryptographic signature verification remains unqualified.
+- Controlled archive integrity failure testing remains deferred.
+- No vulnerability database acquisition or image scan performed.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or test changes.
+- No full regression or coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.6.2 - Database Freshness and Image Identity.
+
+## Lesson 8.6.2 - Database Freshness and Image Identity
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.6.
+- Baseline commit:
+  f0085d6e4d0946145e9b3644569520f3f27286fc.
+- Tested commit:
+  cd7950b1b507b6217ba3a2def685733b1a098233.
+- Workflow run: 50479982604.
+- Job: 155759731673.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Two CI-only files changed.
+- 338 insertions and one deletion.
+- Local Python compilation passed.
+- Workflow YAML and trigger validation passed.
+- Git whitespace validation passed.
+- Exact reuse of four existing container workflow steps verified.
+- Hosted Ubuntu 24.04.5 LTS x86_64 verified.
+- Pinned Trivy 0.77.0 provisioning reconfirmed.
+- Hosted local Docker endpoint verified.
+- Clean Linux AMD64 runner image build passed.
+- Image build duration: 45 seconds.
+- Immutable runner image ID:
+  sha256:cfde996b8a32030300035893acd0c854a454cd5a0fa3682c6707ffed48d54d40.
+- Git source revision label verified.
+- Runner command and working directory verified.
+- Committed source verification: 398/398 files.
+- Unexpected source files: zero.
+- Owned source inspection container removed.
+- Isolated vulnerability database acquisition passed.
+- Database repository: mirror.gcr.io/aquasec/trivy-db:2.
+- Database schema version: 2.
+- Database updated: 2026-12-19 07:05:14.796755 UTC.
+- Database next update: 2026-12-20 07:05:14.796754 UTC.
+- Database age before scanning: 4.072 hours.
+- Database age after scanning: 4.083 hours.
+- Existing zero-to-24-hour freshness policy preserved.
+- Declared next-update deadline verified before and after scanning.
+- Database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Database and metadata fingerprint consistency verified.
+- Database acquisition and verification: 7 seconds.
+- Discovery restricted to verified local Docker image identity.
+- Vulnerability-only scanning enabled.
+- OS and library package assessment enabled.
+- All severity levels and unfixed vulnerabilities included.
+- Database updates disabled during discovery.
+- Offline dependency identification enabled.
+- Empty controlled configuration and ignore files used.
+- Trivy environment overrides rejected by workflow checks.
+- Telemetry and version checks disabled.
+- Discovery execution exit code: 0.
+- Discovery report schema version: 2.
+- Discovery report image ID matched the built image ID.
+- Discovery report SHA-256:
+  54e7eee855163db6475b9b1c9784b8cb8cbc046c097ad96529c8689f00329156.
+- Scan result groups: 3.
+- OS package assessment presence verified.
+- Discovery and identity verification duration: 39 seconds.
+- All 14 workflow steps completed successfully.
+- Complete hosted job duration: 98 seconds.
+- Raw vulnerability report and scanner diagnostics withheld.
+- External artifact inventory: zero.
+- Controlled negative-path identity and freshness tests deferred.
+- Vulnerability severity counts not projected or independently assessed.
+- Strict vulnerability policy enforcement remains pending.
+- Existing qualified functional regression baselines preserved.
+- No full regression repeated.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.6.3 - Vulnerability Policy Enforcement.
+
+## Lesson 8.6.3 - Vulnerability Policy Enforcement
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.6.
+- Baseline commit:
+  d559900f73e22a2617482da360dbee8407cdb3f5.
+- Tested commit:
+  0b032a9586f38ce3a18ee9ef5e8e25131c5a8949.
+- Workflow run: 50481814395.
+- Job: 155765340281.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Four CI and documentation files changed.
+- 230 insertions and 15 deletions.
+- Codex used for scoped local implementation.
+- Codex-reported synthetic qualification: 37/37 passed.
+- Synthetic scenarios were not independently rerun by ChatGPT.
+- Python compilation, YAML parsing and Bash syntax checks passed.
+- Staged source independently reviewed.
+- Git whitespace validation passed.
+- Existing workflow triggers, action pin and permissions preserved.
+- Pinned Trivy 0.77.0 provisioning reconfirmed.
+- Clean Linux AMD64 runner build passed.
+- Immutable runner image ID:
+  sha256:6487c34a7aa3c3e8e05f8a4357d07af0c35405ae9d3f3cfdddbc908659f17cde.
+- Committed source verification: 398/398 files.
+- Unexpected source files: zero.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Database age at final policy evaluation: 4.416 hours.
+- Database freshness and fingerprint consistency verified.
+- Discovery report SHA-256:
+  0d7bd39ee7931e42217754390cdc4753d78a8b90a10d891a59f4cdce26fad48b.
+- Existing validated discovery report reused through Trivy convert.
+- No additional vulnerability discovery scan performed.
+- HIGH and CRITICAL blocking records independently reconciled.
+- Unfixed vulnerability findings retained by policy.
+- Duplicate record multiplicity preserved by reconciliation contract.
+- Discovery report, database and image identity remained unchanged.
+- UNKNOWN vulnerability records: 0.
+- LOW vulnerability records: 59.
+- MEDIUM vulnerability records: 1125.
+- HIGH vulnerability records: 14.
+- CRITICAL vulnerability records: 0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Matching historical blocking count does not establish identical
+  vulnerability identities across assessments.
+- Strict security gate exit code: 42.
+- GitHub Actions process exit code: 42.
+- Expected hosted workflow conclusion: failure.
+- No infrastructure or evidence reconciliation failure detected.
+- Security gate execution duration: 3 seconds.
+- Complete hosted job duration: 99 seconds.
+- Fourteen workflow steps succeeded.
+- One workflow step failed as expected at the security gate.
+- Raw scanner reports and diagnostics withheld.
+- External artifact inventory: zero.
+- No security policy exceptions approved.
+- No policy relaxation or vulnerability suppression introduced.
+- Hosted zero-blocker and infrastructure failure controls remain pending.
+- Existing qualified functional regression baselines preserved.
+- No full regression repeated.
+- No framework runtime, dependency or permanent test changes.
+- Unconditional image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.6.4 - Controlled Security and Infrastructure Failures.
+
+## Lesson 8.6.4 - Controlled Security and Infrastructure Failures
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.6.
+- Baseline commit:
+  946f1626f566a745181b7328843bb84a1eeb7039.
+- Tested commit:
+  8b070eea1cfae62a689bd53b3b14d9b8e0defcce.
+- Workflow run: 50483982001.
+- Job: 155771926646.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Three CI and documentation files changed.
+- 301 insertions and zero deletions.
+- Codex used for scoped local implementation.
+- Codex-reported local scenarios: 18/18 passed.
+- Four additional local qualification harness checks reported passed.
+- Synthetic fixture package UID compatibility independently reviewed
+  and corrected before hosted execution.
+- Python compilation, YAML parsing and Bash syntax checks passed.
+- Git whitespace validation passed.
+- Hosted Trivy 0.77.0 provisioning reconfirmed.
+- Clean Linux AMD64 runner build passed.
+- Runner image ID:
+  sha256:87b438d27e462a03d8784eee4549b2649de0708a3f1f15897fd81a23e6ae1f05.
+- Committed source verification: 398/398 files.
+- Unexpected source files: zero.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Final database age: 4.811 hours.
+- Discovery report SHA-256:
+  fb1a772d71172a9a154440635db16dd4382848ca8b66c7584f8619887644e14e.
+- Hosted controlled qualification: 18/18 scenarios passed.
+- Actual pinned converter synthetic report scenarios: 4/4.
+- Nonblocking synthetic report exit code: 0.
+- HIGH and CRITICAL synthetic report exit code: 42.
+- UNKNOWN-only synthetic report exit code: 1.
+- UNKNOWN with blocking findings exit code: 42.
+- Synthetic database rejection scenarios: 6/6.
+- Synthetic discovery rejection scenarios: 3/3.
+- Mocked converter failure scenarios: 2/2.
+- Actual checksum mechanism controls: 2/2.
+- Actual Docker-only missing-image control: passed.
+- Missing-image scanner exit code: 1.
+- No successful missing-image scan report produced.
+- Missing-image scanner used an isolated database copy.
+- Synthetic controls remained isolated from production evidence.
+- Production discovery, database, metadata and image identity preserved.
+- Controlled qualification duration: 7 seconds.
+- Production policy evaluated unchanged original discovery report.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production blocking findings reconciliation passed.
+- Production security gate exit code: 42.
+- Expected hosted workflow conclusion: failure.
+- Fifteen workflow steps succeeded.
+- One workflow step failed as expected at the production security gate.
+- Complete hosted job duration: 92 seconds.
+- No external artifacts published.
+- Raw scanner reports and diagnostics withheld.
+- No additional real runner discovery scan performed.
+- Complete scanner provisioning failure remains unqualified.
+- Checksum negative control covers the verification mechanism only.
+- Synthetic and mocked controls do not establish remediation.
+- Existing qualified functional regression baselines preserved.
+- No full regression repeated.
+- No framework runtime, dependency or permanent test changes.
+- No policy relaxation or vulnerability exceptions introduced.
+- Unconditional image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.6.5 - Security Gate Acceptance.
+
+## Lesson 8.6.5 - Security Gate Acceptance
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within qualified scope.
+
+- Branch: feature/lesson-8.6.
+- Lesson baseline:
+  457c35588fde44e47d362476aa74187aa61885bc.
+- Acceptance baseline:
+  e2f8cb057b59ef7828db9f18461b129ecad904a8.
+- Final hosted tested commit:
+  8b070eea1cfae62a689bd53b3b14d9b8e0defcce.
+- Final hosted workflow run: 50483982001.
+- Four hosted qualification runs independently verified.
+- Two successful workflow qualification runs.
+- Two expected blocking-security workflow failures.
+- Automated pinned Trivy provisioning accepted.
+- Database freshness and integrity verification accepted.
+- Immutable image and committed source verification accepted.
+- Strict vulnerability policy enforcement accepted.
+- Controlled security and infrastructure qualification: 18/18 passed.
+- Nonblocking synthetic security outcome verified.
+- Blocking and infrastructure failure distinction verified.
+- Native security gate exit codes 0, 1 and 42 preserved.
+- Production security gate remains enforced without exceptions.
+- Latest production blocking vulnerability records: 14 HIGH.
+- Latest CRITICAL and UNKNOWN vulnerability records: zero.
+- Latest total vulnerability records: 1198.
+- Latest production security gate exit code: 42.
+- Zero external artifacts across all four qualification runs.
+- Raw vulnerability reports and scanner diagnostics withheld.
+- Existing SHA-pinned checkout action and permissions preserved.
+- Native hosted regression baseline: 2584 passed, 1 expected skip.
+- Containerized hosted regression baseline: 2584 passed, 1 expected skip.
+- Sequential hosted GAD regression baseline: 53 passed, zero skips.
+- Existing platform-specific skip rationale preserved.
+- Permanent security readiness contract updated.
+- No framework runtime, dependency or permanent test changes.
+- No executable workflow changes in this acceptance sublesson.
+- Complete scanner provisioning failure remains unqualified.
+- Independent scanner release signature verification remains unqualified.
+- Synthetic controls do not establish real vulnerability remediation.
+- Existing security evidence applies to the tested image and database.
+- Unconditional runner image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, remains open.
+- ARCH-008 remains open.
+- Main and pull request workflow triggers remain deferred.
+- Required checks and final pipeline integration remain deferred.
+
+Lesson 8.6 security gate technical acceptance completed.
+Unconditional image security acceptance is not granted.
+
+Next: Lesson 8.6 pull request, merge and final integration verification.
