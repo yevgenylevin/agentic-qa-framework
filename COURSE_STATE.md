@@ -13364,3 +13364,88 @@ Status: Technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.5.3 - Secure Artifact Transfer.
+
+## Lesson 8.5.3 - Secure Artifact Transfer
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  706cd57e9a8f42546c153364d0ab69778e8e0986.
+- Tested commit:
+  63200982eeeca8c8b0559cd57888e6ab2ce1b0c2.
+- Workflow run: 50474652444.
+- Job: 155743227576.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Explicit approval obtained for one synthetic public-repository
+  artifact with one-day retention.
+- Official upload-artifact v7.0.2 source revision reviewed.
+- Authorized immutable upload action commit:
+  cf430e030ddbb5b0abf93d22962f4752f3646cd9.
+- Exact action revision added to the repository allowlist.
+- Existing action permissions, SHA pinning and read-only token
+  permissions preserved.
+- Repository-wide retention remained 30 days.
+- Two CI-only transfer modules introduced.
+- Existing publication validation and secure filesystem helpers reused.
+- Initial local staging qualification: 5/5 passed.
+- Repeatable local transfer qualification: 10/10 passed.
+- Local compilation passed.
+- Pre-commit workflow YAML quoting defect identified and corrected.
+- Corrected workflow blob independently verified:
+  ca54e785cc163062f6c8cd2e62af42c33d2b270c.
+- Hosted dependency integrity and compilation passed.
+- Exact dependency pins verified: 46/46.
+- Existing structured report consumption: 9/9 passed.
+- Existing publication qualification: 26/26 passed.
+- Hosted transfer qualification: 10/10 passed.
+- Total hosted controlled scenarios: 45/45 passed.
+- Exact approved transfer inventory verified.
+- Existing staging destination preserved.
+- Staged snapshot isolated from source mutation.
+- Invalid publication refused before staging.
+- Incorrect run identity refused before staging.
+- Modified staged payload correctly rejected.
+- Independent staged size and digest reconciliation passed.
+- Passing, failing and incomplete synthetic staging verified.
+- Unsupported publication rejected before transfer.
+- Native test outcome preserved independently of transfer readiness.
+- Approved passing synthetic artifact preparation passed.
+- Exactly one artifact uploaded.
+- Artifact ID: 17304880472.
+- Artifact name: qa-report-qualification-50474652444-1.
+- Archive size: 1337 bytes.
+- Archive SHA-256:
+  d2987f415c79626c4056c2adf9638482a704997dd7fa3fe5f4603ded8a2dd345.
+- One-day artifact retention independently verified.
+- Archive independently downloaded and inspected.
+- Downloaded archive SHA-256 matched hosted and API evidence.
+- Exact four-file archive inventory verified.
+- All downloaded file sizes and SHA-256 digests matched
+  hosted preparation evidence.
+- Manifest and run ownership identity verified.
+- Report outcome: 2 passed, 1 controlled skip.
+- Report completeness and coverage verified.
+- Failure evidence correctly empty.
+- Raw failure output withheld.
+- Synthetic disclosure exclusion checks passed.
+- Complete hosted job duration: 28 seconds.
+- All workflow steps completed successfully.
+- Upload restricted to designated commit message and first attempt.
+- Ordinary subsequent pushes and reruns do not authorize uploads.
+- Commit-message restriction is an operational guard, not a
+  security boundary against trusted repository modification.
+- Real regression artifact transfer remains deferred.
+- External failure-evidence and ongoing retention policy remain deferred.
+- No full regression repeated.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.5.4 - Failure Evidence and Retention.
