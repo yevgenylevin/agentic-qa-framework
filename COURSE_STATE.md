@@ -13538,3 +13538,83 @@ Status: Technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.5.5 - Reporting Acceptance.
+
+## Lesson 8.5.5 - Reporting Acceptance
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  76c76cef0953c5e48a69cf58bd1fcb05b9d21fb3.
+- Tested commit:
+  9fe6804170664728494611f712a766762749bfb1.
+- Workflow run: 50477962215.
+- Job: 155753519620.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Three existing CI-only files modified.
+- 86 insertions and 90 deletions.
+- Existing framework reporting and publication interfaces reused.
+- Local report consumption qualification: 13/13 passed.
+- Local transfer qualification: 11/11 passed.
+- Local compilation passed.
+- Hosted Ubuntu 24.04.5 LTS x64 verified.
+- Python 3.12.16 provisioned.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- Hosted report consumption qualification: 13/13 passed.
+- Hosted publication validation: 26/26 passed.
+- Hosted transfer qualification: 11/11 passed.
+- Hosted failure evidence and retention: 27/27 passed.
+- Final hosted targeted tests and controlled checks: 77/77 passed.
+- Explicit inconsistent-report detection verified with native
+  pytest exit codes 0 and 1.
+- Explicit consumer read errors verified with native pytest
+  exit codes 0 and 1.
+- Fault injection exercised existing consumer error handling.
+- Failure disclosure exclusion checks passed.
+- Unsupported failure publication correctly refused before staging.
+- Failed native test outcome preserved after transfer rejection.
+- Passing native outcome preserved after consumer errors.
+- Native pytest exit codes 0, 1 and 5 preserved.
+- Test outcome, evidence completeness, local publication
+  and transfer readiness remain independently represented.
+- Previous one-time public artifact preparation entry point removed.
+- Previous one-time upload and verification steps retired.
+- Public artifact staging absence verified.
+- Final workflow external artifact inventory: zero.
+- Cumulative Lesson 8.5 external artifact inventory: two.
+- Both synthetic artifacts were explicitly authorized,
+  independently downloaded and integrity verified.
+- Passing qualification artifact: 17304880472.
+- Failing qualification artifact: 17305845489.
+- Existing local seven-day retention policy preserved.
+- Seven-day external failure artifact retention qualified.
+- Actual external expiration and deletion remain unobserved.
+- Repository-wide retention and action permissions unchanged.
+- Existing SHA-pinned upload action authorization preserved.
+- Future external publication requires separate authorization.
+- Complete hosted job duration: 25 seconds.
+- All 17 workflow steps completed successfully.
+- All five Lesson 8.5 hosted qualification runs successful.
+- Existing qualified native, containerized and GAD regression
+  baselines preserved.
+- No full regression repeated.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Arbitrary offline report ingestion remains unqualified.
+- Windows symbolic-link creation remains unqualified.
+- Manifest integrity does not establish publisher authenticity.
+- Real regression artifact publication remains deferred.
+- Unexpected full-regression failure publication remains deferred.
+- External upload-service failure injection remains unqualified.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Lesson 8.5 reporting acceptance completed within the
+qualified controlled scenarios.
+
+Next: Lesson 8.5 pull request, merge and final integration verification.
