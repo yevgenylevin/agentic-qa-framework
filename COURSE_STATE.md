@@ -12938,3 +12938,44 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.4.1 - Hosted Docker Environment Qualification for GAD.
+
+## Lesson 8.4.1 - Hosted Docker Environment Qualification
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 821a408.
+- Tested commit:
+  b0950451113893cd70cedfa6ea49caa53a764036.
+- Workflow: .github/workflows/gad-integration.yml.
+- Workflow run: 50466659454.
+- Job: 155718211305.
+- Independent remote commit and execution verification passed.
+- Restricted feature branch push trigger established.
+- Read-only workflow permissions verified.
+- Immutable checkout action retained.
+- Hosted Ubuntu 24.04.5 LTS, Linux AMD64.
+- Runner version: 2.338.2.
+- Runner image: 20261129.29.1.
+- Docker client and server: 28.0.4.
+- Docker Compose: 2.38.2.
+- Docker connection overrides absent.
+- Local Unix socket endpoint verified.
+- Docker daemon identity format verified.
+- Default Docker bridge network verified.
+- Committed GAD Compose configuration validation passed.
+- Hosted resources: 4 CPUs, 15 GiB memory, 89 GiB free disk.
+- Observed complete job log duration: 6.69 seconds.
+- All workflow steps completed successfully.
+- No GAD image pulled or container created.
+- No regression executed.
+- No artifacts published.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- GAD provisioning and readiness acceptance pending.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.4.2 - GAD Provisioning and Readiness.
