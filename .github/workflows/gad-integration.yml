@@ -1,0 +1,85 @@
+﻿name: GAD Hosted Integration - Qualification
+
+on:
+  push:
+    branches:
+      - feature/lesson-8.4
+
+permissions:
+  contents: read
+
+jobs:
+  gad-integration:
+    name: Qualify hosted Docker environment
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.4"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+
+          printf 'Verified commit: %s\n' "$GITHUB_SHA"
+
+      - name: Qualify local Docker endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          source /etc/os-release
+          test "$ID" = "ubuntu"
+          test "$VERSION_ID" = "24.04"
+          test "$(uname -m)" = "x86_64"
+
+          test -z "${DOCKER_HOST:-}"
+          test -z "${DOCKER_CONTEXT:-}"
+          test -z "${DOCKER_TLS:-}"
+          test -z "${DOCKER_TLS_VERIFY:-}"
+          test -z "${DOCKER_CERT_PATH:-}"
+
+          context="$(docker context show)"
+          endpoint="$(docker context inspect "$context" --format '{{.Endpoints.docker.Host}}')"
+
+          test "$endpoint" = "unix:///var/run/docker.sock"
+          test -S /var/run/docker.sock
+
+          test "$(docker --host "$endpoint" version --format '{{.Server.Os}}/{{.Server.Arch}}')" = "linux/amd64"
+
+          daemon_id="$(docker --host "$endpoint" info --format '{{.ID}}')"
+          [[ "$daemon_id" =~ ^[a-zA-Z0-9][a-zA-Z0-9:-]{0,127}$ ]]
+
+          test "$(docker --host "$endpoint" network inspect bridge --format '{{.Driver}}')" = "bridge"
+
+          printf 'Docker endpoint: %s\n' "$endpoint"
+          echo "Local Docker daemon identity: VERIFIED"
+          echo "Docker bridge network: VERIFIED"
+
+          docker version
+          docker compose version
+
+          nproc
+          free -h
+          df -h .
+
+      - name: Validate committed GAD configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker compose -f tools/gad/compose.yaml config --quiet
+
+          test -z "$(git status --porcelain)"
+
+          echo "GAD configuration validation: PASS"
+          echo "Hosted Docker environment qualification: PASS"
