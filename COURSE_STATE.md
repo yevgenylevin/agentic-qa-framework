@@ -12640,3 +12640,48 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.3.1 - Automated Runner Image Build.
+
+## Lesson 8.3.1 - Automated Runner Image Build
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: 3dfd8fe.
+- Tested commit:
+  7343d08ab3390012c7623ebe9f07f2033d069305.
+- Workflow: .github/workflows/container-regression.yml.
+- Workflow run: 50461968214.
+- Job: 155703381045.
+- Independent remote commit and execution verification passed.
+- Restricted feature branch push trigger established.
+- Read-only workflow permissions verified.
+- Immutable checkout action retained.
+- Hosted Ubuntu 24.04.5 LTS, Linux AMD64.
+- Runner image: 20261129.29.1.
+- Docker client and server: 28.0.4.
+- Local Docker Unix socket endpoint verified.
+- Hosted resources: 4 CPUs, 15 GiB memory, 85 GiB free disk.
+- Existing Dockerfile and Docker ignore policy retained.
+- Digest-pinned Playwright base image retrieved.
+- Uncached multi-stage runner image build passed.
+- 45 Python packages installed.
+- One pinned package already satisfied: packaging 26.4.
+- Existing root-user pip warning observed.
+- Resulting image ID:
+  sha256:bfe7569d538ee013b6bf378a8c5e6a4c544d72527071bd1a226cb451e229706c.
+- Local image tag: agentic-qa-runner:ci-50461968214-1.
+- Image ID existence verification passed.
+- Build duration: approximately 39.07 seconds.
+- Observed complete job log duration: 41.13 seconds.
+- All workflow steps completed successfully.
+- No regression executed.
+- No registry publication or artifacts.
+- No framework runtime, dependency or test changes.
+- No coding-agent invocation.
+- Container source verification and regression remain pending.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.3.2 - Image Identity and Committed Source Verification.
