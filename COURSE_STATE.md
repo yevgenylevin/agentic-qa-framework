@@ -13814,3 +13814,76 @@ Status: Technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.6.3 - Vulnerability Policy Enforcement.
+
+## Lesson 8.6.3 - Vulnerability Policy Enforcement
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.6.
+- Baseline commit:
+  d559900f73e22a2617482da360dbee8407cdb3f5.
+- Tested commit:
+  0b032a9586f38ce3a18ee9ef5e8e25131c5a8949.
+- Workflow run: 50481814395.
+- Job: 155765340281.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Four CI and documentation files changed.
+- 230 insertions and 15 deletions.
+- Codex used for scoped local implementation.
+- Codex-reported synthetic qualification: 37/37 passed.
+- Synthetic scenarios were not independently rerun by ChatGPT.
+- Python compilation, YAML parsing and Bash syntax checks passed.
+- Staged source independently reviewed.
+- Git whitespace validation passed.
+- Existing workflow triggers, action pin and permissions preserved.
+- Pinned Trivy 0.77.0 provisioning reconfirmed.
+- Clean Linux AMD64 runner build passed.
+- Immutable runner image ID:
+  sha256:6487c34a7aa3c3e8e05f8a4357d07af0c35405ae9d3f3cfdddbc908659f17cde.
+- Committed source verification: 398/398 files.
+- Unexpected source files: zero.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Database age at final policy evaluation: 4.416 hours.
+- Database freshness and fingerprint consistency verified.
+- Discovery report SHA-256:
+  0d7bd39ee7931e42217754390cdc4753d78a8b90a10d891a59f4cdce26fad48b.
+- Existing validated discovery report reused through Trivy convert.
+- No additional vulnerability discovery scan performed.
+- HIGH and CRITICAL blocking records independently reconciled.
+- Unfixed vulnerability findings retained by policy.
+- Duplicate record multiplicity preserved by reconciliation contract.
+- Discovery report, database and image identity remained unchanged.
+- UNKNOWN vulnerability records: 0.
+- LOW vulnerability records: 59.
+- MEDIUM vulnerability records: 1125.
+- HIGH vulnerability records: 14.
+- CRITICAL vulnerability records: 0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Matching historical blocking count does not establish identical
+  vulnerability identities across assessments.
+- Strict security gate exit code: 42.
+- GitHub Actions process exit code: 42.
+- Expected hosted workflow conclusion: failure.
+- No infrastructure or evidence reconciliation failure detected.
+- Security gate execution duration: 3 seconds.
+- Complete hosted job duration: 99 seconds.
+- Fourteen workflow steps succeeded.
+- One workflow step failed as expected at the security gate.
+- Raw scanner reports and diagnostics withheld.
+- External artifact inventory: zero.
+- No security policy exceptions approved.
+- No policy relaxation or vulnerability suppression introduced.
+- Hosted zero-blocker and infrastructure failure controls remain pending.
+- Existing qualified functional regression baselines preserved.
+- No full regression repeated.
+- No framework runtime, dependency or permanent test changes.
+- Unconditional image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.6.4 - Controlled Security and Infrastructure Failures.
