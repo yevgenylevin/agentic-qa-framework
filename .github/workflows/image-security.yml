@@ -1,0 +1,107 @@
+﻿name: Image Security - Qualification
+
+on:
+  push:
+    branches:
+      - feature/lesson-8.6
+
+permissions:
+  contents: read
+
+jobs:
+  image-security:
+    name: Qualify image security assessment
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.6"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+
+          printf 'Verified commit: %s\n' "$GITHUB_SHA"
+
+      - name: Inspect hosted environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          source /etc/os-release
+          test "$ID" = "ubuntu"
+          test "$VERSION_ID" = "24.04"
+          test "$(uname -m)" = "x86_64"
+
+          printf 'Operating system: %s\n' "$PRETTY_NAME"
+          uname -m
+
+      - name: Provision pinned Trivy scanner
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          version="0.77.0"
+          digest="c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+          asset="trivy_${version}_Linux-64bit.tar.gz"
+
+          install_dir="$(mktemp -d "$RUNNER_TEMP/qa-trivy.XXXXXXXX")"
+          archive="$install_dir/$asset"
+
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --location \
+            --proto '=https' \
+            --proto-redir '=https' \
+            --connect-timeout 15 \
+            --max-time 180 \
+            --retry 2 \
+            --output "$archive" \
+            "https://github.com/aquasecurity/trivy/releases/download/v${version}/${asset}"
+
+          printf '%s  %s\n' "$digest" "$archive" | \
+            sha256sum --check --strict --status
+
+          echo "Trivy release archive integrity: PASS"
+
+          tar --extract --gzip --file "$archive" \
+            --directory "$install_dir" -- trivy
+
+          test -f "$install_dir/trivy"
+          test ! -L "$install_dir/trivy"
+
+          chmod 0700 "$install_dir/trivy"
+
+          printf 'QA_TRIVY_BIN=%s\n' "$install_dir/trivy" >> "$GITHUB_ENV"
+
+          echo "Trivy scanner provisioning: PASS"
+
+      - name: Verify provisioned scanner
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f "$QA_TRIVY_BIN"
+          test ! -L "$QA_TRIVY_BIN"
+          test -x "$QA_TRIVY_BIN"
+
+          version_output="$("$QA_TRIVY_BIN" --version)"
+
+          printf '%s\n' "$version_output" | \
+            grep -Fx 'Version: 0.77.0'
+
+          test -z "$(git status --porcelain)"
+
+          echo "Pinned Trivy executable verification: PASS"
