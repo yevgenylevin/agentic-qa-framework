@@ -14701,3 +14701,30 @@ Status: Technical learning completed; integration pending.
 Security policy: docs/agentic-trust-boundaries.md.
 
 Next: Lesson 9.1.5 - Target Architecture and Acceptance.
+
+## Lesson 9.1.5 - Target Architecture and Acceptance
+
+Date: 2026-12-19.
+
+Status: Architecture completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: bb0b008dbacc82e997dd578b7b7d6d70613eec7d.
+- Agentic target architecture defined.
+- Existing QA execution framework remains authoritative.
+- Python orchestration and existing schema validation selected.
+- Provider-independent LLM integration selected.
+- Specialized responsibilities within one initial agentic workflow.
+- Additional orchestration frameworks deferred.
+- Proposed implementation package: exercises/agentic_qa.
+- Implementation sequence and acceptance requirements defined.
+- Conceptual experiments: 24/24 passed across Lessons 9.1.2-9.1.4.
+- Production agentic runtime qualification remains pending.
+- No new dependencies or runtime changes.
+- No coding-agent invocation.
+- Existing security and integration requirements preserved.
+
+Architecture: docs/agentic-target-architecture.md.
+
+Lesson 9.1 technical scope completed: 5/5 sublessons.
+Final integration pending.
