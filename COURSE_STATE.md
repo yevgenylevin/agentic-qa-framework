@@ -12892,3 +12892,49 @@ Status: Pre-merge technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.3 pull request, merge and integration verification.
+
+## Lesson 8.3 - Final Integration Checkpoint
+
+Date: 2026-12-19.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #85.
+- Baseline commit:
+  3dfd8fe0320d807a0813a7dae0ca181acf4fe080.
+- Final feature commit:
+  338db7882cd58da952d1d56900c057cc09dcc9d4.
+- Merge commit:
+  e1249e1e8671058386313286fec450d41b9b2150.
+- Regular merge preserving all 11 lesson commits.
+- Four changed files, 762 insertions and zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Verified identical feature and merge tree:
+  0359c77f3cdfc55c31732ccd84f2c4056c5cf1fe.
+- Post-merge source differences: zero.
+- Automated image construction qualified.
+- Image identity and 398 committed source files verified.
+- All 46 dependency pins verified.
+- Container resource budgets qualified.
+- Three successful hosted container regressions verified.
+- Final hosted regression: 2584 passed, 1 expected skip.
+- Final regression duration: 100.36 seconds.
+- Controlled failure propagation and cleanup verified.
+- Safe console output qualification accepted.
+- Warm build cache reuse verified.
+- Source and dependency reproducibility accepted.
+- Bit-for-bit image reproducibility not established.
+- Persistent external caching remains deferred.
+- Temporary qualification experiments removed.
+- Documentation-only CI rerun omitted with explicit approval.
+- No duplicate post-merge regression required.
+- No artifacts or registry publication.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 8.4.1 - Hosted Docker Environment Qualification for GAD.
