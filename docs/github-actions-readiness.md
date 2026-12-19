@@ -176,6 +176,18 @@ Historical controlled gate semantics:
 - Strict gate exit code 42: blocking findings detected.
 - Other nonzero scanner exit codes: fail closed.
 
+The feature-branch gate uses Trivy convert on the validated discovery
+report and independently reconciles the filtered HIGH and CRITICAL
+records, including unfixed findings and duplicates. CI reports aggregate
+counts for the five severities. Raw reports and scanner diagnostics stay
+in the runner's temporary directory without artifact uploads.
+
+The gate returns 42 for verified blocking findings and 1 for
+infrastructure failures or invalid evidence. Unresolved UNKNOWN findings
+also fail the gate with 1 when there are no verified HIGH or CRITICAL
+findings. When both are present, the gate reports the need to classify
+UNKNOWN and preserves exit code 42.
+
 The clean runner currently has 14 HIGH records
 and zero CRITICAL records. Its strict gate returned 42.
 

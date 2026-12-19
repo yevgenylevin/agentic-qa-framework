@@ -22,12 +22,29 @@ def fingerprint(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def read_json(path):
+def unique_object(pairs):
+    result = dict(pairs)
+    require(len(result) == len(pairs), "Duplicate JSON object key")
+    return result
+
+
+def reject_constant(_):
+    raise ValueError("Invalid JSON number")
+
+
+def read_json(path, expected_sha256=None):
     require(
         path.is_file() and not path.is_symlink(),
         "Invalid JSON input",
     )
-    value = json.loads(path.read_text(encoding="utf-8"))
+    data = path.read_bytes()
+    if expected_sha256 is not None:
+        require(hashlib.sha256(data).hexdigest() == expected_sha256, "JSON fingerprint changed")
+    value = json.loads(
+        data.decode("utf-8"),
+        object_pairs_hook=unique_object,
+        parse_constant=reject_constant,
+    )
     require(isinstance(value, dict), "Expected JSON object")
     return value
 
@@ -78,14 +95,21 @@ def database_identity(root):
     return identity
 
 
-def verify_report(root, image_id):
+def verify_database(root):
+    identity = database_identity(root)
+    require(
+        identity == read_json(root / "database-identity.json"),
+        "Database identity changed",
+    )
+    print("Database identity unchanged: PASS")
+    return identity
+
+
+def validate_image_report(report, image_id):
     require(
         re.fullmatch(r"sha256:[0-9a-f]{64}", image_id) is not None,
         "Invalid expected image identity",
     )
-
-    path = root / "discovery.json"
-    report = read_json(path)
 
     require(
         type(report.get("SchemaVersion")) is int
@@ -97,7 +121,8 @@ def verify_report(root, image_id):
         "Unexpected artifact type",
     )
     require(
-        report["Metadata"]["ImageID"] == image_id,
+        isinstance(report.get("Metadata"), dict)
+        and report["Metadata"].get("ImageID") == image_id,
         "Scan report image identity mismatch",
     )
 
@@ -108,13 +133,23 @@ def verify_report(root, image_id):
         and all(isinstance(item, dict) for item in results),
         "Invalid or incomplete scan results",
     )
+    return results
+
+
+def snapshot_discovery(root, image_id):
+    path = root / "discovery.json"
+    digest = fingerprint(path)
+    results = validate_image_report(read_json(path, digest), image_id)
     require(
         any(item.get("Class") == "os-pkgs" for item in results),
         "Missing OS package assessment",
     )
 
+    with (root / "discovery-identity.json").open("x", encoding="utf-8") as stream:
+        json.dump({"image_id": image_id, "sha256": digest}, stream)
+
     print(f"Verified report image ID: {image_id}")
-    print(f"Discovery report SHA-256: {fingerprint(path)}")
+    print(f"Discovery report SHA-256: {digest}")
     print(f"Scan result groups: {len(results)}")
     print("Discovery report identity: PASS")
 
@@ -132,19 +167,15 @@ def main():
             print("Database identity snapshot: PASS")
 
         elif mode == "verify":
-            require(
-                database_identity(root) == read_json(snapshot),
-                "Database identity changed",
-            )
-            print("Database identity unchanged: PASS")
+            verify_database(root)
 
         elif mode == "report":
-            verify_report(root, sys.argv[3])
+            snapshot_discovery(root, sys.argv[3])
 
         else:
             raise ValueError("Unsupported verification mode")
 
-    except (OSError, ValueError, KeyError, TypeError, IndexError):
+    except (OSError, ValueError, KeyError, TypeError, IndexError, RecursionError):
         print("Security identity verification failed; raw details withheld")
         return 1
 
