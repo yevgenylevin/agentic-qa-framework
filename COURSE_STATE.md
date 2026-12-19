@@ -13193,3 +13193,51 @@ Status: Pre-merge technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.4 pull request, merge and integration verification.
+
+## Lesson 8.4 - Final Integration Checkpoint
+
+Date: 2026-12-19.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #86.
+- Baseline commit:
+  821a40806923be57aa1776418be4d5965b7f90f0.
+- Final feature commit:
+  7d0308acfa3933e9cb76ee0560d8c4906794e705.
+- Merge commit:
+  7e1d193290db0eadd0092405f73feeb4d756a635.
+- Regular merge preserving all 10 lesson commits.
+- Five changed files, 1205 insertions and zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Verified identical feature and merge tree:
+  a89b9100149b31d72f98234a558146fd12e553e5.
+- Post-merge source differences: zero.
+- Hosted Docker environment qualified.
+- Digest-pinned GAD image and provisioning qualified.
+- Loopback isolation and default dataset readiness verified.
+- Two successful hosted GAD regressions verified.
+- Final hosted GAD regression: 53 passed, zero skips.
+- Final regression duration: 97.97 seconds.
+- Cross-browser coverage: 16 cases per browser.
+- Browser-independent cases: 5.
+- Controlled assertion failure propagation verified.
+- Dataset restoration following failure verified.
+- Dedicated interrupted process recovery qualified.
+- Unconfirmed recovery correctly refused.
+- Owned resource cleanup verified.
+- Safe CI console output qualification accepted.
+- Temporary controlled failure experiment removed.
+- Documentation-only CI rerun omitted with explicit approval.
+- No duplicate post-merge regression required.
+- No artifacts published.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Arbitrary runner cancellation and host-loss recovery unqualified.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 8.5.1 - Structured Report Consumption.
