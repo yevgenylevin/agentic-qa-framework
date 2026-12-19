@@ -450,3 +450,37 @@ No security exceptions or bypass mechanisms are approved.
 Ruleset configuration and main branch protection are verified.
 Actual pull request enforcement remains subject to
 end-to-end verification in Lesson 8.7.5.
+
+## End-to-End Pull Request Verification
+
+Lesson 8.7.5 retires the temporary feature branch push trigger
+and restricts permanent execution to main pushes and pull
+requests targeting main.
+
+All three source identity guards reject feature branch
+push references.
+
+Pull request #89 and workflow run 50506353393 qualified
+actual pull request execution against the simulated merge
+revision.
+
+Native regression, container regression, sequential GAD
+integration, structured reporting and controlled security
+qualification passed.
+
+The production security gate returned exit code 42 for
+14 HIGH vulnerability records.
+
+All three required checks completed. GitHub reported
+the pull request as mergeable without source conflicts,
+but blocked by merge governance.
+
+The expected security-based merge restriction is verified.
+
+No merge attempt, policy relaxation, exception or
+administrator bypass was performed.
+
+Successful main push execution remains pending final
+integration and resolution of the blocking image findings.
+
+SEC-IMG-001, issue #80, and ARCH-008 remain open.

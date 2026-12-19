@@ -14334,3 +14334,80 @@ Status: Technical acceptance completed within the verified scope.
   explicit user approval under the risk-based regression policy.
 
 Next: Lesson 8.7.5 - End-to-End Pipeline Verification.
+
+## Lesson 8.7.5 - End-to-End Pipeline Verification
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  df46146d14e854365701d85d32cf8a70a9d8224a.
+- Tested implementation commit:
+  cffb1f11602e81019112701df0572e29f49c3895.
+- Temporary feature push trigger retired.
+- Three source identity guards updated.
+- Permanent main push and pull request triggers preserved.
+- Independent Bash syntax verification: 42/42.
+- Independent controlled event/ref scenarios: 10/10.
+- All other workflow content unchanged.
+- No additional feature push workflow execution.
+- Pull request: #89.
+- Hosted pull request workflow run: 50506353393.
+- Actual pull request event and source identity verified.
+- Simulated merge revision:
+  93cea8e9e661dda36734635098a080a9726066a9.
+- Identical feature and simulated merge tree:
+  ee60b23b155deccb047c9fde5e2d5b0cc4de8e58.
+- Three source identity guards passed during hosted execution.
+- Native regression: 2584 passed, one expected skip, 84.55 seconds.
+- Container regression: 2584 passed, one expected skip, 96.93 seconds.
+- Sequential GAD regression: 53 passed, zero skips, 90.88 seconds.
+- Existing platform-specific skip rationale preserved.
+- Structured reporting qualification: 77/77.
+- Controlled security qualification: 18/18.
+- Exact dependency pins verified: 46/46.
+- Runner image builds: one.
+- Runner image ID:
+  sha256:9e09f71d3f1117defabf2e8b999e5fec9ddaf17c16822837d54936e8f591a207.
+- Committed source verification: 398/398.
+- Unexpected source files: zero.
+- Regression and security image identity matched.
+- Container resource limits, isolation and cleanup verified.
+- GAD dataset verification and ownership-aware cleanup passed.
+- Trivy 0.77.0 provisioning and integrity verified.
+- Vulnerability database freshness and identity verified.
+- Vulnerability database SHA-256:
+  caf653d505e6a75b159b489929ff41a5168957b7dd1ef90dd8b3bcf92086dbd0.
+- Discovery report SHA-256:
+  5872c302802f5c727154f8bfb6a6cf7d84032dac946d0b257234838eda179671.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production security gate exit code: 42.
+- Native and GAD jobs completed successfully.
+- Container job failed only at the production security gate.
+- Expected overall workflow conclusion: failure.
+- Zero external artifacts published.
+- All three required checks completed and originated from
+  GitHub Actions application ID 15368.
+- PR has no source merge conflicts.
+- PR merge governance status: blocked.
+- Actual required-check merge restriction independently verified.
+- No merge attempt or administrator bypass.
+- Main revision remains unchanged.
+- Successful main push qualification remains pending.
+- Actual hosted functional failure propagation, superseded-run
+  cancellation and deliberate timeout enforcement remain unqualified.
+- No vulnerability suppression or policy relaxation.
+- Unconditional image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Documentation checkpoint push deferred with explicit user approval
+  to avoid duplicate PR regression and missing required checks.
+
+Next: Lesson 8.7.6 - Final Integration and Chapter 8 Closure.
+
+Successful final integration requires resolution of the
+blocking image security findings.
