@@ -12600,3 +12600,43 @@ Status: Pre-merge technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.2 pull request, merge and integration verification.
+
+## Lesson 8.2 - Final Integration Checkpoint
+
+Date: 2026-12-19.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #84.
+- Baseline commit:
+  43ce2de5ec22a104d27182082793ccf6734df1be.
+- Final feature commit:
+  1ec11d7130fb0db59d4d02862d3c54f0440b353a.
+- Merge commit:
+  7c199f7f11dc7d3113e22eab9432b0255f70deb5.
+- Regular merge preserving all 11 lesson commits.
+- Three changed files, 563 insertions and zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Verified identical feature and merge tree:
+  cb4197d7fe9adaa806ce7f1fad4468194c4aa732.
+- Post-merge source differences: zero.
+- Native hosted regression qualified.
+- First successful hosted run: 2584 passed, 1 expected skip.
+- Final successful hosted run: 2584 passed, 1 expected skip.
+- Final regression duration: 105.85 seconds.
+- Controlled assertion failure propagation verified.
+- Package integrity failure correctly rejected.
+- Independent integrity verification and unchanged-source retry passed.
+- Original package download discrepancy root cause unconfirmed.
+- Safe CI console output qualification accepted.
+- No artifacts published.
+- Documentation-only CI rerun omitted with explicit approval.
+- No duplicate post-merge regression required.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 8.3.1 - Automated Runner Image Build.
