@@ -14676,3 +14676,28 @@ Status: Technical learning completed; integration pending.
 Methodology: docs/agentic-stlc-methodology.md.
 
 Next: Lesson 9.1.4 - Agent Permissions and Trust Boundaries.
+
+## Lesson 9.1.4 - Agent Permissions and Trust Boundaries
+
+Date: 2026-12-19.
+
+Status: Technical learning completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: a460f218d451741bc64bedb737c80bb0f330065c.
+- Agent capability authorization policy defined.
+- Least privilege and deterministic authorization adopted.
+- Untrusted model and application inputs identified.
+- Existing GAD, reporting and Git governance restrictions preserved.
+- OWASP prompt injection and excessive agency guidance reviewed.
+- Temporary authorization experiment: 13/13 passed.
+- Four allowed and nine denied scenarios verified.
+- Simulated state, argument, identity and budget restrictions verified.
+- Actual privileged execution and production authorization unqualified.
+- No API calls, runtime changes, dependencies or permanent tests.
+- No coding-agent invocation.
+- Duplicate local regression omitted under risk-based policy.
+
+Security policy: docs/agentic-trust-boundaries.md.
+
+Next: Lesson 9.1.5 - Target Architecture and Acceptance.
