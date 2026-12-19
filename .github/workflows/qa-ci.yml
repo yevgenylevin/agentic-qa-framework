@@ -3,7 +3,15 @@ name: Agentic QA CI
 on:
   push:
     branches:
+      - main
       - feature/lesson-8.7
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
 
 permissions:
   contents: read
@@ -25,8 +33,29 @@ jobs:
         run: |
           set -euo pipefail
 
-          test "$GITHUB_EVENT_NAME" = "push"
-          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.7"
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              case "$GITHUB_REF" in
+                refs/heads/main|refs/heads/feature/lesson-8.7)
+                  ;;
+                *)
+                  echo "Unsupported push ref"
+                  exit 1
+                  ;;
+              esac
+              ;;
+            pull_request)
+              test "${GITHUB_BASE_REF:-}" = "main"
+              [[ "$GITHUB_REF" =~ ^refs/pull/[1-9][0-9]*/merge$ ]]
+              ;;
+            *)
+              echo "Unsupported workflow event"
+              exit 1
+              ;;
+          esac
+
+          printf 'Accepted event: %s\n' "$GITHUB_EVENT_NAME"
+          printf 'Accepted source ref: %s\n' "$GITHUB_REF"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain)"
 
@@ -313,8 +342,29 @@ jobs:
         run: |
           set -euo pipefail
 
-          test "$GITHUB_EVENT_NAME" = "push"
-          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.7"
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              case "$GITHUB_REF" in
+                refs/heads/main|refs/heads/feature/lesson-8.7)
+                  ;;
+                *)
+                  echo "Unsupported push ref"
+                  exit 1
+                  ;;
+              esac
+              ;;
+            pull_request)
+              test "${GITHUB_BASE_REF:-}" = "main"
+              [[ "$GITHUB_REF" =~ ^refs/pull/[1-9][0-9]*/merge$ ]]
+              ;;
+            *)
+              echo "Unsupported workflow event"
+              exit 1
+              ;;
+          esac
+
+          printf 'Accepted event: %s\n' "$GITHUB_EVENT_NAME"
+          printf 'Accepted source ref: %s\n' "$GITHUB_REF"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain)"
 
@@ -644,8 +694,29 @@ jobs:
         run: |
           set -euo pipefail
 
-          test "$GITHUB_EVENT_NAME" = "push"
-          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.7"
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              case "$GITHUB_REF" in
+                refs/heads/main|refs/heads/feature/lesson-8.7)
+                  ;;
+                *)
+                  echo "Unsupported push ref"
+                  exit 1
+                  ;;
+              esac
+              ;;
+            pull_request)
+              test "${GITHUB_BASE_REF:-}" = "main"
+              [[ "$GITHUB_REF" =~ ^refs/pull/[1-9][0-9]*/merge$ ]]
+              ;;
+            *)
+              echo "Unsupported workflow event"
+              exit 1
+              ;;
+          esac
+
+          printf 'Accepted event: %s\n' "$GITHUB_EVENT_NAME"
+          printf 'Accepted source ref: %s\n' "$GITHUB_REF"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain)"
 
