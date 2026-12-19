@@ -13033,3 +13033,59 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.4.3 - Sequential Cross-Browser Regression.
+
+## Lesson 8.4.3 - Sequential Cross-Browser Regression
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 0fb69f4.
+- Tested commit:
+  55fe152a45d6357fe09446e7b06c012dde86899a.
+- Workflow run: 50467502705.
+- Job: 155720849030.
+- Independent remote commit and execution verification passed.
+- CI-only GAD regression adapter introduced.
+- Existing safe console output projection reused.
+- Local compilation and collection self-test passed.
+- Hosted dependency integrity and compilation passed.
+- Exact dependency pins verified: 46/46.
+- GAD provisioning and readiness reconfirmed.
+- GAD image identity unchanged from previous checkpoint.
+- Provisioning duration: 16.11 seconds.
+- Playwright browser provisioning passed.
+- Chromium 159.0.8154.6: PASS.
+- Firefox 159.0: PASS.
+- WebKit 27.2: PASS.
+- Browser smoke checks: 3/3.
+- GAD collection self-test passed.
+- Sequential execution enforced with -n 0.
+- Browser traces, recordings and screenshots disabled.
+- Pre-regression resource inspection passed.
+- Collection exit code: 0.
+- Total collected tests: 53.
+- Chromium cases: 16.
+- Firefox cases: 16.
+- WebKit cases: 16.
+- Browser-independent cases: 5.
+- Native hosted GAD regression: 53 passed.
+- Unexpected failures and skips: zero.
+- Pytest warnings: zero.
+- Native pytest exit code: 0.
+- Collection and execution counts reconciled.
+- Regression duration: 84.50 seconds.
+- Observed complete job log duration: 187.73 seconds.
+- Post-regression container and recovery record cleanup verified.
+- All workflow steps completed successfully.
+- Raw pytest output withheld.
+- Synthetic disclosure sentinels absent from CI logs.
+- No artifacts published.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- Controlled failure and interruption acceptance pending.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.4.4 - Failure Handling and Resource Cleanup.
