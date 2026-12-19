@@ -484,3 +484,29 @@ Successful main push execution remains pending final
 integration and resolution of the blocking image findings.
 
 SEC-IMG-001, issue #80, and ARCH-008 remain open.
+
+## Source Integration and Image Security Acceptance
+
+Lesson 8.7.6 separates the source CI decision from strict
+acceptance of an evaluated runner image.
+
+| Decision | Evidence and scope |
+| --- | --- |
+| Source integration eligibility | The three routine CI jobs must pass. The container job requires verified functional regression, infrastructure, discovery, controlled qualification, and a valid strict verdict with zero UNKNOWN findings. Verified HIGH or CRITICAL findings remain visible and may coexist with passing source CI. |
+| Vulnerability assessment completion | The strict evaluator verifies the immutable image ID, database freshness and fingerprints, discovery integrity, and reconciliation of filtered blocking records. The source assessment consumes its in-process verdict with the original strict exit code, severity counts, and image ID. A warning and job summary identify blocked image acceptance. |
+| Unconditional image security acceptance | `Agentic QA - Image Security Acceptance` is manually dispatched on `main` once the workflow revision is available on the default branch. The historical `feature/lesson-8.6` push qualification remains available. The workflow uses the direct strict gate with exit codes 0 for verified nonblocking results, 1 for invalid evidence or unresolved UNKNOWN without blockers, and 42 for verified HIGH or CRITICAL findings. |
+| Future image promotion eligibility | Requires strict acceptance for the exact image proposed for promotion and a separately authorized promotion process. The manual workflow builds its own image, and its result applies to that verified image and database. |
+
+Routine CI continues on `main` pushes and pull requests
+targeting `main`. The container job builds once and uses the
+same immutable image ID for regression and security. A
+functional failure still permits assessment after verified
+discovery. A controlled qualification failure rejects source
+evidence even if the strict evaluator can reconcile the report.
+Raw reports and diagnostics stay on the runner.
+
+The revised workflows await hosted qualification. The active
+ruleset still requires the previous container check name,
+and PR #89 remains blocked. Any required-check update follows
+independent hosted verification and explicit authorization.
+SEC-IMG-001, issue #80, and ARCH-008 remain open.

@@ -332,7 +332,7 @@ jobs:
           echo "External artifact staging absent: PASS"
 
   container-regression-security:
-    name: Container regression and image security
+    name: Container regression and security evidence
     runs-on: ubuntu-24.04
     timeout-minutes: 55
 
@@ -668,11 +668,12 @@ jobs:
           python3 -B .github/scripts/security_qualification.py \
             "$RUNNER_TEMP" "$QA_SECURITY_DIR" "$QA_TRIVY_BIN" "$image_id"
 
-      - name: Enforce vulnerability policy
-        id: vulnerability_policy
+      - name: Assess image security evidence for source integration
+        id: source_integration_assessment
         if: ${{ !cancelled() && steps.discovery_verified.outcome == 'success' }}
         env:
           QA_VERIFIED_IMAGE_ID: ${{ steps.verified_image.outputs.image_id }}
+          QA_SECURITY_CONTROLS_OUTCOME: ${{ steps.security_controls.outcome }}
         timeout-minutes: 3
         shell: bash
         run: |
@@ -680,7 +681,7 @@ jobs:
 
           image_id="$QA_VERIFIED_IMAGE_ID"
 
-          python3 -B .github/scripts/security_policy.py \
+          python3 -B .github/scripts/source_integration_assessment.py \
             "$QA_SECURITY_DIR" "$QA_TRIVY_BIN" "$image_id"
 
   gad-integration:
