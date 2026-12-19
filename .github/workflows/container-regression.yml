@@ -84,3 +84,45 @@ jobs:
           printf 'Built image: %s\n' "$image_id"
           printf 'Local image tag: %s\n' "$image_tag"
           echo "Automated runner image build: PASS"
+
+      - name: Verify image identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_id="$(cat "$RUNNER_TEMP/qa-runner.iid")"
+          image_tag="agentic-qa-runner:ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ ]]
+
+          test "$(docker image inspect "$image_tag" --format '{{.Id}}')" = "$image_id"
+          test "$(docker image inspect "$image_id" --format '{{.Os}}/{{.Architecture}}')" = "linux/amd64"
+          test "$(docker image inspect "$image_id" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$GITHUB_SHA"
+          test "$(docker image inspect "$image_id" --format '{{.Config.WorkingDir}}')" = "/workspace"
+          test "$(docker image inspect "$image_id" --format '{{json .Config.Cmd}}')" = '["python","-m","pytest","-q","-n","0"]'
+
+          echo "Image identity verification: PASS"
+
+      - name: Verify committed image source
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_id="$(cat "$RUNNER_TEMP/qa-runner.iid")"
+
+          container_id="$(docker create \
+            --pull never \
+            --network none \
+            --read-only \
+            "$image_id")"
+
+          trap 'docker rm "$container_id" >/dev/null' EXIT
+
+          docker cp "$container_id:/workspace" - | \
+            python3 .github/scripts/verify_container_source.py "$GITHUB_SHA"
+
+          docker rm "$container_id" >/dev/null
+          trap - EXIT
+
+          test -z "$(git status --porcelain)"
+          echo "Source inspection and cleanup: PASS"
