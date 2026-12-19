@@ -12979,3 +12979,57 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.4.2 - GAD Provisioning and Readiness.
+
+## Lesson 8.4.2 - GAD Provisioning and Readiness
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 27dacef.
+- Tested commit:
+  78ee8df85186b42a69814fe64170d1a828ac9fd0.
+- Workflow run: 50467049547.
+- Job: 155719431708.
+- Independent remote commit and execution verification passed.
+- Existing hosted Docker qualification reconfirmed.
+- CI-only GAD provisioning adapter introduced.
+- Existing DisposableGad and DefaultDataset reused.
+- Python 3.12.16 provisioned successfully.
+- Isolated Python environment verified.
+- Dependency integrity passed.
+- Exact dependency pins verified: 46/46.
+- Python compilation passed.
+- Playwright 1.65.3 verified.
+- Native and GAD output self-tests passed.
+- Digest-pinned GAD image retrieved.
+- Linux AMD64 image architecture verified.
+- Verified image ID:
+  sha256:cf311b60b0bc17f225c04538a77beba742bc47a96fa5f93be4eed876ccd53d83.
+- Disposable container ownership verified.
+- Dynamic loopback port isolation verified.
+- HTTP readiness verified.
+- Recovery record identity reconciliation passed.
+- Default database fingerprint verified.
+- Required reference dataset verified.
+- Owned container removal verified.
+- Container absence verified by ID and ownership label.
+- Recovery record cleanup verified.
+- Provisioning process exit code: 0.
+- Provisioning and cleanup duration: 16.28 seconds.
+- Observed complete job log duration: 34.11 seconds.
+- All workflow steps completed successfully.
+- Raw GAD output withheld.
+- Synthetic disclosure sentinel absent from CI logs.
+- No dataset mutation or restoration experiment executed.
+- No Playwright browsers installed.
+- No regression executed.
+- No artifacts published.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- Failure-path cleanup acceptance pending.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.4.3 - Sequential Cross-Browser Regression.
