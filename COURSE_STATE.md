@@ -12640,3 +12640,255 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.3.1 - Automated Runner Image Build.
+
+## Lesson 8.3.1 - Automated Runner Image Build
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: 3dfd8fe.
+- Tested commit:
+  7343d08ab3390012c7623ebe9f07f2033d069305.
+- Workflow: .github/workflows/container-regression.yml.
+- Workflow run: 50461968214.
+- Job: 155703381045.
+- Independent remote commit and execution verification passed.
+- Restricted feature branch push trigger established.
+- Read-only workflow permissions verified.
+- Immutable checkout action retained.
+- Hosted Ubuntu 24.04.5 LTS, Linux AMD64.
+- Runner image: 20261129.29.1.
+- Docker client and server: 28.0.4.
+- Local Docker Unix socket endpoint verified.
+- Hosted resources: 4 CPUs, 15 GiB memory, 85 GiB free disk.
+- Existing Dockerfile and Docker ignore policy retained.
+- Digest-pinned Playwright base image retrieved.
+- Uncached multi-stage runner image build passed.
+- 45 Python packages installed.
+- One pinned package already satisfied: packaging 26.4.
+- Existing root-user pip warning observed.
+- Resulting image ID:
+  sha256:bfe7569d538ee013b6bf378a8c5e6a4c544d72527071bd1a226cb451e229706c.
+- Local image tag: agentic-qa-runner:ci-50461968214-1.
+- Image ID existence verification passed.
+- Build duration: approximately 39.07 seconds.
+- Observed complete job log duration: 41.13 seconds.
+- All workflow steps completed successfully.
+- No regression executed.
+- No registry publication or artifacts.
+- No framework runtime, dependency or test changes.
+- No coding-agent invocation.
+- Container source verification and regression remain pending.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.3.2 - Image Identity and Committed Source Verification.
+
+## Lesson 8.3.2 - Image Identity and Committed Source Verification
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: 8af09d8.
+- Tested commit:
+  c6409c66aeb71536fea05231d7d1a736aacc9308.
+- Workflow run: 50462595545.
+- Job: 155705373356.
+- Independent remote commit and execution verification passed.
+- CI-only committed source verifier introduced.
+- Local verifier compilation and manifest inspection passed.
+- Expected committed source files: 398.
+- Hosted image build passed.
+- Verified image ID:
+  sha256:b749186c426dc6f5fa0478fc1082c057a095259e1711236739b5dfc3060ab577.
+- Image ID and local tag identity verified.
+- Linux AMD64 architecture verified.
+- Committed revision label verified.
+- Working directory and default command verified.
+- Source inspected using a stopped container.
+- Container networking disabled and root filesystem read-only.
+- Committed Git blobs compared byte-for-byte.
+- Verified committed source files: 398/398.
+- Unexpected source files: zero.
+- Temporary container removal verified.
+- Clean repository state verified.
+- Source inspection duration: approximately 0.64 seconds.
+- Observed complete job log duration: 39.98 seconds.
+- All workflow steps completed successfully.
+- No regression executed.
+- No artifacts or registry publication.
+- No framework runtime, dependency or test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.3.3 - Container Regression and Resource Budgets.
+
+## Lesson 8.3.3 - Container Regression and Resource Budgets
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: 5795c40.
+- Tested commit:
+  35added4dd4f02335f281d27448048308a871ce8.
+- Workflow run: 50463031389.
+- Job: 155706728441.
+- Independent remote commit and execution verification passed.
+- CI-only container regression adapter introduced.
+- Existing native CI output projection reused.
+- Local compilation and output self-test passed.
+- Verified image ID:
+  sha256:6274f814243b936b4346e26bcd898446971beac55662fe0870fc1259f4b73fc6.
+- Committed source verification: 398/398 files.
+- Actual regression container resource configuration verified.
+- CPU limit: 2.
+- Memory limit: 3 GiB.
+- Combined memory and swap limit: 3 GiB.
+- Private shared memory: 512 MiB.
+- Networking disabled.
+- Init enabled and privileged execution disabled.
+- External mounts: zero.
+- Parallel execution: two xdist workers, load distribution.
+- Container regression: 2584 passed, 1 expected skip.
+- Windows junction skip reconciled.
+- Unexpected failures and skips: zero.
+- Pytest warnings: zero.
+- Container exit code: 0.
+- Docker attach exit code: 0.
+- OOM termination: false.
+- Regression duration: 95.54 seconds.
+- Observed complete job log duration: 138.38 seconds.
+- Raw pytest console output withheld.
+- Synthetic disclosure sentinels absent from CI logs.
+- Regression container cleanup passed.
+- All workflow steps completed successfully.
+- No artifacts or registry publication.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- Minimum viable resources and peak consumption unmeasured.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.3.4 - Build Caching and Reproducibility.
+
+## Lesson 8.3.4 - Build Caching and Reproducibility
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: 7e4db61.
+- Tested commit:
+  5d0087da96fdc5bcf3af07452fa48f4272a03814.
+- Workflow run: 50463678174.
+- Job: 155708785646.
+- Independent remote commit and execution verification passed.
+- Temporary build cache qualification experiment introduced.
+- Existing Dockerfile and dependency pins retained.
+- Initial cold build: approximately 37.67 seconds.
+- Original image ID:
+  sha256:b057c49c7625cfb64cac3530779db8d6246b5ac4ea406a65c547e627fad79b46.
+- Warm build duration: 114 milliseconds.
+- Cached build steps: 4.
+- Warm and original image IDs identical.
+- Independent uncached rebuild: 7895 milliseconds.
+- Existing pinned base image reused.
+- Rebuilt image ID:
+  sha256:2dee7bdb325091af68717c0aec0a1b11b6575d79d91e08d6da9c17b3401c20ee.
+- Independent image IDs differed.
+- Exact image ID discrepancy cause not investigated.
+- Image configuration parity verified.
+- Committed source files: 398/398 in both images.
+- Unexpected source files: zero.
+- Exact dependency pins: 46/46 in both images.
+- Dependency consistency verified.
+- Installed Python distribution inventory parity verified.
+- Source and dependency reproducibility accepted.
+- Bit-for-bit image reproducibility not established.
+- Temporary inspection container and experimental image tags removed.
+- Original qualified image retained for regression.
+- Resource budget and safe console output verified.
+- Hosted regression: 2584 passed, 1 expected skip.
+- Regression duration: 85.52 seconds.
+- Container and Docker attach exit codes: zero.
+- OOM termination: false.
+- Pytest warnings: zero.
+- Regression container cleanup passed.
+- Observed complete job log duration: 136.12 seconds.
+- All workflow steps completed successfully.
+- No external cache export, artifacts or registry publication.
+- No framework runtime, dependency or test changes.
+- No coding-agent invocation or local regression.
+- Persistent cross-run caching remains deferred.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.3.5 - Container CI Qualification.
+
+## Lesson 8.3.5 - Container CI Qualification
+
+Date: 2026-12-19.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: e5e4c70.
+- Controlled failure commit:
+  f826138c06b5cc15ff45c23752410c272981e896.
+- Controlled failure run: 50464338500.
+- Controlled failure job: 155710839171.
+- Local synthetic assertion failure verified.
+- Hosted controlled assertion failure verified.
+- Container exit code: 1.
+- Docker attach exit code: 1.
+- GitHub Actions process exit code: 1.
+- Expected workflow failure verified.
+- Diagnostic sentinel absent from public logs.
+- Regression container cleanup passed.
+- Subsequent normal regression skipped.
+- Temporary cache experiment and failure experiment removed.
+- Restored workflow matched qualified execution except job name.
+- Reusable controlled failure probe retained.
+- Final tested commit:
+  c6d0030643db8dfcfc658c5c03c4297099affe2c.
+- Final workflow run: 50464502769.
+- Final job: 155711364095.
+- Independent remote commit and execution verification passed.
+- Verified image ID:
+  sha256:b83ff145cefbc02c673c3f474e6399010f32d70d7d2b4e3121f4bdc9051146c9.
+- Single uncached image build passed.
+- Image identity verification passed.
+- Committed source files: 398/398.
+- Unexpected source files: zero.
+- Safe console output self-test passed.
+- Qualified container resource configuration preserved.
+- Container regression: 2584 passed, 1 expected skip.
+- Windows junction skip reconciled.
+- Container and Docker attach exit codes: zero.
+- OOM termination: false.
+- Pytest warnings: zero.
+- Final regression duration: 100.36 seconds.
+- Observed complete job log duration: 142.56 seconds.
+- Regression container cleanup passed.
+- All workflow steps completed successfully.
+- No raw pytest output or diagnostic sentinel disclosed.
+- No artifacts, external cache export or registry publication.
+- Three successful full hosted container regressions verified.
+- Containerized hosted regression qualification accepted.
+- Source and dependency reproducibility accepted.
+- Bit-for-bit image reproducibility not established.
+- Persistent cross-run caching remains deferred.
+- Image security acceptance remains blocked.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.3 pull request, merge and integration verification.

@@ -1,0 +1,147 @@
+﻿name: Container Hosted Regression - Qualification
+
+on:
+  push:
+    branches:
+      - feature/lesson-8.3
+
+permissions:
+  contents: read
+
+jobs:
+  container-regression:
+    name: Qualify hosted container regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.3"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+
+          printf 'Verified commit: %s\n' "$GITHUB_SHA"
+
+      - name: Inspect hosted Docker environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          source /etc/os-release
+          test "$ID" = "ubuntu"
+          test "$VERSION_ID" = "24.04"
+          test "$(uname -m)" = "x86_64"
+
+          test -z "${DOCKER_HOST:-}"
+          test -z "${DOCKER_CONTEXT:-}"
+
+          context="$(docker context show)"
+          endpoint="$(docker context inspect "$context" --format '{{.Endpoints.docker.Host}}')"
+
+          test "$endpoint" = "unix:///var/run/docker.sock"
+          test "$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')" = "linux/amd64"
+
+          docker version
+          nproc
+          free -h
+          df -h .
+
+      - name: Build QA runner image
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_file="$RUNNER_TEMP/qa-runner.iid"
+          image_tag="agentic-qa-runner:ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          docker build \
+            --pull \
+            --no-cache \
+            --platform linux/amd64 \
+            --target runner \
+            --file Dockerfile \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --iidfile "$image_file" \
+            --tag "$image_tag" \
+            .
+
+          image_id="$(cat "$image_file")"
+
+          [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ ]]
+          test "$(docker image inspect "$image_id" --format '{{.Id}}')" = "$image_id"
+
+          printf 'Built image: %s\n' "$image_id"
+          printf 'Local image tag: %s\n' "$image_tag"
+          echo "Automated runner image build: PASS"
+
+      - name: Verify image identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_id="$(cat "$RUNNER_TEMP/qa-runner.iid")"
+          image_tag="agentic-qa-runner:ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ ]]
+
+          test "$(docker image inspect "$image_tag" --format '{{.Id}}')" = "$image_id"
+          test "$(docker image inspect "$image_id" --format '{{.Os}}/{{.Architecture}}')" = "linux/amd64"
+          test "$(docker image inspect "$image_id" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$GITHUB_SHA"
+          test "$(docker image inspect "$image_id" --format '{{.Config.WorkingDir}}')" = "/workspace"
+          test "$(docker image inspect "$image_id" --format '{{json .Config.Cmd}}')" = '["python","-m","pytest","-q","-n","0"]'
+
+          echo "Image identity verification: PASS"
+
+      - name: Verify committed image source
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_id="$(cat "$RUNNER_TEMP/qa-runner.iid")"
+
+          container_id="$(docker create \
+            --pull never \
+            --network none \
+            --read-only \
+            "$image_id")"
+
+          trap 'docker rm "$container_id" >/dev/null' EXIT
+
+          docker cp "$container_id:/workspace" - | \
+            python3 .github/scripts/verify_container_source.py "$GITHUB_SHA"
+
+          docker rm "$container_id" >/dev/null
+          trap - EXIT
+
+          test -z "$(git status --porcelain)"
+          echo "Source inspection and cleanup: PASS"
+
+      - name: Verify CI console output boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 .github/scripts/native_regression.py --self-test
+
+      - name: Execute hosted container regression
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_id="$(cat "$RUNNER_TEMP/qa-runner.iid")"
+
+          python3 .github/scripts/container_regression.py "$image_id"
+
+          test -z "$(git status --porcelain)"
