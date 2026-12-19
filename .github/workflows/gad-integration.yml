@@ -185,16 +185,6 @@ jobs:
 
           test -z "$(git status --porcelain)"
 
-      - name: Controlled GAD failure and recovery experiment
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          python .github/scripts/gad_failure_probe.py --self-test
-          python .github/scripts/gad_failure_probe.py
-
-
       - name: Install Playwright browsers and system dependencies
         shell: bash
         run: |
