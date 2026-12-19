@@ -13734,3 +13734,83 @@ Status: Technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.6.2 - Database Freshness and Image Identity.
+
+## Lesson 8.6.2 - Database Freshness and Image Identity
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.6.
+- Baseline commit:
+  f0085d6e4d0946145e9b3644569520f3f27286fc.
+- Tested commit:
+  cd7950b1b507b6217ba3a2def685733b1a098233.
+- Workflow run: 50479982604.
+- Job: 155759731673.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Two CI-only files changed.
+- 338 insertions and one deletion.
+- Local Python compilation passed.
+- Workflow YAML and trigger validation passed.
+- Git whitespace validation passed.
+- Exact reuse of four existing container workflow steps verified.
+- Hosted Ubuntu 24.04.5 LTS x86_64 verified.
+- Pinned Trivy 0.77.0 provisioning reconfirmed.
+- Hosted local Docker endpoint verified.
+- Clean Linux AMD64 runner image build passed.
+- Image build duration: 45 seconds.
+- Immutable runner image ID:
+  sha256:cfde996b8a32030300035893acd0c854a454cd5a0fa3682c6707ffed48d54d40.
+- Git source revision label verified.
+- Runner command and working directory verified.
+- Committed source verification: 398/398 files.
+- Unexpected source files: zero.
+- Owned source inspection container removed.
+- Isolated vulnerability database acquisition passed.
+- Database repository: mirror.gcr.io/aquasec/trivy-db:2.
+- Database schema version: 2.
+- Database updated: 2026-12-19 07:05:14.796755 UTC.
+- Database next update: 2026-12-20 07:05:14.796754 UTC.
+- Database age before scanning: 4.072 hours.
+- Database age after scanning: 4.083 hours.
+- Existing zero-to-24-hour freshness policy preserved.
+- Declared next-update deadline verified before and after scanning.
+- Database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Database and metadata fingerprint consistency verified.
+- Database acquisition and verification: 7 seconds.
+- Discovery restricted to verified local Docker image identity.
+- Vulnerability-only scanning enabled.
+- OS and library package assessment enabled.
+- All severity levels and unfixed vulnerabilities included.
+- Database updates disabled during discovery.
+- Offline dependency identification enabled.
+- Empty controlled configuration and ignore files used.
+- Trivy environment overrides rejected by workflow checks.
+- Telemetry and version checks disabled.
+- Discovery execution exit code: 0.
+- Discovery report schema version: 2.
+- Discovery report image ID matched the built image ID.
+- Discovery report SHA-256:
+  54e7eee855163db6475b9b1c9784b8cb8cbc046c097ad96529c8689f00329156.
+- Scan result groups: 3.
+- OS package assessment presence verified.
+- Discovery and identity verification duration: 39 seconds.
+- All 14 workflow steps completed successfully.
+- Complete hosted job duration: 98 seconds.
+- Raw vulnerability report and scanner diagnostics withheld.
+- External artifact inventory: zero.
+- Controlled negative-path identity and freshness tests deferred.
+- Vulnerability severity counts not projected or independently assessed.
+- Strict vulnerability policy enforcement remains pending.
+- Existing qualified functional regression baselines preserved.
+- No full regression repeated.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.6.3 - Vulnerability Policy Enforcement.
