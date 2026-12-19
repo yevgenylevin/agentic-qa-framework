@@ -12398,3 +12398,42 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.2.1 - Initial Workflow and Hosted Runner Inspection.
+
+## Lesson 8.2.1 - Initial Workflow and Hosted Runner Inspection
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.2.
+- Baseline: 43ce2de.
+- Tested commit:
+  ca2b863c6cea5764e3cdd4831b789e3ea178604a.
+- First executable GitHub Actions workflow introduced.
+- Workflow: .github/workflows/native-regression.yml.
+- Workflow run: 50457072407.
+- Job: 155687940420.
+- Independent remote commit and execution verification passed.
+- All workflow steps completed successfully.
+- Checkout v7.0.1 pinned to verified immutable commit SHA.
+- Restricted feature branch push trigger verified.
+- Read-only token permissions verified.
+- Checkout credential removal verified.
+- Hosted commit identity and clean checkout verified.
+- Hosted runner: Ubuntu 24.04.5 LTS, x86-64.
+- Runner version: 2.338.2.
+- Runner image: 20261129.29.1.
+- Available CPUs: 4.
+- Total memory: 15 GiB.
+- Available memory: 14 GiB.
+- Available filesystem space: 85 GiB.
+- Preinstalled Python: 3.12.3.
+- Git: 2.56.1.
+- No artifacts published.
+- No framework runtime, dependency or test changes.
+- No additional regression required.
+- No coding-agent invocation.
+- Hosted regression qualification remains pending.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.2.2 - Python and Playwright Provisioning.
