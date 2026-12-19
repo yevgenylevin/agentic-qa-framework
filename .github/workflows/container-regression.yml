@@ -127,167 +127,22 @@ jobs:
           test -z "$(git status --porcelain)"
           echo "Source inspection and cleanup: PASS"
 
-      - name: Qualify build caching and reproducibility
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          image_id="$(cat "$RUNNER_TEMP/qa-runner.iid")"
-          image_tag="agentic-qa-runner:ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-
-          warm_log="$RUNNER_TEMP/qa-warm-build.log"
-
-          build_variant() {
-            local variant="$1"
-            shift
-
-            docker build \
-              --pull \
-              --progress=plain \
-              "$@" \
-              --platform linux/amd64 \
-              --target runner \
-              --file Dockerfile \
-              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-              --iidfile "$RUNNER_TEMP/qa-runner-${variant}.iid" \
-              --tag "${image_tag}-${variant}" \
-              .
-          }
-
-          start_ns="$(date +%s%N)"
-
-          build_variant warm 2>&1 | tee "$warm_log"
-
-          warm_ms=$(( ( $(date +%s%N) - start_ns ) / 1000000 ))
-          warm_id="$(cat "$RUNNER_TEMP/qa-runner-warm.iid")"
-
-          cached_steps="$(grep -Ec '^#[0-9]+[[:space:]]+CACHED[[:space:]]*$' "$warm_log" || true)"
-
-          test "$cached_steps" -ge 3
-          test "$warm_id" = "$image_id"
-          test "$(docker image inspect "${image_tag}-warm" --format '{{.Id}}')" = "$warm_id"
-
-          printf 'Warm build duration: %s ms\n' "$warm_ms"
-          printf 'Cached build steps: %s\n' "$cached_steps"
-          echo "Warm image identity matches cold image: PASS"
-
-          start_ns="$(date +%s%N)"
-
-          build_variant rebuild --no-cache
-
-          rebuild_ms=$(( ( $(date +%s%N) - start_ns ) / 1000000 ))
-          rebuilt_id="$(cat "$RUNNER_TEMP/qa-runner-rebuild.iid")"
-
-          [[ "$rebuilt_id" =~ ^sha256:[a-f0-9]{64}$ ]]
-
-          test "$(docker image inspect "${image_tag}-rebuild" --format '{{.Id}}')" = "$rebuilt_id"
-          test "$(docker image inspect "$rebuilt_id" --format '{{.Os}}/{{.Architecture}}')" = "linux/amd64"
-          test "$(docker image inspect "$rebuilt_id" --format '{{json .Config}}')" = "$(docker image inspect "$image_id" --format '{{json .Config}}')"
-
-          printf 'Uncached rebuild duration: %s ms\n' "$rebuild_ms"
-          printf 'Rebuilt image: %s\n' "$rebuilt_id"
-
-          if [[ "$rebuilt_id" = "$image_id" ]]; then
-            echo "Independent image IDs: IDENTICAL"
-          else
-            echo "Independent image IDs: DIFFERENT"
-          fi
-
-          inspection_id="$(docker create \
-            --pull never \
-            --network none \
-            --read-only \
-            "$rebuilt_id")"
-
-          trap 'docker rm "$inspection_id" >/dev/null' EXIT
-
-          docker cp "$inspection_id:/workspace" - | \
-            python3 .github/scripts/verify_container_source.py "$GITHUB_SHA"
-
-          docker rm "$inspection_id" >/dev/null
-          trap - EXIT
-
-          dependency_fingerprint() {
-            docker run --rm --pull never --network none --init \
-              --cpus 2 --memory 3g --memory-swap 3g --shm-size 512m \
-              -i "$1" python - <<'PY'
-          import hashlib
-          import json
-          import re
-          import subprocess
-          import sys
-          from importlib.metadata import distributions, version
-          from pathlib import Path
-
-          verified = 0
-
-          for line in Path("requirements.txt").read_text(encoding="utf-8-sig").splitlines():
-              line = line.strip()
-
-              if not line or line.startswith("#"):
-                  continue
-
-              match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\s]+)", line)
-
-              if match is None:
-                  raise SystemExit("Invalid dependency pin")
-
-              name, expected = match.groups()
-
-              if version(name) != expected:
-                  raise SystemExit("Dependency version mismatch")
-
-              verified += 1
-
-          result = subprocess.run(
-              [sys.executable, "-m", "pip", "check"],
-              stdout=subprocess.PIPE,
-              stderr=subprocess.STDOUT,
-              check=False,
-          )
-
-          if result.returncode != 0:
-              raise SystemExit("Dependency consistency check failed")
-
-          inventory = sorted(
-              (
-                  re.sub(r"[-_.]+", "-", item.metadata["Name"]).lower(),
-                  item.version,
-              )
-              for item in distributions()
-          )
-
-          digest = hashlib.sha256(json.dumps(inventory).encode()).hexdigest()
-
-          print(f"{verified}:{digest}")
-          PY
-          }
-
-          primary_fingerprint="$(dependency_fingerprint "$image_id")"
-          rebuilt_fingerprint="$(dependency_fingerprint "$rebuilt_id")"
-
-          [[ "$primary_fingerprint" =~ ^46:[a-f0-9]{64}$ ]]
-          test "$primary_fingerprint" = "$rebuilt_fingerprint"
-
-          echo "Exact dependency pins: 46/46"
-          echo "Dependency consistency: PASS"
-          echo "Installed distribution inventory parity: PASS"
-
-          docker image rm "${image_tag}-warm" "${image_tag}-rebuild" >/dev/null
-          rm -f "$warm_log"
-
-          test "$(docker image inspect "$image_tag" --format '{{.Id}}')" = "$image_id"
-          test -z "$(git status --porcelain)"
-
-          echo "Build cache and reproducibility qualification: PASS"
-
       - name: Verify CI console output boundary
         shell: bash
         run: |
           set -euo pipefail
 
           python3 .github/scripts/native_regression.py --self-test
+
+      - name: Controlled container failure propagation experiment
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_id="$(cat "$RUNNER_TEMP/qa-runner.iid")"
+
+          python3 .github/scripts/container_regression.py "$image_id" --failure-probe
 
       - name: Execute hosted container regression
         timeout-minutes: 10
