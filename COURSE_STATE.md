@@ -13089,3 +13089,51 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.4.4 - Failure Handling and Resource Cleanup.
+
+## Lesson 8.4.4 - Failure Handling and Resource Cleanup
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 7968e61.
+- Tested commit:
+  60eab0c9e86538d338c94fff6cd90dc050608405.
+- Workflow run: 50468135649.
+- Job: 155722846038.
+- Independent remote commit and execution verification passed.
+- CI-only controlled GAD failure adapter introduced.
+- Local compilation and output self-test passed.
+- Hosted dependency integrity and compilation passed.
+- GAD provisioning and readiness reconfirmed.
+- Hosted controlled failure output self-test passed.
+- Synthetic account provisioning and assertion failure verified.
+- Controlled pytest outcomes: 1 failed, 1 passed.
+- Controlled pytest exit code: 1.
+- Dataset restoration after assertion failure verified.
+- Fixture-owned resource cleanup verified.
+- Dedicated interruption process ownership verified.
+- Dedicated process termination confirmed.
+- Post-interruption recovery identity verified.
+- Recovery without termination confirmation refused.
+- Explicit owned-container recovery passed.
+- Recovered container absence verified.
+- Exact recovery evidence retained on the hosted runner.
+- No automatic destructive recovery introduced.
+- GitHub Actions process exit code: 1.
+- Expected workflow failure verified.
+- Subsequent browser provisioning and regression skipped.
+- Synthetic disclosure sentinel absent from public CI logs.
+- Raw diagnostic output withheld.
+- Controlled experiment duration: approximately 7 seconds.
+- Observed complete job log duration: 45.46 seconds.
+- No artifacts published.
+- No framework runtime, dependency or permanent test changes.
+- No local regression or coding-agent invocation.
+- Arbitrary runner cancellation and host-loss recovery unqualified.
+- Temporary controlled failure workflow experiment remains to be removed.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.4.5 - GAD CI Qualification.
