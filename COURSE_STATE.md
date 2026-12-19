@@ -14605,3 +14605,27 @@ Status: Curriculum approved; implementation not started.
 Detailed curriculum: docs/chapter-9-plan.md.
 
 Next: Lesson 9.1.1 - Existing Framework Inventory and Agentic Readiness.
+
+## Lesson 9.1.1 - Existing Framework Inventory and Agentic Readiness
+
+Date: 2026-12-19.
+
+Status: Technical inventory completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: 1f1f5e72f1ab5b6a796647208e768c75a550ea55.
+- Repository inventory: 422 tracked files.
+- Python 3.12.1 verified.
+- Dependency integrity passed.
+- Chapter 9 planning CI run 50533429645: three successful jobs.
+- Reusable framework capabilities and integration boundaries identified.
+- Existing agent-facing integration gaps documented.
+- State-driven STLC remains the approved architectural direction.
+- No new dependencies, runtime changes or permanent tests.
+- No coding-agent invocation.
+- Existing security acceptance limitations preserved.
+- Duplicate local regression omitted under risk-based regression policy.
+
+Inventory: docs/agentic-readiness-inventory.md.
+
+Next: Lesson 9.1.2 - LLMs, Agents, Workflows, Tools and Orchestration.
