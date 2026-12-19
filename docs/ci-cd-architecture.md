@@ -311,3 +311,43 @@ Status: Architecture accepted; hosted implementation pending.
   for unchanged executable inputs.
 
 Proceed to Lesson 8.2.1 after Lesson 8.1 integration.
+
+## Unified Pipeline Orchestration
+
+Lesson 8.7.1 introduces `Agentic QA CI` in
+`.github/workflows/qa-ci.yml`. It runs only for pushes to
+`feature/lesson-8.7`. Each of the three independent jobs uses
+a standard GitHub-hosted Ubuntu 24.04 AMD64 runner, verifies
+the source revision and environment, and retains the
+qualification workflows' SHA-pinned actions and read-only
+permissions. The original qualification workflows retain
+their existing triggers.
+
+| Job | Execution and prerequisites | Provisional timeout |
+| --- | --- | --- |
+| `native-regression` | Runs the qualified two-worker regression. Reporting compilation requires verified Python dependencies. Each local reporting control requires successful reporting compilation and an active run, so a failed regression or another failed reporting control does not suppress it. | 60 minutes |
+| `container-regression-security` | Builds one local Linux AMD64 image. The source verification step publishes the immutable ID after image identity, committed source, and inspection cleanup checks pass. Container regression and all production security consumers use that ID. | 60 minutes |
+| `gad-integration` | Runs the qualified native-host GAD regression sequentially across Chromium, Firefox, and WebKit with local Docker, dataset restoration, and ownership-aware cleanup. | 30 minutes |
+
+Trivy provisioning starts after successful image and source
+verification even if container regression fails. Scanner
+verification, database acquisition, and discovery depend on
+successful upstream security steps. Controlled security
+qualification and production policy evaluation each depend on
+verified discovery. A failed control leaves the production
+gate free to evaluate otherwise valid evidence. The explicit
+`!cancelled()` checks let those steps run after earlier
+failures while stopping them on cancellation.
+
+Regression, reporting, infrastructure, controlled security,
+and production policy outcomes remain visible at their own
+steps. The production gate retains exit codes `0`, `1`,
+and `42`. Raw reports and diagnostics stay local to their
+runner. The pipeline has no cross-job image transfer, external
+artifact upload, registry publication, deployment, or GitOps
+writeback.
+
+The initial implementation awaits hosted qualification.
+Main and pull request triggers, required checks, and
+repository rules remain deferred. Issue #80 and ARCH-008
+remain open.
