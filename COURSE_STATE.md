@@ -12831,3 +12831,64 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.3.5 - Container CI Qualification.
+
+## Lesson 8.3.5 - Container CI Qualification
+
+Date: 2026-12-19.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: e5e4c70.
+- Controlled failure commit:
+  f826138c06b5cc15ff45c23752410c272981e896.
+- Controlled failure run: 50464338500.
+- Controlled failure job: 155710839171.
+- Local synthetic assertion failure verified.
+- Hosted controlled assertion failure verified.
+- Container exit code: 1.
+- Docker attach exit code: 1.
+- GitHub Actions process exit code: 1.
+- Expected workflow failure verified.
+- Diagnostic sentinel absent from public logs.
+- Regression container cleanup passed.
+- Subsequent normal regression skipped.
+- Temporary cache experiment and failure experiment removed.
+- Restored workflow matched qualified execution except job name.
+- Reusable controlled failure probe retained.
+- Final tested commit:
+  c6d0030643db8dfcfc658c5c03c4297099affe2c.
+- Final workflow run: 50464502769.
+- Final job: 155711364095.
+- Independent remote commit and execution verification passed.
+- Verified image ID:
+  sha256:b83ff145cefbc02c673c3f474e6399010f32d70d7d2b4e3121f4bdc9051146c9.
+- Single uncached image build passed.
+- Image identity verification passed.
+- Committed source files: 398/398.
+- Unexpected source files: zero.
+- Safe console output self-test passed.
+- Qualified container resource configuration preserved.
+- Container regression: 2584 passed, 1 expected skip.
+- Windows junction skip reconciled.
+- Container and Docker attach exit codes: zero.
+- OOM termination: false.
+- Pytest warnings: zero.
+- Final regression duration: 100.36 seconds.
+- Observed complete job log duration: 142.56 seconds.
+- Regression container cleanup passed.
+- All workflow steps completed successfully.
+- No raw pytest output or diagnostic sentinel disclosed.
+- No artifacts, external cache export or registry publication.
+- Three successful full hosted container regressions verified.
+- Containerized hosted regression qualification accepted.
+- Source and dependency reproducibility accepted.
+- Bit-for-bit image reproducibility not established.
+- Persistent cross-run caching remains deferred.
+- Image security acceptance remains blocked.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.3 pull request, merge and integration verification.
