@@ -13241,3 +13241,380 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.5.1 - Structured Report Consumption.
+
+## Lesson 8.5.1 - Structured Report Consumption
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  179f8a01b97d6344b51b1fcc1ebed77d07d0af1c.
+- Tested commit:
+  9ef6b56fa784f404a0188a8cf29216a3ac86833a.
+- Workflow run: 50471647389.
+- Job: 155733865733.
+- Independent remote commit and execution verification passed.
+- Two new CI-only files introduced.
+- Existing SafeRunReport model and controller interface reused.
+- Existing reporting schema version 1 preserved.
+- Targeted local baseline: 11 passed in 15.00 seconds.
+- Local structured consumption qualification: 9/9 passed.
+- Hosted Ubuntu 24.04.5 LTS x64 verified.
+- Python 3.12.16 provisioned.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- Hosted structured consumption qualification: 9/9 passed.
+- Sequential and two-worker consumption verified.
+- Passing and failing session evidence verified.
+- Native pytest exit codes 0, 1 and 5 preserved.
+- Empty collection correctly identified.
+- Collection-only execution correctly classified as incomplete.
+- Missing projections correctly classified as incomplete.
+- Known failure preserved in incomplete execution evidence.
+- Disabled reporting correctly classified as unavailable.
+- Test outcome, evidence completeness and publication status
+  represented independently.
+- Synthetic disclosure exclusion checks passed.
+- Raw pytest failure output withheld.
+- Report persistence remained disabled.
+- Published workflow artifacts: zero.
+- Complete hosted job duration: 17 seconds.
+- All workflow steps completed successfully.
+- No full regression repeated.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- In-memory consumption qualification limited to controlled scenarios.
+- Explicit inconsistency and consumer-error fault injection
+  remain unqualified.
+- Persisted report schema and manifest validation remain deferred.
+- External artifact transfer remains deferred.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.5.2 - Publication Manifest and Integrity Validation.
+
+## Lesson 8.5.2 - Publication Manifest and Integrity Validation
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  dbb9491e5731f207a7b087416b6fd0ddf39d1df1.
+- Tested commit:
+  37bad0e7f6af45eb3b419cc56d5ef31bf0a67a8c.
+- Workflow run: 50472962781.
+- Job: 155737995931.
+- Independent remote commit and execution verification passed.
+- Two CI-only modules introduced.
+- Existing reporting qualification workflow extended.
+- Existing storage, coordination and serialization helpers reused.
+- Targeted local baseline: 16 passed in 11.84 seconds.
+- Initial local validation experiment: 4/4 passed.
+- Local publication qualification: 25/25 passed.
+- Local compilation passed.
+- Hosted Ubuntu 24.04.5 LTS x64 verified.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- Existing structured consumption qualification: 9/9 passed.
+- Hosted actual pytest publication scenarios: 8/8 passed.
+- Hosted publication mutation checks: 14/14 passed.
+- Hosted coordination and snapshot checks: 3/3 passed.
+- Hosted POSIX symbolic-link rejection: PASS.
+- Total hosted controlled scenarios: 35/35 passed.
+- Finalized version 2 manifest required.
+- Exact run identity and ownership verification accepted.
+- Exact approved run-owned file inventory enforced.
+- Both payload SHA-256 digests verified.
+- Both payloads matched trusted canonical in-memory projections.
+- Unsupported manifest versions rejected.
+- Missing, unexpected and malformed files rejected.
+- Manifest path injection rejected.
+- Invalid root and owner records rejected.
+- Incorrect run identity and future timestamp rejected.
+- Coherently modified report and failure evidence rejected.
+- Hard-link and POSIX symbolic-link substitution rejected.
+- Active controller validation correctly refused.
+- Immutable validated snapshot isolation verified.
+- No modification of publication contents by the validator.
+- Passing, failing and incomplete publication evidence verified.
+- Publication allocation failure preserved native test failure.
+- Native test outcome and publication validation remained independent.
+- Raw pytest failure output withheld.
+- Synthetic disclosure exclusion checks passed.
+- External artifact inventory: zero.
+- Complete hosted job duration: 25 seconds.
+- All workflow steps completed successfully.
+- Windows symbolic-link creation remains unqualified.
+- Validation requires trusted current in-memory report evidence.
+- Arbitrary offline report ingestion remains out of scope.
+- Manifest integrity does not establish publisher authenticity.
+- External artifact transfer remains deferred.
+- No full regression repeated.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.5.3 - Secure Artifact Transfer.
+
+## Lesson 8.5.3 - Secure Artifact Transfer
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  706cd57e9a8f42546c153364d0ab69778e8e0986.
+- Tested commit:
+  63200982eeeca8c8b0559cd57888e6ab2ce1b0c2.
+- Workflow run: 50474652444.
+- Job: 155743227576.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Explicit approval obtained for one synthetic public-repository
+  artifact with one-day retention.
+- Official upload-artifact v7.0.2 source revision reviewed.
+- Authorized immutable upload action commit:
+  cf430e030ddbb5b0abf93d22962f4752f3646cd9.
+- Exact action revision added to the repository allowlist.
+- Existing action permissions, SHA pinning and read-only token
+  permissions preserved.
+- Repository-wide retention remained 30 days.
+- Two CI-only transfer modules introduced.
+- Existing publication validation and secure filesystem helpers reused.
+- Initial local staging qualification: 5/5 passed.
+- Repeatable local transfer qualification: 10/10 passed.
+- Local compilation passed.
+- Pre-commit workflow YAML quoting defect identified and corrected.
+- Corrected workflow blob independently verified:
+  ca54e785cc163062f6c8cd2e62af42c33d2b270c.
+- Hosted dependency integrity and compilation passed.
+- Exact dependency pins verified: 46/46.
+- Existing structured report consumption: 9/9 passed.
+- Existing publication qualification: 26/26 passed.
+- Hosted transfer qualification: 10/10 passed.
+- Total hosted controlled scenarios: 45/45 passed.
+- Exact approved transfer inventory verified.
+- Existing staging destination preserved.
+- Staged snapshot isolated from source mutation.
+- Invalid publication refused before staging.
+- Incorrect run identity refused before staging.
+- Modified staged payload correctly rejected.
+- Independent staged size and digest reconciliation passed.
+- Passing, failing and incomplete synthetic staging verified.
+- Unsupported publication rejected before transfer.
+- Native test outcome preserved independently of transfer readiness.
+- Approved passing synthetic artifact preparation passed.
+- Exactly one artifact uploaded.
+- Artifact ID: 17304880472.
+- Artifact name: qa-report-qualification-50474652444-1.
+- Archive size: 1337 bytes.
+- Archive SHA-256:
+  d2987f415c79626c4056c2adf9638482a704997dd7fa3fe5f4603ded8a2dd345.
+- One-day artifact retention independently verified.
+- Archive independently downloaded and inspected.
+- Downloaded archive SHA-256 matched hosted and API evidence.
+- Exact four-file archive inventory verified.
+- All downloaded file sizes and SHA-256 digests matched
+  hosted preparation evidence.
+- Manifest and run ownership identity verified.
+- Report outcome: 2 passed, 1 controlled skip.
+- Report completeness and coverage verified.
+- Failure evidence correctly empty.
+- Raw failure output withheld.
+- Synthetic disclosure exclusion checks passed.
+- Complete hosted job duration: 28 seconds.
+- All workflow steps completed successfully.
+- Upload restricted to designated commit message and first attempt.
+- Ordinary subsequent pushes and reruns do not authorize uploads.
+- Commit-message restriction is an operational guard, not a
+  security boundary against trusted repository modification.
+- Real regression artifact transfer remains deferred.
+- External failure-evidence and ongoing retention policy remain deferred.
+- No full regression repeated.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.5.4 - Failure Evidence and Retention.
+
+## Lesson 8.5.4 - Failure Evidence and Retention
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  0082193a243bc38d5c3fbc082e0722310422675a.
+- Tested commit:
+  47585b17422eec27760d821053467d720bd7eaa7.
+- Workflow run: 50477030679.
+- Job: 155750623010.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Two existing CI-only files extended.
+- 107 insertions and 9 deletions.
+- Existing framework reporting, storage, validation and
+  transfer functionality reused.
+- Targeted local regression: 27 passed in 2.88 seconds.
+- Local transfer qualification: 10/10 passed.
+- Local compilation passed.
+- Hosted Ubuntu 24.04.5 LTS x64 verified.
+- Python 3.12.16 provisioned.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- Hosted structured report consumption: 9/9 passed.
+- Hosted publication validation: 26/26 passed.
+- Hosted transfer qualification: 10/10 passed.
+- Hosted failure evidence and retention regression: 27/27 passed.
+- Total hosted targeted tests and controlled checks: 72/72 passed.
+- Exact local seven-day expiration boundary verified using
+  a controlled clock.
+- Dry-run and explicit cleanup behavior verified.
+- Version 1 and version 2 publication coexistence verified.
+- Active-controller cleanup refusal verified.
+- Invalid and future publication metadata preserved.
+- Incomplete publication preserved.
+- Interrupted attachment removal safeguards verified.
+- Cleanup output restricted to bounded summary counts.
+- Explicit approval obtained for one synthetic failure artifact
+  with seven-day retention.
+- Existing SHA-pinned upload action reused.
+- Previous passing-artifact upload condition replaced.
+- Native pytest exit code 1 preserved.
+- Controlled execution: 1 passed, 1 failed, zero skips.
+- Complete failure evidence and coverage verified.
+- Exactly one failed execution represented.
+- Call-phase assertion classification verified.
+- No missing phases or truncation.
+- Successful publication remained independent of failed test outcome.
+- Synthetic disclosure exclusion checks passed.
+- Raw pytest failure output withheld.
+- Exactly one artifact uploaded.
+- Artifact ID: 17305845489.
+- Artifact name: qa-failure-qualification-50477030679-1.
+- Archive size: 1478 bytes.
+- Archive SHA-256:
+  c09af7ef76f0f312dbca94e377130c34eb8e68bcef548106bd2a1d5bcf1694fe.
+- Archive independently downloaded and inspected.
+- Downloaded archive digest matched hosted and API evidence.
+- Exact approved four-file inventory verified.
+- All four downloaded file sizes and SHA-256 digests matched
+  hosted preparation evidence.
+- Manifest and run ownership identity independently verified.
+- Downloaded failure evidence independently reconciled.
+- Seven-day external retention independently verified.
+- Artifact created: 2026-12-19T10:36:33Z.
+- Artifact expires: 2026-12-26T10:36:32Z.
+- Actual external expiration and deletion remain unobserved.
+- Repository-wide retention policy unchanged.
+- Existing action permissions and SHA pinning preserved.
+- Complete hosted job duration: 24 seconds.
+- All 19 workflow steps completed successfully.
+- Upload remains restricted to the designated commit message
+  and first workflow attempt.
+- No real regression artifacts published.
+- Unexpected full-regression failure publication remains unqualified.
+- No automatic local report cleanup introduced.
+- No full regression repeated.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.5.5 - Reporting Acceptance.
+
+## Lesson 8.5.5 - Reporting Acceptance
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.5.
+- Baseline commit:
+  76c76cef0953c5e48a69cf58bd1fcb05b9d21fb3.
+- Tested commit:
+  9fe6804170664728494611f712a766762749bfb1.
+- Workflow run: 50477962215.
+- Job: 155753519620.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Three existing CI-only files modified.
+- 86 insertions and 90 deletions.
+- Existing framework reporting and publication interfaces reused.
+- Local report consumption qualification: 13/13 passed.
+- Local transfer qualification: 11/11 passed.
+- Local compilation passed.
+- Hosted Ubuntu 24.04.5 LTS x64 verified.
+- Python 3.12.16 provisioned.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- Hosted report consumption qualification: 13/13 passed.
+- Hosted publication validation: 26/26 passed.
+- Hosted transfer qualification: 11/11 passed.
+- Hosted failure evidence and retention: 27/27 passed.
+- Final hosted targeted tests and controlled checks: 77/77 passed.
+- Explicit inconsistent-report detection verified with native
+  pytest exit codes 0 and 1.
+- Explicit consumer read errors verified with native pytest
+  exit codes 0 and 1.
+- Fault injection exercised existing consumer error handling.
+- Failure disclosure exclusion checks passed.
+- Unsupported failure publication correctly refused before staging.
+- Failed native test outcome preserved after transfer rejection.
+- Passing native outcome preserved after consumer errors.
+- Native pytest exit codes 0, 1 and 5 preserved.
+- Test outcome, evidence completeness, local publication
+  and transfer readiness remain independently represented.
+- Previous one-time public artifact preparation entry point removed.
+- Previous one-time upload and verification steps retired.
+- Public artifact staging absence verified.
+- Final workflow external artifact inventory: zero.
+- Cumulative Lesson 8.5 external artifact inventory: two.
+- Both synthetic artifacts were explicitly authorized,
+  independently downloaded and integrity verified.
+- Passing qualification artifact: 17304880472.
+- Failing qualification artifact: 17305845489.
+- Existing local seven-day retention policy preserved.
+- Seven-day external failure artifact retention qualified.
+- Actual external expiration and deletion remain unobserved.
+- Repository-wide retention and action permissions unchanged.
+- Existing SHA-pinned upload action authorization preserved.
+- Future external publication requires separate authorization.
+- Complete hosted job duration: 25 seconds.
+- All 17 workflow steps completed successfully.
+- All five Lesson 8.5 hosted qualification runs successful.
+- Existing qualified native, containerized and GAD regression
+  baselines preserved.
+- No full regression repeated.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Arbitrary offline report ingestion remains unqualified.
+- Windows symbolic-link creation remains unqualified.
+- Manifest integrity does not establish publisher authenticity.
+- Real regression artifact publication remains deferred.
+- Unexpected full-regression failure publication remains deferred.
+- External upload-service failure injection remains unqualified.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Lesson 8.5 reporting acceptance completed within the
+qualified controlled scenarios.
+
+Next: Lesson 8.5 pull request, merge and final integration verification.
