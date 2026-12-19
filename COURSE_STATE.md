@@ -12508,3 +12508,41 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.2.4 - Default Hosted Regression and Skip Reconciliation.
+
+## Lesson 8.2.4 - Default Hosted Regression and Skip Reconciliation
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.2.
+- Baseline: a52075b.
+- Tested commit:
+  28ec81b322f7c29491841925f8ac01ac81d042e2.
+- Workflow run: 50459688997.
+- Job: 155696162678.
+- Independent remote commit and execution verification passed.
+- CI-only console output adapter introduced.
+- Local adapter self-test and compilation passed.
+- Hosted console output self-test passed.
+- Synthetic stdout and stderr sentinels absent from CI logs.
+- Raw pytest console output withheld.
+- Native regression: 2584 passed, 1 expected skip.
+- Total expected test outcomes: 2585.
+- Unexpected failures and skips: zero.
+- Pytest warnings: zero.
+- Native pytest exit code: zero.
+- Windows junction skip reconciled.
+- Regression duration: 98.89 seconds.
+- Observed complete job log duration: 173.72 seconds.
+- Additional local Windows regression:
+  2580 passed, 5 expected skips in 158.41 seconds.
+- Hosted Linux outcome counts match container baseline.
+- All workflow steps completed successfully.
+- No artifacts published.
+- No framework runtime, dependency or test modifications.
+- No coding-agent invocation.
+- Controlled failure propagation acceptance pending.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.2.5 - Failure Propagation and Acceptance.
