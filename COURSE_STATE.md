@@ -13681,3 +13681,56 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.6.1 - Automated Trivy Provisioning.
+
+## Lesson 8.6.1 - Automated Trivy Provisioning
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.6.
+- Baseline commit:
+  457c35588fde44e47d362476aa74187aa61885bc.
+- Tested commit:
+  5b4690ba3b305945b1c95a1b3a7a835b4dba215c.
+- Workflow run: 50479293901.
+- Job: 155757638815.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- One new CI workflow introduced.
+- 107 insertions and zero deletions.
+- Local workflow YAML and trigger validation passed.
+- Git whitespace validation passed.
+- Hosted Ubuntu 24.04.5 LTS x86_64 verified.
+- Official Trivy 0.77.0 Linux AMD64 release selected.
+- Release asset: trivy_0.77.0_Linux-64bit.tar.gz.
+- Release asset ID: 816999499.
+- Official release archive SHA-256:
+  c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6.
+- Release acquisition restricted to HTTPS.
+- Pinned archive integrity verified before extraction.
+- Run-owned temporary scanner directory created.
+- Executable regular-file and executable permission checks passed.
+- Symbolic-link executable rejected by provisioning contract.
+- Exact scanner version verified: 0.77.0.
+- Explicit executable path propagated between workflow steps.
+- No third-party installer or additional action introduced.
+- No sudo or permanent installation required.
+- Existing checkout action SHA pinning preserved.
+- Read-only repository permissions preserved.
+- Trusted feature branch trigger verified.
+- Hosted working tree remained clean.
+- All eight workflow steps completed successfully.
+- Complete hosted job duration: 7 seconds.
+- External artifact inventory: zero.
+- Independent cryptographic signature verification remains unqualified.
+- Controlled archive integrity failure testing remains deferred.
+- No vulnerability database acquisition or image scan performed.
+- Existing qualified regression baselines preserved.
+- No framework runtime, dependency or test changes.
+- No full regression or coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.6.2 - Database Freshness and Image Identity.
