@@ -14082,3 +14082,80 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.7.1 - Complete Pipeline Orchestration.
+
+## Lesson 8.7.1 - Complete Pipeline Orchestration
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within the verified scope.
+
+- Branch: feature/lesson-8.7.
+- Baseline commit:
+  afe59e5e86cd7b08b2fb09abfd46d1e3984e689d.
+- Tested implementation commit:
+  cae8fc2f199f0b7317ed25f34c6909756ba1aeef.
+- Workflow: Agentic QA CI.
+- Hosted workflow run: 50486742292.
+- Independent remote source and execution verification passed.
+- Two implementation files changed, 896 insertions.
+- Three independent Ubuntu 24.04 AMD64 hosted jobs.
+- Workflow restricted to pushes to feature/lesson-8.7.
+- Existing qualification workflows preserved.
+- Independent YAML and Bash syntax verification passed.
+- Bash syntax verification: 42/42.
+- Codex-reported simulated execution paths: 24/24.
+- Native hosted regression: 2584 passed, 1 expected skip.
+- Native regression duration: 98.31 seconds.
+- Container regression: 2584 passed, 1 expected skip.
+- Container regression duration: 73.43 seconds.
+- Native and container pytest process exit codes: zero.
+- Existing platform-specific skip rationale preserved.
+- Exact dependency pins verified: 46/46.
+- One QA runner image build.
+- Runner image ID:
+  sha256:9abcd3144d24d6db223f3b52e86ea840d420b309f57d87659b38ea40d4d18949.
+- Committed image source verification: 398/398.
+- Unexpected source files: zero.
+- Container regression and security image identity matched.
+- Container resource budgets and network isolation verified.
+- Container cleanup passed.
+- Sequential hosted GAD regression: 53 passed, zero skips.
+- GAD regression duration: 103.31 seconds.
+- Chromium, Firefox and WebKit: 16 cases each.
+- Browser-independent GAD cases: five.
+- GAD provisioning, dataset verification and cleanup passed.
+- Structured reporting qualification: 77/77.
+- Structured report consumption: 13/13.
+- Publication integrity: 26/26.
+- Secure transfer staging: 11/11.
+- Failure evidence and retention: 27/27.
+- POSIX symbolic-link verification passed.
+- Controlled security qualification: 18/18.
+- Trivy 0.77.0 provisioning and integrity verified.
+- Vulnerability database freshness and identity verified.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Discovery report SHA-256:
+  03fb57a81e43c07b443501fde66cdb7ca848c9ab350cda97c1d6b00af276ba76.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production security gate exit code: 42.
+- Expected overall workflow conclusion: failure.
+- Native and GAD jobs completed successfully.
+- Container job failed only at the production security gate.
+- Zero external artifacts published.
+- No cross-job image transfer or deployment.
+- No vulnerability suppression or policy relaxation.
+- No framework runtime, dependency or permanent test changes.
+- Integrated functional failure propagation source-reviewed
+  and locally simulated; actual hosted failure-path execution
+  remains an end-to-end verification consideration.
+- Unconditional image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, and ARCH-008 remain open.
+- Security evidence applies to the tested image and database.
+- Duplicate documentation-only CI execution omitted with
+  explicit user approval under the risk-based regression policy.
+
+Next: Lesson 8.7.2 - Pull Request and Main Branch Triggers.
