@@ -12777,3 +12777,57 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.3.4 - Build Caching and Reproducibility.
+
+## Lesson 8.3.4 - Build Caching and Reproducibility
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: 7e4db61.
+- Tested commit:
+  5d0087da96fdc5bcf3af07452fa48f4272a03814.
+- Workflow run: 50463678174.
+- Job: 155708785646.
+- Independent remote commit and execution verification passed.
+- Temporary build cache qualification experiment introduced.
+- Existing Dockerfile and dependency pins retained.
+- Initial cold build: approximately 37.67 seconds.
+- Original image ID:
+  sha256:b057c49c7625cfb64cac3530779db8d6246b5ac4ea406a65c547e627fad79b46.
+- Warm build duration: 114 milliseconds.
+- Cached build steps: 4.
+- Warm and original image IDs identical.
+- Independent uncached rebuild: 7895 milliseconds.
+- Existing pinned base image reused.
+- Rebuilt image ID:
+  sha256:2dee7bdb325091af68717c0aec0a1b11b6575d79d91e08d6da9c17b3401c20ee.
+- Independent image IDs differed.
+- Exact image ID discrepancy cause not investigated.
+- Image configuration parity verified.
+- Committed source files: 398/398 in both images.
+- Unexpected source files: zero.
+- Exact dependency pins: 46/46 in both images.
+- Dependency consistency verified.
+- Installed Python distribution inventory parity verified.
+- Source and dependency reproducibility accepted.
+- Bit-for-bit image reproducibility not established.
+- Temporary inspection container and experimental image tags removed.
+- Original qualified image retained for regression.
+- Resource budget and safe console output verified.
+- Hosted regression: 2584 passed, 1 expected skip.
+- Regression duration: 85.52 seconds.
+- Container and Docker attach exit codes: zero.
+- OOM termination: false.
+- Pytest warnings: zero.
+- Regression container cleanup passed.
+- Observed complete job log duration: 136.12 seconds.
+- All workflow steps completed successfully.
+- No external cache export, artifacts or registry publication.
+- No framework runtime, dependency or test changes.
+- No coding-agent invocation or local regression.
+- Persistent cross-run caching remains deferred.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.3.5 - Container CI Qualification.
