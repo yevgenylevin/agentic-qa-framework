@@ -2,6 +2,8 @@
 import re
 import subprocess
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 SUMMARY = re.compile(
@@ -105,15 +107,12 @@ def self_test():
     print("Safe output self-test: PASS")
 
 
-def run_regression():
-    print("Starting native regression: two xdist workers", flush=True)
-
+def run_pytest(arguments, verify_controlled_failure=False):
     try:
         result = capture([
             sys.executable,
             "-m", "pytest",
-            "-q", "-n", "2", "--dist", "load",
-            "-rs", "--color=no",
+            *arguments,
         ])
     except OSError:
         print("Native regression process could not be started")
@@ -122,6 +121,13 @@ def run_regression():
     code = result.returncode
 
     print(f"Native pytest exit code: {code}")
+
+    if verify_controlled_failure:
+        if code != 1 or "CI_FAILURE_DISCLOSURE_SENTINEL" not in result.stdout:
+            print("Controlled failure qualification failed; raw output withheld")
+            return 70
+
+        print("Controlled assertion failure: VERIFIED")
 
     if code != 0:
         print("Native regression failed; raw output withheld")
@@ -137,9 +143,38 @@ def run_regression():
     return 0
 
 
+def run_regression():
+    print("Starting native regression: two xdist workers", flush=True)
+
+    return run_pytest([
+        "-q", "-n", "2", "--dist", "load",
+        "-rs", "--color=no",
+    ])
+
+
+def run_failure_probe():
+    print("Starting controlled assertion failure probe", flush=True)
+
+    with TemporaryDirectory(prefix="qa-ci-failure-") as directory:
+        test_file = Path(directory) / "test_expected_failure.py"
+
+        test_file.write_text(
+            "def test_expected_failure():\n"
+            "    assert False, 'CI_FAILURE_DISCLOSURE_SENTINEL'\n",
+            encoding="utf-8",
+        )
+
+        return run_pytest(
+            ["-q", "-n", "0", "--color=no", str(test_file)],
+            verify_controlled_failure=True,
+        )
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         self_test()
+    elif sys.argv[1:] == ["--failure-probe"]:
+        raise SystemExit(run_failure_probe())
     elif not sys.argv[1:]:
         raise SystemExit(run_regression())
     else:
