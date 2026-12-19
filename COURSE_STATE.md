@@ -14652,3 +14652,27 @@ Status: Technical learning completed; integration pending.
 - Duplicate local regression omitted under risk-based policy.
 
 Next: Lesson 9.1.3 - State-Driven STLC Methodology.
+
+## Lesson 9.1.3 - State-Driven STLC Methodology
+
+Date: 2026-12-19.
+
+Status: Technical learning completed; integration pending.
+
+- Branch: feature/lesson-9.1.
+- Baseline: a027f6bdfbd0ffc173dcde1c88e9ffd691957c75.
+- Six STLC phases and five progression gates defined.
+- TESPECT reference concepts incorporated independently.
+- Controlled feedback and revision invalidation defined.
+- Requirement, design and execution coverage distinguished.
+- Workflow status, test outcome and QA recommendation separated.
+- Explicit insufficient evidence classification retained.
+- Temporary state-transition experiment: 8/8 passed.
+- Production state machine qualification remains pending.
+- No runtime changes, dependencies or permanent tests.
+- No coding-agent invocation.
+- Duplicate local regression omitted under risk-based policy.
+
+Methodology: docs/agentic-stlc-methodology.md.
+
+Next: Lesson 9.1.4 - Agent Permissions and Trust Boundaries.
