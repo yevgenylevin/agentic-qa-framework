@@ -12938,3 +12938,258 @@ Status: Completed, merged and independently verified.
 - Feature branch cleanup follows this checkpoint.
 
 Next: Lesson 8.4.1 - Hosted Docker Environment Qualification for GAD.
+
+## Lesson 8.4.1 - Hosted Docker Environment Qualification
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 821a408.
+- Tested commit:
+  b0950451113893cd70cedfa6ea49caa53a764036.
+- Workflow: .github/workflows/gad-integration.yml.
+- Workflow run: 50466659454.
+- Job: 155718211305.
+- Independent remote commit and execution verification passed.
+- Restricted feature branch push trigger established.
+- Read-only workflow permissions verified.
+- Immutable checkout action retained.
+- Hosted Ubuntu 24.04.5 LTS, Linux AMD64.
+- Runner version: 2.338.2.
+- Runner image: 20261129.29.1.
+- Docker client and server: 28.0.4.
+- Docker Compose: 2.38.2.
+- Docker connection overrides absent.
+- Local Unix socket endpoint verified.
+- Docker daemon identity format verified.
+- Default Docker bridge network verified.
+- Committed GAD Compose configuration validation passed.
+- Hosted resources: 4 CPUs, 15 GiB memory, 89 GiB free disk.
+- Observed complete job log duration: 6.69 seconds.
+- All workflow steps completed successfully.
+- No GAD image pulled or container created.
+- No regression executed.
+- No artifacts published.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- GAD provisioning and readiness acceptance pending.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.4.2 - GAD Provisioning and Readiness.
+
+## Lesson 8.4.2 - GAD Provisioning and Readiness
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 27dacef.
+- Tested commit:
+  78ee8df85186b42a69814fe64170d1a828ac9fd0.
+- Workflow run: 50467049547.
+- Job: 155719431708.
+- Independent remote commit and execution verification passed.
+- Existing hosted Docker qualification reconfirmed.
+- CI-only GAD provisioning adapter introduced.
+- Existing DisposableGad and DefaultDataset reused.
+- Python 3.12.16 provisioned successfully.
+- Isolated Python environment verified.
+- Dependency integrity passed.
+- Exact dependency pins verified: 46/46.
+- Python compilation passed.
+- Playwright 1.65.3 verified.
+- Native and GAD output self-tests passed.
+- Digest-pinned GAD image retrieved.
+- Linux AMD64 image architecture verified.
+- Verified image ID:
+  sha256:cf311b60b0bc17f225c04538a77beba742bc47a96fa5f93be4eed876ccd53d83.
+- Disposable container ownership verified.
+- Dynamic loopback port isolation verified.
+- HTTP readiness verified.
+- Recovery record identity reconciliation passed.
+- Default database fingerprint verified.
+- Required reference dataset verified.
+- Owned container removal verified.
+- Container absence verified by ID and ownership label.
+- Recovery record cleanup verified.
+- Provisioning process exit code: 0.
+- Provisioning and cleanup duration: 16.28 seconds.
+- Observed complete job log duration: 34.11 seconds.
+- All workflow steps completed successfully.
+- Raw GAD output withheld.
+- Synthetic disclosure sentinel absent from CI logs.
+- No dataset mutation or restoration experiment executed.
+- No Playwright browsers installed.
+- No regression executed.
+- No artifacts published.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- Failure-path cleanup acceptance pending.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.4.3 - Sequential Cross-Browser Regression.
+
+## Lesson 8.4.3 - Sequential Cross-Browser Regression
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 0fb69f4.
+- Tested commit:
+  55fe152a45d6357fe09446e7b06c012dde86899a.
+- Workflow run: 50467502705.
+- Job: 155720849030.
+- Independent remote commit and execution verification passed.
+- CI-only GAD regression adapter introduced.
+- Existing safe console output projection reused.
+- Local compilation and collection self-test passed.
+- Hosted dependency integrity and compilation passed.
+- Exact dependency pins verified: 46/46.
+- GAD provisioning and readiness reconfirmed.
+- GAD image identity unchanged from previous checkpoint.
+- Provisioning duration: 16.11 seconds.
+- Playwright browser provisioning passed.
+- Chromium 159.0.8154.6: PASS.
+- Firefox 159.0: PASS.
+- WebKit 27.2: PASS.
+- Browser smoke checks: 3/3.
+- GAD collection self-test passed.
+- Sequential execution enforced with -n 0.
+- Browser traces, recordings and screenshots disabled.
+- Pre-regression resource inspection passed.
+- Collection exit code: 0.
+- Total collected tests: 53.
+- Chromium cases: 16.
+- Firefox cases: 16.
+- WebKit cases: 16.
+- Browser-independent cases: 5.
+- Native hosted GAD regression: 53 passed.
+- Unexpected failures and skips: zero.
+- Pytest warnings: zero.
+- Native pytest exit code: 0.
+- Collection and execution counts reconciled.
+- Regression duration: 84.50 seconds.
+- Observed complete job log duration: 187.73 seconds.
+- Post-regression container and recovery record cleanup verified.
+- All workflow steps completed successfully.
+- Raw pytest output withheld.
+- Synthetic disclosure sentinels absent from CI logs.
+- No artifacts published.
+- No framework runtime, dependency or test changes.
+- No local regression or coding-agent invocation.
+- Controlled failure and interruption acceptance pending.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.4.4 - Failure Handling and Resource Cleanup.
+
+## Lesson 8.4.4 - Failure Handling and Resource Cleanup
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 7968e61.
+- Tested commit:
+  60eab0c9e86538d338c94fff6cd90dc050608405.
+- Workflow run: 50468135649.
+- Job: 155722846038.
+- Independent remote commit and execution verification passed.
+- CI-only controlled GAD failure adapter introduced.
+- Local compilation and output self-test passed.
+- Hosted dependency integrity and compilation passed.
+- GAD provisioning and readiness reconfirmed.
+- Hosted controlled failure output self-test passed.
+- Synthetic account provisioning and assertion failure verified.
+- Controlled pytest outcomes: 1 failed, 1 passed.
+- Controlled pytest exit code: 1.
+- Dataset restoration after assertion failure verified.
+- Fixture-owned resource cleanup verified.
+- Dedicated interruption process ownership verified.
+- Dedicated process termination confirmed.
+- Post-interruption recovery identity verified.
+- Recovery without termination confirmation refused.
+- Explicit owned-container recovery passed.
+- Recovered container absence verified.
+- Exact recovery evidence retained on the hosted runner.
+- No automatic destructive recovery introduced.
+- GitHub Actions process exit code: 1.
+- Expected workflow failure verified.
+- Subsequent browser provisioning and regression skipped.
+- Synthetic disclosure sentinel absent from public CI logs.
+- Raw diagnostic output withheld.
+- Controlled experiment duration: approximately 7 seconds.
+- Observed complete job log duration: 45.46 seconds.
+- No artifacts published.
+- No framework runtime, dependency or permanent test changes.
+- No local regression or coding-agent invocation.
+- Arbitrary runner cancellation and host-loss recovery unqualified.
+- Temporary controlled failure workflow experiment remains to be removed.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.4.5 - GAD CI Qualification.
+
+## Lesson 8.4.5 - GAD CI Qualification
+
+Date: 2026-12-19.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-8.4.
+- Baseline: 68a17be.
+- Final tested commit:
+  19d9eb618a5c3d69206ef383d3c6d227afc4e5b3.
+- Final workflow run: 50468429439.
+- Final job: 155723703926.
+- Independent remote commit and execution verification passed.
+- Temporary controlled failure experiment removed.
+- Restored workflow matched previously qualified workflow exactly.
+- Verified workflow blob:
+  55e32425ed8f36a3f28d3e7d90fa9fd6f750a7a0.
+- Reusable controlled failure adapter retained.
+- Hosted Docker environment qualification reconfirmed.
+- Exact dependency pins verified: 46/46.
+- Dependency integrity and compilation passed.
+- GAD image identity unchanged.
+- GAD provisioning and readiness passed.
+- Provisioning duration: 25.21 seconds.
+- Default dataset verification passed.
+- Browser smoke checks: 3/3.
+- Safe console output self-tests passed.
+- Sequential collection: 53 tests.
+- Chromium cases: 16.
+- Firefox cases: 16.
+- WebKit cases: 16.
+- Browser-independent cases: 5.
+- Final sequential GAD regression: 53 passed.
+- Unexpected failures and skips: zero.
+- Pytest warnings: zero.
+- Native pytest exit code: 0.
+- Regression duration: 97.97 seconds.
+- Observed complete job log duration: 195.16 seconds.
+- Pre-regression and post-regression resource checks passed.
+- All workflow steps completed successfully.
+- Raw GAD and pytest output withheld.
+- Synthetic disclosure sentinels absent from CI logs.
+- Two successful full hosted GAD regressions verified.
+- Controlled assertion failure and dataset restoration accepted.
+- Controlled interruption and explicit recovery accepted.
+- Hosted GAD integration qualification accepted.
+- Arbitrary runner cancellation and host-loss recovery unqualified.
+- No artifacts published.
+- No framework runtime, dependency or permanent test changes.
+- No local regression or coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.4 pull request, merge and integration verification.
