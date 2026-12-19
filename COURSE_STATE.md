@@ -12685,3 +12685,45 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.3.2 - Image Identity and Committed Source Verification.
+
+## Lesson 8.3.2 - Image Identity and Committed Source Verification
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.3.
+- Baseline: 8af09d8.
+- Tested commit:
+  c6409c66aeb71536fea05231d7d1a736aacc9308.
+- Workflow run: 50462595545.
+- Job: 155705373356.
+- Independent remote commit and execution verification passed.
+- CI-only committed source verifier introduced.
+- Local verifier compilation and manifest inspection passed.
+- Expected committed source files: 398.
+- Hosted image build passed.
+- Verified image ID:
+  sha256:b749186c426dc6f5fa0478fc1082c057a095259e1711236739b5dfc3060ab577.
+- Image ID and local tag identity verified.
+- Linux AMD64 architecture verified.
+- Committed revision label verified.
+- Working directory and default command verified.
+- Source inspected using a stopped container.
+- Container networking disabled and root filesystem read-only.
+- Committed Git blobs compared byte-for-byte.
+- Verified committed source files: 398/398.
+- Unexpected source files: zero.
+- Temporary container removal verified.
+- Clean repository state verified.
+- Source inspection duration: approximately 0.64 seconds.
+- Observed complete job log duration: 39.98 seconds.
+- All workflow steps completed successfully.
+- No regression executed.
+- No artifacts or registry publication.
+- No framework runtime, dependency or test changes.
+- No coding-agent invocation.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+
+Next: Lesson 8.3.3 - Container Regression and Resource Budgets.
