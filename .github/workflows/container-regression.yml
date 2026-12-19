@@ -1,0 +1,86 @@
+﻿name: Container Hosted Regression - Qualification
+
+on:
+  push:
+    branches:
+      - feature/lesson-8.3
+
+permissions:
+  contents: read
+
+jobs:
+  container-regression:
+    name: Build hosted runner image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.3"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+
+          printf 'Verified commit: %s\n' "$GITHUB_SHA"
+
+      - name: Inspect hosted Docker environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          source /etc/os-release
+          test "$ID" = "ubuntu"
+          test "$VERSION_ID" = "24.04"
+          test "$(uname -m)" = "x86_64"
+
+          test -z "${DOCKER_HOST:-}"
+          test -z "${DOCKER_CONTEXT:-}"
+
+          context="$(docker context show)"
+          endpoint="$(docker context inspect "$context" --format '{{.Endpoints.docker.Host}}')"
+
+          test "$endpoint" = "unix:///var/run/docker.sock"
+          test "$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')" = "linux/amd64"
+
+          docker version
+          nproc
+          free -h
+          df -h .
+
+      - name: Build QA runner image
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image_file="$RUNNER_TEMP/qa-runner.iid"
+          image_tag="agentic-qa-runner:ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          docker build \
+            --pull \
+            --no-cache \
+            --platform linux/amd64 \
+            --target runner \
+            --file Dockerfile \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --iidfile "$image_file" \
+            --tag "$image_tag" \
+            .
+
+          image_id="$(cat "$image_file")"
+
+          [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ ]]
+          test "$(docker image inspect "$image_id" --format '{{.Id}}')" = "$image_id"
+
+          printf 'Built image: %s\n' "$image_id"
+          printf 'Local image tag: %s\n' "$image_tag"
+          echo "Automated runner image build: PASS"
