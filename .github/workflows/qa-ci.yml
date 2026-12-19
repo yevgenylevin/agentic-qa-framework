@@ -16,11 +16,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && format('main-{0}', github.run_id) || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   native-regression:
     name: Native regression and local reporting
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
 
     steps:
       - name: Checkout source
@@ -96,6 +100,7 @@ jobs:
           printf '%s\n' "$RUNNER_TEMP/qa-venv/bin" >> "$GITHUB_PATH"
 
       - name: Install pinned Python dependencies
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -163,6 +168,7 @@ jobs:
           echo "Python compilation: PASS"
 
       - name: Install Playwright browsers and system dependencies
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -224,7 +230,7 @@ jobs:
 
       - name: Qualify structured report consumption
         if: ${{ !cancelled() && steps.reporting_compilation.outcome == 'success' }}
-        timeout-minutes: 10
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -239,7 +245,7 @@ jobs:
 
       - name: Qualify publication manifest and integrity
         if: ${{ !cancelled() && steps.reporting_compilation.outcome == 'success' }}
-        timeout-minutes: 10
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -250,7 +256,7 @@ jobs:
 
       - name: Qualify artifact transfer staging
         if: ${{ !cancelled() && steps.reporting_compilation.outcome == 'success' }}
-        timeout-minutes: 10
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -329,7 +335,7 @@ jobs:
   container-regression-security:
     name: Container regression and image security
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 55
 
     steps:
       - name: Checkout source
@@ -395,7 +401,7 @@ jobs:
           df -h .
 
       - name: Build QA runner image
-        timeout-minutes: 15
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
@@ -791,6 +797,7 @@ jobs:
           printf '%s\n' "$RUNNER_TEMP/qa-venv/bin" >> "$GITHUB_PATH"
 
       - name: Install pinned Python dependencies
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -875,6 +882,7 @@ jobs:
           test -z "$(git status --porcelain)"
 
       - name: Install Playwright browsers and system dependencies
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
