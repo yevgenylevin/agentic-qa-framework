@@ -78,6 +78,60 @@ jobs:
           python -m pip --isolated install --disable-pip-version-check --no-cache-dir -r requirements.txt
           python -m playwright --version
 
+      - name: Verify installed dependency integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m pip check
+
+          python - <<'PY'
+          import re
+          from importlib.metadata import version
+          from pathlib import Path
+
+          verified = 0
+
+          for number, line in enumerate(
+              Path("requirements.txt").read_text(encoding="utf-8-sig").splitlines(),
+              start=1,
+          ):
+              line = line.strip()
+
+              if not line or line.startswith("#"):
+                  continue
+
+              match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\s]+)", line)
+
+              if match is None:
+                  raise SystemExit(f"Invalid exact pin at line {number}")
+
+              name, expected = match.groups()
+              actual = version(name)
+
+              if actual != expected:
+                  raise SystemExit(
+                      f"Dependency mismatch: {name}: expected {expected}, got {actual}"
+                  )
+
+              verified += 1
+
+          if verified == 0:
+              raise SystemExit("No dependency pins verified")
+
+          print(f"Verified exact dependency pins: {verified}")
+          PY
+
+      - name: Verify Python compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m compileall -q exercises tests integration_tests conftest.py
+          test -z "$(git status --porcelain)"
+
+          echo "Python compilation: PASS"
+
       - name: Install Playwright browsers and system dependencies
         shell: bash
         run: |
