@@ -196,8 +196,39 @@ the same checksum command as provisioning on a disposable file. It
 covers the checksum mechanism only. The real gate evaluates the
 original discovery report and retains its own exit status.
 
-The clean runner currently has 14 HIGH records
-and zero CRITICAL records. Its strict gate returned 42.
+### Hosted security gate acceptance - Lesson 8.6
+
+The four feature-branch hosted qualification runs established:
+
+- Pinned Trivy 0.77.0 provisioning with verified archive integrity.
+- Fresh database schema, timestamps and fingerprint verification.
+- Committed image source and immutable image identity verification.
+- Independent reconciliation of blocking vulnerability records.
+- Eighteen controlled security and infrastructure scenarios.
+- Correct propagation of exit codes 0, 1 and 42.
+- Separation of synthetic controls from real image assessment.
+- No raw security artifact publication.
+
+The latest qualified assessment, workflow run 50483982001,
+recorded 1198 vulnerability records: 14 HIGH, zero CRITICAL,
+1125 MEDIUM, 59 LOW and zero UNKNOWN.
+
+The production gate returned exit code 42 as required.
+Controlled nonblocking reports do not establish that the
+real runner is free of blocking vulnerabilities.
+
+The automated security gate is technically accepted within
+the qualified scenarios. Complete scanner provisioning failure
+and independent release signature verification remain unqualified.
+The checksum control verifies the mechanism only.
+
+The qualified security evidence applies to the exact assessed
+image and database identities recorded in COURSE_STATE.md.
+A newly built image requires its own security assessment.
+
+Unconditional image security acceptance remains blocked.
+ARCH-008 remains open pending final pipeline integration
+and resolution of outstanding security acceptance limitations.
 
 SEC-IMG-001, issue #80, remains open.
 

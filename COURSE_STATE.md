@@ -13966,3 +13966,58 @@ Status: Technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.6.5 - Security Gate Acceptance.
+
+## Lesson 8.6.5 - Security Gate Acceptance
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed within qualified scope.
+
+- Branch: feature/lesson-8.6.
+- Lesson baseline:
+  457c35588fde44e47d362476aa74187aa61885bc.
+- Acceptance baseline:
+  e2f8cb057b59ef7828db9f18461b129ecad904a8.
+- Final hosted tested commit:
+  8b070eea1cfae62a689bd53b3b14d9b8e0defcce.
+- Final hosted workflow run: 50483982001.
+- Four hosted qualification runs independently verified.
+- Two successful workflow qualification runs.
+- Two expected blocking-security workflow failures.
+- Automated pinned Trivy provisioning accepted.
+- Database freshness and integrity verification accepted.
+- Immutable image and committed source verification accepted.
+- Strict vulnerability policy enforcement accepted.
+- Controlled security and infrastructure qualification: 18/18 passed.
+- Nonblocking synthetic security outcome verified.
+- Blocking and infrastructure failure distinction verified.
+- Native security gate exit codes 0, 1 and 42 preserved.
+- Production security gate remains enforced without exceptions.
+- Latest production blocking vulnerability records: 14 HIGH.
+- Latest CRITICAL and UNKNOWN vulnerability records: zero.
+- Latest total vulnerability records: 1198.
+- Latest production security gate exit code: 42.
+- Zero external artifacts across all four qualification runs.
+- Raw vulnerability reports and scanner diagnostics withheld.
+- Existing SHA-pinned checkout action and permissions preserved.
+- Native hosted regression baseline: 2584 passed, 1 expected skip.
+- Containerized hosted regression baseline: 2584 passed, 1 expected skip.
+- Sequential hosted GAD regression baseline: 53 passed, zero skips.
+- Existing platform-specific skip rationale preserved.
+- Permanent security readiness contract updated.
+- No framework runtime, dependency or permanent test changes.
+- No executable workflow changes in this acceptance sublesson.
+- Complete scanner provisioning failure remains unqualified.
+- Independent scanner release signature verification remains unqualified.
+- Synthetic controls do not establish real vulnerability remediation.
+- Existing security evidence applies to the tested image and database.
+- Unconditional runner image security acceptance remains blocked.
+- SEC-IMG-001, issue #80, remains open.
+- ARCH-008 remains open.
+- Main and pull request workflow triggers remain deferred.
+- Required checks and final pipeline integration remain deferred.
+
+Lesson 8.6 security gate technical acceptance completed.
+Unconditional image security acceptance is not granted.
+
+Next: Lesson 8.6 pull request, merge and final integration verification.
