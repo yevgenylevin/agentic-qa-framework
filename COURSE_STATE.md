@@ -12546,3 +12546,57 @@ Status: Technical acceptance completed.
 - Issue #80 and ARCH-008 remain open.
 
 Next: Lesson 8.2.5 - Failure Propagation and Acceptance.
+
+## Lesson 8.2.5 - Failure Propagation and Acceptance
+
+Date: 2026-12-19.
+
+Status: Pre-merge technical acceptance completed.
+
+- Branch: feature/lesson-8.2.
+- Baseline: 0fe798f.
+- Controlled failure commit:
+  d2d0cf7a6b05559495ae4f84a893637473aadbc5.
+- Controlled failure run: 50460471274.
+- Controlled failure job: 155698650910.
+- Local and hosted failure probes verified.
+- Native pytest exit code: 1.
+- Expected GitHub Actions failure verified.
+- Subsequent regression skipped.
+- Synthetic diagnostic sentinel absent from public logs.
+- Temporary failure experiment removed.
+- Restored workflow blob matched qualified workflow.
+- Restored source commit:
+  12784052695f9c41c4bcbf969022d31c374addbd.
+- Restoration run: 50460593995.
+- Attempt 1 failed during dependency provisioning.
+- Playwright Linux wheel SHA-256 mismatch detected.
+- Official expected SHA-256:
+  e1615b0858acfc20ca2b81bfdb74a0792a5e614889f296300d222446a55a77bf.
+- Rejected download SHA-256:
+  4cee8a0c88bedbe00d050a0c13706459d5b54bc2742f00506ceff5636273b7f7.
+- Independent official wheel metadata and provenance verified.
+- Independent HTTPS wheel download matched expected SHA-256.
+- Temporary verification download removed.
+- One unchanged-source retry authorized.
+- Restore run attempt 2, job 155700057695: SUCCESS.
+- Package checksum failure did not recur.
+- Original download discrepancy root cause unconfirmed.
+- No integrity checks or dependency versions changed.
+- Dependency integrity and compilation passed.
+- Browser smoke checks: 3/3 passed.
+- Safe console output self-test passed.
+- Native hosted regression: 2584 passed, 1 expected skip.
+- Native pytest exit code: 0.
+- Pytest warnings: zero.
+- Regression duration: 105.85 seconds.
+- Observed complete job log duration: 179.34 seconds.
+- No unexpected regression failures.
+- No artifacts published.
+- Native hosted regression qualification accepted.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.2 pull request, merge and integration verification.
