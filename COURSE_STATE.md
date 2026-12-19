@@ -13618,3 +13618,66 @@ Lesson 8.5 reporting acceptance completed within the
 qualified controlled scenarios.
 
 Next: Lesson 8.5 pull request, merge and final integration verification.
+
+## Lesson 8.5 - Final Integration Checkpoint
+
+Date: 2026-12-19.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #87.
+- Baseline commit:
+  179f8a01b97d6344b51b1fcc1ebed77d07d0af1c.
+- Final feature commit:
+  aa9983160f51498111014813b615a766eeff9375.
+- Merge commit:
+  2b58a6b09042b1cca90e8a56d70817c3ad6caa34.
+- Regular merge preserving all 10 lesson commits.
+- Seven changed files, 2404 insertions and zero deletions.
+- Independent remote merge verification passed.
+- Local and remote main synchronized.
+- Verified identical feature and merge tree:
+  59dd537443964e6ccc9705f881143f9d6d035d19.
+- Post-merge source differences: zero.
+- All five reporting sublessons technically accepted.
+- All five hosted qualification runs independently verified.
+- Final hosted reporting qualification: 77/77 passed.
+- Final hosted job duration: 25 seconds.
+- Exact dependency pins verified: 46/46.
+- Structured report consumption qualified.
+- Report inconsistency and consumer error handling qualified.
+- Native pytest exit codes 0, 1 and 5 preserved.
+- Publication manifest integrity and run ownership qualified.
+- Approved artifact inventory and immutable staging qualified.
+- Test outcome and publication outcome remain independent.
+- Controlled passing and failing artifact transfers qualified.
+- Exactly two explicitly authorized synthetic artifacts published
+  throughout Lesson 8.5.
+- Both artifacts independently downloaded and integrity verified.
+- Local seven-day retention policy preserved and qualified.
+- External failure artifact seven-day retention metadata verified.
+- Original repository-wide retention policy preserved.
+- Temporary public artifact preparation and upload steps retired.
+- Final hosted qualification artifact inventory: zero.
+- Existing action permissions and SHA pinning preserved.
+- Raw diagnostic disclosure safeguards preserved.
+- Native hosted regression baseline: 2584 passed, 1 expected skip.
+- Containerized hosted regression baseline: 2584 passed, 1 expected skip.
+- Sequential hosted GAD regression baseline: 53 passed, zero skips.
+- Existing platform-specific skip rationale preserved.
+- Documentation-only duplicate CI executions omitted with explicit approval.
+- No duplicate post-merge regression required.
+- No framework runtime, dependency or permanent test changes.
+- No coding-agent invocation.
+- Actual external artifact expiration and deletion remain unobserved.
+- External upload-service failure injection remains unqualified.
+- Arbitrary offline report ingestion remains unqualified.
+- Windows symbolic-link creation remains unqualified.
+- Manifest integrity does not establish publisher authenticity.
+- Real regression artifact publication remains deferred.
+- Image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+- Feature branch cleanup follows this checkpoint.
+
+Next: Lesson 8.6.1 - Automated Trivy Provisioning.
