@@ -1,0 +1,147 @@
+name: Structured Reporting - Qualification
+
+on:
+  push:
+    branches:
+      - feature/lesson-8.5
+
+permissions:
+  contents: read
+
+jobs:
+  report-consumption:
+    name: Qualify structured report consumption
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_REF" = "refs/heads/feature/lesson-8.5"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+
+          printf 'Verified commit: %s\n' "$GITHUB_SHA"
+
+      - name: Inspect hosted environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          source /etc/os-release
+          test "$ID" = "ubuntu"
+          test "$VERSION_ID" = "24.04"
+          test "$(uname -m)" = "x86_64"
+
+          printf 'Operating system: %s\n' "$PRETTY_NAME"
+          uname -m
+          nproc
+          free -h
+          df -h .
+          git --version
+          python3 --version
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+
+      - name: Create isolated Python environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python --version
+          python -m venv "$RUNNER_TEMP/qa-venv"
+
+          printf '%s\n' "$RUNNER_TEMP/qa-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Install pinned Python dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -c "import sys; assert sys.version_info[:2] == (3, 12); assert sys.prefix != sys.base_prefix"
+
+          python --version
+          python -m pip --version
+          python -m pip --isolated install --disable-pip-version-check --no-cache-dir -r requirements.txt
+          python -m playwright --version
+
+      - name: Verify installed dependency integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m pip check
+
+          python - <<'PY'
+          import re
+          from importlib.metadata import version
+          from pathlib import Path
+
+          verified = 0
+
+          for number, line in enumerate(
+              Path("requirements.txt").read_text(encoding="utf-8-sig").splitlines(),
+              start=1,
+          ):
+              line = line.strip()
+
+              if not line or line.startswith("#"):
+                  continue
+
+              match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\s]+)", line)
+
+              if match is None:
+                  raise SystemExit(f"Invalid exact pin at line {number}")
+
+              name, expected = match.groups()
+              actual = version(name)
+
+              if actual != expected:
+                  raise SystemExit(
+                      f"Dependency mismatch: {name}: expected {expected}, got {actual}"
+                  )
+
+              verified += 1
+
+          if verified == 0:
+              raise SystemExit("No dependency pins verified")
+
+          print(f"Verified exact dependency pins: {verified}")
+          PY
+
+      - name: Verify Python compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m compileall -q exercises tests integration_tests conftest.py .github/scripts/report_consumption.py
+          test -z "$(git status --porcelain)"
+
+          echo "Python compilation: PASS"
+
+      - name: Qualify structured report consumption
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -z "${PYTEST_ADDOPTS:-}"
+          test -z "${PYTEST_PLUGINS:-}"
+          test -z "${PYTEST_DEBUG:-}"
+
+          python .github/scripts/report_consumption.py --self-test
+
+          test -z "$(git status --porcelain)"
