@@ -13887,3 +13887,82 @@ Status: Technical acceptance completed.
 - Main and pull request triggers remain deferred.
 
 Next: Lesson 8.6.4 - Controlled Security and Infrastructure Failures.
+
+## Lesson 8.6.4 - Controlled Security and Infrastructure Failures
+
+Date: 2026-12-19.
+
+Status: Technical acceptance completed.
+
+- Branch: feature/lesson-8.6.
+- Baseline commit:
+  946f1626f566a745181b7328843bb84a1eeb7039.
+- Tested commit:
+  8b070eea1cfae62a689bd53b3b14d9b8e0defcce.
+- Workflow run: 50483982001.
+- Job: 155771926646.
+- Workflow attempt: 1.
+- Independent remote commit and execution verification passed.
+- Three CI and documentation files changed.
+- 301 insertions and zero deletions.
+- Codex used for scoped local implementation.
+- Codex-reported local scenarios: 18/18 passed.
+- Four additional local qualification harness checks reported passed.
+- Synthetic fixture package UID compatibility independently reviewed
+  and corrected before hosted execution.
+- Python compilation, YAML parsing and Bash syntax checks passed.
+- Git whitespace validation passed.
+- Hosted Trivy 0.77.0 provisioning reconfirmed.
+- Clean Linux AMD64 runner build passed.
+- Runner image ID:
+  sha256:87b438d27e462a03d8784eee4549b2649de0708a3f1f15897fd81a23e6ae1f05.
+- Committed source verification: 398/398 files.
+- Unexpected source files: zero.
+- Vulnerability database SHA-256:
+  10e033ea7354f241f1270df41317a9835e5d1e4ad312e068b6682e2bcd042b91.
+- Final database age: 4.811 hours.
+- Discovery report SHA-256:
+  fb1a772d71172a9a154440635db16dd4382848ca8b66c7584f8619887644e14e.
+- Hosted controlled qualification: 18/18 scenarios passed.
+- Actual pinned converter synthetic report scenarios: 4/4.
+- Nonblocking synthetic report exit code: 0.
+- HIGH and CRITICAL synthetic report exit code: 42.
+- UNKNOWN-only synthetic report exit code: 1.
+- UNKNOWN with blocking findings exit code: 42.
+- Synthetic database rejection scenarios: 6/6.
+- Synthetic discovery rejection scenarios: 3/3.
+- Mocked converter failure scenarios: 2/2.
+- Actual checksum mechanism controls: 2/2.
+- Actual Docker-only missing-image control: passed.
+- Missing-image scanner exit code: 1.
+- No successful missing-image scan report produced.
+- Missing-image scanner used an isolated database copy.
+- Synthetic controls remained isolated from production evidence.
+- Production discovery, database, metadata and image identity preserved.
+- Controlled qualification duration: 7 seconds.
+- Production policy evaluated unchanged original discovery report.
+- Production vulnerability records:
+  UNKNOWN=0 LOW=59 MEDIUM=1125 HIGH=14 CRITICAL=0.
+- Total vulnerability records: 1198.
+- Blocking vulnerability records: 14.
+- Production blocking findings reconciliation passed.
+- Production security gate exit code: 42.
+- Expected hosted workflow conclusion: failure.
+- Fifteen workflow steps succeeded.
+- One workflow step failed as expected at the production security gate.
+- Complete hosted job duration: 92 seconds.
+- No external artifacts published.
+- Raw scanner reports and diagnostics withheld.
+- No additional real runner discovery scan performed.
+- Complete scanner provisioning failure remains unqualified.
+- Checksum negative control covers the verification mechanism only.
+- Synthetic and mocked controls do not establish remediation.
+- Existing qualified functional regression baselines preserved.
+- No full regression repeated.
+- No framework runtime, dependency or permanent test changes.
+- No policy relaxation or vulnerability exceptions introduced.
+- Unconditional image security acceptance remains blocked.
+- Issue #80 and ARCH-008 remain open.
+- Main and pull request triggers remain deferred.
+
+Next: Lesson 8.6.5 - Security Gate Acceptance.
