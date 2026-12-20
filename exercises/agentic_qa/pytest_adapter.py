@@ -117,6 +117,8 @@ class PytestExecutionResult(_Contract):
         if evidence.available:
             if self.run_id is None or self.status is not ProcessStatus.COMPLETED or self.native_exit_code is None:
                 raise ValueError("Available report evidence requires a run ID and completed process.")
+            if evidence.diagnostics is not None and evidence.diagnostics.run_id != self.run_id:
+                raise ValueError("Diagnostic observations do not match the execution run identity.")
             if evidence.status in (EvidenceStatus.COMPLETE, EvidenceStatus.INCONSISTENT):
                 matches = native_exit_matches_report(self.native_exit_code, evidence.outcome)
                 if matches != (evidence.status is EvidenceStatus.COMPLETE):

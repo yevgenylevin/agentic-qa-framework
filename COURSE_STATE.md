@@ -15525,3 +15525,64 @@ Added 156 agentic tests without coding-agent invocation.
 Chapter 9 progress: 25/40 sublessons (62.5%).
 
 Next: Lesson 9.5 final integration and PR qualification.
+
+## Lesson 9.5 - Final Integration Checkpoint
+
+Date: 2026-12-20.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #96.
+- Merge commit: 66ea0b5fd32fb71f83ed8747a46cf31b1e724f1c.
+- Verified feature and merged tree:
+  d18dc87248b927dc17aebba8503953667682aa61.
+- Post-merge CI run 50670652541: all three required jobs passed.
+- Windows regression: 3330 passed, five expected skips.
+- Hosted native and container regressions:
+  3334 passed, one expected skip each.
+- Hosted sequential GAD: 53/53 passed.
+- Agentic targeted regression: 746/746 passed.
+- Five sublessons and 156 new tests delivered without coding-agent invocation.
+- Local and remote feature/lesson-9.5 deleted; main synchronized and clean.
+- Strict image security exit code 42 with 14 HIGH findings.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Live-model qualification, live GAD adapter execution, descendant
+  termination, unattended execution, production approval infrastructure
+  and persistent plan-to-review association remain unqualified.
+- Chapter 9 progress: 25/40 sublessons (62.5%).
+
+## Lesson 9.6.1 - Structured Diagnostic Evidence Consumption
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Repository preflight verified synchronized main, the accepted merge
+  and tree identities, Python 3.12.1 and dependency integrity.
+- Reused the existing validated, run-owned publication snapshot and
+  strict report reconstruction; no second report read or new schema.
+- Projected immutable, typed failed-phase and incomplete-execution
+  observations using allowlisted categories and opaque UUIDs only.
+- Bound the diagnostic snapshot to the execution result run identity.
+- Preserved native status, report outcome, run issues and reconciliation.
+- Distinguished empty accepted evidence from unavailable or invalid evidence.
+- Prioritized known failures and explicitly counted observations omitted
+  beyond the 256-execution bound; no completeness inference from omission.
+- No raw output, exception messages, native identifiers, model calls,
+  classification, reruns, or workflow authorization.
+- Older summary-only contracts remain representable without diagnostic
+  snapshots; they do not establish diagnostic evidence availability.
+- Prepared 40 new tests and extended the existing isolated execution probes.
+- Scratch Linux check against verified repository source blobs:
+  796 passed across agentic and existing failure-evidence tests.
+  This is not hosted CI qualification.
+- Windows combined regression: 796/796 passed in 24.57 seconds.
+- All 40 new diagnostic evidence tests passed.
+- Compilation, dependency integrity and whitespace validation passed.
+- No new project dependencies or coding-agent invocation.
+- Full regression deferred to the applicable Lesson 9.6 integration gate.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 26/40 sublessons (65%).
+
+Next: Lesson 9.6.2 - Specification, Test, Environment and Product Issues.
