@@ -15460,3 +15460,30 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 23/40 sublessons (57.5%).
 
 Next: Lesson 9.5.4 - Test Selection and Proposed New Scenarios.
+
+## Lesson 9.5.4 - Test Selection and Proposed New Scenarios
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented immutable application-owned scenario catalog contracts.
+- Restricted scenario selection to the current requirement revision.
+- Validated risk and synthetic data candidate references.
+- Distinguished known catalog scenarios from proposed new scenarios.
+- Rejected unknown, stale, duplicate and conflicting identifiers.
+- Validated proposed scenario excerpts against the source requirement.
+- Implemented scoped model-input projection without native pytest
+  identifiers, raw parameter values or execution reports.
+- Reused bounded model execution and deterministic mock provider.
+- Scenario proposals do not establish coverage approval or execution authority.
+- All 32 new scenario design tests passed within combined regression.
+- Combined agentic regression: 714/714 passed in 20.61 seconds.
+- Compilation, dependency integrity and whitespace checks passed.
+- No additional dependencies, live model calls or coding-agent invocation.
+- Full regression deferred to the Lesson 9.5 integration gate.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 24/40 sublessons (60%).
+
+Next: Lesson 9.5.5 - Requirements Traceability and Coverage Gates.
