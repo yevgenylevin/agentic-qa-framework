@@ -14784,3 +14784,31 @@ Status: Technical learning completed; integration pending.
 - Approved architecture and security boundaries preserved.
 
 Next: Lesson 9.2.2 - Provider-Independent LLM Interface.
+
+## Lesson 9.2.2 - Provider-Independent LLM Interface
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  404ef3735556fd1c6d7b40d3f78a7f9ee99c56f0.
+- Introduced the exercises/agentic_qa package.
+- Strict, frozen Pydantic request, response and token usage contracts.
+- Nonblank text preserved without normalization.
+- Invalid types, Boolean token counts and extra fields rejected.
+- Unknown token usage distinguished from measured zero.
+- Provider-independent LLMProvider protocol introduced.
+- Two interchangeable test-local providers verified.
+- Targeted regression: 51/51 passed.
+- Independent source review passed.
+- Compilation and dependency integrity passed.
+- Python 3.12.1; Pydantic 2.14.4.
+- No additional dependencies, API requests or expenditure.
+- Existing execution, workflow, CI and security policies preserved.
+- Actual provider qualification and budget enforcement remain pending.
+- Full regression deferred to the applicable lesson integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Next: Lesson 9.2.3 - Structured Outputs and Schema Validation.
