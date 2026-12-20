@@ -15354,3 +15354,56 @@ Lesson 9.4 technical scope completed: 5/5 sublessons.
 Chapter 9 progress: 20/40 sublessons (50%).
 
 Next: Lesson 9.4 final integration and PR qualification.
+
+## Lesson 9.4 - Final Integration Checkpoint
+
+Date: 2026-12-20.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #95.
+- Merge commit: d751561963e97b4eab16db24aec339132c3a3718.
+- Verified feature and merged tree:
+  190c8061cbf50adefa79c2576712d3eada85bcde.
+- Post-merge CI run 50655733927: all three required jobs passed.
+- Windows regression: 3174 passed, five expected skips.
+- Hosted native and container regressions:
+  3178 passed, one expected skip each.
+- Hosted sequential GAD: 53/53 passed.
+- Agentic targeted regression: 590/590 passed.
+- Strict image security exit code 42 with 14 HIGH findings.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Live-model qualification, live GAD adapter execution,
+  descendant termination and unattended execution remain unqualified.
+- Chapter 9 progress: 20/40 sublessons (50%).
+
+## Lesson 9.5.1 - Requirements Analysis and Ambiguity Detection
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Repository preflight verified the Lesson 9.4 integration baseline.
+- Implemented strict, immutable requirement and analysis contracts.
+- Bound proposals to application-owned requirement identity and revision.
+- Validated source excerpts against the original requirement.
+- Introduced bounded input, output and finding collections.
+- Reused existing structured-output parsing, provider contracts,
+  bounded model execution and deterministic mock provider.
+- Rejected unsupported approval and resolution claims.
+- Empty findings do not establish specification completeness.
+- Analysis proposals do not satisfy G1 or authorize transitions.
+- Corrected oversized pytest parameter identifiers for Windows.
+- Requirements analysis regression: 29/29 passed.
+- Combined agentic regression: 619/619 passed in 17.18 seconds.
+- Compilation, dependency integrity and whitespace checks passed.
+- No additional dependencies, live model calls or coding-agent invocation.
+- Production-first implementation approach adopted while preserving
+  the approved curriculum and repository governance.
+- Full regression deferred under the risk-based regression policy.
+- Existing qualification limitations and security findings preserved.
+- Independent remote source verification pending.
+
+Chapter 9 progress: 21/40 sublessons (52.5%).
+
+Next: Lesson 9.5.2 - Risk Assessment and Test Prioritization.
