@@ -15130,3 +15130,79 @@ Lesson 9.3 technical scope completed: 5/5 sublessons.
 Chapter 9 progress: 15/40 sublessons (37.5%).
 
 Next: Lesson 9.3 final integration and PR qualification.
+
+## Lesson 9.3 - Final Integration Checkpoint
+
+Lesson 9.3 was merged and independently verified on 2026-12-20
+within the approved offline scope.
+
+- [Pull request #94 and final integration evidence](https://github.com/yevgenylevin/agentic-qa-framework/pull/94).
+- Merge commit `9cffaaeca0660b75a2e44af103641ae63acf021e06`.
+  The verified feature and merged Git tree was
+  `3519819886a441ff766796bca68c1d7535a2d231`.
+- [Post-merge CI run 50614254013](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50614254013)
+  passed all three required jobs.
+- Native and container regression each passed 2988 tests with one
+  expected skip. Windows regression passed 2984 with five expected skips.
+  Sequential GAD passed 53 and the agentic targeted regression passed 404.
+- Checkpoint schema v2 was accepted for the controlled offline workflow.
+  Legacy v1 is explicitly rejected.
+- The feature branch was deleted and local `main` was synchronized and clean.
+- Reporting and controlled security qualification passed. Strict image
+  acceptance remains blocked with exit code 42 and 14 high-severity findings.
+  SEC-IMG-001 (issue #80) and ARCH-008 remain open.
+- Production approval infrastructure, evidence provenance and actual
+  agent-driven test execution remain unqualified. Live-model qualification
+  remains deferred due to insufficient host memory.
+- Chapter 9 progress is 15/40 sublessons (37.5%).
+
+## Lesson 9.4.1 - Tool Contracts and Argument Validation
+
+Repository preflight and planning started on 2026-12-20. Local
+`main` and `origin/main` matched the Lesson 9.3 merge commit and
+the local tree matched the verified tree. Python 3.12.1 dependency
+integrity passed. This documentation-only checkpoint reuses the
+verified Lesson 9.3 regression evidence.
+
+- Use `feature/lesson-9.4` for implementation and include this checkpoint
+  in the Lesson 9.4.1 commit. Use Codex selectively while Copilot allowance
+  is depleted. No paid services or model API expenditure.
+- Model tool proposals with strict, immutable contracts and an operation
+  allowlist. Start with preset identifiers for the existing sequential
+  and two-worker default pytest regression profiles. Application code
+  owns the mapping to the existing execution interface.
+- Validate operation identity and operation-specific arguments offline.
+  Reject unsupported profiles, extra fields, and invalid argument types.
+  Keep workflow state, permissions, human approval and budgets in the
+  trusted application layer. A valid proposal grants no execution authority.
+- Keep pytest adapter integration in 9.4.2, controlled sequential GAD
+  and browser execution in 9.4.3, report validation in 9.4.4, and
+  unauthorized-action and controlled failure acceptance in 9.4.5.
+
+Next is the student-led tool contract exercise and implementation
+of the 9.4.1 contracts.
+
+### Lesson 9.4.1 - Technical Acceptance
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Strict immutable regression tool proposal contract implemented.
+- Sequential and two-worker parallel profiles allowlisted.
+- Fixed application-owned pytest argument mapping introduced.
+- Malformed values, arbitrary arguments, extra fields and
+  untrusted approval claims rejected.
+- Existing strict structured-output parser reused.
+- Tool contract tests: 28/28 passed.
+- Combined agentic targeted regression: 432/432 passed.
+- Independent source and documentation review passed.
+- Compilation, dependency integrity and whitespace checks passed.
+- Proposal validation remains separate from authorization.
+- No subprocess execution, additional dependencies or model calls.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 16/40 sublessons (40%).
+
+Next: Lesson 9.4.2 - Existing Pytest Execution Interface Integration.
