@@ -14918,3 +14918,24 @@ within the approved acceptance boundaries.
 Chapter 9 progress: 10/40 sublessons (25%).
 
 Next: Lesson 9.2 final integration and PR qualification.
+
+## Lesson 9.2 - PR Integration Correction
+
+Date: 2026-12-20.
+
+- Pull request: #93.
+- Initial hosted CI run: 50601277899.
+- Native regression: 2746 passed, one expected skip.
+- Container regression: 2746 passed, one expected skip.
+- Container and Docker attach exit codes: zero.
+- Sequential GAD regression: 53 passed.
+- Security evidence acceptance passed; strict verdict 42.
+- Container job failed due to stale expected test count.
+- Updated exact acceptance baseline from 2584 to 2746.
+- Independent source review confirmed one-line correction.
+- Compilation and Git whitespace validation passed.
+- No functional regression, resource policy or security
+  policy changes.
+- Previous local regression evidence retained.
+- Duplicate local regression omitted under the risk-based policy.
+- Mandatory hosted CI requalification required.
