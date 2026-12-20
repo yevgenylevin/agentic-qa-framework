@@ -14728,3 +14728,214 @@ Architecture: docs/agentic-target-architecture.md.
 
 Lesson 9.1 technical scope completed: 5/5 sublessons.
 Final integration pending.
+
+## Lesson 9.1 - Final Integration Checkpoint
+
+Date: 2026-12-20.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #92.
+- Merge commit:
+  c9544b706dd88e3b1f6025f993e9c96cbc2b6813.
+- Post-merge hosted CI run: 50538035456.
+- Exact merged source revision verified.
+- All three mandatory CI jobs successful.
+- Native regression: 2584 passed, one expected skip.
+- Container regression: 2584 passed, one expected skip.
+- Sequential GAD regression: 53 passed.
+- Structured reporting qualification: 77/77.
+- Source integration security evidence accepted.
+- Strict image security verdict: 42.
+- Blocking vulnerability records: 14.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Local main synchronized and working tree clean.
+- Previous feature branch removed locally and remotely.
+- Lesson 9.1 completed: 5/5 sublessons.
+
+## Lesson 9.2.1 - Model APIs, Tokens, Context and Costs
+
+Date: 2026-12-20.
+
+Status: Technical learning completed; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  c9544b706dd88e3b1f6025f993e9c96cbc2b6813.
+- Python 3.12.1 and dependency integrity verified.
+- OpenAI and Anthropic token-counting documentation reviewed.
+- Input, output, reasoning and cached token concepts covered.
+- Context capacity and output reservation distinguished.
+- Request cost and cumulative workflow budget covered.
+- Decimal arithmetic used for monetary calculations.
+- Temporary offline experiment: 8/8 assertions passed.
+- Context and budget authorization: 6/6.
+- Cost calculation assertions: 2/2.
+- Exact context and budget boundaries verified.
+- Simulated context and budget overflow rejected.
+- Synthetic pricing and token counts used.
+- No actual provider calls or API expenditure.
+- Actual provider accounting and production budget
+  enforcement remain unqualified.
+- No runtime, dependency, workflow or permanent test changes.
+- No coding-agent invocation.
+- Duplicate local regression omitted under the risk-based
+  regression policy using verified post-merge CI evidence.
+- Approved architecture and security boundaries preserved.
+
+Next: Lesson 9.2.2 - Provider-Independent LLM Interface.
+
+## Lesson 9.2.2 - Provider-Independent LLM Interface
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  404ef3735556fd1c6d7b40d3f78a7f9ee99c56f0.
+- Introduced the exercises/agentic_qa package.
+- Strict, frozen Pydantic request, response and token usage contracts.
+- Nonblank text preserved without normalization.
+- Invalid types, Boolean token counts and extra fields rejected.
+- Unknown token usage distinguished from measured zero.
+- Provider-independent LLMProvider protocol introduced.
+- Two interchangeable test-local providers verified.
+- Targeted regression: 51/51 passed.
+- Independent source review passed.
+- Compilation and dependency integrity passed.
+- Python 3.12.1; Pydantic 2.14.4.
+- No additional dependencies, API requests or expenditure.
+- Existing execution, workflow, CI and security policies preserved.
+- Actual provider qualification and budget enforcement remain pending.
+- Full regression deferred to the applicable lesson integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Next: Lesson 9.2.3 - Structured Outputs and Schema Validation.
+
+## Lesson 9.2.3 - Structured Outputs and Schema Validation
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  3849bd74c3ddab053df43dda7c5b1ab801ab5ad6.
+- Generic typed structured response validation introduced.
+- Existing strict JSON decoder reused without modification.
+- Complete JSON object required.
+- Malformed JSON, duplicate keys, trailing content and
+  nonfinite numbers rejected.
+- Application-owned Pydantic schemas validated in strict mode.
+- Parsing and schema validation failures distinguished.
+- Fixed exception messages without original exception chaining.
+- Structured output tests: 35/35 passed.
+- Combined agentic targeted regression: 86/86 passed.
+- Independent source and dependency reuse review passed.
+- Compilation and dependency integrity passed.
+- No additional dependencies or external model calls.
+- Provider-native structured output qualification remains pending.
+- Semantic validation and authorization remain separate concerns.
+- Existing security and execution boundaries preserved.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Next: Lesson 9.2.4 - Timeouts, Retries, Errors and Token Budgets.
+
+## Lesson 9.2.4 - Timeouts, Retries, Errors and Token Budgets
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  da2b457e6d03a4252c203565fb025e7dc8c919fa.
+- Introduced sanitized provider failure classifications.
+- Explicit provider timeout contract introduced.
+- Strict execution policy validation implemented.
+- Monotonic logical-request deadlines and bounded retries.
+- Shared sequential token and attempt accounting implemented.
+- Resource reservations precede each provider invocation.
+- Known consumption reconciled across logical requests.
+- Failed and late responses accounted for.
+- Unknown usage retains reservations and blocks further calls.
+- Reservation overruns retain known consumption and block calls.
+- Independent review identified successful-return behavior
+  when budget compliance could not be established.
+- Corrected behavior rejects affected successful responses.
+- Deadline precedence and classified failure behavior preserved.
+- Bounded execution tests: 54/54 passed.
+- Combined agentic targeted regression: 140/140 passed.
+- No additional dependencies or external model calls.
+- Hard cancellation, concurrent budget ownership and actual
+  provider billing accuracy remain unqualified.
+- Existing execution and security boundaries preserved.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Next: Lesson 9.2.5 - Mock Provider and Controlled Live-Model Qualification.
+
+## Lesson 9.2.5 - Mock Provider and Controlled Live-Model Qualification
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed within the approved
+offline scope; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  00f3c6bdae635c8e88290c08687a9582bb808aa2.
+- Reusable deterministic sequential mock provider implemented.
+- Ordered synthetic responses and classified failures supported.
+- Fresh sanitized provider exceptions verified.
+- Scenario exhaustion handled deterministically.
+- Invocation metadata excludes raw request content.
+- Mock provider tests: 22/22 passed.
+- Combined agentic targeted regression: 162/162 passed.
+- Independent source review passed.
+- Compilation and dependency integrity passed.
+- Windows sequential full regression:
+  2742 passed, five expected skips, zero failures.
+- Total collection: 2747 tests.
+- Regression duration: 296.82 seconds.
+- Previous functional baseline preserved.
+- Ollama 0.40.25 installed and local-only server startup verified.
+- Cloud features disabled; loopback binding verified.
+- Local inference deferred with user agreement due to
+  insufficient available host memory.
+- No actual model invocation or paid API expenditure.
+- Real-provider behavior, transport timeout enforcement and
+  actual billing accuracy remain unqualified.
+- No additional framework dependencies.
+- Existing CI, execution and security boundaries preserved.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Lesson 9.2 technical scope completed: 5/5 sublessons,
+within the approved acceptance boundaries.
+
+Chapter 9 progress: 10/40 sublessons (25%).
+
+Next: Lesson 9.2 final integration and PR qualification.
+
+## Lesson 9.2 - PR Integration Correction
+
+Date: 2026-12-20.
+
+- Pull request: #93.
+- Initial hosted CI run: 50601277899.
+- Native regression: 2746 passed, one expected skip.
+- Container regression: 2746 passed, one expected skip.
+- Container and Docker attach exit codes: zero.
+- Sequential GAD regression: 53 passed.
+- Security evidence acceptance passed; strict verdict 42.
+- Container job failed due to stale expected test count.
+- Updated exact acceptance baseline from 2584 to 2746.
+- Independent source review confirmed one-line correction.
+- Compilation and Git whitespace validation passed.
+- No functional regression, resource policy or security
+  policy changes.
+- Previous local regression evidence retained.
+- Duplicate local regression omitted under the risk-based policy.
+- Mandatory hosted CI requalification required.
