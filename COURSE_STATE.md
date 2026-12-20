@@ -14728,3 +14728,59 @@ Architecture: docs/agentic-target-architecture.md.
 
 Lesson 9.1 technical scope completed: 5/5 sublessons.
 Final integration pending.
+
+## Lesson 9.1 - Final Integration Checkpoint
+
+Date: 2026-12-20.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #92.
+- Merge commit:
+  c9544b706dd88e3b1f6025f993e9c96cbc2b6813.
+- Post-merge hosted CI run: 50538035456.
+- Exact merged source revision verified.
+- All three mandatory CI jobs successful.
+- Native regression: 2584 passed, one expected skip.
+- Container regression: 2584 passed, one expected skip.
+- Sequential GAD regression: 53 passed.
+- Structured reporting qualification: 77/77.
+- Source integration security evidence accepted.
+- Strict image security verdict: 42.
+- Blocking vulnerability records: 14.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Local main synchronized and working tree clean.
+- Previous feature branch removed locally and remotely.
+- Lesson 9.1 completed: 5/5 sublessons.
+
+## Lesson 9.2.1 - Model APIs, Tokens, Context and Costs
+
+Date: 2026-12-20.
+
+Status: Technical learning completed; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  c9544b706dd88e3b1f6025f993e9c96cbc2b6813.
+- Python 3.12.1 and dependency integrity verified.
+- OpenAI and Anthropic token-counting documentation reviewed.
+- Input, output, reasoning and cached token concepts covered.
+- Context capacity and output reservation distinguished.
+- Request cost and cumulative workflow budget covered.
+- Decimal arithmetic used for monetary calculations.
+- Temporary offline experiment: 8/8 assertions passed.
+- Context and budget authorization: 6/6.
+- Cost calculation assertions: 2/2.
+- Exact context and budget boundaries verified.
+- Simulated context and budget overflow rejected.
+- Synthetic pricing and token counts used.
+- No actual provider calls or API expenditure.
+- Actual provider accounting and production budget
+  enforcement remain unqualified.
+- No runtime, dependency, workflow or permanent test changes.
+- No coding-agent invocation.
+- Duplicate local regression omitted under the risk-based
+  regression policy using verified post-merge CI evidence.
+- Approved architecture and security boundaries preserved.
+
+Next: Lesson 9.2.2 - Provider-Independent LLM Interface.
