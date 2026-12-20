@@ -15036,3 +15036,34 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 12/40 sublessons (30%).
 
 Next: Lesson 9.3.3 - Workflow Persistence and Recovery.
+
+## Lesson 9.3.3 - Workflow Persistence and Recovery
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Versioned immutable workflow checkpoints implemented.
+- Unique workflow identity and ordered revision history.
+- Initial checkpoint starts in active requirements at revision zero.
+- Recovery replays canonical transitions and recomputes forward gates.
+- Invalid histories and inconsistent checkpoint states rejected.
+- Stale revisions, identity mismatches and rewritten history rejected.
+- Existing atomic JSON writer and strict decoder reused.
+- Failed atomic replacement preserves the previous checkpoint.
+- Sanitized persistence error classifications verified.
+- Persistence tests: 49/49 passed.
+- Combined agentic targeted regression: 353/353 passed.
+- Independent source and dependency reuse review passed.
+- Compilation, dependency integrity and whitespace checks passed.
+- Single-writer trusted local storage scope preserved.
+- Recovery does not establish execution or human authorization.
+- Concurrent writers, tamper-proof storage and guaranteed
+  power-loss durability remain unqualified.
+- No additional dependencies or external model calls.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 13/40 sublessons (32.5%).
+
+Next: Lesson 9.3.4 - Controlled Rollback, Retry and Human Approval.
