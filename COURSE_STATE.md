@@ -15664,3 +15664,47 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 28/40 sublessons (70%).
 
 Next: Lesson 9.6.4 - Controlled Reruns and Defect Report Generation.
+
+## Lesson 9.6.4 - Controlled Reruns and Defect Report Generation
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Independently verified Lesson 9.6.3 feature commit
+  af8c178d20635d79de96f8c104975fcfa39f68db and all four changed files.
+- Added application-owned in-memory execution receipts retaining the
+  exact authorized profile, workflow identity and source revision.
+- Introduced controlled rerun preparation from the latest adapter result
+  and the immediately following verified triage revision.
+- Reused workflow re-execution allowance and explicit transition approval
+  separately from the fresh revision-bound pytest execution grant.
+- Preserved session attempt limits, resource reconciliation, sequential
+  GAD constraints, run-identity collision checks and fixed tool arguments.
+- Rejected stale, substituted, cross-session and unsupported rerun plans.
+  Specification and test issues require review rather than direct rerun.
+- Preserved original and new execution identities and native outcomes.
+  Failed execution authorization after an approved transition leaves the
+  execution state recorded without launching or automatically retrying.
+- Generated deterministic, unpublished suspected product defect drafts
+  bound to the selected diagnostic case and classification proposal.
+  Missing reproduction details, product behavior, environment and severity
+  remain explicit; no invented details or confirmed defect claims.
+- Rerun tests used controlled runner and GAD inspection doubles only.
+  Production approval infrastructure, persistent plan-to-review association,
+  descendant termination, unattended execution and live GAD adapter
+  execution remain unqualified.
+- Prepared 37 new tests. Scratch Linux checks against verified source:
+  941 passed across agentic and existing failure-evidence tests.
+  This is not hosted CI qualification.
+- Windows combined regression: 941/941 passed in 23.47 seconds.
+- All 37 new rerun and defect draft tests passed.
+- Compilation and dependency integrity passed.
+- No new project dependencies, external issue creation, live model calls
+  or coding-agent invocation.
+- Full regression deferred to the Lesson 9.6 integration gate.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 29/40 sublessons (72.5%).
+
+Next: Lesson 9.6.5 - Failure Classification Evaluation.

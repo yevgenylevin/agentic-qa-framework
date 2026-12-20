@@ -75,6 +75,7 @@ class PytestRejectionKind(StrEnum):
     INVALID_PROPOSAL = "invalid_proposal"
     WORKFLOW_UNAVAILABLE = "workflow_unavailable"
     WORKFLOW_NOT_EXECUTING = "workflow_not_executing"
+    EXECUTION_SCOPE_MISMATCH = "execution_scope_mismatch"
     AUTHORIZATION_REQUIRED = "authorization_required"
     AUTHORIZATION_NOT_FOUND = "authorization_not_found"
     AUTHORIZATION_DENIED = "authorization_denied"
@@ -126,6 +127,19 @@ class PytestExecutionResult(_Contract):
         return self
 
 
+class ExecutionScope(_Contract):
+    workflow_id: UUID4
+    source_revision: Annotated[int, Field(ge=0)]
+
+
+class ExecutionReceipt(_Contract):
+    """Application-owned session receipt, not a persistent authorization."""
+
+    scope: ExecutionScope
+    proposal: Annotated[PytestToolProposal, Field(discriminator="operation")]
+    result: PytestExecutionResult
+
+
 class PytestExecutionAdapter:
     """Run one invocation at a time. Attempt and reconciliation state are session-local."""
 
@@ -162,16 +176,33 @@ class PytestExecutionAdapter:
         self._used_authorizations: set[UUID] = set()
         self._in_progress = False
         self._reconciliation_required = False
+        self._last_execution: ExecutionReceipt | None = None
 
     @property
     def attempts_used(self) -> int:
         return self._attempts_used
+
+    @property
+    def attempts_remaining(self) -> int:
+        return max(0, self._limits.max_attempts - self._attempts_used)
+
+    @property
+    def reconciliation_required(self) -> bool:
+        return self._reconciliation_required
+
+    def uses_workflow(self, workflow: WorkflowTransitionController) -> bool:
+        return self._workflow is workflow
+
+    @property
+    def last_execution(self) -> ExecutionReceipt | None:
+        return self._last_execution
 
     def execute(
         self,
         proposal: PytestToolProposal | Mapping[str, object],
         *,
         authorization_id: UUID | None = None,
+        expected_scope: ExecutionScope | None = None,
     ) -> PytestExecutionResult:
         if self._in_progress:
             raise PytestExecutionRejected(PytestRejectionKind.EXECUTION_IN_PROGRESS)
@@ -180,18 +211,21 @@ class PytestExecutionAdapter:
 
         self._in_progress = True
         try:
-            return self._execute(_validate_proposal(proposal), authorization_id)
+            return self._execute(_validate_proposal(proposal), authorization_id, expected_scope)
         finally:
             self._in_progress = False
 
     def _execute(
-        self, proposal: PytestToolProposal, authorization_id: UUID | None
+        self, proposal: PytestToolProposal, authorization_id: UUID | None,
+        expected_scope: ExecutionScope | None,
     ) -> PytestExecutionResult:
-        verified_id = self._authorize(proposal, authorization_id)
+        authorization = self._authorize(proposal, authorization_id, expected_scope)
         if self._attempts_used >= self._limits.max_attempts:
             raise PytestExecutionRejected(PytestRejectionKind.ATTEMPT_LIMIT)
 
         run_id = new_identity()
+        if self._last_execution is not None and run_id == self._last_execution.result.run_id:
+            raise PytestExecutionRejected(PytestRejectionKind.REPORT_RUN_COLLISION)
         _check_report_identity(self._root, run_id)
         environment = self._environment
         gad_before = None
@@ -205,7 +239,7 @@ class PytestExecutionAdapter:
             timeout_seconds=self._limits.timeout_seconds,
         )
         self._attempts_used += 1
-        self._used_authorizations.add(verified_id)
+        self._used_authorizations.add(authorization.authorization_id)
 
         # An interrupted or malformed runner response cannot establish cleanup.
         self._reconciliation_required = True
@@ -216,7 +250,7 @@ class PytestExecutionAdapter:
         self._reconciliation_required = not outcome.cleanup_confirmed or (
             gad_before is not None and gad_before != gad_after
         )
-        return PytestExecutionResult(
+        result = PytestExecutionResult(
             attempt=self._attempts_used,
             status=outcome.status,
             native_exit_code=outcome.native_exit_code,
@@ -224,6 +258,14 @@ class PytestExecutionAdapter:
             run_id=run_id,
             report_evidence=_assess_result_evidence(self._root, run_id, outcome),
         )
+        self._last_execution = ExecutionReceipt(
+            scope=ExecutionScope(
+                workflow_id=authorization.workflow_id, source_revision=authorization.source_revision,
+            ),
+            proposal=authorization.proposal,
+            result=result,
+        )
+        return result
 
     def _prepare_gad(self) -> tuple[GadResourceInventory, Mapping[str, str]]:
         if self._gad_inspector is None:
@@ -260,7 +302,10 @@ class PytestExecutionAdapter:
             pass
         return None
 
-    def _authorize(self, proposal: PytestToolProposal, authorization_id: UUID | None) -> UUID:
+    def _authorize(
+        self, proposal: PytestToolProposal, authorization_id: UUID | None,
+        expected_scope: ExecutionScope | None,
+    ) -> PytestExecutionAuthorization:
         try:
             checkpoint = self._workflow.recover()
         except (CheckpointError, WorkflowControlError):
@@ -271,6 +316,12 @@ class PytestExecutionAdapter:
                 or checkpoint.state.status is not WorkflowStatus.ACTIVE
             ):
                 raise PytestExecutionRejected(PytestRejectionKind.WORKFLOW_NOT_EXECUTING)
+            if expected_scope is not None and (
+                type(expected_scope) is not ExecutionScope
+                or expected_scope.workflow_id != checkpoint.workflow_id
+                or expected_scope.source_revision != checkpoint.revision
+            ):
+                raise PytestExecutionRejected(PytestRejectionKind.EXECUTION_SCOPE_MISMATCH)
             if authorization_id is None:
                 raise PytestExecutionRejected(PytestRejectionKind.AUTHORIZATION_REQUIRED)
             if type(authorization_id) is not UUID or authorization_id.version != 4:
@@ -288,7 +339,7 @@ class PytestExecutionAdapter:
                 raise PytestExecutionRejected(PytestRejectionKind.AUTHORIZATION_STALE)
             if not authorization.approved:
                 raise PytestExecutionRejected(PytestRejectionKind.AUTHORIZATION_DENIED)
-            return authorization.authorization_id
+            return authorization
         raise PytestExecutionRejected(PytestRejectionKind.WORKFLOW_UNAVAILABLE)
 
     def _lookup(self, authorization_id: UUID) -> PytestExecutionAuthorization:
