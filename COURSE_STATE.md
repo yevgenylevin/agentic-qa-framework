@@ -14812,3 +14812,33 @@ Status: Technical acceptance completed; integration pending.
 - SEC-IMG-001, issue #80 and ARCH-008 remain open.
 
 Next: Lesson 9.2.3 - Structured Outputs and Schema Validation.
+
+## Lesson 9.2.3 - Structured Outputs and Schema Validation
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  3849bd74c3ddab053df43dda7c5b1ab801ab5ad6.
+- Generic typed structured response validation introduced.
+- Existing strict JSON decoder reused without modification.
+- Complete JSON object required.
+- Malformed JSON, duplicate keys, trailing content and
+  nonfinite numbers rejected.
+- Application-owned Pydantic schemas validated in strict mode.
+- Parsing and schema validation failures distinguished.
+- Fixed exception messages without original exception chaining.
+- Structured output tests: 35/35 passed.
+- Combined agentic targeted regression: 86/86 passed.
+- Independent source and dependency reuse review passed.
+- Compilation and dependency integrity passed.
+- No additional dependencies or external model calls.
+- Provider-native structured output qualification remains pending.
+- Semantic validation and authorization remain separate concerns.
+- Existing security and execution boundaries preserved.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Next: Lesson 9.2.4 - Timeouts, Retries, Errors and Token Budgets.
