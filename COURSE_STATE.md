@@ -15708,3 +15708,51 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 29/40 sublessons (72.5%).
 
 Next: Lesson 9.6.5 - Failure Classification Evaluation.
+
+## Lesson 9.6.5 - Failure Classification Evaluation
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Independently verified Lesson 9.6.4 feature commit
+  69bfcde924f053070f66216d4d99235da2655182 and all four changed files.
+- Introduced a bounded, offline failure classification evaluation over
+  independently labeled synthetic cases using the existing classifier
+  and deterministic evidence assessment.
+- Validate the entire case set and reference labels before invoking the
+  provider; reference labels are not included in model requests.
+- Measure category, evidence sufficiency and joint agreement, incorrect
+  cause assignments and false cause assignments against abstention or
+  non-applicable references.
+- Distinguish accepted causes, explicit abstentions, cases not requiring a
+  model, rejected output, provider failures, budget blocks and deadlines.
+- Record actual attempt and token-accounting deltas from the shared budget.
+  Preserve execution outcomes and avoid reruns, issue publication or
+  automatic disposition approval.
+- The scripted 10-case reference suite achieved 10/10 joint agreement:
+  five accepted causes, two explicit abstentions and three no-model cases;
+  seven mock attempts and 210 synthetic reported tokens.
+  This is deterministic fixture validation, not live-model accuracy.
+- Prepared 31 new evaluation tests, including intentionally incorrect
+  classification, invalid output and budget exhaustion.
+- Scratch Linux checks against verified source: 972 passed across agentic
+  and existing failure-evidence tests; compilation passed.
+  This is not hosted CI qualification.
+- Windows full regression: 3546 passed, 5 expected skips in 353.35 seconds.
+- Lesson 9.6 adds 216 tests. Expected full collection: 3551.
+  Expected Windows regression: 3546 passed, five expected skips.
+  Expected hosted native and container regressions: 3550 passed,
+  one expected skip each. Updated the container regression count guard.
+  The Windows full regression is required before commit and hosted CI
+  qualification before merge; sequential GAD remains 53 tests.
+- No new project dependencies, paid model calls or coding-agent invocation.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+  acceptance remains blocked (exit code 42, 14 HIGH findings).
+- Live-model qualification, live GAD adapter execution, descendant
+  termination, unattended execution, production approval infrastructure
+  and persistent plan-to-review association remain unqualified.
+
+Chapter 9 progress: 30/40 sublessons (75%).
+
+Next: Lesson 9.6 pull request, hosted CI qualification and final integration.
