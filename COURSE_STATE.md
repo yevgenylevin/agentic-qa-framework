@@ -15586,3 +15586,43 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 26/40 sublessons (65%).
 
 Next: Lesson 9.6.2 - Specification, Test, Environment and Product Issues.
+
+## Lesson 9.6.2 - Specification, Test, Environment and Product Issues
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Independently verified Lesson 9.6.1 feature commit
+  cb2735187aa5b577a95c87ab5807be5c0ebbd250 and all six changed files.
+- Implemented strict, immutable failure classification proposals for
+  specification gaps, test defects, environment or infrastructure issues,
+  suspected product defects and insufficient evidence.
+- Selected a single observed execution or run issue from the existing
+  application-owned diagnostic snapshot; rejected unrelated, missing and
+  omitted execution identities and unavailable or summary-only evidence.
+- Bound each proposal to a deterministic digest of its selected evidence
+  and bounded, separately reviewed corroborating facts.
+- Required category-specific corroboration; diagnostic error categories
+  alone do not establish causes. Inconsistent evidence permits only
+  insufficient evidence. Non-environment proposals require an observed
+  failed execution. Confirmed product defects are not model proposals.
+- Corroborating facts are application-owned, synthetic in qualification;
+  production provenance and source-review verification remain unqualified.
+- Reused structured response parsing, bounded provider execution and
+  deterministic mock provider. No arbitrary model prose, confidence,
+  disposition approval, reruns, verdict changes or workflow transitions.
+- Prepared 53 new tests. Scratch Linux checks against verified source:
+  849 passed across agentic and existing failure-evidence tests.
+  This is not hosted CI qualification.
+- Windows combined regression: 849/849 passed in 16.53 seconds.
+- All 53 new classification tests passed.
+- Compilation and dependency integrity passed.
+- No new project dependencies, live model calls or coding-agent invocation.
+- Full regression deferred to the Lesson 9.6 integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; existing security
+  findings and qualification limitations preserved.
+
+Chapter 9 progress: 27/40 sublessons (67.5%).
+
+Next: Lesson 9.6.3 - Confidence, Uncertainty and Evidence Sufficiency.
