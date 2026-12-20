@@ -3,6 +3,9 @@
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
+RUN_ID_OPTION = "--qa-run-id"
+RUN_ID_COLLISION_EXIT_CODE = 73
+
 
 def new_identity() -> UUID:
     return uuid4()

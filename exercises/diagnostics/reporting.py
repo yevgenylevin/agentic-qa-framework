@@ -14,6 +14,11 @@ SCHEMA_VERSION = 1
 PHASE_FIELDS = {"context", "event", "severity", "phase", "outcome", "duration_ms", "failure"}
 CONTEXT_FIELDS = {"run_id", "worker_id", "test_id"}
 FAILURE_FIELDS = {"categories", "truncated", "has_notes"}
+EXECUTION_FIELDS = {"context", "phases", "missing_phases", "complete", "outcome"}
+REPORT_FIELDS = {
+    "schema_version", "run_id", "session_status", "coverage_verified", "complete",
+    "outcome", "issues", "executions",
+}
 
 
 class ReportOutcome(str, Enum):
@@ -46,17 +51,20 @@ def _require_fields(value: object, fields: set[str]) -> None:
         raise ValueError("Unexpected diagnostic projection fields")
 
 
+def _context_from_projection(context: object) -> DiagnosticContext:
+    _require_fields(context, CONTEXT_FIELDS)
+    return DiagnosticContext(
+        run_id=restore_identity(context["run_id"]),
+        worker_id=restore_identity(context["worker_id"]),
+        test_id=restore_identity(context["test_id"]),
+    )
+
+
 def phase_from_projection(payload: object) -> PhaseEvent:
     """Restore a contextual phase event from its exact safe projection."""
     try:
         _require_fields(payload, PHASE_FIELDS)
-        context = payload["context"]
-        _require_fields(context, CONTEXT_FIELDS)
-        identity = DiagnosticContext(
-            run_id=restore_identity(context["run_id"]),
-            worker_id=restore_identity(context["worker_id"]),
-            test_id=restore_identity(context["test_id"]),
-        )
+        identity = _context_from_projection(payload["context"])
         failure = None
         raw_failure = payload["failure"]
         if raw_failure is not None:
@@ -219,3 +227,36 @@ class SafeRunReport:
             "issues": [issue.value for issue in self.issues],
             "executions": [execution.to_dict() for execution in self.executions],
         }
+
+
+def _execution_from_projection(payload: object) -> ExecutionEvidence:
+    _require_fields(payload, EXECUTION_FIELDS)
+    if type(payload["phases"]) is not list or type(payload["complete"]) is not bool:
+        raise ValueError("Invalid execution projection")
+    return ExecutionEvidence.from_projections(
+        _context_from_projection(payload["context"]), tuple(payload["phases"])
+    )
+
+
+def safe_report_from_projection(payload: object) -> SafeRunReport:
+    """Reconstruct the exact safe projection and recompute its derived fields."""
+    try:
+        _require_fields(payload, REPORT_FIELDS)
+        if (
+            type(payload["schema_version"]) is not int or payload["schema_version"] != SCHEMA_VERSION
+            or type(payload["complete"]) is not bool or type(payload["executions"]) is not list
+            or type(payload["issues"]) is not list
+        ):
+            raise ValueError("Invalid report projection")
+        report = SafeRunReport(
+            run_id=restore_identity(payload["run_id"]),
+            executions=tuple(_execution_from_projection(item) for item in payload["executions"]),
+            session_status=SessionStatus(payload["session_status"]),
+            coverage_verified=payload["coverage_verified"],
+            issues=tuple(ReportIssue(issue) for issue in payload["issues"]),
+        )
+        if report.to_dict() == payload:
+            return report
+    except (TypeError, ValueError):
+        pass
+    raise ValueError("Invalid safe report projection")

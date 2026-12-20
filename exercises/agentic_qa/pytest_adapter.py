@@ -11,6 +11,12 @@ from uuid import UUID
 from pydantic import UUID4, Field, TypeAdapter, ValidationError, model_validator
 from pydantic_core import PydanticSerializationError
 
+from exercises.diagnostics.context import RUN_ID_COLLISION_EXIT_CODE, RUN_ID_OPTION, new_identity
+from exercises.diagnostics.publication_validation import (
+    PublicationCollision,
+    PublicationValidationError,
+    require_unused_run_identity,
+)
 from exercises.gad.environment import EXPECTED_DAEMON_ID_ENV, EXPECTED_DOCKER_HOST_ENV
 
 from .contracts import _Contract
@@ -24,6 +30,7 @@ from .process_runner import (
     ProcessStatus,
     _validate_native_exit_code,
 )
+from .report_evidence import EvidenceStatus, ReportEvidence, assess_publication, native_exit_matches_report
 from .tool_contracts import GadToolProposal, PytestToolProposal, RegressionToolProposal, pytest_tool_args
 from .workflow import WorkflowPhase, WorkflowStatus
 
@@ -81,6 +88,8 @@ class PytestRejectionKind(StrEnum):
     GAD_INSPECTOR_REQUIRED = "gad_inspector_required"
     GAD_INSPECTION_FAILED = "gad_inspection_failed"
     GAD_RESOURCES_UNRESOLVED = "gad_resources_unresolved"
+    REPORT_RUN_COLLISION = "report_run_collision"
+    REPORT_IDENTITY_UNVERIFIED = "report_identity_unverified"
 
 
 class PytestExecutionRejected(ValueError):
@@ -92,16 +101,26 @@ class PytestExecutionRejected(ValueError):
 
 
 class PytestExecutionResult(_Contract):
-    """Native process status for one attempt, without a report or workflow verdict."""
+    """Native process status and separately assessed evidence for one attempt."""
 
     attempt: Annotated[int, Field(gt=0)]
     status: ProcessStatus
     native_exit_code: int | None
     reconciliation_required: bool
+    run_id: UUID4 | None = None
+    report_evidence: ReportEvidence = ReportEvidence(status=EvidenceStatus.UNAVAILABLE)
 
     @model_validator(mode="after")
     def _validate_completion(self) -> Self:
         _validate_native_exit_code(self.status, self.native_exit_code)
+        evidence = self.report_evidence
+        if evidence.available:
+            if self.run_id is None or self.status is not ProcessStatus.COMPLETED or self.native_exit_code is None:
+                raise ValueError("Available report evidence requires a run ID and completed process.")
+            if evidence.status in (EvidenceStatus.COMPLETE, EvidenceStatus.INCONSISTENT):
+                matches = native_exit_matches_report(self.native_exit_code, evidence.outcome)
+                if matches != (evidence.status is EvidenceStatus.COMPLETE):
+                    raise ValueError("Report evidence status disagrees with the native exit-code comparison.")
         return self
 
 
@@ -170,13 +189,15 @@ class PytestExecutionAdapter:
         if self._attempts_used >= self._limits.max_attempts:
             raise PytestExecutionRejected(PytestRejectionKind.ATTEMPT_LIMIT)
 
+        run_id = new_identity()
+        _check_report_identity(self._root, run_id)
         environment = self._environment
         gad_before = None
         if isinstance(proposal, GadToolProposal):
             gad_before, environment = self._prepare_gad()
 
         invocation = ProcessInvocation(
-            argv=(str(self._python), *pytest_tool_args(proposal), *_REPORT_FLAGS),
+            argv=(str(self._python), *pytest_tool_args(proposal), *_REPORT_FLAGS, RUN_ID_OPTION, run_id.hex),
             cwd=self._root,
             environment=environment,
             timeout_seconds=self._limits.timeout_seconds,
@@ -198,6 +219,8 @@ class PytestExecutionAdapter:
             status=outcome.status,
             native_exit_code=outcome.native_exit_code,
             reconciliation_required=self._reconciliation_required,
+            run_id=run_id,
+            report_evidence=_assess_result_evidence(self._root, run_id, outcome),
         )
 
     def _prepare_gad(self) -> tuple[GadResourceInventory, Mapping[str, str]]:
@@ -302,3 +325,23 @@ def _validate_proposal(proposal: PytestToolProposal | Mapping[str, object]) -> P
         except ValidationError:
             pass
     raise PytestExecutionRejected(PytestRejectionKind.INVALID_PROPOSAL)
+
+
+def _check_report_identity(checkout: Path, run_id: UUID) -> None:
+    try:
+        require_unused_run_identity(checkout, run_id)
+    except PublicationCollision:
+        kind = PytestRejectionKind.REPORT_RUN_COLLISION
+    except PublicationValidationError:
+        kind = PytestRejectionKind.REPORT_IDENTITY_UNVERIFIED
+    else:
+        return
+    raise PytestExecutionRejected(kind)
+
+
+def _assess_result_evidence(checkout: Path, run_id: UUID, outcome: ProcessOutcome) -> ReportEvidence:
+    if outcome.status is not ProcessStatus.COMPLETED or outcome.native_exit_code is None:
+        return ReportEvidence(status=EvidenceStatus.UNAVAILABLE)
+    if outcome.native_exit_code == RUN_ID_COLLISION_EXIT_CODE:
+        return ReportEvidence(status=EvidenceStatus.INVALID)
+    return assess_publication(checkout, run_id, outcome.native_exit_code)

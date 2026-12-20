@@ -6,11 +6,11 @@ from uuid import UUID
 
 import pytest
 
-from exercises.diagnostics.context import new_identity
+from exercises.diagnostics.context import RUN_ID_COLLISION_EXIT_CODE, RUN_ID_OPTION, new_identity
 from exercises.diagnostics.events import Phase
 from exercises.diagnostics.phase_events import PhaseOutcome
 from exercises.diagnostics.report_aggregation import ReportCollector
-from exercises.diagnostics.report_storage import RunReportStorage
+from exercises.diagnostics.report_storage import ReportRunCollision, RunReportStorage
 from exercises.diagnostics.reporting import ReportIssue, SafeRunReport, SessionStatus
 
 
@@ -60,6 +60,10 @@ class PytestReportController:
             return
         try:
             self._storage = RunReportStorage.allocate(self.config.rootpath, self.collector.run_id)
+        except ReportRunCollision:
+            if self.config.getoption(RUN_ID_OPTION, default=None) is not None:
+                pytest.exit("QA report run identity already exists.", returncode=RUN_ID_COLLISION_EXIT_CODE)
+            self.config.stash[_PUBLICATION] = ReportPublication.ALLOCATION_FAILED
         except Exception:
             self.config.stash[_PUBLICATION] = ReportPublication.ALLOCATION_FAILED
         else:

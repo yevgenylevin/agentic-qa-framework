@@ -140,6 +140,7 @@ def test_fixed_sequential_invocation_uses_the_inspected_binding(gad_boundary, ex
         "--browser", "chromium", "--browser", "firefox", "--browser", "webkit",
         "--tracing", "off", "--video", "off", "--screenshot", "off", "--color=no",
         "--qa-report", "--qa-persist-report", "--qa-failure-evidence",
+        "--qa-run-id", result.run_id.hex,
     )
     assert invocation.cwd == path.parent
     assert invocation.timeout_seconds == 30

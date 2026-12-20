@@ -15278,3 +15278,41 @@ offline scope; integration pending.
 Chapter 9 progress: 18/40 sublessons (45%).
 
 Next: Lesson 9.4.4 - Report Identity, Integrity and Completeness Validation.
+
+## Lesson 9.4.4 - Report Identity, Integrity and Completeness Validation
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Application-generated UUIDv4 binds each authorized invocation
+  to its expected report publication.
+- Sequential and xdist identity propagation verified.
+- Pre-existing and launch-time run identity collisions rejected.
+- Shared read-only publication validation introduced.
+- Existing storage ownership, coordination and file identity
+  mechanisms reused.
+- Exact version 2 inventory, bounded payloads and SHA-256
+  digests verified.
+- Strict report reconstruction recomputes completeness and outcome.
+- Failure evidence validated against the reconstructed report.
+- Existing CI comparison against controller evidence preserved.
+- Independent review identified evidence consistency gap.
+- Corrected evidence and execution result contract validation.
+- Native process status and resource reconciliation remain independent.
+- Combined initial agentic and affected reporting regression:
+  844 passed, five expected skips.
+- Final agentic targeted regression after correction: 581/581 passed.
+- Publication qualification self-test passed before correction.
+- Independent source review, compilation, dependency integrity
+  and whitespace validation passed.
+- Trusted local storage scope preserved.
+- Malicious publisher authentication, live GAD adapter execution
+  and unattended process supervision remain unqualified.
+- No additional dependencies or external model calls.
+- Full regression deferred to Lesson 9.4.5 integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 19/40 sublessons (47.5%).
+
+Next: Lesson 9.4.5 - Unauthorized Actions and Controlled Failure Testing.

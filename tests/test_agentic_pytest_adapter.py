@@ -180,17 +180,19 @@ def test_exact_authorized_invocation_is_reserved_before_running(boundary, execut
     assert len(runner.invocations) == 1
     (invocation,) = runner.invocations
     assert invocation.argv == (
-        sys.executable, *arguments, "--qa-report", "--qa-persist-report", "--qa-failure-evidence"
+        sys.executable, *arguments, "--qa-report", "--qa-persist-report", "--qa-failure-evidence",
+        "--qa-run-id", result.run_id.hex,
     )
     assert invocation.cwd == path.parent
     assert invocation.environment == {"PATH": "trusted"}
     assert invocation.timeout_seconds == 30
-    assert result.model_dump() == {
+    assert result.model_dump(exclude={"run_id", "report_evidence"}) == {
         "attempt": 1,
         "status": ProcessStatus.COMPLETED,
         "native_exit_code": 0,
         "reconciliation_required": False,
     }
+    assert result.report_evidence.status == "unavailable"
     assert workflow.recover() == checkpoint
     assert path.read_bytes() == original
 
