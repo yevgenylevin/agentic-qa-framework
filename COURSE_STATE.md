@@ -14842,3 +14842,37 @@ Status: Technical acceptance completed; integration pending.
 - SEC-IMG-001, issue #80 and ARCH-008 remain open.
 
 Next: Lesson 9.2.4 - Timeouts, Retries, Errors and Token Budgets.
+
+## Lesson 9.2.4 - Timeouts, Retries, Errors and Token Budgets
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  da2b457e6d03a4252c203565fb025e7dc8c919fa.
+- Introduced sanitized provider failure classifications.
+- Explicit provider timeout contract introduced.
+- Strict execution policy validation implemented.
+- Monotonic logical-request deadlines and bounded retries.
+- Shared sequential token and attempt accounting implemented.
+- Resource reservations precede each provider invocation.
+- Known consumption reconciled across logical requests.
+- Failed and late responses accounted for.
+- Unknown usage retains reservations and blocks further calls.
+- Reservation overruns retain known consumption and block calls.
+- Independent review identified successful-return behavior
+  when budget compliance could not be established.
+- Corrected behavior rejects affected successful responses.
+- Deadline precedence and classified failure behavior preserved.
+- Bounded execution tests: 54/54 passed.
+- Combined agentic targeted regression: 140/140 passed.
+- No additional dependencies or external model calls.
+- Hard cancellation, concurrent budget ownership and actual
+  provider billing accuracy remain unqualified.
+- Existing execution and security boundaries preserved.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Next: Lesson 9.2.5 - Mock Provider and Controlled Live-Model Qualification.

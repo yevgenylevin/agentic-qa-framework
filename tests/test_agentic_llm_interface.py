@@ -195,7 +195,7 @@ def test_contracts_are_immutable_including_nested_usage():
 
 
 class EchoProvider:
-    def complete(self, request: ModelRequest) -> ModelResponse:
+    def complete(self, request: ModelRequest, *, timeout_seconds: float) -> ModelResponse:
         return ModelResponse(
             provider="echo",
             model="test-echo",
@@ -205,7 +205,7 @@ class EchoProvider:
 
 
 class InstructionProvider:
-    def complete(self, request: ModelRequest) -> ModelResponse:
+    def complete(self, request: ModelRequest, *, timeout_seconds: float) -> ModelResponse:
         return ModelResponse(
             provider="instruction",
             model="test-instruction",
@@ -216,7 +216,7 @@ class InstructionProvider:
 
 def test_provider_implementations_are_interchangeable():
     def complete_with(provider: LLMProvider, request: ModelRequest) -> ModelResponse:
-        return provider.complete(request)
+        return provider.complete(request, timeout_seconds=1.0)
 
     request = ModelRequest.model_validate(REQUEST_DATA)
     echo_response = complete_with(EchoProvider(), request)
