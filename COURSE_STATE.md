@@ -14939,3 +14939,194 @@ Date: 2026-12-20.
 - Previous local regression evidence retained.
 - Duplicate local regression omitted under the risk-based policy.
 - Mandatory hosted CI requalification required.
+
+## Lesson 9.2 - Final Integration Checkpoint
+
+Lesson 9.2 was merged and independently verified on 2026-12-20
+within the approved offline scope.
+
+- [Pull request #93 and final integration evidence](https://github.com/yevgenylevin/agentic-qa-framework/pull/93).
+- Merge commit `6a21f1ac6eca48a2e44af103641ae63acf021e06`.
+  The merged tree matched the verified feature tree.
+- [Post-merge CI run 50602440361](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50602440361)
+  passed all three required jobs.
+- Native and container regression each passed 2746 tests with one
+  expected skip. Windows regression passed 2742 with five expected skips.
+  Sequential GAD passed 53 and the agentic targeted regression passed 162.
+- Reporting and controlled security qualification passed. Strict image
+  acceptance remains blocked with verdict 42 and 14 high-severity findings.
+  SEC-IMG-001 (issue #80) and ARCH-008 remain open.
+- The feature branch was deleted and local `main` was synchronized and clean.
+- Live-model qualification remains deferred due to insufficient host memory.
+  No model API expenditure was incurred.
+- Chapter 9 progress is 10/40 sublessons (25%).
+
+## Lesson 9.3.1 - STLC States, Events and Transition Contracts
+
+Repository preflight and planning started on 2026-12-20. Local
+`main` and `origin/main` matched the Lesson 9.2 merge commit.
+Python 3.12.1 dependency integrity passed. The documentation-only
+checkpoint reuses the verified Lesson 9.2 regression evidence.
+
+- Use `feature/lesson-9.3` for implementation and include this checkpoint
+  in the Lesson 9.3.1 commit.
+- Translate the six approved STLC phases into typed states and events,
+  with a deterministic transition table and explicit closure finalization.
+  Keep workflow progress independent of test verdicts and release recommendations.
+- Exercise every forward edge, representative specification feedback,
+  an illegal phase skip, and an event after finalization with offline pytest.
+  Verify that rejected transitions leave the input state intact.
+- Implement gate evaluation in 9.3.2, persistence and recovery in 9.3.3,
+  and controlled rollback, retry and human approval in 9.3.4.
+
+Next is the student-led transition-table exercise and implementation
+of the 9.3.1 contracts.
+
+### Lesson 9.3.1 - Technical Acceptance
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Six approved STLC phases and typed workflow events implemented.
+- Five forward and seven feedback transitions supported.
+- Explicit closure finalization and terminal behavior verified.
+- Strict and immutable workflow contracts introduced.
+- Independent review identified candidate consistency gap.
+- Corrected candidate validation using canonical transition
+  resolution without duplicating the allowlist.
+- Structural transition validity remains separate from authorization.
+- Workflow tests: 88/88 passed.
+- Combined agentic targeted regression: 250/250 passed.
+- Independent source review, compilation, dependency integrity
+  and whitespace checks passed.
+- No additional dependencies or external model calls.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 11/40 sublessons (27.5%).
+
+Next: Lesson 9.3.2 - Deterministic Quality Gates.
+
+## Lesson 9.3.2 - Deterministic Quality Gates
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented five deterministic quality gates using
+  strict and immutable readiness evidence contracts.
+- Canonical workflow transition resolution reused.
+- Missing, mismatched and insufficient evidence blocks gates.
+- Feedback and finalization distinguished from satisfied gates.
+- Gate evaluation does not authorize execution.
+- Actual test outcomes remain independent of gate satisfaction.
+- Independent review identified decision consistency gap.
+- Corrected gate, status and reasons to derive from evidence
+  instead of accepting independently supplied decisions.
+- Quality gate tests: 54/54 passed.
+- Combined agentic targeted regression: 304/304 passed.
+- Independent source review, compilation, dependency integrity
+  and whitespace checks passed.
+- Evidence provenance and actual report validation remain pending.
+- No additional dependencies or external model calls.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 12/40 sublessons (30%).
+
+Next: Lesson 9.3.3 - Workflow Persistence and Recovery.
+
+## Lesson 9.3.3 - Workflow Persistence and Recovery
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Versioned immutable workflow checkpoints implemented.
+- Unique workflow identity and ordered revision history.
+- Initial checkpoint starts in active requirements at revision zero.
+- Recovery replays canonical transitions and recomputes forward gates.
+- Invalid histories and inconsistent checkpoint states rejected.
+- Stale revisions, identity mismatches and rewritten history rejected.
+- Existing atomic JSON writer and strict decoder reused.
+- Failed atomic replacement preserves the previous checkpoint.
+- Sanitized persistence error classifications verified.
+- Persistence tests: 49/49 passed.
+- Combined agentic targeted regression: 353/353 passed.
+- Independent source and dependency reuse review passed.
+- Compilation, dependency integrity and whitespace checks passed.
+- Single-writer trusted local storage scope preserved.
+- Recovery does not establish execution or human authorization.
+- Concurrent writers, tamper-proof storage and guaranteed
+  power-loss durability remain unqualified.
+- No additional dependencies or external model calls.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 13/40 sublessons (32.5%).
+
+Next: Lesson 9.3.4 - Controlled Rollback, Retry and Human Approval.
+
+## Lesson 9.3.4 - Controlled Rollback, Retry and Human Approval
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Deterministic workflow transition controller introduced.
+- Application-owned approval source separated from proposals.
+- Approvals bound to workflow identity, source revision,
+  event, canonical target and applicable readiness evidence.
+- Missing, denied, mismatched, stale and reused approvals rejected.
+- Previous-revision readiness evidence rejected.
+- Append-only rollback preserves historical transitions.
+- Rollback and retry allowances derived from committed history.
+- Indirect re-entry into execution consumes re-execution allowance.
+- Checkpoint schema v2 introduced; v1 explicitly rejected.
+- Recovery verifies historical approval references independently.
+- Failed persistence does not consume approval or retry allowance.
+- Combined agentic targeted regression: 393/393 passed.
+- Independent source review, compilation, dependency integrity
+  and whitespace checks passed.
+- Production approval infrastructure, evidence provenance,
+  concurrent writers and actual execution remain unqualified.
+- No additional dependencies or external model calls.
+- Full regression deferred to Lesson 9.3.5 integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 14/40 sublessons (35%).
+
+Next: Lesson 9.3.5 - State Machine Regression and Acceptance.
+
+## Lesson 9.3.5 - State Machine Regression and Acceptance
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Added 11 focused offline acceptance tests.
+- Approval-source outages and malformed responses verified.
+- Corrected malformed approval binding error handling.
+- Zero rollback and re-execution allowances verified.
+- Integrated rollback, recovery and authorized finalization
+  scenario verified across nine sequential revisions.
+- Combined agentic targeted regression: 404/404 passed.
+- Independent source and correction review passed.
+- Windows sequential full regression:
+  2984 passed, five expected skips, zero failures.
+- Total collection: 2989 tests.
+- Duration: 388.95 seconds.
+- Previous regression baseline preserved.
+- Updated hosted container expected passing count to 2988.
+- Mandatory hosted CI qualification remains pending.
+- Production approval infrastructure, evidence provenance,
+  concurrent writers and actual execution remain unqualified.
+- No additional dependencies or external model calls.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Lesson 9.3 technical scope completed: 5/5 sublessons.
+
+Chapter 9 progress: 15/40 sublessons (37.5%).
+
+Next: Lesson 9.3 final integration and PR qualification.
