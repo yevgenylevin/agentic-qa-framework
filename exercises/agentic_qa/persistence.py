@@ -1,10 +1,13 @@
-"""Local, single-writer checkpoints for the STLC workflow."""
+"""Trusted storage for STLC checkpoints. Approval references require separate verification."""
 
+from collections import Counter
+from collections.abc import Iterable
 from enum import StrEnum
+from itertools import chain
 from pathlib import Path
 from stat import S_ISREG
 from typing import Annotated, Self
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from pydantic import UUID4, Field, ValidationError, model_validator
 from pydantic_core import PydanticSerializationError
@@ -14,10 +17,28 @@ from exercises.structured_data.json_strict_parsing import parse_json_strict
 
 from .contracts import _Contract
 from .quality_gates import GateEvidence, GateStatus, evaluate_gate
-from .workflow import InvalidTransitionError, TransitionRequest, WorkflowPhase, WorkflowState
+from .workflow import (
+    InvalidTransitionError,
+    TransitionRequest,
+    WorkflowEvent,
+    WorkflowPhase,
+    WorkflowState,
+)
 
-_SCHEMA_VERSION = 1
+_SCHEMA_VERSION = 2
 _INITIAL_STATE = WorkflowState(phase=WorkflowPhase.REQUIREMENTS)
+_ROLLBACK_EVENTS = frozenset(
+    {
+        WorkflowEvent.SPECIFICATION_GAP_FOUND,
+        WorkflowEvent.RISK_GAP_FOUND,
+        WorkflowEvent.TEST_DESIGN_ISSUE_FOUND,
+    }
+)
+_APPROVAL_EVENTS = _ROLLBACK_EVENTS | {
+    WorkflowEvent.REQUEST_EXECUTION,
+    WorkflowEvent.REQUEST_REEXECUTION,
+    WorkflowEvent.FINALIZE_CLOSURE,
+}
 
 
 class CheckpointErrorKind(StrEnum):
@@ -33,6 +54,10 @@ class CheckpointErrorKind(StrEnum):
     STALE_REVISION = "stale_revision"
     WORKFLOW_MISMATCH = "workflow_mismatch"
     HISTORY_MISMATCH = "history_mismatch"
+    POLICY_MISMATCH = "policy_mismatch"
+    INVALID_APPROVAL_REFERENCE = "invalid_approval_reference"
+    ROLLBACK_LIMIT = "rollback_limit"
+    REEXECUTION_LIMIT = "reexecution_limit"
 
 
 class CheckpointError(ValueError):
@@ -43,13 +68,25 @@ class CheckpointError(ValueError):
         super().__init__(f"Workflow checkpoint rejected ({kind.value}).")
 
 
+class WorkflowLimits(_Contract):
+    """Application-owned limits for an entire workflow."""
+
+    max_rollbacks: Annotated[int, Field(ge=0)]
+    max_reexecutions: Annotated[int, Field(ge=0)]
+
+
+def requires_approval(event: WorkflowEvent) -> bool:
+    return event in _APPROVAL_EVENTS
+
+
 class TransitionRecord(_Contract):
-    """Historical transition facts with synthetic readiness evidence."""
+    """Historical facts and an approval reference for independent verification."""
 
     revision: Annotated[int, Field(gt=0)]
     request: TransitionRequest
     target: WorkflowState
     evidence: GateEvidence | None = None
+    approval_id: UUID4 | None = None
 
 
 class WorkflowCheckpoint(_Contract):
@@ -59,6 +96,7 @@ class WorkflowCheckpoint(_Contract):
     workflow_id: UUID4
     revision: Annotated[int, Field(ge=0)]
     state: WorkflowState
+    limits: WorkflowLimits
     history: tuple[TransitionRecord, ...]
 
     @model_validator(mode="after")
@@ -67,6 +105,7 @@ class WorkflowCheckpoint(_Contract):
             raise CheckpointError(CheckpointErrorKind.INVALID_HISTORY)
 
         state = _INITIAL_STATE
+        approval_ids: set[UUID] = set()
         for revision, record in enumerate(self.history, start=1):
             if record.revision != revision or record.request.state != state:
                 raise CheckpointError(CheckpointErrorKind.INVALID_HISTORY)
@@ -78,11 +117,24 @@ class WorkflowCheckpoint(_Contract):
                 raise CheckpointError(CheckpointErrorKind.INVALID_HISTORY)
             if evaluation.status is GateStatus.BLOCKED:
                 raise CheckpointError(CheckpointErrorKind.GATE_BLOCKED)
+            approval_id = record.approval_id
+            if requires_approval(record.request.event) != (approval_id is not None):
+                raise CheckpointError(CheckpointErrorKind.INVALID_APPROVAL_REFERENCE)
+            if approval_id is not None:
+                if approval_id in approval_ids:
+                    raise CheckpointError(CheckpointErrorKind.INVALID_APPROVAL_REFERENCE)
+                approval_ids.add(approval_id)
             state = evaluation.candidate.target
 
         if self.state != state:
             raise CheckpointError(CheckpointErrorKind.INVALID_HISTORY)
+        _check_allowances(self.limits, (record.request.event for record in self.history))
         return self
+
+    def check_allowance(self, event: WorkflowEvent) -> None:
+        """Check a proposed event against committed history without consuming allowance."""
+        committed_events = (record.request.event for record in self.history)
+        _check_allowances(self.limits, chain(committed_events, (event,)))
 
     def append_transition(self, record: TransitionRecord) -> Self:
         """Return a new validated snapshot containing the supplied historical record."""
@@ -91,13 +143,29 @@ class WorkflowCheckpoint(_Contract):
             workflow_id=self.workflow_id,
             revision=self.revision + 1,
             state=record.target,
+            limits=self.limits,
             history=(*self.history, record),
         )
 
 
-def new_workflow_checkpoint() -> WorkflowCheckpoint:
+def new_workflow_checkpoint(limits: WorkflowLimits) -> WorkflowCheckpoint:
     """Start an active requirements workflow with a fresh identity."""
-    return WorkflowCheckpoint(workflow_id=uuid4(), revision=0, state=_INITIAL_STATE, history=())
+    return WorkflowCheckpoint(
+        workflow_id=uuid4(), revision=0, state=_INITIAL_STATE, limits=limits, history=()
+    )
+
+
+def _check_allowances(limits: WorkflowLimits, events: Iterable[WorkflowEvent]) -> None:
+    counts = Counter(events)
+    if sum(counts[event] for event in _ROLLBACK_EVENTS) > limits.max_rollbacks:
+        raise CheckpointError(CheckpointErrorKind.ROLLBACK_LIMIT)
+
+    # Returning through test design also spends a retry after the first execution entry.
+    execution_entries = (
+        counts[WorkflowEvent.REQUEST_EXECUTION] + counts[WorkflowEvent.REQUEST_REEXECUTION]
+    )
+    if max(0, execution_entries - 1) > limits.max_reexecutions:
+        raise CheckpointError(CheckpointErrorKind.REEXECUTION_LIMIT)
 
 
 def load_checkpoint(path: Path) -> WorkflowCheckpoint:
@@ -142,6 +210,8 @@ def save_checkpoint(
     else:
         if previous.workflow_id != checkpoint.workflow_id:
             raise CheckpointError(CheckpointErrorKind.WORKFLOW_MISMATCH)
+        if previous.limits != checkpoint.limits:
+            raise CheckpointError(CheckpointErrorKind.POLICY_MISMATCH)
         if expected_revision != previous.revision or checkpoint.revision <= previous.revision:
             raise CheckpointError(CheckpointErrorKind.STALE_REVISION)
         if checkpoint.history[: previous.revision] != previous.history:

@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 from traceback import format_exception
+from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
@@ -12,8 +13,10 @@ from exercises.agentic_qa.persistence import (
     CheckpointErrorKind,
     TransitionRecord,
     WorkflowCheckpoint,
+    WorkflowLimits,
     load_checkpoint,
     new_workflow_checkpoint,
+    requires_approval,
     save_checkpoint,
 )
 from exercises.agentic_qa.quality_gates import (
@@ -36,6 +39,7 @@ REQUIREMENTS_READY = RequirementsEvidence(
     requirements_analyzed=True, required_ambiguities_resolved=True
 )
 RISK_READY = RiskPlanningEvidence(risk_assessment_complete=True, required_test_data_ready=True)
+LIMITS = WorkflowLimits(max_rollbacks=2, max_reexecutions=2)
 
 
 def _record(
@@ -51,6 +55,7 @@ def _record(
         request=TransitionRequest(state=checkpoint.state, event=event),
         target=WorkflowState(phase=target, status=status),
         evidence=evidence,
+        approval_id=uuid4() if requires_approval(event) else None,
     )
 
 
@@ -110,11 +115,12 @@ def _write_document(path: Path, document: dict) -> None:
 
 
 def test_new_checkpoints_start_active_at_requirements_with_unique_identities():
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
 
-    assert initial.schema_version == 1
+    assert initial.schema_version == 2
+    assert initial.limits == LIMITS
     assert initial.workflow_id.version == 4
-    assert initial.workflow_id != new_workflow_checkpoint().workflow_id
+    assert initial.workflow_id != new_workflow_checkpoint(LIMITS).workflow_id
     assert initial.state == WorkflowState(phase=WorkflowPhase.REQUIREMENTS)
     assert initial.revision == 0
     assert initial.history == ()
@@ -122,7 +128,7 @@ def test_new_checkpoints_start_active_at_requirements_with_unique_identities():
 
 def test_initial_checkpoint_round_trips(tmp_path):
     path = tmp_path / "workflow.json"
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
 
     save_checkpoint(path, initial, expected_revision=None)
 
@@ -132,7 +138,7 @@ def test_initial_checkpoint_round_trips(tmp_path):
 
 def test_multi_transition_recovery_replays_forward_gates_and_feedback(tmp_path):
     path = tmp_path / "workflow.json"
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
     risk = _risk_planning(initial)
     feedback = risk.append_transition(
         _record(risk, WorkflowEvent.SPECIFICATION_GAP_FOUND, WorkflowPhase.REQUIREMENTS)
@@ -150,13 +156,13 @@ def test_multi_transition_recovery_replays_forward_gates_and_feedback(tmp_path):
     assert recovered.state.phase is WorkflowPhase.TEST_DESIGN
     assert recovered.history[1].evidence is None
     document = json.loads(path.read_text(encoding="utf-8"))
-    assert set(document["history"][0]) == {"revision", "request", "target", "evidence"}
+    assert set(document["history"][0]) == {"revision", "request", "target", "evidence", "approval_id"}
     assert document["history"][0]["evidence"] == REQUIREMENTS_READY.model_dump()
 
 
 def test_finalized_workflow_recovers_with_all_five_forward_gates(tmp_path):
     path = tmp_path / "workflow.json"
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
     finalized = _finalized(initial)
 
     save_checkpoint(path, initial, expected_revision=None)
@@ -189,7 +195,7 @@ def test_finalized_workflow_recovers_with_all_five_forward_gates(tmp_path):
 )
 def test_recovery_rejects_malformed_and_inconsistent_history(tmp_path, location, value, kind):
     path = tmp_path / "workflow.json"
-    checkpoint = _test_design(_risk_planning(new_workflow_checkpoint()))
+    checkpoint = _test_design(_risk_planning(new_workflow_checkpoint(LIMITS)))
     document = checkpoint.model_dump(mode="json")
     container = document
     for key in location[:-1]:
@@ -206,7 +212,7 @@ def test_recovery_rejects_malformed_and_inconsistent_history(tmp_path, location,
 
 def test_recovery_rejects_revision_zero_outside_active_requirements(tmp_path):
     path = tmp_path / "workflow.json"
-    document = new_workflow_checkpoint().model_dump(mode="json")
+    document = new_workflow_checkpoint(LIMITS).model_dump(mode="json")
     document["state"]["phase"] = "risk_planning"
     _write_document(path, document)
 
@@ -218,7 +224,7 @@ def test_recovery_rejects_revision_zero_outside_active_requirements(tmp_path):
 
 def test_recovery_rejects_a_transition_after_finalization(tmp_path):
     path = tmp_path / "workflow.json"
-    finalized = _finalized(new_workflow_checkpoint())
+    finalized = _finalized(new_workflow_checkpoint(LIMITS))
     document = finalized.model_dump(mode="json")
     extra = _record(
         finalized,
@@ -256,7 +262,7 @@ def test_recovery_validates_earlier_gate_evidence_even_when_latest_gate_is_ready
     tmp_path, evidence, error_kind
 ):
     path = tmp_path / "workflow.json"
-    checkpoint = _test_design(_risk_planning(new_workflow_checkpoint()))
+    checkpoint = _test_design(_risk_planning(new_workflow_checkpoint(LIMITS)))
     document = checkpoint.model_dump(mode="json")
     document["history"][0]["evidence"] = evidence
     _write_document(path, document)
@@ -269,7 +275,7 @@ def test_recovery_validates_earlier_gate_evidence_even_when_latest_gate_is_ready
 
 def test_serialized_gate_decisions_cannot_override_the_stored_facts(tmp_path):
     path = tmp_path / "workflow.json"
-    document = _risk_planning(new_workflow_checkpoint()).model_dump(mode="json")
+    document = _risk_planning(new_workflow_checkpoint(LIMITS)).model_dump(mode="json")
     document["history"][0]["evidence"] = None
     document["history"][0]["gate_decision"] = "satisfied"
     _write_document(path, document)
@@ -283,14 +289,15 @@ def test_serialized_gate_decisions_cannot_override_the_stored_facts(tmp_path):
 @pytest.mark.parametrize(
     ("version", "kind"),
     [
-        (2, CheckpointErrorKind.UNSUPPORTED_VERSION),
+        (1, CheckpointErrorKind.UNSUPPORTED_VERSION),
+        (3, CheckpointErrorKind.UNSUPPORTED_VERSION),
         (True, CheckpointErrorKind.INVALID_CHECKPOINT),
         ("1", CheckpointErrorKind.INVALID_CHECKPOINT),
     ],
 )
 def test_load_rejects_unsupported_or_malformed_schema_versions(tmp_path, version, kind):
     path = tmp_path / "workflow.json"
-    document = new_workflow_checkpoint().model_dump(mode="json")
+    document = new_workflow_checkpoint(LIMITS).model_dump(mode="json")
     document["schema_version"] = version
     _write_document(path, document)
 
@@ -328,7 +335,7 @@ def test_strict_json_recovery_is_sanitized(tmp_path, raw):
 @pytest.mark.parametrize("expected_revision", [None, 0, 2])
 def test_save_rejects_stale_revision_without_touching_file(tmp_path, expected_revision):
     path = tmp_path / "workflow.json"
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
     risk = _risk_planning(initial)
     save_checkpoint(path, initial, expected_revision=None)
     save_checkpoint(path, risk, expected_revision=0)
@@ -343,7 +350,7 @@ def test_save_rejects_stale_revision_without_touching_file(tmp_path, expected_re
 
 def test_save_refuses_equal_revision_even_when_expected_revision_matches(tmp_path):
     path = tmp_path / "workflow.json"
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
     save_checkpoint(path, initial, expected_revision=None)
 
     with pytest.raises(CheckpointError) as error:
@@ -358,7 +365,7 @@ def test_invalid_expected_revision_is_not_accepted(tmp_path, expected_revision):
     path = tmp_path / "workflow.json"
 
     with pytest.raises(CheckpointError) as error:
-        save_checkpoint(path, new_workflow_checkpoint(), expected_revision=expected_revision)
+        save_checkpoint(path, new_workflow_checkpoint(LIMITS), expected_revision=expected_revision)
 
     assert error.value.kind is CheckpointErrorKind.INVALID_EXPECTED_REVISION
     assert not path.exists()
@@ -368,7 +375,7 @@ def test_initial_save_cannot_start_with_nonzero_history(tmp_path):
     path = tmp_path / "workflow.json"
 
     with pytest.raises(CheckpointError) as error:
-        save_checkpoint(path, _risk_planning(new_workflow_checkpoint()), expected_revision=None)
+        save_checkpoint(path, _risk_planning(new_workflow_checkpoint(LIMITS)), expected_revision=None)
 
     assert error.value.kind is CheckpointErrorKind.STALE_REVISION
     assert not path.exists()
@@ -376,9 +383,9 @@ def test_initial_save_cannot_start_with_nonzero_history(tmp_path):
 
 def test_save_rejects_a_different_workflow_identity(tmp_path):
     path = tmp_path / "workflow.json"
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
     save_checkpoint(path, initial, expected_revision=None)
-    unrelated = _risk_planning(new_workflow_checkpoint())
+    unrelated = _risk_planning(new_workflow_checkpoint(LIMITS))
 
     with pytest.raises(CheckpointError) as error:
         save_checkpoint(path, unrelated, expected_revision=0)
@@ -389,7 +396,7 @@ def test_save_rejects_a_different_workflow_identity(tmp_path):
 
 def test_save_rejects_rewritten_history_even_if_alternate_history_replays(tmp_path):
     path = tmp_path / "workflow.json"
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
     risk = _risk_planning(initial)
     stored = _test_design(risk)
     feedback = risk.append_transition(
@@ -412,7 +419,7 @@ def test_missing_checkpoint_is_reported_and_update_does_not_recreate_it(tmp_path
     with pytest.raises(CheckpointError) as load_error:
         load_checkpoint(path)
     with pytest.raises(CheckpointError) as save_error:
-        save_checkpoint(path, _risk_planning(new_workflow_checkpoint()), expected_revision=0)
+        save_checkpoint(path, _risk_planning(new_workflow_checkpoint(LIMITS)), expected_revision=0)
 
     assert load_error.value.kind is CheckpointErrorKind.NOT_FOUND
     assert save_error.value.kind is CheckpointErrorKind.STALE_REVISION
@@ -425,7 +432,7 @@ def test_an_existing_malformed_checkpoint_is_not_overwritten(tmp_path):
     path.write_bytes(original)
 
     with pytest.raises(CheckpointError) as error:
-        save_checkpoint(path, new_workflow_checkpoint(), expected_revision=None)
+        save_checkpoint(path, new_workflow_checkpoint(LIMITS), expected_revision=None)
 
     assert error.value.kind is CheckpointErrorKind.INVALID_JSON
     assert path.read_bytes() == original
@@ -434,7 +441,7 @@ def test_an_existing_malformed_checkpoint_is_not_overwritten(tmp_path):
 @pytest.mark.parametrize("existing", [False, True])
 def test_failed_atomic_replacement_cleans_up_and_preserves_destination(tmp_path, monkeypatch, existing):
     path = tmp_path / "workflow.json"
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
     if existing:
         save_checkpoint(path, initial, expected_revision=None)
     previous = path.read_bytes() if existing else None
@@ -466,7 +473,7 @@ def test_failed_atomic_replacement_cleans_up_and_preserves_destination(tmp_path,
 
 def test_save_revalidates_a_checkpoint_copied_with_inconsistent_fields(tmp_path):
     path = tmp_path / "workflow.json"
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
     unvalidated = initial.model_copy(update={"revision": 3})
 
     with pytest.raises(CheckpointError) as error:
@@ -477,7 +484,7 @@ def test_save_revalidates_a_checkpoint_copied_with_inconsistent_fields(tmp_path)
 
 
 def test_appending_a_record_preserves_input_checkpoint_and_nested_data():
-    initial = new_workflow_checkpoint()
+    initial = new_workflow_checkpoint(LIMITS)
     advanced = _risk_planning(initial)
     record = advanced.history[0]
 

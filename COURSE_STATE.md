@@ -15067,3 +15067,34 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 13/40 sublessons (32.5%).
 
 Next: Lesson 9.3.4 - Controlled Rollback, Retry and Human Approval.
+
+## Lesson 9.3.4 - Controlled Rollback, Retry and Human Approval
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Deterministic workflow transition controller introduced.
+- Application-owned approval source separated from proposals.
+- Approvals bound to workflow identity, source revision,
+  event, canonical target and applicable readiness evidence.
+- Missing, denied, mismatched, stale and reused approvals rejected.
+- Previous-revision readiness evidence rejected.
+- Append-only rollback preserves historical transitions.
+- Rollback and retry allowances derived from committed history.
+- Indirect re-entry into execution consumes re-execution allowance.
+- Checkpoint schema v2 introduced; v1 explicitly rejected.
+- Recovery verifies historical approval references independently.
+- Failed persistence does not consume approval or retry allowance.
+- Combined agentic targeted regression: 393/393 passed.
+- Independent source review, compilation, dependency integrity
+  and whitespace checks passed.
+- Production approval infrastructure, evidence provenance,
+  concurrent writers and actual execution remain unqualified.
+- No additional dependencies or external model calls.
+- Full regression deferred to Lesson 9.3.5 integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 14/40 sublessons (35%).
+
+Next: Lesson 9.3.5 - State Machine Regression and Acceptance.
