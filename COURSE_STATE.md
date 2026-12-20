@@ -15316,3 +15316,41 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 19/40 sublessons (47.5%).
 
 Next: Lesson 9.4.5 - Unauthorized Actions and Controlled Failure Testing.
+
+## Lesson 9.4.5 - Unauthorized Actions and Controlled Failure Testing
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Added nine integrated execution-boundary acceptance scenarios.
+- Deterministic model proposals cannot authorize execution.
+- Unsupported operations and arbitrary command fields rejected.
+- Missing, mismatched and stale authorizations rejected.
+- Rejected operations preserve checkpoints and attempt allowances.
+- Missing, invalid and inconsistent reports cannot establish success.
+- Real isolated sequential adapter probe completed with native
+  exit code zero and validated passing publication evidence.
+- Real isolated parallel adapter probe completed with native
+  exit code one and validated failure publication evidence.
+- Application-generated run identities independently validated.
+- Both probes preserved workflow state and required reconciliation
+  before subsequent regression or GAD execution.
+- Combined agentic targeted regression: 590/590 passed.
+- Independent source review passed.
+- Windows sequential full regression:
+  3174 passed, five expected skips, zero failures.
+- Total collection: 3179 tests.
+- Regression duration: 296.50 seconds.
+- Updated expected hosted container passing count to 3178.
+- Mandatory hosted CI qualification remains pending.
+- Live GAD adapter execution, descendant termination and
+  unattended execution remain unqualified.
+- No additional dependencies or external model calls.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Lesson 9.4 technical scope completed: 5/5 sublessons.
+
+Chapter 9 progress: 20/40 sublessons (50%).
+
+Next: Lesson 9.4 final integration and PR qualification.
