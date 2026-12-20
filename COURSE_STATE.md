@@ -15243,3 +15243,38 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 17/40 sublessons (42.5%).
 
 Next: Lesson 9.4.3 - Controlled GAD and Browser Execution.
+
+## Lesson 9.4.3 - Controlled GAD and Browser Execution
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed within the approved
+offline scope; integration pending.
+
+- Fixed sequential GAD cross-browser execution profile introduced.
+- Chromium, Firefox and WebKit explicitly allowlisted.
+- Existing pytest execution and reporting interfaces reused.
+- Authorization binds the exact operation and profile.
+- Shared execution attempt and reconciliation limits preserved.
+- Read-only Docker resource and recovery evidence inspection.
+- Local Docker endpoint and daemon identity verified.
+- Child provisioning checks the application-verified binding.
+- Unresolved resources and uncertain inspection block execution.
+- Postflight inspection preserves native pytest exit codes.
+- Empty resource inventory does not establish process-tree cleanup.
+- GAD adapter tests: 29/29 passed.
+- Combined agentic targeted regression: 502/502 passed.
+- Seven additional mocked GAD lifecycle checks passed.
+- Independent source review, compilation, dependency integrity
+  and whitespace checks passed.
+- Docker was not started during adapter qualification.
+- Live adapter execution, descendant termination and unattended
+  execution remain unqualified.
+- Applicable full regression and hosted GAD qualification
+  remain mandatory at the Lesson 9.4 integration gate.
+- No additional dependencies or external model calls.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 18/40 sublessons (45%).
+
+Next: Lesson 9.4.4 - Report Identity, Integrity and Completeness Validation.

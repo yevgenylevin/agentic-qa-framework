@@ -4,7 +4,7 @@ import json
 import os
 import re
 import subprocess
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 from time import monotonic, sleep
@@ -24,6 +24,9 @@ from exercises.structured_data.json_atomic_write import write_json_atomic
 COMPOSE_PATH = Path(__file__).resolve().parents[2] / "tools" / "gad" / "compose.yaml"
 RECOVERY_DIRECTORY = COMPOSE_PATH.parents[2] / ".gad-recovery"
 RUN_LABEL = "agentic-qa.gad.run"
+CONTAINER_NAME_PREFIX = "agentic-qa-gad-smoke-"
+EXPECTED_DOCKER_HOST_ENV = "QA_GAD_EXPECTED_DOCKER_HOST"
+EXPECTED_DAEMON_ID_ENV = "QA_GAD_EXPECTED_DAEMON_ID"
 CONTAINER_PORT = "3000/tcp"
 LOCALHOST = "127.0.0.1"
 _CONTAINER_ID = re.compile(r"[0-9a-f]{64}")
@@ -89,7 +92,7 @@ class DisposableGad:
 
     @property
     def name(self) -> str:
-        return f"agentic-qa-gad-smoke-{self.run_id}"
+        return f"{CONTAINER_NAME_PREFIX}{self.run_id}"
 
     @property
     def _recovery_path(self) -> Path:
@@ -137,10 +140,10 @@ class DisposableGad:
             raise GadError(f"Docker {args[0]} failed (exit {result.returncode})")
         return result.stdout.strip()
 
-    def _bind_local_docker(self) -> None:
+    def _bind_local_docker(self, environment: Mapping[str, str] | None = None) -> None:
         # Context inspection reads CLI metadata without connecting to the daemon.
         # Let the installed CLI resolve context, config, and environment precedence.
-        env = dict(os.environ)
+        env = dict(os.environ if environment is None else environment)
         host = self._run_docker("context", "inspect", "--format", "{{.Endpoints.docker.Host}}", env=env)
         if host is None or not _LOCAL_DOCKER_ENDPOINT.fullmatch(host):
             raise GadError("GAD requires a local Docker Unix socket or Windows named pipe")
@@ -274,7 +277,20 @@ class DisposableGad:
     def __enter__(self) -> Self:
         if self._docker_host is not None:
             raise GadError("A disposable GAD manager is single-use")
-        self._bind_local_docker()
+        environment = dict(os.environ)
+        expected_host = environment.get(EXPECTED_DOCKER_HOST_ENV)
+        expected_daemon = environment.get(EXPECTED_DAEMON_ID_ENV)
+        if expected_host is None and expected_daemon is None:
+            self._bind_local_docker()
+        else:
+            if (
+                not expected_host or not _LOCAL_DOCKER_ENDPOINT.fullmatch(expected_host)
+                or not expected_daemon or not _DAEMON_ID.fullmatch(expected_daemon)
+            ):
+                raise GadError("GAD execution has invalid Docker binding evidence")
+            self._bind_local_docker(environment)
+            if self._docker_host != expected_host or self._docker_daemon_id() != expected_daemon:
+                raise GadError("GAD execution does not match the verified Docker binding")
         try:
             image = self._inspect("image", self.image)
         except GadError as error:
@@ -286,6 +302,8 @@ class DisposableGad:
             raise GadError("Pinned GAD image ID could not be verified")
         self._image_id = image_id
         self._daemon_id = self._docker_daemon_id()
+        if expected_daemon is not None and self._daemon_id != expected_daemon:
+            raise GadError("GAD Docker daemon changed before provisioning")
         # Record the exact intended identity before Docker can create anything.
         if self._recovery_path.exists():
             raise GadError("GAD recovery evidence already exists for this run")

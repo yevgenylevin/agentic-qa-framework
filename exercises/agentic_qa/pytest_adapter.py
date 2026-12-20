@@ -1,4 +1,4 @@
-"""Authorize a bounded execution of an existing pytest regression profile."""
+"""Authorize bounded execution of existing pytest regression and GAD profiles."""
 
 import os
 from collections.abc import Mapping
@@ -8,11 +8,14 @@ from types import MappingProxyType
 from typing import Annotated, Protocol, Self
 from uuid import UUID
 
-from pydantic import UUID4, Field, ValidationError, model_validator
+from pydantic import UUID4, Field, TypeAdapter, ValidationError, model_validator
 from pydantic_core import PydanticSerializationError
+
+from exercises.gad.environment import EXPECTED_DAEMON_ID_ENV, EXPECTED_DOCKER_HOST_ENV
 
 from .contracts import _Contract
 from .controller import WorkflowControlError, WorkflowTransitionController
+from .gad_resources import GadResourceInspector, GadResourceInventory
 from .persistence import CheckpointError
 from .process_runner import (
     ProcessInvocation,
@@ -21,7 +24,7 @@ from .process_runner import (
     ProcessStatus,
     _validate_native_exit_code,
 )
-from .tool_contracts import RegressionToolProposal, pytest_regression_args
+from .tool_contracts import GadToolProposal, PytestToolProposal, RegressionToolProposal, pytest_tool_args
 from .workflow import WorkflowPhase, WorkflowStatus
 
 _REPORT_FLAGS = ("--qa-report", "--qa-persist-report", "--qa-failure-evidence")
@@ -32,6 +35,9 @@ _RUNTIME_ENVIRONMENT = frozenset(
         "LANG", "LC_ALL", "LC_CTYPE", "XDG_CACHE_HOME", "PLAYWRIGHT_BROWSERS_PATH",
     }
 )
+_DOCKER_SELECTION = frozenset({"DOCKER_HOST", "DOCKER_CONTEXT"})
+_DOCKER_ENVIRONMENT = _DOCKER_SELECTION | {"DOCKER_CONFIG"}
+_TOOL_PROPOSAL = TypeAdapter(Annotated[PytestToolProposal, Field(discriminator="operation")])
 
 
 class PytestExecutionLimits(_Contract):
@@ -47,7 +53,7 @@ class PytestExecutionAuthorization(_Contract):
     authorization_id: UUID4
     workflow_id: UUID4
     source_revision: Annotated[int, Field(ge=0)]
-    proposal: RegressionToolProposal
+    proposal: Annotated[PytestToolProposal, Field(discriminator="operation")]
     approved: bool
 
 
@@ -72,6 +78,9 @@ class PytestRejectionKind(StrEnum):
     ATTEMPT_LIMIT = "attempt_limit"
     EXECUTION_IN_PROGRESS = "execution_in_progress"
     RECONCILIATION_REQUIRED = "reconciliation_required"
+    GAD_INSPECTOR_REQUIRED = "gad_inspector_required"
+    GAD_INSPECTION_FAILED = "gad_inspection_failed"
+    GAD_RESOURCES_UNRESOLVED = "gad_resources_unresolved"
 
 
 class PytestExecutionRejected(ValueError):
@@ -109,6 +118,7 @@ class PytestExecutionAdapter:
         python_executable: Path,
         repository_root: Path,
         environment: Mapping[str, str] | None = None,
+        gad_inspector: GadResourceInspector | None = None,
     ) -> None:
         if not python_executable.is_absolute() or not repository_root.is_absolute():
             raise ValueError("Pytest execution requires absolute application-owned paths.")
@@ -118,9 +128,14 @@ class PytestExecutionAdapter:
         self._limits = limits
         self._python = python_executable
         self._root = repository_root
+        self._gad_inspector = gad_inspector
         source = os.environ if environment is None else environment
         self._environment = MappingProxyType(
             {name: value for name, value in source.items() if name.upper() in _RUNTIME_ENVIRONMENT}
+        )
+        self._gad_environment = MappingProxyType(
+            dict(self._environment)
+            | {name.upper(): value for name, value in source.items() if name.upper() in _DOCKER_ENVIRONMENT}
         )
         self._attempts_used = 0
         self._used_authorizations: set[UUID] = set()
@@ -133,7 +148,7 @@ class PytestExecutionAdapter:
 
     def execute(
         self,
-        proposal: RegressionToolProposal | Mapping[str, object],
+        proposal: PytestToolProposal | Mapping[str, object],
         *,
         authorization_id: UUID | None = None,
     ) -> PytestExecutionResult:
@@ -149,16 +164,21 @@ class PytestExecutionAdapter:
             self._in_progress = False
 
     def _execute(
-        self, proposal: RegressionToolProposal, authorization_id: UUID | None
+        self, proposal: PytestToolProposal, authorization_id: UUID | None
     ) -> PytestExecutionResult:
         verified_id = self._authorize(proposal, authorization_id)
         if self._attempts_used >= self._limits.max_attempts:
             raise PytestExecutionRejected(PytestRejectionKind.ATTEMPT_LIMIT)
 
+        environment = self._environment
+        gad_before = None
+        if isinstance(proposal, GadToolProposal):
+            gad_before, environment = self._prepare_gad()
+
         invocation = ProcessInvocation(
-            argv=(str(self._python), *pytest_regression_args(proposal), *_REPORT_FLAGS),
+            argv=(str(self._python), *pytest_tool_args(proposal), *_REPORT_FLAGS),
             cwd=self._root,
-            environment=self._environment,
+            environment=environment,
             timeout_seconds=self._limits.timeout_seconds,
         )
         self._attempts_used += 1
@@ -166,8 +186,13 @@ class PytestExecutionAdapter:
 
         # An interrupted or malformed runner response cannot establish cleanup.
         self._reconciliation_required = True
-        outcome = self._run(invocation)
-        self._reconciliation_required = not outcome.cleanup_confirmed
+        try:
+            outcome = self._run(invocation)
+        finally:
+            gad_after = self._inspect_gad(environment) if gad_before is not None else None
+        self._reconciliation_required = not outcome.cleanup_confirmed or (
+            gad_before is not None and gad_before != gad_after
+        )
         return PytestExecutionResult(
             attempt=self._attempts_used,
             status=outcome.status,
@@ -175,7 +200,42 @@ class PytestExecutionAdapter:
             reconciliation_required=self._reconciliation_required,
         )
 
-    def _authorize(self, proposal: RegressionToolProposal, authorization_id: UUID | None) -> UUID:
+    def _prepare_gad(self) -> tuple[GadResourceInventory, Mapping[str, str]]:
+        if self._gad_inspector is None:
+            raise PytestExecutionRejected(PytestRejectionKind.GAD_INSPECTOR_REQUIRED)
+        inventory = self._inspect_gad(self._gad_environment)
+        if inventory is None:
+            self._reconciliation_required = True
+            raise PytestExecutionRejected(PytestRejectionKind.GAD_INSPECTION_FAILED)
+        if inventory.has_containers or inventory.has_recovery_records:
+            self._reconciliation_required = True
+            raise PytestExecutionRejected(PytestRejectionKind.GAD_RESOURCES_UNRESOLVED)
+
+        environment = {
+            name: value for name, value in self._gad_environment.items()
+            if name not in _DOCKER_SELECTION
+        }
+        environment.update(
+            {
+                "DOCKER_HOST": inventory.endpoint,
+                EXPECTED_DOCKER_HOST_ENV: inventory.endpoint,
+                EXPECTED_DAEMON_ID_ENV: inventory.daemon_id,
+            }
+        )
+        return inventory, MappingProxyType(environment)
+
+    def _inspect_gad(self, environment: Mapping[str, str]) -> GadResourceInventory | None:
+        if self._gad_inspector is None:
+            return None
+        try:
+            inventory = self._gad_inspector.inspect(self._root, environment)
+            if type(inventory) is GadResourceInventory:
+                return GadResourceInventory.model_validate(dict(inventory))
+        except Exception:
+            pass
+        return None
+
+    def _authorize(self, proposal: PytestToolProposal, authorization_id: UUID | None) -> UUID:
         try:
             checkpoint = self._workflow.recover()
         except (CheckpointError, WorkflowControlError):
@@ -235,10 +295,10 @@ class PytestExecutionAdapter:
         return ProcessOutcome(status=ProcessStatus.SUPERVISION_FAILED, cleanup_confirmed=False)
 
 
-def _validate_proposal(proposal: RegressionToolProposal | Mapping[str, object]) -> RegressionToolProposal:
-    if isinstance(proposal, (RegressionToolProposal, Mapping)):
+def _validate_proposal(proposal: PytestToolProposal | Mapping[str, object]) -> PytestToolProposal:
+    if isinstance(proposal, (RegressionToolProposal, GadToolProposal, Mapping)):
         try:
-            return RegressionToolProposal.model_validate(dict(proposal), strict=True)
+            return _TOOL_PROPOSAL.validate_python(dict(proposal), strict=True)
         except ValidationError:
             pass
     raise PytestExecutionRejected(PytestRejectionKind.INVALID_PROPOSAL)

@@ -13,14 +13,34 @@ class RegressionToolProposal(_Contract):
     profile: Literal["sequential", "parallel_2"]
 
 
-_PYTEST_REGRESSION_ARGS = MappingProxyType(
+class GadToolProposal(_Contract):
+    """A proposed sequential run of the existing cross-browser GAD suite."""
+
+    operation: Literal["gad_integration"]
+    profile: Literal["sequential_cross_browser"]
+
+
+type PytestToolProposal = RegressionToolProposal | GadToolProposal
+
+
+_PYTEST_ARGS = MappingProxyType(
     {
         ("pytest_regression", "sequential"): ("-m", "pytest", "-q", "-n", "0"),
         ("pytest_regression", "parallel_2"): ("-m", "pytest", "-q", "-n", "2", "--dist", "load"),
+        ("gad_integration", "sequential_cross_browser"): (
+            "-m", "pytest", "integration_tests/gad", "-q", "-n", "0",
+            "--browser", "chromium", "--browser", "firefox", "--browser", "webkit",
+            "--tracing", "off", "--video", "off", "--screenshot", "off", "--color=no",
+        ),
     }
 )
 
 
 def pytest_regression_args(proposal: RegressionToolProposal) -> tuple[str, ...]:
     """Return fixed arguments for the application-selected Python interpreter."""
-    return _PYTEST_REGRESSION_ARGS[(proposal.operation, proposal.profile)]
+    return pytest_tool_args(proposal)
+
+
+def pytest_tool_args(proposal: PytestToolProposal) -> tuple[str, ...]:
+    """Return fixed arguments for the proposed pytest operation and profile."""
+    return _PYTEST_ARGS[(proposal.operation, proposal.profile)]
