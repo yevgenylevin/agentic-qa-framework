@@ -15354,3 +15354,174 @@ Lesson 9.4 technical scope completed: 5/5 sublessons.
 Chapter 9 progress: 20/40 sublessons (50%).
 
 Next: Lesson 9.4 final integration and PR qualification.
+
+## Lesson 9.4 - Final Integration Checkpoint
+
+Date: 2026-12-20.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #95.
+- Merge commit: d751561963e97b4eab16db24aec339132c3a3718.
+- Verified feature and merged tree:
+  190c8061cbf50adefa79c2576712d3eada85bcde.
+- Post-merge CI run 50655733927: all three required jobs passed.
+- Windows regression: 3174 passed, five expected skips.
+- Hosted native and container regressions:
+  3178 passed, one expected skip each.
+- Hosted sequential GAD: 53/53 passed.
+- Agentic targeted regression: 590/590 passed.
+- Strict image security exit code 42 with 14 HIGH findings.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Live-model qualification, live GAD adapter execution,
+  descendant termination and unattended execution remain unqualified.
+- Chapter 9 progress: 20/40 sublessons (50%).
+
+## Lesson 9.5.1 - Requirements Analysis and Ambiguity Detection
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Repository preflight verified the Lesson 9.4 integration baseline.
+- Implemented strict, immutable requirement and analysis contracts.
+- Bound proposals to application-owned requirement identity and revision.
+- Validated source excerpts against the original requirement.
+- Introduced bounded input, output and finding collections.
+- Reused existing structured-output parsing, provider contracts,
+  bounded model execution and deterministic mock provider.
+- Rejected unsupported approval and resolution claims.
+- Empty findings do not establish specification completeness.
+- Analysis proposals do not satisfy G1 or authorize transitions.
+- Corrected oversized pytest parameter identifiers for Windows.
+- Requirements analysis regression: 29/29 passed.
+- Combined agentic regression: 619/619 passed in 17.18 seconds.
+- Compilation, dependency integrity and whitespace checks passed.
+- No additional dependencies, live model calls or coding-agent invocation.
+- Production-first implementation approach adopted while preserving
+  the approved curriculum and repository governance.
+- Full regression deferred under the risk-based regression policy.
+- Existing qualification limitations and security findings preserved.
+- Independent remote source verification pending.
+
+Chapter 9 progress: 21/40 sublessons (52.5%).
+
+Next: Lesson 9.5.2 - Risk Assessment and Test Prioritization.
+
+## Lesson 9.5.2 - Risk Assessment and Test Prioritization
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented strict, immutable risk assessment proposals.
+- Validated requirement identity, revision and source excerpts.
+- Enforced unique risk identifiers within each proposal.
+- Introduced application-owned impact and likelihood scoring.
+- Derived priorities deterministically, including critical-impact escalation.
+- Implemented stable risk prioritization.
+- Rejected model-supplied scores, priorities and approval claims.
+- Reused existing bounded model execution and deterministic mock provider.
+- Risk proposals do not establish assessment completeness or satisfy G2.
+- All 32 new risk assessment tests passed within combined regression.
+- Combined agentic regression: 651/651 passed in 14.94 seconds.
+- Compilation, dependency integrity and whitespace checks passed.
+- No additional dependencies, live model calls or coding-agent invocation.
+- Full regression deferred under the risk-based regression policy.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 22/40 sublessons (55%).
+
+Next: Lesson 9.5.3 - Boundary Values, Negative Scenarios and Test Data.
+
+## Lesson 9.5.3 - Boundary Values, Negative Scenarios and Test Data
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented strict integer range and string-length constraints.
+- Bound constraints to requirement identity, revision and source excerpts.
+- Generated deterministic three-point boundary value candidates.
+- Generated synthetic negative-type scenarios.
+- Deduplicated overlapping boundaries and handled narrow ranges.
+- Preserved immutable candidate contracts.
+- Derived data values and expected acceptance from explicit constraints.
+- Candidate identifiers do not establish approved scenario identity.
+- Actual execution outcomes remain independent of expected acceptance.
+- Source binding does not establish semantic correctness or approval.
+- All 31 new data design tests passed within combined regression.
+- Combined agentic regression: 682/682 passed in 15.14 seconds.
+- Compilation, dependency integrity and whitespace checks passed.
+- No additional dependencies, live model calls or coding-agent invocation.
+- Full regression deferred under the risk-based regression policy.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 23/40 sublessons (57.5%).
+
+Next: Lesson 9.5.4 - Test Selection and Proposed New Scenarios.
+
+## Lesson 9.5.4 - Test Selection and Proposed New Scenarios
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented immutable application-owned scenario catalog contracts.
+- Restricted scenario selection to the current requirement revision.
+- Validated risk and synthetic data candidate references.
+- Distinguished known catalog scenarios from proposed new scenarios.
+- Rejected unknown, stale, duplicate and conflicting identifiers.
+- Validated proposed scenario excerpts against the source requirement.
+- Implemented scoped model-input projection without native pytest
+  identifiers, raw parameter values or execution reports.
+- Reused bounded model execution and deterministic mock provider.
+- Scenario proposals do not establish coverage approval or execution authority.
+- All 32 new scenario design tests passed within combined regression.
+- Combined agentic regression: 714/714 passed in 20.61 seconds.
+- Compilation, dependency integrity and whitespace checks passed.
+- No additional dependencies, live model calls or coding-agent invocation.
+- Full regression deferred to the Lesson 9.5 integration gate.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 24/40 sublessons (60%).
+
+Next: Lesson 9.5.5 - Requirements Traceability and Coverage Gates.
+
+## Lesson 9.5.5 - Requirements Traceability and Coverage Gates
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented immutable multi-requirement traceability plans.
+- Validated required scenario, risk and data candidate mappings.
+- Revalidated selections against revision-scoped catalog metadata.
+- Excluded unapproved draft scenarios from coverage.
+- Derived missing coverage deterministically.
+- Introduced coverage review bound to the exact plan digest,
+  workflow identity and source revision.
+- Rejected missing, denied, malformed, stale and mismatched reviews.
+- Integrated coverage evidence with the existing G3 quality gate.
+- Verified separate execution authorization using the existing controller.
+- Preserved safe-report disclosure restrictions.
+- All 32 new traceability tests passed.
+- Combined agentic regression: 746/746 passed in 16.37 seconds.
+- Windows sequential full regression:
+  3330 passed, five expected skips, zero failures.
+- Total collection: 3335 tests.
+- Regression duration: 322.38 seconds.
+- Updated hosted container expected passing count to 3334.
+- Compilation, dependency integrity and whitespace checks passed.
+- Production approval infrastructure and persistent plan-to-review
+  association remain deferred.
+- No additional dependencies, live model calls or coding-agent invocation.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Existing live-model and execution qualification limitations preserved.
+
+Lesson 9.5 technical scope completed: 5/5 sublessons.
+Added 156 agentic tests without coding-agent invocation.
+
+Chapter 9 progress: 25/40 sublessons (62.5%).
+
+Next: Lesson 9.5 final integration and PR qualification.
