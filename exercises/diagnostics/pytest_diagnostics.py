@@ -8,6 +8,7 @@ import pytest
 from exercises.diagnostics.capture_policy import validate_capture_options, validate_native_debug
 from exercises.diagnostics.context import (
     DiagnosticContext,
+    RUN_ID_OPTION,
     new_identity,
     restore_identity,
 )
@@ -62,6 +63,7 @@ def pytest_addoption(parser: pytest.Parser, pluginmanager: pytest.PytestPluginMa
         default=False,
         help="Publish structured failure evidence. Requires --qa-report and --qa-persist-report.",
     )
+    group.addoption(RUN_ID_OPTION, default=None, help="Internal application-owned report run ID.")
 
 
 def _projects_phases(config: pytest.Config) -> bool:
@@ -85,6 +87,16 @@ def pytest_configure(config: pytest.Config) -> None:
     if config.getoption("--qa-persist-report") and not config.getoption("--qa-report"):
         raise pytest.UsageError("--qa-persist-report requires --qa-report.")
 
+    supplied_id = config.getoption(RUN_ID_OPTION)
+    expected_id = None
+    if supplied_id is not None:
+        if not config.getoption("--qa-persist-report"):
+            raise pytest.UsageError("The internal QA run ID requires report persistence.")
+        try:
+            expected_id = restore_identity(supplied_id)
+        except (TypeError, ValueError):
+            raise pytest.UsageError("Invalid internal QA run ID.") from None
+
     if not _projects_phases(config):
         return
 
@@ -95,8 +107,10 @@ def pytest_configure(config: pytest.Config) -> None:
             run_id = restore_identity(
                 config.workerinput[WORKER_RUN_FIELD]
             )
+            if expected_id is not None and run_id != expected_id:
+                raise ValueError("QA worker run identity mismatch.")
         else:
-            run_id = new_identity()
+            run_id = expected_id if expected_id is not None else new_identity()
 
         worker_id = (
             restore_identity(config.workerinput[REPORT_WORKER_FIELD])
@@ -107,6 +121,8 @@ def pytest_configure(config: pytest.Config) -> None:
         config.stash[WORKER_KEY] = worker_id
 
     except Exception:
+        if expected_id is not None:
+            raise pytest.UsageError("Invalid QA worker identity transport.") from None
         # Missing or invalid context disables event projection.
         # Workers must not invent replacement run identities.
         return

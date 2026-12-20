@@ -29,6 +29,10 @@ class ReportStorageError(RuntimeError):
     """A safe storage failure with no filesystem or report details."""
 
 
+class ReportRunCollision(ReportStorageError):
+    """The run directory already exists and must never be adopted."""
+
+
 class _StorageBusy(OSError):
     pass
 
@@ -284,7 +288,10 @@ class RunReportStorage:
             with ExitStack() as stack:
                 root = _open_root(_open_checkout(checkout_path, stack), stack)
                 lock_fd = _lock_root(root, stack, exclusive=False, create=True)
-                root.mkdir(run_id.hex)
+                try:
+                    root.mkdir(run_id.hex)
+                except FileExistsError:
+                    raise ReportRunCollision("QA report run identity already exists.") from None
                 directory = _Directory(root.path / run_id.hex, stack, parent=root, windows=root.windows, private=True)
                 record = _owner_record(run_id)
                 _publish_bytes(directory, "owner.json", record)

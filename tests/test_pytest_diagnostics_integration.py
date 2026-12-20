@@ -8,6 +8,10 @@ from pathlib import Path
 
 import pytest
 
+from exercises.diagnostics.context import RUN_ID_COLLISION_EXIT_CODE, RUN_ID_OPTION, new_identity
+from exercises.diagnostics.report_storage import RunReportStorage
+from exercises.diagnostics.reporting import SafeRunReport
+
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
@@ -788,6 +792,45 @@ def run_report_probe(
 
 
 FAILURE_OPTIONS = ("--qa-persist-report", "--qa-failure-evidence")
+
+
+@pytest.mark.parametrize("workers", ["0", "2"])
+def test_application_run_id_reaches_report_and_worker_phases(tmp_path, workers):
+    run_id = new_identity()
+    report = run_report_probe(
+        tmp_path, "def test_probe():\n    assert True\n",
+        *FAILURE_OPTIONS, RUN_ID_OPTION, run_id.hex, "-n", workers, "--dist", "load",
+    )
+
+    assert report["run_id"] == run_id.hex
+    assert len(report["executions"]) == 1
+    execution = report["executions"][0]
+    assert execution["context"]["run_id"] == run_id.hex
+    assert all(phase["context"] == execution["context"] for phase in execution["phases"])
+
+
+def test_invalid_application_run_id_is_rejected_by_pytest(tmp_path):
+    run_report_probe(
+        tmp_path, "def test_probe():\n    assert True\n",
+        *FAILURE_OPTIONS, RUN_ID_OPTION, "../invalid", expected=4, finalized=False,
+    )
+    assert not (tmp_path / ".qa-reports").exists()
+
+
+def test_explicit_run_id_collision_aborts_without_adopting_the_publication(tmp_path):
+    run_id = new_identity()
+    with RunReportStorage.allocate(tmp_path, run_id) as storage:
+        storage.publish(SafeRunReport(run_id), failure_evidence=True)
+    manifest = tmp_path / ".qa-reports" / run_id.hex / "publication.json"
+    original = manifest.read_bytes()
+
+    run_report_probe(
+        tmp_path, "def test_probe():\n    assert False\n",
+        *FAILURE_OPTIONS, RUN_ID_OPTION, run_id.hex,
+        expected=RUN_ID_COLLISION_EXIT_CODE, finalized=False,
+    )
+
+    assert manifest.read_bytes() == original
 
 
 def read_failure_attachment(tmp_path, report):
