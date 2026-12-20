@@ -15525,3 +15525,234 @@ Added 156 agentic tests without coding-agent invocation.
 Chapter 9 progress: 25/40 sublessons (62.5%).
 
 Next: Lesson 9.5 final integration and PR qualification.
+
+## Lesson 9.5 - Final Integration Checkpoint
+
+Date: 2026-12-20.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #96.
+- Merge commit: 66ea0b5fd32fb71f83ed8747a46cf31b1e724f1c.
+- Verified feature and merged tree:
+  d18dc87248b927dc17aebba8503953667682aa61.
+- Post-merge CI run 50670652541: all three required jobs passed.
+- Windows regression: 3330 passed, five expected skips.
+- Hosted native and container regressions:
+  3334 passed, one expected skip each.
+- Hosted sequential GAD: 53/53 passed.
+- Agentic targeted regression: 746/746 passed.
+- Five sublessons and 156 new tests delivered without coding-agent invocation.
+- Local and remote feature/lesson-9.5 deleted; main synchronized and clean.
+- Strict image security exit code 42 with 14 HIGH findings.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Live-model qualification, live GAD adapter execution, descendant
+  termination, unattended execution, production approval infrastructure
+  and persistent plan-to-review association remain unqualified.
+- Chapter 9 progress: 25/40 sublessons (62.5%).
+
+## Lesson 9.6.1 - Structured Diagnostic Evidence Consumption
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Repository preflight verified synchronized main, the accepted merge
+  and tree identities, Python 3.12.1 and dependency integrity.
+- Reused the existing validated, run-owned publication snapshot and
+  strict report reconstruction; no second report read or new schema.
+- Projected immutable, typed failed-phase and incomplete-execution
+  observations using allowlisted categories and opaque UUIDs only.
+- Bound the diagnostic snapshot to the execution result run identity.
+- Preserved native status, report outcome, run issues and reconciliation.
+- Distinguished empty accepted evidence from unavailable or invalid evidence.
+- Prioritized known failures and explicitly counted observations omitted
+  beyond the 256-execution bound; no completeness inference from omission.
+- No raw output, exception messages, native identifiers, model calls,
+  classification, reruns, or workflow authorization.
+- Older summary-only contracts remain representable without diagnostic
+  snapshots; they do not establish diagnostic evidence availability.
+- Prepared 40 new tests and extended the existing isolated execution probes.
+- Scratch Linux check against verified repository source blobs:
+  796 passed across agentic and existing failure-evidence tests.
+  This is not hosted CI qualification.
+- Windows combined regression: 796/796 passed in 24.57 seconds.
+- All 40 new diagnostic evidence tests passed.
+- Compilation, dependency integrity and whitespace validation passed.
+- No new project dependencies or coding-agent invocation.
+- Full regression deferred to the applicable Lesson 9.6 integration gate.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 26/40 sublessons (65%).
+
+Next: Lesson 9.6.2 - Specification, Test, Environment and Product Issues.
+
+## Lesson 9.6.2 - Specification, Test, Environment and Product Issues
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Independently verified Lesson 9.6.1 feature commit
+  cb2735187aa5b577a95c87ab5807be5c0ebbd250 and all six changed files.
+- Implemented strict, immutable failure classification proposals for
+  specification gaps, test defects, environment or infrastructure issues,
+  suspected product defects and insufficient evidence.
+- Selected a single observed execution or run issue from the existing
+  application-owned diagnostic snapshot; rejected unrelated, missing and
+  omitted execution identities and unavailable or summary-only evidence.
+- Bound each proposal to a deterministic digest of its selected evidence
+  and bounded, separately reviewed corroborating facts.
+- Required category-specific corroboration; diagnostic error categories
+  alone do not establish causes. Inconsistent evidence permits only
+  insufficient evidence. Non-environment proposals require an observed
+  failed execution. Confirmed product defects are not model proposals.
+- Corroborating facts are application-owned, synthetic in qualification;
+  production provenance and source-review verification remain unqualified.
+- Reused structured response parsing, bounded provider execution and
+  deterministic mock provider. No arbitrary model prose, confidence,
+  disposition approval, reruns, verdict changes or workflow transitions.
+- Prepared 53 new tests. Scratch Linux checks against verified source:
+  849 passed across agentic and existing failure-evidence tests.
+  This is not hosted CI qualification.
+- Windows combined regression: 849/849 passed in 16.53 seconds.
+- All 53 new classification tests passed.
+- Compilation and dependency integrity passed.
+- No new project dependencies, live model calls or coding-agent invocation.
+- Full regression deferred to the Lesson 9.6 integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; existing security
+  findings and qualification limitations preserved.
+
+Chapter 9 progress: 27/40 sublessons (67.5%).
+
+Next: Lesson 9.6.3 - Confidence, Uncertainty and Evidence Sufficiency.
+
+## Lesson 9.6.3 - Confidence, Uncertainty and Evidence Sufficiency
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Independently verified Lesson 9.6.2 feature commit
+  c84fe86103915c346b97bbb13fd0e9ab2bacce8f and all three changed files.
+- Introduced deterministic evidence sufficiency and qualitative confidence,
+  derived in the application rather than accepted from a model.
+- Distinguished insufficient and limited evidence, sufficient evidence
+  for a hypothesis, and failure triage not applicable to a complete
+  passing run. No-tests collection remains distinct from a passing run.
+- Explicitly recorded unavailable, invalid, incomplete, inconsistent,
+  summary-only, unobserved and omitted diagnostic evidence, missing and
+  truncated phases, run issues and operational reconciliation.
+- Rebound typed classification proposals to the exact selected case;
+  rejected stale, malformed, unsupported and contradictory proposals.
+- Preserved native exit codes and actual outcomes independently.
+- Multiple plausible causes and incomplete observations limit confidence.
+  Maximum moderate confidence supports a hypothesis only; it is not a
+  calibrated probability or confirmation of root cause.
+- Corroboration provenance remains unqualified. No model calls,
+  privileged actions, reruns, closure or G5 disposition approval.
+- Prepared 55 new tests. Scratch Linux checks against verified source:
+  904 passed across agentic and existing failure-evidence tests.
+  This is not hosted CI qualification.
+- Windows combined regression: 904/904 passed in 22.48 seconds.
+- All 55 new assessment tests passed.
+- Compilation, dependency integrity and whitespace validation passed.
+- No new project dependencies or coding-agent invocation.
+- Full regression deferred to the Lesson 9.6 integration gate.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 28/40 sublessons (70%).
+
+Next: Lesson 9.6.4 - Controlled Reruns and Defect Report Generation.
+
+## Lesson 9.6.4 - Controlled Reruns and Defect Report Generation
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Independently verified Lesson 9.6.3 feature commit
+  af8c178d20635d79de96f8c104975fcfa39f68db and all four changed files.
+- Added application-owned in-memory execution receipts retaining the
+  exact authorized profile, workflow identity and source revision.
+- Introduced controlled rerun preparation from the latest adapter result
+  and the immediately following verified triage revision.
+- Reused workflow re-execution allowance and explicit transition approval
+  separately from the fresh revision-bound pytest execution grant.
+- Preserved session attempt limits, resource reconciliation, sequential
+  GAD constraints, run-identity collision checks and fixed tool arguments.
+- Rejected stale, substituted, cross-session and unsupported rerun plans.
+  Specification and test issues require review rather than direct rerun.
+- Preserved original and new execution identities and native outcomes.
+  Failed execution authorization after an approved transition leaves the
+  execution state recorded without launching or automatically retrying.
+- Generated deterministic, unpublished suspected product defect drafts
+  bound to the selected diagnostic case and classification proposal.
+  Missing reproduction details, product behavior, environment and severity
+  remain explicit; no invented details or confirmed defect claims.
+- Rerun tests used controlled runner and GAD inspection doubles only.
+  Production approval infrastructure, persistent plan-to-review association,
+  descendant termination, unattended execution and live GAD adapter
+  execution remain unqualified.
+- Prepared 37 new tests. Scratch Linux checks against verified source:
+  941 passed across agentic and existing failure-evidence tests.
+  This is not hosted CI qualification.
+- Windows combined regression: 941/941 passed in 23.47 seconds.
+- All 37 new rerun and defect draft tests passed.
+- Compilation and dependency integrity passed.
+- No new project dependencies, external issue creation, live model calls
+  or coding-agent invocation.
+- Full regression deferred to the Lesson 9.6 integration gate.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 29/40 sublessons (72.5%).
+
+Next: Lesson 9.6.5 - Failure Classification Evaluation.
+
+## Lesson 9.6.5 - Failure Classification Evaluation
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Independently verified Lesson 9.6.4 feature commit
+  69bfcde924f053070f66216d4d99235da2655182 and all four changed files.
+- Introduced a bounded, offline failure classification evaluation over
+  independently labeled synthetic cases using the existing classifier
+  and deterministic evidence assessment.
+- Validate the entire case set and reference labels before invoking the
+  provider; reference labels are not included in model requests.
+- Measure category, evidence sufficiency and joint agreement, incorrect
+  cause assignments and false cause assignments against abstention or
+  non-applicable references.
+- Distinguish accepted causes, explicit abstentions, cases not requiring a
+  model, rejected output, provider failures, budget blocks and deadlines.
+- Record actual attempt and token-accounting deltas from the shared budget.
+  Preserve execution outcomes and avoid reruns, issue publication or
+  automatic disposition approval.
+- The scripted 10-case reference suite achieved 10/10 joint agreement:
+  five accepted causes, two explicit abstentions and three no-model cases;
+  seven mock attempts and 210 synthetic reported tokens.
+  This is deterministic fixture validation, not live-model accuracy.
+- Prepared 31 new evaluation tests, including intentionally incorrect
+  classification, invalid output and budget exhaustion.
+- Scratch Linux checks against verified source: 972 passed across agentic
+  and existing failure-evidence tests; compilation passed.
+  This is not hosted CI qualification.
+- Windows full regression: 3546 passed, 5 expected skips in 353.35 seconds.
+- Lesson 9.6 adds 216 tests. Expected full collection: 3551.
+  Expected Windows regression: 3546 passed, five expected skips.
+  Expected hosted native and container regressions: 3550 passed,
+  one expected skip each. Updated the container regression count guard.
+  The Windows full regression is required before commit and hosted CI
+  qualification before merge; sequential GAD remains 53 tests.
+- No new project dependencies, paid model calls or coding-agent invocation.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+  acceptance remains blocked (exit code 42, 14 HIGH findings).
+- Live-model qualification, live GAD adapter execution, descendant
+  termination, unattended execution, production approval infrastructure
+  and persistent plan-to-review association remain unqualified.
+
+Chapter 9 progress: 30/40 sublessons (75%).
+
+Next: Lesson 9.6 pull request, hosted CI qualification and final integration.

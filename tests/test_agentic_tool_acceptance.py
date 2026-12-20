@@ -236,6 +236,13 @@ def test_real_child_publishes_complete_evidence_and_requires_reconciliation(
     assert result.report_evidence.status is EvidenceStatus.COMPLETE
     assert result.report_evidence.outcome is outcome
     assert result.report_evidence.execution_count == 1
+    diagnostics = result.report_evidence.diagnostics
+    assert diagnostics.run_id == result.run_id
+    assert diagnostics.omitted_execution_count == 0
+    assert len(diagnostics.executions) == (1 if code == 1 else 0)
+    if code == 1:
+        assert diagnostics.executions[0].outcome is ReportOutcome.FAILED
+        assert diagnostics.executions[0].failed_phases[0].phase.value == "call"
     assert result.reconciliation_required
     assert "private probe diagnostic" not in result.model_dump_json()
     (invocation,) = runner.invocations

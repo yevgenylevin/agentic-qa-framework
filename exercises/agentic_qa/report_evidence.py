@@ -18,6 +18,7 @@ from exercises.diagnostics.reporting import ReportIssue, ReportOutcome, SessionS
 from exercises.structured_data.json_strict_parsing import parse_json_strict
 
 from .contracts import _Contract
+from .diagnostic_evidence import DiagnosticSnapshot, project_diagnostic_evidence
 
 
 class EvidenceStatus(StrEnum):
@@ -46,6 +47,7 @@ class ReportEvidence(_Contract):
     coverage_verified: bool = False
     execution_count: Annotated[int, Field(ge=0)] = 0
     issues: tuple[ReportIssue, ...] = ()
+    diagnostics: DiagnosticSnapshot | None = None
 
     @property
     def available(self) -> bool:
@@ -57,12 +59,15 @@ class ReportEvidence(_Contract):
             if (
                 self.outcome is not None or self.session_status is not None
                 or self.coverage_verified or self.execution_count or self.issues
+                or self.diagnostics is not None
             ):
                 raise ValueError("Unavailable or invalid evidence cannot contain report facts.")
             return self
 
         if self.outcome is None or self.session_status is None:
             raise ValueError("Available evidence requires a report outcome and session status.")
+        if self.diagnostics is not None:
+            self._validate_diagnostics()
         if self.status is EvidenceStatus.INCOMPLETE:
             if self.outcome not in (ReportOutcome.UNKNOWN, ReportOutcome.FAILED):
                 raise ValueError("Incomplete evidence requires an unknown or failed outcome.")
@@ -77,6 +82,21 @@ class ReportEvidence(_Contract):
             raise ValueError("Execution count does not match the complete report outcome.")
         return self
 
+    def _validate_diagnostics(self) -> None:
+        snapshot = self.diagnostics
+        observed = snapshot.executions
+        relevant_count = len(observed) + snapshot.omitted_execution_count
+        if relevant_count > self.execution_count:
+            raise ValueError("Diagnostic observations exceed report execution count.")
+        if any(item.outcome is ReportOutcome.FAILED for item in observed):
+            if self.outcome is not ReportOutcome.FAILED:
+                raise ValueError("Diagnostic failures disagree with report outcome.")
+        if self.status in (EvidenceStatus.COMPLETE, EvidenceStatus.INCONSISTENT):
+            if any(not item.complete for item in observed):
+                raise ValueError("Complete report cannot contain missing execution phases.")
+            if (self.outcome is ReportOutcome.FAILED) != bool(relevant_count):
+                raise ValueError("Complete report outcome disagrees with diagnostic observations.")
+
 
 def assess_publication(checkout: Path, run_id: UUID, native_exit_code: int) -> ReportEvidence:
     """Return approved report facts for one completed invocation."""
@@ -89,6 +109,7 @@ def assess_publication(checkout: Path, run_id: UUID, native_exit_code: int) -> R
             or _json_bytes(evidence) != _json_bytes(FailureEvidence(report).to_dict())
         ):
             return ReportEvidence(status=EvidenceStatus.INVALID)
+        diagnostics = project_diagnostic_evidence(report)
     except PublicationUnavailable:
         return ReportEvidence(status=EvidenceStatus.UNAVAILABLE)
     except (PublicationValidationError, TypeError, ValueError, RecursionError):
@@ -108,4 +129,5 @@ def assess_publication(checkout: Path, run_id: UUID, native_exit_code: int) -> R
         coverage_verified=report.coverage_verified,
         execution_count=len(report.executions),
         issues=report.issues,
+        diagnostics=diagnostics,
     )
