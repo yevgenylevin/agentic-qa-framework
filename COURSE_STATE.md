@@ -15206,3 +15206,40 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 16/40 sublessons (40%).
 
 Next: Lesson 9.4.2 - Existing Pytest Execution Interface Integration.
+
+## Lesson 9.4.2 - Existing Pytest Execution Interface Integration
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Controlled pytest execution adapter implemented.
+- Verified active execution workflow required.
+- Separate execution authorization bound to workflow identity,
+  source revision and approved regression profile.
+- Application-owned attempt and timeout limits enforced.
+- Attempt reserved before process invocation.
+- Ambient argument overrides and credential variables excluded.
+- Fixed reporting flags and existing pytest interfaces reused.
+- Native output withheld and actual exit codes preserved.
+- Direct-child supervision and bounded cleanup implemented.
+- Further execution blocked when cleanup is unverified.
+- Independent review identified result consistency gap.
+- Shared native exit-code validation rule introduced.
+- Execution-adapter tests: 41/41 passed.
+- Combined agentic targeted regression: 473/473 passed.
+- Isolated sequential and parallel subprocess probes preserved
+  exit codes zero and one respectively.
+- Report allocator unavailable during isolated qualification;
+  successful publication remains unverified.
+- Attempt accounting is session-local. Descendant termination,
+  unattended execution and production authorization remain unqualified.
+- Independent source review, compilation, dependency integrity
+  and whitespace checks passed.
+- No additional dependencies or external model calls.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 17/40 sublessons (42.5%).
+
+Next: Lesson 9.4.3 - Controlled GAD and Browser Execution.
