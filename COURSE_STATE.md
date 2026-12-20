@@ -14876,3 +14876,45 @@ Status: Technical acceptance completed; integration pending.
 - SEC-IMG-001, issue #80 and ARCH-008 remain open.
 
 Next: Lesson 9.2.5 - Mock Provider and Controlled Live-Model Qualification.
+
+## Lesson 9.2.5 - Mock Provider and Controlled Live-Model Qualification
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed within the approved
+offline scope; integration pending.
+
+- Branch: feature/lesson-9.2.
+- Baseline:
+  00f3c6bdae635c8e88290c08687a9582bb808aa2.
+- Reusable deterministic sequential mock provider implemented.
+- Ordered synthetic responses and classified failures supported.
+- Fresh sanitized provider exceptions verified.
+- Scenario exhaustion handled deterministically.
+- Invocation metadata excludes raw request content.
+- Mock provider tests: 22/22 passed.
+- Combined agentic targeted regression: 162/162 passed.
+- Independent source review passed.
+- Compilation and dependency integrity passed.
+- Windows sequential full regression:
+  2742 passed, five expected skips, zero failures.
+- Total collection: 2747 tests.
+- Regression duration: 296.82 seconds.
+- Previous functional baseline preserved.
+- Ollama 0.40.25 installed and local-only server startup verified.
+- Cloud features disabled; loopback binding verified.
+- Local inference deferred with user agreement due to
+  insufficient available host memory.
+- No actual model invocation or paid API expenditure.
+- Real-provider behavior, transport timeout enforcement and
+  actual billing accuracy remain unqualified.
+- No additional framework dependencies.
+- Existing CI, execution and security boundaries preserved.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Lesson 9.2 technical scope completed: 5/5 sublessons,
+within the approved acceptance boundaries.
+
+Chapter 9 progress: 10/40 sublessons (25%).
+
+Next: Lesson 9.2 final integration and PR qualification.
