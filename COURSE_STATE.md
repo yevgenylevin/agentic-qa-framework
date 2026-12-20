@@ -15626,3 +15626,41 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 27/40 sublessons (67.5%).
 
 Next: Lesson 9.6.3 - Confidence, Uncertainty and Evidence Sufficiency.
+
+## Lesson 9.6.3 - Confidence, Uncertainty and Evidence Sufficiency
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Independently verified Lesson 9.6.2 feature commit
+  c84fe86103915c346b97bbb13fd0e9ab2bacce8f and all three changed files.
+- Introduced deterministic evidence sufficiency and qualitative confidence,
+  derived in the application rather than accepted from a model.
+- Distinguished insufficient and limited evidence, sufficient evidence
+  for a hypothesis, and failure triage not applicable to a complete
+  passing run. No-tests collection remains distinct from a passing run.
+- Explicitly recorded unavailable, invalid, incomplete, inconsistent,
+  summary-only, unobserved and omitted diagnostic evidence, missing and
+  truncated phases, run issues and operational reconciliation.
+- Rebound typed classification proposals to the exact selected case;
+  rejected stale, malformed, unsupported and contradictory proposals.
+- Preserved native exit codes and actual outcomes independently.
+- Multiple plausible causes and incomplete observations limit confidence.
+  Maximum moderate confidence supports a hypothesis only; it is not a
+  calibrated probability or confirmation of root cause.
+- Corroboration provenance remains unqualified. No model calls,
+  privileged actions, reruns, closure or G5 disposition approval.
+- Prepared 55 new tests. Scratch Linux checks against verified source:
+  904 passed across agentic and existing failure-evidence tests.
+  This is not hosted CI qualification.
+- Windows combined regression: 904/904 passed in 22.48 seconds.
+- All 55 new assessment tests passed.
+- Compilation, dependency integrity and whitespace validation passed.
+- No new project dependencies or coding-agent invocation.
+- Full regression deferred to the Lesson 9.6 integration gate.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 28/40 sublessons (70%).
+
+Next: Lesson 9.6.4 - Controlled Reruns and Defect Report Generation.

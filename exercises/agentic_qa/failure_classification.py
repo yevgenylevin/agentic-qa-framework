@@ -5,7 +5,7 @@ import json
 from types import MappingProxyType
 from typing import Annotated, Literal, Self
 
-from pydantic import BeforeValidator, Field, UUID4, model_validator
+from pydantic import BeforeValidator, Field, UUID4, ValidationError, model_validator
 
 from exercises.diagnostics.reporting import ReportIssue, ReportOutcome, SessionStatus
 
@@ -192,14 +192,16 @@ class FailureClassificationProposal(_Contract):
         return self
 
 
-def parse_failure_classification(
-    response: ModelResponse, case: TriageCase,
+def bind_failure_classification(
+    proposal: FailureClassificationProposal, case: TriageCase,
 ) -> FailureClassificationProposal:
-    if type(case) is not TriageCase:
-        raise TriageBindingError("Classification requires an application-owned triage case.")
-    if len(response.content) > _MAX_RESPONSE_CHARS:
-        raise StructuredOutputError("validation")
-    proposal = parse_structured_response(response, FailureClassificationProposal)
+    """Revalidate a typed proposal and bind it to the current application-owned case."""
+    if type(case) is not TriageCase or type(proposal) is not FailureClassificationProposal:
+        raise TriageBindingError("Classification requires an application-owned triage case and typed proposal.")
+    try:
+        proposal = FailureClassificationProposal.model_validate(dict(proposal), strict=True)
+    except (ValidationError, ValueError, TypeError):
+        raise TriageBindingError("Classification proposal is invalid.") from None
     if proposal.case_digest != case.digest:
         raise TriageBindingError("Classification refers to a different diagnostic case.")
     if proposal.category == "insufficient_evidence":
@@ -214,6 +216,18 @@ def parse_failure_classification(
     if any(available.get(reference) != required_kind for reference in proposal.supporting_fact_ids):
         raise TriageBindingError("Proposed cause lacks matching corroboration.")
     return proposal
+
+
+def parse_failure_classification(
+    response: ModelResponse, case: TriageCase,
+) -> FailureClassificationProposal:
+    if type(case) is not TriageCase:
+        raise TriageBindingError("Classification requires an application-owned triage case.")
+    if len(response.content) > _MAX_RESPONSE_CHARS:
+        raise StructuredOutputError("validation")
+    return bind_failure_classification(
+        parse_structured_response(response, FailureClassificationProposal), case,
+    )
 
 
 _INSTRUCTIONS = (
