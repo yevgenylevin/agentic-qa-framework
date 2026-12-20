@@ -15407,3 +15407,29 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 21/40 sublessons (52.5%).
 
 Next: Lesson 9.5.2 - Risk Assessment and Test Prioritization.
+
+## Lesson 9.5.2 - Risk Assessment and Test Prioritization
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented strict, immutable risk assessment proposals.
+- Validated requirement identity, revision and source excerpts.
+- Enforced unique risk identifiers within each proposal.
+- Introduced application-owned impact and likelihood scoring.
+- Derived priorities deterministically, including critical-impact escalation.
+- Implemented stable risk prioritization.
+- Rejected model-supplied scores, priorities and approval claims.
+- Reused existing bounded model execution and deterministic mock provider.
+- Risk proposals do not establish assessment completeness or satisfy G2.
+- All 32 new risk assessment tests passed within combined regression.
+- Combined agentic regression: 651/651 passed in 14.94 seconds.
+- Compilation, dependency integrity and whitespace checks passed.
+- No additional dependencies, live model calls or coding-agent invocation.
+- Full regression deferred under the risk-based regression policy.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 22/40 sublessons (55%).
+
+Next: Lesson 9.5.3 - Boundary Values, Negative Scenarios and Test Data.
