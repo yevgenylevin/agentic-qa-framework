@@ -15007,3 +15007,32 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 11/40 sublessons (27.5%).
 
 Next: Lesson 9.3.2 - Deterministic Quality Gates.
+
+## Lesson 9.3.2 - Deterministic Quality Gates
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented five deterministic quality gates using
+  strict and immutable readiness evidence contracts.
+- Canonical workflow transition resolution reused.
+- Missing, mismatched and insufficient evidence blocks gates.
+- Feedback and finalization distinguished from satisfied gates.
+- Gate evaluation does not authorize execution.
+- Actual test outcomes remain independent of gate satisfaction.
+- Independent review identified decision consistency gap.
+- Corrected gate, status and reasons to derive from evidence
+  instead of accepting independently supplied decisions.
+- Quality gate tests: 54/54 passed.
+- Combined agentic targeted regression: 304/304 passed.
+- Independent source review, compilation, dependency integrity
+  and whitespace checks passed.
+- Evidence provenance and actual report validation remain pending.
+- No additional dependencies or external model calls.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 12/40 sublessons (30%).
+
+Next: Lesson 9.3.3 - Workflow Persistence and Recovery.
