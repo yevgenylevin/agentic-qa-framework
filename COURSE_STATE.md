@@ -15433,3 +15433,30 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 22/40 sublessons (55%).
 
 Next: Lesson 9.5.3 - Boundary Values, Negative Scenarios and Test Data.
+
+## Lesson 9.5.3 - Boundary Values, Negative Scenarios and Test Data
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented strict integer range and string-length constraints.
+- Bound constraints to requirement identity, revision and source excerpts.
+- Generated deterministic three-point boundary value candidates.
+- Generated synthetic negative-type scenarios.
+- Deduplicated overlapping boundaries and handled narrow ranges.
+- Preserved immutable candidate contracts.
+- Derived data values and expected acceptance from explicit constraints.
+- Candidate identifiers do not establish approved scenario identity.
+- Actual execution outcomes remain independent of expected acceptance.
+- Source binding does not establish semantic correctness or approval.
+- All 31 new data design tests passed within combined regression.
+- Combined agentic regression: 682/682 passed in 15.14 seconds.
+- Compilation, dependency integrity and whitespace checks passed.
+- No additional dependencies, live model calls or coding-agent invocation.
+- Full regression deferred under the risk-based regression policy.
+- Existing security findings and qualification limitations preserved.
+
+Chapter 9 progress: 23/40 sublessons (57.5%).
+
+Next: Lesson 9.5.4 - Test Selection and Proposed New Scenarios.
