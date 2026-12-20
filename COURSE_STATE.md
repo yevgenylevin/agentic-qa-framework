@@ -15487,3 +15487,41 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 24/40 sublessons (60%).
 
 Next: Lesson 9.5.5 - Requirements Traceability and Coverage Gates.
+
+## Lesson 9.5.5 - Requirements Traceability and Coverage Gates
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Implemented immutable multi-requirement traceability plans.
+- Validated required scenario, risk and data candidate mappings.
+- Revalidated selections against revision-scoped catalog metadata.
+- Excluded unapproved draft scenarios from coverage.
+- Derived missing coverage deterministically.
+- Introduced coverage review bound to the exact plan digest,
+  workflow identity and source revision.
+- Rejected missing, denied, malformed, stale and mismatched reviews.
+- Integrated coverage evidence with the existing G3 quality gate.
+- Verified separate execution authorization using the existing controller.
+- Preserved safe-report disclosure restrictions.
+- All 32 new traceability tests passed.
+- Combined agentic regression: 746/746 passed in 16.37 seconds.
+- Windows sequential full regression:
+  3330 passed, five expected skips, zero failures.
+- Total collection: 3335 tests.
+- Regression duration: 322.38 seconds.
+- Updated hosted container expected passing count to 3334.
+- Compilation, dependency integrity and whitespace checks passed.
+- Production approval infrastructure and persistent plan-to-review
+  association remain deferred.
+- No additional dependencies, live model calls or coding-agent invocation.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Existing live-model and execution qualification limitations preserved.
+
+Lesson 9.5 technical scope completed: 5/5 sublessons.
+Added 156 agentic tests without coding-agent invocation.
+
+Chapter 9 progress: 25/40 sublessons (62.5%).
+
+Next: Lesson 9.5 final integration and PR qualification.

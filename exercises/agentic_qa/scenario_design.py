@@ -130,6 +130,13 @@ def parse_scenario_selection(
     if len(response.content) > _MAX_RESPONSE_CHARS:
         raise StructuredOutputError("validation")
     proposal = parse_structured_response(response, ScenarioSelectionProposal)
+    return validate_scenario_selection(proposal, context)
+
+
+def validate_scenario_selection(
+    proposal: ScenarioSelectionProposal, context: ScenarioDesignContext
+) -> ScenarioSelectionProposal:
+    """Validate references independently of the model-response transport."""
     req = context.requirement
     if (proposal.requirement_id, proposal.revision) != (req.requirement_id, req.revision):
         raise AnalysisBindingError("Scenario selection requirement identity or revision mismatch.")
