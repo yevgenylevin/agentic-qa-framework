@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from traceback import format_exception
 from uuid import UUID, uuid4
 
 import pytest
@@ -513,3 +514,221 @@ def test_failed_persistence_does_not_consume_approval_or_retry_allowance(setup, 
 def test_workflow_limits_require_strict_nonnegative_integers(rollbacks, reexecutions):
     with pytest.raises(ValidationError):
         WorkflowLimits(max_rollbacks=rollbacks, max_reexecutions=reexecutions)
+
+
+def _unavailable_approval_source(approval_id):
+    raise RuntimeError("private approval service diagnostic")
+
+
+def test_approval_lookup_failure_during_advancement_preserves_rollback_allowance(setup, monkeypatch):
+    path, approvals, controller = setup
+    risk = _reach(controller, approvals, controller.initialize(), WorkflowPhase.RISK_PLANNING)
+    event = WorkflowEvent.SPECIFICATION_GAP_FOUND
+    approval_id = approvals.record(_binding(risk, event))
+    before = path.read_bytes()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(approvals, "lookup", _unavailable_approval_source)
+        with pytest.raises(WorkflowControlError) as error:
+            controller.advance(_proposal(risk, event), approval_id=approval_id)
+
+    assert error.value.kind is ControlErrorKind.APPROVAL_LOOKUP_FAILED
+    assert error.value.__cause__ is error.value.__context__ is None
+    assert "private approval service diagnostic" not in "".join(format_exception(error.value))
+    assert path.read_bytes() == before
+    committed = controller.advance(_proposal(risk, event), approval_id=approval_id)
+    assert committed.history[:-1] == risk.history
+    assert committed.history[-1].approval_id == approval_id
+
+
+def test_approval_lookup_failure_during_recovery_preserves_consumed_allowance(setup, monkeypatch):
+    path, approvals, controller = setup
+    risk = _reach(controller, approvals, controller.initialize(), WorkflowPhase.RISK_PLANNING)
+    event = WorkflowEvent.SPECIFICATION_GAP_FOUND
+    rolled_back = controller.advance(
+        _proposal(risk, event), approval_id=approvals.record(_binding(risk, event))
+    )
+    restarted = WorkflowTransitionController(path, limits=LIMITS, approvals=approvals)
+    before = path.read_bytes()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(approvals, "lookup", _unavailable_approval_source)
+        with pytest.raises(WorkflowControlError) as error:
+            restarted.recover()
+
+    assert error.value.kind is ControlErrorKind.APPROVAL_LOOKUP_FAILED
+    assert error.value.__cause__ is error.value.__context__ is None
+    assert "private approval service diagnostic" not in "".join(format_exception(error.value))
+    assert path.read_bytes() == before
+    assert restarted.recover() == rolled_back
+    renewed_risk = _reach(restarted, approvals, rolled_back, WorkflowPhase.RISK_PLANNING)
+    before = path.read_bytes()
+    with pytest.raises(CheckpointError) as budget_error:
+        restarted.advance(
+            _proposal(renewed_risk, event),
+            approval_id=approvals.record(_binding(renewed_risk, event)),
+        )
+    assert budget_error.value.kind is CheckpointErrorKind.ROLLBACK_LIMIT
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("reply", "reason"),
+    [
+        ("unknown", ControlErrorKind.APPROVAL_NOT_FOUND),
+        ("untyped", ControlErrorKind.APPROVAL_MISMATCH),
+        ("wrong_reference", ControlErrorKind.APPROVAL_MISMATCH),
+        ("malformed_binding", ControlErrorKind.APPROVAL_MISMATCH),
+        ("boolean_revision", ControlErrorKind.APPROVAL_MISMATCH),
+    ],
+)
+def test_invalid_lookup_reply_cannot_commit_or_consume_rollback(setup, monkeypatch, reply, reason):
+    path, approvals, controller = setup
+    risk = _reach(controller, approvals, controller.initialize(), WorkflowPhase.RISK_PLANNING)
+    event = WorkflowEvent.SPECIFICATION_GAP_FOUND
+    approval_id = approvals.record(_binding(risk, event))
+    recorded = approvals.records[approval_id]
+    replies = {
+        "unknown": None,
+        "untyped": recorded.model_dump(),
+        "wrong_reference": recorded.model_copy(update={"approval_id": uuid4()}),
+        "malformed_binding": recorded.model_copy(update={"binding": None}),
+        "boolean_revision": recorded.model_copy(
+            update={"binding": recorded.binding.model_copy(update={"source_revision": True})}
+        ),
+    }
+    before = path.read_bytes()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(approvals, "lookup", lambda reference: replies[reply])
+        with pytest.raises(WorkflowControlError) as error:
+            controller.advance(_proposal(risk, event), approval_id=approval_id)
+
+    assert error.value.kind is reason
+    assert error.value.__cause__ is error.value.__context__ is None
+    assert path.read_bytes() == before
+    committed = controller.advance(_proposal(risk, event), approval_id=approval_id)
+    assert committed.history[-1].approval_id == approval_id
+
+
+def test_unprotected_transition_rejects_an_unexpected_approval(setup):
+    path, approvals, controller = setup
+    initial = controller.initialize()
+    event = WorkflowEvent.REQUEST_RISK_PLANNING
+    before = path.read_bytes()
+    approval_id = approvals.record(_binding(initial, event, REQUIREMENTS_READY))
+
+    with pytest.raises(WorkflowControlError) as error:
+        controller.advance(
+            _proposal(initial, event),
+            readiness=_ready(initial, REQUIREMENTS_READY),
+            approval_id=approval_id,
+        )
+
+    assert error.value.kind is ControlErrorKind.APPROVAL_UNEXPECTED
+    assert path.read_bytes() == before
+    advanced = controller.advance(
+        _proposal(initial, event), readiness=_ready(initial, REQUIREMENTS_READY)
+    )
+    assert advanced.history[-1].approval_id is None
+    assert advanced.revision == 1
+
+
+def test_zero_rollback_allowance_blocks_the_first_approved_feedback(tmp_path):
+    path = tmp_path / "workflow.json"
+    approvals = OfflineApprovals()
+    limits = WorkflowLimits(max_rollbacks=0, max_reexecutions=1)
+    controller = WorkflowTransitionController(path, limits=limits, approvals=approvals)
+    risk = _reach(controller, approvals, controller.initialize(), WorkflowPhase.RISK_PLANNING)
+    event = WorkflowEvent.SPECIFICATION_GAP_FOUND
+    approval_id = approvals.record(_binding(risk, event))
+    before = path.read_bytes()
+
+    with pytest.raises(CheckpointError) as error:
+        controller.advance(_proposal(risk, event), approval_id=approval_id)
+
+    assert error.value.kind is CheckpointErrorKind.ROLLBACK_LIMIT
+    assert path.read_bytes() == before
+    assert controller.recover() == risk
+    assert risk.limits == limits
+
+
+def test_zero_reexecution_allowance_permits_first_execution_and_blocks_reentry(tmp_path):
+    path = tmp_path / "workflow.json"
+    approvals = OfflineApprovals()
+    limits = WorkflowLimits(max_rollbacks=1, max_reexecutions=0)
+    controller = WorkflowTransitionController(path, limits=limits, approvals=approvals)
+    initial_execution = _reach(controller, approvals, controller.initialize(), WorkflowPhase.EXECUTION)
+    assert initial_execution.history[-1].request.event is WorkflowEvent.REQUEST_EXECUTION
+    assert initial_execution.history[-1].approval_id in approvals.records
+
+    triage = _reach(controller, approvals, initial_execution, WorkflowPhase.TRIAGE)
+    event = WorkflowEvent.REQUEST_REEXECUTION
+    approval_id = approvals.record(_binding(triage, event))
+    before = path.read_bytes()
+    with pytest.raises(CheckpointError) as error:
+        controller.advance(_proposal(triage, event), approval_id=approval_id)
+
+    assert error.value.kind is CheckpointErrorKind.REEXECUTION_LIMIT
+    assert path.read_bytes() == before
+    assert controller.recover() == triage
+    assert triage.history[: initial_execution.revision] == initial_execution.history
+
+
+def test_workflow_reaches_authorized_finalization_after_rollback_and_recovery(setup):
+    path, approvals, controller = setup
+    initial = controller.initialize()
+    first_design = _reach(controller, approvals, initial, WorkflowPhase.TEST_DESIGN)
+    old_coverage = _ready(first_design, COVERAGE_READY)
+    triage = _reach(controller, approvals, first_design, WorkflowPhase.TRIAGE)
+    feedback = WorkflowEvent.TEST_DESIGN_ISSUE_FOUND
+    rollback_approval = approvals.record(_binding(triage, feedback))
+    revised_design = controller.advance(_proposal(triage, feedback), approval_id=rollback_approval)
+
+    restarted = WorkflowTransitionController(path, limits=LIMITS, approvals=approvals)
+    assert restarted.recover() == revised_design
+    assert revised_design.history[:-1] == triage.history
+    assert revised_design.state.phase is WorkflowPhase.TEST_DESIGN
+
+    execution = WorkflowEvent.REQUEST_EXECUTION
+    renewed_approval = approvals.record(_binding(revised_design, execution, COVERAGE_READY))
+    before = path.read_bytes()
+    with pytest.raises(WorkflowControlError) as error:
+        restarted.advance(
+            _proposal(revised_design, execution), readiness=old_coverage, approval_id=renewed_approval
+        )
+    assert error.value.kind is ControlErrorKind.EVIDENCE_STALE
+    assert path.read_bytes() == before
+
+    rerun = restarted.advance(
+        _proposal(revised_design, execution),
+        readiness=_ready(revised_design, COVERAGE_READY),
+        approval_id=renewed_approval,
+    )
+    closure = _reach(restarted, approvals, rerun, WorkflowPhase.CLOSURE)
+    assert closure.state.status is WorkflowStatus.ACTIVE
+    final_event = WorkflowEvent.FINALIZE_CLOSURE
+    final_approval = approvals.record(_binding(closure, final_event))
+    finalized = restarted.advance(_proposal(closure, final_event), approval_id=final_approval)
+
+    assert restarted.recover() == finalized
+    assert finalized.workflow_id == initial.workflow_id
+    assert finalized.state == WorkflowState(phase=WorkflowPhase.CLOSURE, status=WorkflowStatus.FINALIZED)
+    assert [record.revision for record in finalized.history] == list(range(1, 10))
+    assert [record.request.event for record in finalized.history] == [
+        WorkflowEvent.REQUEST_RISK_PLANNING,
+        WorkflowEvent.REQUEST_TEST_DESIGN,
+        WorkflowEvent.REQUEST_EXECUTION,
+        WorkflowEvent.REQUEST_TRIAGE,
+        feedback,
+        execution,
+        WorkflowEvent.REQUEST_TRIAGE,
+        WorkflowEvent.REQUEST_CLOSURE,
+        final_event,
+    ]
+    assert [record.approval_id for record in finalized.history if record.approval_id is not None] == [
+        triage.history[2].approval_id,
+        rollback_approval,
+        renewed_approval,
+        final_approval,
+    ]

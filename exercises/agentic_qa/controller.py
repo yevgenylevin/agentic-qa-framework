@@ -5,7 +5,8 @@ from pathlib import Path
 from typing import Annotated, Protocol
 from uuid import UUID
 
-from pydantic import UUID4, Field
+from pydantic import UUID4, Field, ValidationError
+from pydantic_core import PydanticSerializationError
 
 from .contracts import _Contract
 from .persistence import (
@@ -164,9 +165,11 @@ class WorkflowTransitionController:
         else:
             if approval is None:
                 raise WorkflowControlError(ControlErrorKind.APPROVAL_NOT_FOUND)
+            if type(approval) is not TrustedApproval:
+                raise WorkflowControlError(ControlErrorKind.APPROVAL_MISMATCH)
+            approval = _validate_approval_reply(approval)
             if (
-                type(approval) is not TrustedApproval
-                or approval.approval_id != approval_id
+                approval.approval_id != approval_id
                 or approval.binding.workflow_id != expected.workflow_id
             ):
                 raise WorkflowControlError(ControlErrorKind.APPROVAL_MISMATCH)
@@ -178,6 +181,15 @@ class WorkflowTransitionController:
                 raise WorkflowControlError(ControlErrorKind.APPROVAL_DENIED)
             return
         raise WorkflowControlError(ControlErrorKind.APPROVAL_LOOKUP_FAILED)
+
+
+def _validate_approval_reply(approval: TrustedApproval) -> TrustedApproval:
+    # Revalidate nested fields even when the source returns an existing model instance.
+    try:
+        return TrustedApproval.model_validate(approval.model_dump(warnings="error"))
+    except (PydanticSerializationError, ValidationError):
+        pass
+    raise WorkflowControlError(ControlErrorKind.APPROVAL_MISMATCH)
 
 
 def _approval_binding(checkpoint: WorkflowCheckpoint, record: TransitionRecord) -> ApprovalBinding:

@@ -15098,3 +15098,35 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 14/40 sublessons (35%).
 
 Next: Lesson 9.3.5 - State Machine Regression and Acceptance.
+
+## Lesson 9.3.5 - State Machine Regression and Acceptance
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Added 11 focused offline acceptance tests.
+- Approval-source outages and malformed responses verified.
+- Corrected malformed approval binding error handling.
+- Zero rollback and re-execution allowances verified.
+- Integrated rollback, recovery and authorized finalization
+  scenario verified across nine sequential revisions.
+- Combined agentic targeted regression: 404/404 passed.
+- Independent source and correction review passed.
+- Windows sequential full regression:
+  2984 passed, five expected skips, zero failures.
+- Total collection: 2989 tests.
+- Duration: 388.95 seconds.
+- Previous regression baseline preserved.
+- Updated hosted container expected passing count to 2988.
+- Mandatory hosted CI qualification remains pending.
+- Production approval infrastructure, evidence provenance,
+  concurrent writers and actual execution remain unqualified.
+- No additional dependencies or external model calls.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Lesson 9.3 technical scope completed: 5/5 sublessons.
+
+Chapter 9 progress: 15/40 sublessons (37.5%).
+
+Next: Lesson 9.3 final integration and PR qualification.
