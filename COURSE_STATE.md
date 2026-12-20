@@ -14939,3 +14939,71 @@ Date: 2026-12-20.
 - Previous local regression evidence retained.
 - Duplicate local regression omitted under the risk-based policy.
 - Mandatory hosted CI requalification required.
+
+## Lesson 9.2 - Final Integration Checkpoint
+
+Lesson 9.2 was merged and independently verified on 2026-12-20
+within the approved offline scope.
+
+- [Pull request #93 and final integration evidence](https://github.com/yevgenylevin/agentic-qa-framework/pull/93).
+- Merge commit `6a21f1ac6eca48a2e44af103641ae63acf021e06`.
+  The merged tree matched the verified feature tree.
+- [Post-merge CI run 50602440361](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50602440361)
+  passed all three required jobs.
+- Native and container regression each passed 2746 tests with one
+  expected skip. Windows regression passed 2742 with five expected skips.
+  Sequential GAD passed 53 and the agentic targeted regression passed 162.
+- Reporting and controlled security qualification passed. Strict image
+  acceptance remains blocked with verdict 42 and 14 high-severity findings.
+  SEC-IMG-001 (issue #80) and ARCH-008 remain open.
+- The feature branch was deleted and local `main` was synchronized and clean.
+- Live-model qualification remains deferred due to insufficient host memory.
+  No model API expenditure was incurred.
+- Chapter 9 progress is 10/40 sublessons (25%).
+
+## Lesson 9.3.1 - STLC States, Events and Transition Contracts
+
+Repository preflight and planning started on 2026-12-20. Local
+`main` and `origin/main` matched the Lesson 9.2 merge commit.
+Python 3.12.1 dependency integrity passed. The documentation-only
+checkpoint reuses the verified Lesson 9.2 regression evidence.
+
+- Use `feature/lesson-9.3` for implementation and include this checkpoint
+  in the Lesson 9.3.1 commit.
+- Translate the six approved STLC phases into typed states and events,
+  with a deterministic transition table and explicit closure finalization.
+  Keep workflow progress independent of test verdicts and release recommendations.
+- Exercise every forward edge, representative specification feedback,
+  an illegal phase skip, and an event after finalization with offline pytest.
+  Verify that rejected transitions leave the input state intact.
+- Implement gate evaluation in 9.3.2, persistence and recovery in 9.3.3,
+  and controlled rollback, retry and human approval in 9.3.4.
+
+Next is the student-led transition-table exercise and implementation
+of the 9.3.1 contracts.
+
+### Lesson 9.3.1 - Technical Acceptance
+
+Date: 2026-12-20.
+
+Status: Technical acceptance completed; integration pending.
+
+- Six approved STLC phases and typed workflow events implemented.
+- Five forward and seven feedback transitions supported.
+- Explicit closure finalization and terminal behavior verified.
+- Strict and immutable workflow contracts introduced.
+- Independent review identified candidate consistency gap.
+- Corrected candidate validation using canonical transition
+  resolution without duplicating the allowlist.
+- Structural transition validity remains separate from authorization.
+- Workflow tests: 88/88 passed.
+- Combined agentic targeted regression: 250/250 passed.
+- Independent source review, compilation, dependency integrity
+  and whitespace checks passed.
+- No additional dependencies or external model calls.
+- Full regression deferred to the applicable integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 9 progress: 11/40 sublessons (27.5%).
+
+Next: Lesson 9.3.2 - Deterministic Quality Gates.
