@@ -16666,3 +16666,39 @@ verification: 1/28 sublessons.
 
 Next: Lesson 10.1.2 - MCP Protocol, Clients, Servers, Tools,
 Resources and Prompts, on feature/lesson-10.1.
+
+## Lesson 10.1.2 - MCP Protocol, Clients, Servers, Tools, Resources and Prompts
+
+Date: 2026-12-21.
+
+Status: Protocol documentation prepared; local documentation
+acceptance, feature commit, push and independent verification pending.
+
+- Lesson 10.1.1 completed and independently verified at commit
+  0df7cda5cc34b33f3238685e86b34c29b8cdbf14, tree
+  a618f6fc7735660b9cd875ff05719313605212b1. Compared with its parent:
+  one commit, three documentation files, 153 insertions and one
+  deletion; all three remote file blob hashes matched the validated
+  patch. Local whitespace validation and a clean branch were reported.
+- Added [MCP protocol fundamentals](docs/mcp-protocol-fundamentals.md),
+  comparing current 2026-07-28 per-request version metadata and
+  discovery with the legacy initialization handshake. Documented
+  host/client/server roles, JSON-RPC, tool/resource/prompt semantics,
+  safe results and errors, and local stdio lifecycle.
+- Prefer an initial local stdio experiment, not a remote service.
+  No SDK or supported implementation version approved yet. Preserve
+  the existing application-owned state, trusted authorization,
+  bounded output and reconciliation; a protocol response is not a
+  test verdict or release decision.
+- Documentation-only; no new executable code, dependency, tests,
+  configuration or CI changes. Reuse Chapter 9 qualification under
+  the risk-based regression policy, without claiming a new run.
+  SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+  No paid requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 2/28 sublessons.
+
+Next: Lesson 10.1.3 - SDK Selection, Dependency Compatibility and
+Local Transport Experiment, on feature/lesson-10.1.
