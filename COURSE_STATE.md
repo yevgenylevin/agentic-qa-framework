@@ -17668,3 +17668,209 @@ lesson integration: 24/28 sublessons.
 
 Next: Lesson 10.6 pull request and integration gates, then Lesson
 10.7.1 - Complete Functional Regression and Acceptance Matrix.
+
+## Lesson 10.6 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #105 merged at dde233fad67cfca2159249ace126f83c4e9b9732;
+  verified tree 29fbe5d4dc9c61163406ed7945138c7c3d43d25b
+  matches feature tip 35cfca91897997e8efff54698bf7d9cb9f63d1fd.
+- Pre-merge CI 50889709407: all four required jobs successful.
+  Post-merge CI 50890610033 initially failed at the sequential GAD
+  Playwright browser/system dependency installation step; the
+  regression step was skipped. Failed-job retry on unchanged source
+  completed successfully. All four jobs independently confirmed
+  successful, including GAD regression. No waived gate or code change.
+- Student confirmed local/remote feature branch deletion and clean
+  synchronized main. Fresh-checkout evidence retained from 10.6.4.
+- Chapter 10: 24/28. Strict image security remains blocked;
+  SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+## Lesson 10.7.1 - Complete Functional Regression and Acceptance Matrix
+
+Date: 2026-12-21.
+
+Status: Final Windows default regression accepted on the exact
+Lesson 10.6 integrated source. Documentation acceptance, commit,
+push and independent remote verification pending.
+
+- Student verified HEAD dde233fad67cfca2159249ace126f83c4e9b9732
+  and created feature/lesson-10.7. Python pip check reported no
+  broken requirements; compileall of exercises, tests,
+  integration_tests and conftest.py reported no errors.
+- Python pytest -q -n 0: 3809 passed, five expected skips in
+  362.31 seconds (3814 executions). Working tree remained clean.
+  This is a new full Windows regression, matching the baseline.
+- Reuse the independently verified optional MCP 59/59, fresh
+  checkout usability, three scripted capstone lanes, real native
+  execution and hosted native/container/GAD evidence within their
+  recorded scopes. No duplicate local MCP/native capstone run
+  or new strict image scan is asserted.
+- Updated README verification checkpoint and consolidated final
+  functional acceptance in docs/final-attack-surface-audit.md.
+  Functional source acceptance does not approve image security,
+  scenario-level execution, release, deployment or unattended use.
+  Historical strict exit 42 / 14 HIGH; SEC-IMG-001, #80 and ARCH-008
+  remain open. Public source/history and artifact disclosure review,
+  owner licensing decision and publication authorization remain due.
+- No executable, dependency, test or workflow changes. Preserve
+  all mandatory final CI jobs and independent source/tree review.
+  Keep one feature branch through 10.7.4; prepare the closure
+  gate in 10.7.2 and execute the final PR/merge only after all
+  four sublesson commits are independently verified. Do not claim
+  course closure before the final integrated tree and CI pass.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 25/28 sublessons.
+
+Next: Lesson 10.7.2 - Final CI, Independent Merge Verification
+and Course Closure, on feature/lesson-10.7.
+
+## Lesson 10.7.2 - Final CI, Independent Merge Verification and Course Closure
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.7.1 commit 996aa180a334867493e464450ecd8966e0fa670c
+independently verified. Remote feature tip identical, all three blob
+hashes match; comparison with main shows one documentation-only commit.
+
+Status: Final integration and closure gate prepared; actual final
+merge, post-merge verification and course closure remain pending.
+Keep the agreed single lesson branch through 10.7.4. Do not merge
+early or mark the course completed on this preparation alone.
+
+### Final integration gate (execute after 10.7.4)
+
+1. Verify all four sublesson commits independently, clean synchronized
+   feature tip, expected changed paths, source and documentation
+   consistency, and whitespace. Review the complete comparison with
+   main. Record the exact tip commit and tree.
+2. Reuse 10.7.1 Windows full regression, dependency and compilation
+   evidence if all subsequent changes are documentation-only. Reuse
+   independently qualified optional and capstone evidence within
+   scope; rerun applicable tests if executable inputs changed.
+3. Open the Lesson 10.7 PR against main after technical acceptance.
+   Require all four jobs for the exact feature tip: native reporting,
+   container/security evidence, sequential GAD, optional MCP.
+   Treat failed, skipped or missing jobs as unmet. For infrastructure
+   failures, identify the failed step before any unchanged-source retry.
+4. Obtain student authorization and perform a regular merge with
+   exact head matching. Confirm PR merged and remote main identity;
+   pull with --ff-only, compare feature and merged tree hashes,
+   and independently verify source equivalence.
+5. Independently verify all four required jobs on the merged source.
+   Do not waive failures or count historical/reused evidence as a
+   fresh run. Delete the feature branch locally/remotely only after
+   successful merge verification; confirm synchronized clean main.
+6. Record PR, verified feature/merge commits and tree, pre/post-merge
+   run IDs and conclusions, final functional regression and retained
+   limitations in the closing checkpoint. The course is complete only
+   after this gate. Any durable checkpoint recorded before the merge
+   must remain conditional; retain actual final evidence in the PR
+   and verification record without an unauthorized main commit.
+
+The completed educational source portfolio is not production release
+approval. The strict image gate remains blocked (historical exit 42,
+14 HIGH); SEC-IMG-001, issue #80 and ARCH-008 remain open. G4 native
+cleanup remains unconfirmed; model/review examples are scripted.
+Source-only release and external publication are separate decisions,
+subject to disclosure review, licensing scope and explicit approval.
+No paid APIs or additional credits.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 26/28 sublessons; final integration gate pending.
+
+Next: Lesson 10.7.3 - GitHub Presentation, Project Metadata and
+Release Preparation, on feature/lesson-10.7.
+
+## Lesson 10.7.3 - GitHub Presentation, Project Metadata and Release Preparation
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.7.2 commit 656a7fc130428377a25076fccea624e7c09d06e3
+independently verified; remote tip and COURSE_STATE.md blob matched.
+
+Status: Scoped disclosure review and source-only portfolio preparation
+accepted; documentation commit, push and independent verification pending.
+
+- Student used free Gitleaks 8.30.1. Redacted history scan of all
+  locally reachable refs: 647 commits, ~6.98 MB, exit 1 / one
+  finding. Extracted HEAD archive scan: ~4.67 MB, exit 1 / one
+  finding. Independent source review verified the same synthetic
+  loopback test credential in tests/test_final_api_integration.py
+  (historical commit 51128bef68843681f131596758f0a35fb2bd27df,
+  line 116; reviewed HEAD line 121). Neither finding is a confirmed
+  real credential. No scanner suppression or history rewrite.
+- Reviewed active Actions artifact inventory: exactly one historical
+  approved synthetic failure qualification artifact (ID 17305845489).
+  Matched independent Lesson 8.5.4 four-file archive verification;
+  scheduled expiration 2026-12-26. No new upload or deletion.
+  PR #105 pre/post-merge artifact listings independently empty.
+- Public repo metadata observed: multi-agent description, no topics,
+  no declared license, no releases. Proposed accurate description,
+  topics and source-only release draft in
+  docs/portfolio-documentation-audit.md. No public metadata, license,
+  tag or release changes authorized or performed.
+- Scoped source/history scan and previously verified artifact/demo
+  safeguards are not an exhaustive historical log/secret audit.
+  Review final documentation delta and ownership/provenance before
+  approving any source release. Keep strict security blocked
+  (historical exit 42 / 14 HIGH), SEC-IMG-001, issue #80, ARCH-008
+  open; native G4 unconfirmed; no production, image or live-model
+  claims. Preserve final integration gate and separate authorization
+  for publication. No executable changes or repeat regression needed.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 27/28 sublessons; final integration gate pending.
+
+Next: Lesson 10.7.4 - Interview Demonstration, CV Description
+and LinkedIn Presentation Preparation, on feature/lesson-10.7.
+
+## Lesson 10.7.4 - Interview Demonstration, CV Description and LinkedIn Presentation Preparation
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.7.3 commit 311570c31fe935af007c59d5261cc575fea9696c
+independently verified; remote tip and both changed blob hashes matched.
+
+Status: Final sublesson portfolio materials prepared. Documentation
+acceptance, commit, push, independent verification and final lesson
+integration remain pending. All curricular sublessons will be complete
+on accepted remote verification; course closure requires the final gate.
+
+- docs/portfolio-presentation.md provides 30-second recruiter,
+  five-minute QA lead and 15-minute technical interview walkthroughs.
+  Uses the fresh-checkout verified pagination smoke, MCP fixture,
+  planning and reviewed/degraded demonstrations, and bounded
+  engineering evidence. Distinguishes actual versus simulated
+  execution, verified versus unsupported capabilities, and failure
+  observations versus root cause.
+- Draft CV descriptions and LinkedIn announcement prepared; keep CV
+  project ongoing pending final integration and owner review.
+  No CV edit, external posting, repository metadata change,
+  release/tag creation or license grant. The public README and
+  reviewer guide remain the primary technical entry points.
+- Disclosure review: new documents contain only reviewed project
+  facts, sanitized summary counts, public links and illustrative
+  execution commands. No scanner values, raw artifacts or private
+  local paths included. Preserve source-only publication conditions,
+  no image promotion, security block, open SEC-IMG-001 / issue #80
+  and ARCH-008, unconfirmed native G4, scripted model/simulated
+  closure limits. No paid services, additional agent credits or
+  executable changes.
+- Reuse final 10.7.1 Windows full regression 3809 passed, five
+  expected skips, dependency and compilation evidence while source
+  equivalence holds. Reuse verified 59/59 MCP and preceding capstone
+  qualification within scope. Complete final source/documentation
+  review, mandatory four-job CI, regular authorized merge, matching
+  trees, independent post-merge CI verification and branch cleanup
+  according to the 10.7.2 gate. Do not declare the course closed
+  until these actual results are confirmed.
+
+Chapter 10 progress after documentation acceptance and independently
+verified push: 28/28 sublessons. Final course integration pending.
+
+Next: Final Lesson 10.7 pull request, integration and course closure.

@@ -116,3 +116,84 @@ or mandatory cross-repository checkout are needed.
 No runtime files change in this audit. Reuse Lesson 10.5/10.4
 verified functional evidence, with mandatory applicable lesson CI
 and independent verification retained.
+
+## Lesson 10.7.3 - Source portfolio and release preparation
+
+Date: 2026-12-21. Reviewed feature commit
+`656a7fc130428377a25076fccea624e7c09d06e3`.
+
+### Disclosure review
+
+- Student ran Gitleaks 8.30.1 locally, with redaction, across all
+  locally reachable refs: 647 commits, approximately 6.98 MB,
+  exit 1, one generic-api-key finding.
+- Separately scanned an extracted Git archive of the reviewed HEAD:
+  approximately 4.67 MB, exit 1, one finding under the same rule
+  and file. The historical location was tests/test_final_api_integration.py
+  line 116 at 51128bef68843681f131596758f0a35fb2bd27df;
+  the current location was line 121.
+- Independent review established the identical literal is a
+  synthetic test credential. It is written to a temporary
+  environment file, used by an owned loopback VirtualService,
+  with process-environment isolation and diagnostic non-disclosure
+  assertions. No external service credential is involved in the
+  demonstrated path. Both findings classified as the same
+  non-secret test fixture. No suppression, history rewrite or
+  scanner-exit modification. Do not publish the value or reports.
+- This is a bounded rule-based scan of locally reachable history
+  and the committed source archive, not proof of absence of all
+  secrets, deleted remote-only refs, binary contents or historical
+  CI log disclosure. Keep the private scanner reports out of Git.
+- Repository-wide Actions artifact inventory: one active artifact,
+  qa-failure-qualification-50477030679-1 (ID 17305845489,
+  1478 bytes). Independently matched the previously approved
+  four-file synthetic failure artifact from Lesson 8.5.4; contents,
+  manifest and digests had been verified at publication. Created
+  2026-12-19T10:36:33Z, scheduled expiration 2026-12-26T10:36:32Z;
+  actual expiration not yet observed. No deletion or new upload.
+  PR #105 pre/post-merge artifact listings empty. Reuse the
+  verified synthetic demo outputs and safe CI reporting controls;
+  no claim of exhaustive historical log inspection.
+
+### Proposed public metadata (owner approval pending)
+
+Description: Python QA automation framework with Playwright, Pytest,
+API/database testing, Docker CI/CD and controlled agentic QA through MCP.
+
+Topics: qa-automation, agentic-ai, mcp, python, pytest, playwright,
+api-testing, docker, github-actions, llm.
+
+Observed current metadata: public, description refers to multi-agent
+testing, no repository topics, no declared license, no releases.
+Keep the repository name and visibility unchanged. The README
+already distinguishes actual execution, simulated closure and
+unsupported scopes; do not imply autonomous multi-agent deployment.
+
+### Source-only portfolio release draft
+
+Suggested title: Agentic QA Framework - Portfolio milestone.
+Suggested tag: v0.1.0-portfolio (proposal only, not created).
+
+Draft release scope:
+
+- Python 3.12 automation framework with Playwright UI, API/contract,
+  database, reporting, Docker and GitHub Actions qualification.
+- Controlled scripted requirements-to-closure workflow and optional
+  MCP 2.4.0 integration; separate operator authorization.
+- Windows default regression 3809 passed / five expected skips;
+  qualified hosted native/container 3813 passed / one expected skip
+  each; sequential GAD 53/53; optional MCP 59/59.
+- Strict image security blocked (historical exit 42, 14 HIGH);
+  SEC-IMG-001 / issue #80 and ARCH-008 open. Native G4 blocked
+  on unconfirmed descendant cleanup. Scripted proposals/reviews
+  and simulated closure, advisory NO GO; no release authority.
+
+Decision: prepare source-only portfolio materials, not a deployable
+product or image release. Before creating any release or tag, verify
+the final merged tree and mandatory CI, review final documentation
+and disclosure delta, confirm ownership/provenance and license
+wording with the owner, and obtain explicit authorization.
+No bundled image, binary, dependency, raw report or diagnostic
+attachments. Keep attribution and current no-project-license status
+unless the owner separately authorizes a license. Metadata changes,
+release/tag creation and external distribution remain pending.
