@@ -15856,3 +15856,84 @@ Next: Lesson 9.7.2 - Feedback Loops and Clarification Records.
 - Windows combined regression: 1012/1012 passed in 31.37 seconds.
 - Compilation, dependency integrity and Git whitespace validation passed.
 - Technical acceptance completed; independent remote verification pending.
+
+### Lesson 9.7.1 - Independent Remote Verification
+
+- Feature commit: 9bb9937e539697692ce8fe185572ed31e4bf230b.
+- Verified feature tree: 5063e6b041567e2cfa1cf9e0c13b24e8e4653822.
+- Parent matches the Lesson 9.6 verified merge commit.
+- Independently verified all three changed file blobs, including
+  the Windows acceptance record; 885 insertions, zero deletions.
+- Sublesson completed and independently verified; final Lesson 9.7
+  integration remains pending.
+
+Chapter 9 progress: 31/40 sublessons (77.5%).
+
+## Lesson 9.7.2 - Feedback Loops and Clarification Records
+
+Date: 2026-12-21.
+
+Status: Implementation and scratch validation prepared; local Windows
+acceptance, separate feature commit, push and remote verification pending.
+
+- Extended the existing orchestration session with trusted application-owned
+  specification, risk and test-design feedback records. Bind proposals to
+  the current workflow ID, transition revision, phase, requirement ID,
+  requirement revision and source digest; triage feedback additionally
+  requires the current execution run ID.
+- Reuse the existing controller for the three rollback events, independent
+  transition approval, revision checks and rollback/reexecution allowances.
+  No model response authorizes feedback or execution.
+- Specification feedback requires a bounded, trusted clarification record
+  before G1 can pass. Bind the record to the current requirement and relevant
+  findings or specification feedback. Require changed source text, the
+  same requirement ID and the next requirement revision, fresh analysis,
+  and explicit application review. Requirement and checkpoint revisions
+  remain independent; clarification does not invent a new workflow event.
+- Invalidate affected downstream artifacts, coverage review, current
+  execution association and approvals when returning to earlier phases.
+  Retain unaffected requirement analysis or risk/data context where
+  appropriate. Allow the trusted application to supply a corrected catalog
+  and require a new traceability plan and revision-bound coverage review.
+- Replanned execution requires a new transition and separate invocation
+  authorization; shared model, workflow reexecution and adapter attempt
+  allowances are not reset. Preserve a distinct historical plan/receipt
+  association for each execution, including original requirement/scenario
+  revisions, run identity, report evidence and native outcome. Safe
+  history projection excludes source text, raw data and private reasoning.
+- A historical failed run does not become passing after a subsequent run;
+  earlier reviews and invocation authorizations do not grant new execution.
+- Clarification and feedback records are trusted internal inputs, not
+  validated statements of product behavior; private answers/reasons are
+  not forwarded to the model. Revised requirements remain subject to
+  the existing application disclosure boundary.
+- The existing controlled rerun service from Lesson 9.6.4 is unchanged;
+  this forward/replan coordinator does not authorize direct triage-to-
+  execution reruns. Out-of-band transitions invalidate the session.
+- Prepared 38 new feedback tests and retained the 40 orchestration tests.
+  Scratch Linux: 78/78 focused tests and 1050/1050 combined agentic and
+  failure-evidence regression passed; compilation and scratch dependency
+  integrity passed. Verified against the previous sublesson's remote
+  changed-file blobs and the existing verified scratch baseline.
+- No new project dependencies, paid API calls, external issue actions
+  or coding-agent invocation. Full regression and CI acceptance remain
+  the Lesson 9.7 integration gate.
+- Limitations: one requirement, one sequential single-writer application
+  session; clarification records, retained plans, review association and
+  execution lineage are not durable recovery state. Actual scenario-level
+  execution traceability is not established by broad regression profiles.
+  No live model, live GAD adapter, unattended execution or production
+  approval infrastructure qualification. Previous limitations remain.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  acceptance remains blocked (exit code 42, 14 HIGH findings).
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 32/40 sublessons (80%).
+
+Next: Lesson 9.7.3 - QA Closure Reports and Release Recommendations.
+
+### Lesson 9.7.2 - Local Acceptance
+
+- Windows combined regression: 1050/1050 passed in 41.06 seconds.
+- Compilation, dependency integrity and Git whitespace validation passed.
+- Technical acceptance completed; independent remote verification pending.

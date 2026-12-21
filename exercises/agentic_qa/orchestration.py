@@ -12,6 +12,9 @@ from .contracts import _Contract
 from .controller import ScopedReadiness, TransitionProposal, WorkflowTransitionController
 from .data_design import DataConstraint, generate_data_candidates
 from .execution import ExecutionPolicy
+from .feedback import (
+    ClarificationRecord, FeedbackBinding, FeedbackRecord, FeedbackRequest, requirement_digest,
+)
 from .persistence import WorkflowCheckpoint
 from .provider import LLMProvider
 from .pytest_adapter import (
@@ -27,7 +30,9 @@ from .traceability import (
     CoverageReviewBinding, CoverageReviewSource, CoverageScope, ReviewStatus,
     TraceabilityPlan, assess_coverage, build_traceability_plan,
 )
-from .workflow import WorkflowEvent, WorkflowPhase, WorkflowStatus
+from .workflow import (
+    TransitionRequest, WorkflowEvent, WorkflowPhase, WorkflowStatus, resolve_candidate_transition,
+)
 
 
 class PlanningCallLimits(_Contract):
@@ -51,6 +56,10 @@ class OrchestrationErrorKind(StrEnum):
     EXECUTION_ALREADY_ATTEMPTED = "execution_already_attempted"
     COVERAGE_REVIEW_INVALID = "coverage_review_invalid"
     RECEIPT_MISMATCH = "receipt_mismatch"
+    FEEDBACK_SCOPE_MISMATCH = "feedback_scope_mismatch"
+    FEEDBACK_REUSED = "feedback_reused"
+    CLARIFICATION_MISMATCH = "clarification_mismatch"
+    CLARIFICATION_LIMIT = "clarification_limit"
 
 
 class OrchestrationError(ValueError):
@@ -76,6 +85,25 @@ class PlannedExecution(_Contract):
         return self
 
 
+class HistoricalExecution(_Contract):
+    """Internal retained plan and receipt; only the safe projection is shareable."""
+
+    plan: TraceabilityPlan
+    receipt: PlannedExecution
+
+    @model_validator(mode="after")
+    def _validate_association(self) -> Self:
+        if self.plan.digest != self.receipt.review.plan_digest:
+            raise ValueError("Historical execution does not match its reviewed plan.")
+        return self
+
+    def safe_projection(self) -> dict:
+        return {
+            "plan": self.plan.safe_projection(),
+            "receipt": self.receipt.model_dump(mode="json"),
+        }
+
+
 class RequirementsExecutionSession:
     """Coordinate one approved requirement from fresh workflow through execution.
 
@@ -96,7 +124,10 @@ class RequirementsExecutionSession:
         budget: TokenBudget,
         call_limits: PlanningCallLimits,
         reviews: CoverageReviewSource,
+        max_clarifications: int = 0,
     ) -> None:
+        if type(max_clarifications) is not int or max_clarifications < 0:
+            raise ValueError("Clarification allowance must be a nonnegative integer.")
         checkpoint = workflow.recover()
         if (
             checkpoint.revision != 0
@@ -125,6 +156,11 @@ class RequirementsExecutionSession:
         self._review: CoverageReviewBinding | None = None
         self._review_id: UUID | None = None
         self._execution: PlannedExecution | None = None
+        self._max_clarifications = max_clarifications
+        self._feedback: list[FeedbackRecord] = []
+        self._clarifications: list[ClarificationRecord] = []
+        self._history: list[HistoricalExecution] = []
+        self._pending_specification_feedback: UUID | None = None
 
     def _current(self, phase: WorkflowPhase) -> WorkflowCheckpoint:
         checkpoint = self._workflow.recover()
@@ -135,7 +171,7 @@ class RequirementsExecutionSession:
         return checkpoint
 
     def _advance(
-        self, phase: WorkflowPhase, event: WorkflowEvent, evidence: GateEvidence,
+        self, phase: WorkflowPhase, event: WorkflowEvent, evidence: GateEvidence | None,
         *, approval_id: UUID | None = None,
     ) -> WorkflowCheckpoint:
         checkpoint = self._current(phase)
@@ -143,8 +179,10 @@ class RequirementsExecutionSession:
             TransitionProposal(
                 workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision, event=event,
             ),
-            readiness=ScopedReadiness(
-                workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision, evidence=evidence,
+            readiness=(
+                ScopedReadiness(
+                    workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision, evidence=evidence,
+                ) if evidence is not None else None
             ),
             approval_id=approval_id,
         )
@@ -159,6 +197,110 @@ class RequirementsExecutionSession:
             "budget": self._budget,
         }
 
+    @property
+    def requirement(self) -> RequirementInput:
+        return self._requirement
+
+    @property
+    def feedback_records(self) -> tuple[FeedbackRecord, ...]:
+        return tuple(self._feedback)
+
+    @property
+    def clarification_records(self) -> tuple[ClarificationRecord, ...]:
+        return tuple(self._clarifications)
+
+    @property
+    def execution_history(self) -> tuple[HistoricalExecution, ...]:
+        return tuple(self._history)
+
+    def feedback_binding(self) -> FeedbackBinding:
+        checkpoint = self._current(self._checkpoint.state.phase)
+        return FeedbackBinding(
+            workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+            source_phase=checkpoint.state.phase, requirement_id=self._requirement.requirement_id,
+            requirement_revision=self._requirement.revision,
+            requirement_digest=requirement_digest(self._requirement),
+        )
+
+    def _invalidate(self, target: WorkflowPhase) -> None:
+        # Retain historical plans and receipts. None of them grants coverage
+        # review, transition approval or execution authority for a new revision.
+        if target is WorkflowPhase.REQUIREMENTS:
+            self._analysis = None
+        if target in (WorkflowPhase.REQUIREMENTS, WorkflowPhase.RISK_PLANNING):
+            self._risks = None
+            self._context = None
+        self._plan = None
+        self._review = None
+        self._review_id = None
+        self._execution = None
+
+    def _adapter_matches_history(self) -> bool:
+        previous = self._history[-1].receipt.execution if self._history else None
+        attempts = previous.result.attempt if previous is not None else 0
+        return (
+            self._adapter.attempts_used == attempts
+            and self._adapter.last_execution == previous
+            and not self._adapter.reconciliation_required
+        )
+
+    def apply_feedback(self, request: FeedbackRequest, *, approval_id: UUID) -> FeedbackRecord:
+        """Apply only a separately approved, budgeted rollback through the controller."""
+        expected = self.feedback_binding()
+        request = FeedbackRequest.model_validate(request.model_dump(warnings="error"))
+        if request.binding != expected or (
+            expected.source_phase is WorkflowPhase.TRIAGE
+            and (self._execution is None or request.run_id != self._execution.execution.result.run_id)
+        ):
+            raise OrchestrationError(OrchestrationErrorKind.FEEDBACK_SCOPE_MISMATCH)
+        if any(item.request.feedback_id == request.feedback_id for item in self._feedback):
+            raise OrchestrationError(OrchestrationErrorKind.FEEDBACK_REUSED)
+        if not self._adapter_matches_history():
+            raise OrchestrationError(OrchestrationErrorKind.RECEIPT_MISMATCH)
+
+        # Validate the exact candidate record before the side effect; the
+        # controller independently checks approval, phase, revision and budget.
+        checkpoint = self._current(expected.source_phase)
+        target = resolve_candidate_transition(
+            TransitionRequest(state=checkpoint.state, event=request.event)
+        ).target.phase
+        record = FeedbackRecord(
+            request=request, approval_id=approval_id,
+            target_revision=expected.source_revision + 1, target_phase=target,
+        )
+        self._advance(expected.source_phase, request.event, None, approval_id=approval_id)
+        self._invalidate(target)
+        if target is WorkflowPhase.REQUIREMENTS:
+            self._pending_specification_feedback = request.feedback_id
+        self._feedback.append(record)
+        return record
+
+    def apply_clarification(self, record: ClarificationRecord) -> RequirementInput:
+        """Record a trusted application-supplied answer; never infer its truth.
+
+        Revision changes to the requirement stay separate from checkpoint
+        transition revisions. Reanalysis and explicit G1 review remain required.
+        """
+        self._current(WorkflowPhase.REQUIREMENTS)
+        record = ClarificationRecord.model_validate(record.model_dump(warnings="error"))
+        findings = self._analysis.findings if self._analysis is not None else ()
+        if (
+            record.binding != self.feedback_binding()
+            or record.questions != findings
+            or record.feedback_id != self._pending_specification_feedback
+            or record.revised_requirement.text == self._requirement.text
+            or any(item.clarification_id == record.clarification_id for item in self._clarifications)
+        ):
+            raise OrchestrationError(OrchestrationErrorKind.CLARIFICATION_MISMATCH)
+        if len(self._clarifications) >= self._max_clarifications:
+            raise OrchestrationError(OrchestrationErrorKind.CLARIFICATION_LIMIT)
+
+        self._requirement = record.revised_requirement
+        self._invalidate(WorkflowPhase.REQUIREMENTS)
+        self._pending_specification_feedback = None
+        self._clarifications.append(record)
+        return self._requirement
+
     def analyze(self) -> RequirementAnalysisProposal:
         self._current(WorkflowPhase.REQUIREMENTS)
         if self._analysis is not None:
@@ -169,17 +311,15 @@ class RequirementsExecutionSession:
         return analysis
 
     def confirm_requirements(self, *, requirements_reviewed: bool) -> WorkflowCheckpoint:
-        """An empty proposed finding set alone cannot establish G1 readiness.
-
-        This forward-only slice does not resolve findings; clarification and
-        revised requirements belong to the subsequent feedback-loop lesson.
-        """
+        """An empty finding set alone cannot establish G1 or resolve feedback."""
         self._current(WorkflowPhase.REQUIREMENTS)
         if self._analysis is None:
             raise OrchestrationError(OrchestrationErrorKind.MISSING_ARTIFACT)
         evidence = RequirementsEvidence(
             requirements_analyzed=requirements_reviewed,
-            required_ambiguities_resolved=not self._analysis.findings,
+            required_ambiguities_resolved=(
+                not self._analysis.findings and self._pending_specification_feedback is None
+            ),
         )
         return self._advance(
             WorkflowPhase.REQUIREMENTS, WorkflowEvent.REQUEST_RISK_PLANNING, evidence,
@@ -223,19 +363,30 @@ class RequirementsExecutionSession:
     def select_scenarios(
         self, *, required_scenario_ids: tuple[str, ...], required_risk_ids: tuple[str, ...],
         required_data_candidate_ids: tuple[str, ...],
+        catalog: tuple[CatalogScenario, ...] | None = None,
     ) -> TraceabilityPlan:
         self._current(WorkflowPhase.TEST_DESIGN)
         if self._context is None:
             raise OrchestrationError(OrchestrationErrorKind.MISSING_ARTIFACT)
         if self._plan is not None:
             raise OrchestrationError(OrchestrationErrorKind.ARTIFACT_ALREADY_PREPARED)
+        context = self._context
+        if catalog is not None:
+            # A trusted catalog may be corrected on return to test design;
+            # the new plan still needs mapping and a new digest-bound review.
+            context = ScenarioDesignContext(
+                requirement=context.requirement, risks=context.risks,
+                data_candidates=context.data_candidates, catalog=catalog,
+            )
+            context = ScenarioDesignContext.model_validate(context.model_dump(warnings="error"))
         scope = CoverageScope(
-            context=self._context, required_scenario_ids=required_scenario_ids,
+            context=context, required_scenario_ids=required_scenario_ids,
             required_risk_ids=required_risk_ids, required_data_candidate_ids=required_data_candidate_ids,
         )
-        proposal = propose_scenario_selection(self._context, self._provider, **self._model_args())
+        proposal = propose_scenario_selection(context, self._provider, **self._model_args())
         plan = build_traceability_plan((scope,), (proposal,))
         self._current(WorkflowPhase.TEST_DESIGN)
+        self._context = context
         self._plan = plan
         return plan
 
@@ -261,7 +412,7 @@ class RequirementsExecutionSession:
         checkpoint = self._current(WorkflowPhase.EXECUTION)
         if self._plan is None or self._review is None or self._review_id is None:
             raise OrchestrationError(OrchestrationErrorKind.MISSING_ARTIFACT)
-        if self._adapter.attempts_used or self._adapter.reconciliation_required:
+        if self._execution is not None or not self._adapter_matches_history():
             raise OrchestrationError(OrchestrationErrorKind.EXECUTION_ALREADY_ATTEMPTED)
 
         proposal = _validate_proposal(proposal)
@@ -278,6 +429,8 @@ class RequirementsExecutionSession:
         ):
             raise OrchestrationError(OrchestrationErrorKind.COVERAGE_REVIEW_INVALID)
         self._current(WorkflowPhase.EXECUTION)
+        if not self._adapter_matches_history():
+            raise OrchestrationError(OrchestrationErrorKind.EXECUTION_ALREADY_ATTEMPTED)
         scope = ExecutionScope(workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision)
         result = self._adapter.execute(proposal, authorization_id=authorization_id, expected_scope=scope)
         self._current(WorkflowPhase.EXECUTION)
@@ -287,6 +440,7 @@ class RequirementsExecutionSession:
         self._execution = PlannedExecution(
             review=self._review, review_id=self._review_id, execution=receipt,
         )
+        self._history.append(HistoricalExecution(plan=self._plan, receipt=self._execution))
         return self._execution
 
     def enter_triage(self) -> WorkflowCheckpoint:
@@ -296,7 +450,7 @@ class RequirementsExecutionSession:
             raise OrchestrationError(OrchestrationErrorKind.MISSING_ARTIFACT)
         receipt = self._execution.execution
         if (
-            self._adapter.last_execution != receipt or self._adapter.attempts_used != 1
+            self._adapter.last_execution != receipt or self._adapter.attempts_used != receipt.result.attempt
             or self._adapter.reconciliation_required != receipt.result.reconciliation_required
         ):
             raise OrchestrationError(OrchestrationErrorKind.RECEIPT_MISMATCH)

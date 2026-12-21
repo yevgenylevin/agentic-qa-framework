@@ -79,20 +79,23 @@ class Runner:
 
 
 class Boundary:
-    def __init__(self, root, *, script=(ANALYSIS, RISKS, SELECTION), max_attempts=3):
+    def __init__(
+        self, root, *, script=(ANALYSIS, RISKS, SELECTION), max_attempts=3,
+        max_rollbacks=0, max_reexecutions=0, max_clarifications=0, execution_attempts=2,
+    ):
         self.approvals = ApprovalLookup[TrustedApproval]()
         self.reviews = ApprovalLookup[TrustedCoverageReview]()
         self.authorizations = ApprovalLookup[PytestExecutionAuthorization]()
         self.workflow = WorkflowTransitionController(
             root / "workflow.json",
-            limits=WorkflowLimits(max_rollbacks=0, max_reexecutions=0),
+            limits=WorkflowLimits(max_rollbacks=max_rollbacks, max_reexecutions=max_reexecutions),
             approvals=self.approvals,
         )
         self.workflow.initialize()
         self.runner = Runner(root)
         self.adapter = PytestExecutionAdapter(
             self.workflow, authorizations=self.authorizations, runner=self.runner,
-            limits=PytestExecutionLimits(max_attempts=2, timeout_seconds=30),
+            limits=PytestExecutionLimits(max_attempts=execution_attempts, timeout_seconds=30),
             python_executable=Path(sys.executable), repository_root=root,
             environment={"PATH": "trusted", "QA_SECRET": "private"},
         )
@@ -103,7 +106,7 @@ class Boundary:
             policy=ExecutionPolicy(max_attempts=1, attempt_timeout_seconds=2.0, total_timeout_seconds=5.0),
             budget=self.budget,
             call_limits=PlanningCallLimits(input_token_upper_bound=100, max_output_tokens=100),
-            reviews=self.reviews,
+            reviews=self.reviews, max_clarifications=max_clarifications,
         )
 
     def to_risks(self):
