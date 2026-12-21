@@ -16838,3 +16838,40 @@ verification: 5/28 sublessons.
 
 Next: Lesson 10.2.2 - Typed QA Tools, Safe Resources and Bounded
 Output Schemas, on feature/lesson-10.2.
+
+## Lesson 10.2.2 - Typed QA Tools, Safe Resources and Bounded Output Schemas
+
+Date: 2026-12-21.
+
+Status: Implementation and scratch syntax/contract checks prepared;
+pinned Windows MCP regression, commit, push and independent remote
+verification pending.
+
+- Lesson 10.2.1 accepted on Windows: pip check reported no broken
+  requirements; real stdio integration 1/1 passed in 3.03 seconds.
+  Independently verified commit 12318b19f334ca98c953be4f5dfe8ed167549999
+  (one commit, four files, 202 insertions; all four blob hashes matched).
+- Added strict MCP contracts, exact fixture scope/revision validation
+  before SDK conversion, typed synthetic analysis and an execution
+  proposal that is always denied. Retained status bootstrap. Registered
+  only qa_get_status, qa_analyze_requirement and qa_request_execution.
+  Other capability mappings remain for actual workflow integration.
+- Added two fixed safe resources (qa://capabilities and
+  qa://workflow/status), no resource templates or filesystem reads.
+  Explicit projections enforce 16 KiB UTF-8 JSON, 50 collection items
+  and 256-character summary lengths; tool envelope also size-checked.
+  Invalid/foreign/stale requests and disabled execution return fixed
+  safe codes rather than raw errors. No QA execution or model call.
+- Optional suite now expects eight tests: three real stdio cases
+  (discovery/status, typed calls and denials, resource scope) plus
+  five projection cases. Default test discovery and root dependencies
+  unchanged. No Linux MCP runtime qualification claimed.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+  No paid model requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 6/28 sublessons.
+
+Next: Lesson 10.2.3 - Independent Local MCP Client and Interactive
+Discovery, on feature/lesson-10.2.
