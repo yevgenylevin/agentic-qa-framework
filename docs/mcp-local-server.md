@@ -1,6 +1,6 @@
 # Local MCP Server
 
-Lessons 10.2.1–10.2.3 | 2026-12-21
+Lessons 10.2.1–10.2.4 | 2026-12-21
 
 The initial server is a deterministic protocol fixture, not an
 operational QA session. It exposes only the fixture capabilities below.
@@ -86,7 +86,23 @@ share wire data contracts but the client never imports the server or
 invokes its implementation methods directly. No live model or QA
 workload is executed.
 
-Additional protocol failure cases follow in Lesson 10.2.4.
+## Protocol and lifecycle acceptance
+
+The explicit MCP suite expects 14 passing tests, with no skips.
+It includes a raw newline-delimited JSON-RPC subprocess exchange
+to verify malformed-frame recovery, unsupported version and unknown
+method rejection, invalid parameters, valid status after rejection,
+and directly observed child exit on stdin EOF. Additional tests check
+unsupported transport arguments, early child exit and a real SDK
+read timeout on an inert test-only slow tool.
+
+The dedicated hosted Linux MCP job installs the optional requirements
+in a clean virtual environment, verifies every applicable exact pin,
+runs the full optional suite and checks its JUnit count. The original
+native, container/security and sequential GAD jobs are unchanged.
+Windows and hosted Linux MCP acceptance require actual passing runs.
+No general descendant-process termination, arbitrary transport,
+production workflow or live-model qualification is claimed.
 
 SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
 remains blocked.

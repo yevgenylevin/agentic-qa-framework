@@ -16914,3 +16914,50 @@ verification: 7/28 sublessons.
 
 Next: Lesson 10.2.4 - Protocol, Transport, Lifecycle and Error-Handling
 Verification, on feature/lesson-10.2.
+
+## Lesson 10.2.4 - Protocol, Transport, Lifecycle and Error-Handling Verification
+
+Date: 2026-12-21.
+
+Status: Failure/lifecycle tests and isolated hosted MCP gate prepared;
+Windows MCP and full default regression, local acceptance, feature
+commit, push, independent remote verification, hosted CI and regular
+merge remain pending.
+
+- Lesson 10.2.3 accepted on Windows: MCP regression 10/10 passed in
+  13.35 seconds; standalone fixture demo produced actual negotiated
+  protocol 2026-07-28, exact tool/resource discovery, scoped status
+  and proposal, expected execution denial and normal client exit.
+  Independently verified commit e2c850e75faab3084cb64acb1635c70bdda7e4b0:
+  one commit, four files, 342 insertions and three deletions; all
+  four remote blob hashes matched the validated patch.
+- Added four optional integration cases: raw stdio malformed-frame
+  recovery, unsupported version, unknown method and invalid arguments,
+  valid fixture status after rejection and actual direct-child exit
+  on stdin EOF; unsupported server CLI transport; client refusal of
+  early child exit; real SDK tool read-timeout using an inert slow
+  test-only server. No descendant termination or real QA execution
+  qualification is claimed.
+- Added a fourth job to Agentic QA CI, Optional MCP protocol integration:
+  isolated hosted Ubuntu Python 3.12 environment, binary-only pinned
+  optional requirements, pip check, applicable exact pin verification,
+  compilation and explicit sequential MCP regression. JUnit acceptance
+  requires 14 tests with no errors, failures or skips. The original
+  three jobs and default/container pass-count guards are unchanged;
+  hosted Linux MCP qualification awaits this actual CI run.
+- Expected default collection remains 3814. Require full Windows
+  sequential 3809 passed and five expected skips; hosted native/
+  container 3813 passed and one expected skip each, sequential GAD
+  53/53 and optional MCP 14/14 on Windows and hosted Linux. No prior
+  run is represented as new evidence.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  remains blocked (exit code 42, 14 HIGH findings). No paid model
+  requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 8/28 sublessons. Lesson 10.2 integration requires all
+applicable regression and CI gates and independently verified merge.
+
+Next: Lesson 10.2 pull request, required CI and verified integration;
+then Lesson 10.3.1 - Integration with Existing Orchestration and Tool
+Registry after branch cleanup.
