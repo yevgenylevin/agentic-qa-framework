@@ -17668,3 +17668,63 @@ lesson integration: 24/28 sublessons.
 
 Next: Lesson 10.6 pull request and integration gates, then Lesson
 10.7.1 - Complete Functional Regression and Acceptance Matrix.
+
+## Lesson 10.6 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #105 merged at dde233fad67cfca2159249ace126f83c4e9b9732;
+  verified tree 29fbe5d4dc9c61163406ed7945138c7c3d43d25b
+  matches feature tip 35cfca91897997e8efff54698bf7d9cb9f63d1fd.
+- Pre-merge CI 50889709407: all four required jobs successful.
+  Post-merge CI 50890610033 initially failed at the sequential GAD
+  Playwright browser/system dependency installation step; the
+  regression step was skipped. Failed-job retry on unchanged source
+  completed successfully. All four jobs independently confirmed
+  successful, including GAD regression. No waived gate or code change.
+- Student confirmed local/remote feature branch deletion and clean
+  synchronized main. Fresh-checkout evidence retained from 10.6.4.
+- Chapter 10: 24/28. Strict image security remains blocked;
+  SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+## Lesson 10.7.1 - Complete Functional Regression and Acceptance Matrix
+
+Date: 2026-12-21.
+
+Status: Final Windows default regression accepted on the exact
+Lesson 10.6 integrated source. Documentation acceptance, commit,
+push and independent remote verification pending.
+
+- Student verified HEAD dde233fad67cfca2159249ace126f83c4e9b9732
+  and created feature/lesson-10.7. Python pip check reported no
+  broken requirements; compileall of exercises, tests,
+  integration_tests and conftest.py reported no errors.
+- Python pytest -q -n 0: 3809 passed, five expected skips in
+  362.31 seconds (3814 executions). Working tree remained clean.
+  This is a new full Windows regression, matching the baseline.
+- Reuse the independently verified optional MCP 59/59, fresh
+  checkout usability, three scripted capstone lanes, real native
+  execution and hosted native/container/GAD evidence within their
+  recorded scopes. No duplicate local MCP/native capstone run
+  or new strict image scan is asserted.
+- Updated README verification checkpoint and consolidated final
+  functional acceptance in docs/final-attack-surface-audit.md.
+  Functional source acceptance does not approve image security,
+  scenario-level execution, release, deployment or unattended use.
+  Historical strict exit 42 / 14 HIGH; SEC-IMG-001, #80 and ARCH-008
+  remain open. Public source/history and artifact disclosure review,
+  owner licensing decision and publication authorization remain due.
+- No executable, dependency, test or workflow changes. Preserve
+  all mandatory final CI jobs and independent source/tree review.
+  Keep one feature branch through 10.7.4; prepare the closure
+  gate in 10.7.2 and execute the final PR/merge only after all
+  four sublesson commits are independently verified. Do not claim
+  course closure before the final integrated tree and CI pass.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 25/28 sublessons.
+
+Next: Lesson 10.7.2 - Final CI, Independent Merge Verification
+and Course Closure, on feature/lesson-10.7.

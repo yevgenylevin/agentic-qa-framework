@@ -171,8 +171,9 @@ outputs and step-by-step reproducibility.
 
 ## Verified results
 
-Recorded Lesson 10.4 functional checkpoint (2026-12-21); Lesson 10.5
-documentation review reused the evidence, with independently successful CI.
+Final Windows default regression (Lesson 10.7.1, 2026-12-21):
+3,809 passed, five expected skips (362.31 seconds). Other counts retain
+their recorded Lesson 10.4/10.6 scope; PR #105 CI independently passed.
 
 | Execution scope | Passed | Expected skips |
 | --- | ---: | ---: |
@@ -187,10 +188,11 @@ requirements or a combined coverage percentage. See [acceptance matrix](docs/fin
 and [course verification record](COURSE_STATE.md).
 
 Latest integrated documentation checkpoint:
-[PR #104](https://github.com/yevgenylevin/agentic-qa-framework/pull/104),
-[pre-merge CI](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50873379876),
-[post-merge CI](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50874711219)
-(all four required jobs successful).
+[PR #105](https://github.com/yevgenylevin/agentic-qa-framework/pull/105),
+[pre-merge CI](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50889709407),
+[post-merge CI](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50890610033)
+(all four required jobs successful after retrying the failed browser
+installation job on unchanged source). Final Lesson 10.7 CI remains pending.
 
 ## Security and limitations
 

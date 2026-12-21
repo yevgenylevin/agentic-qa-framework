@@ -335,3 +335,40 @@ platforms. Reconcile stale historical documentation, licenses,
 secret/history review and fresh-checkout usability before the final
 10.7 regression and acceptance checkpoint. Release, posting and
 external distribution remain subject to explicit student approval.
+
+## Lesson 10.7.1 - Final functional acceptance checkpoint
+
+Date: 2026-12-21. Executed source: merged PR #105,
+`dde233fad67cfca2159249ace126f83c4e9b9732`, tree
+`29fbe5d4dc9c61163406ed7945138c7c3d43d25b`.
+This consolidates the previous matrix without changing its security
+dispositions. Final course integration is still pending.
+
+| Gate | Disposition | Evidence and scope |
+| --- | --- | --- |
+| Windows default regression | Passed, newly executed | Student ran `python -m pytest -q -n 0`: 3809 passed, five expected skips, 362.31 seconds. Clean checkout on the identified source. |
+| Windows dependency integrity and compilation | Passed, newly checked | Student pip check reported no broken requirements; compileall of exercises, tests, integration_tests and conftest.py reported no errors. |
+| Hosted default native/container regression | Verified, reused | Recorded 3813 passed and one expected skip in each scope; PR #105 pre/post-merge mandatory CI successful. |
+| Hosted sequential GAD | Verified, reused | Recorded 53/53; PR #105 post-merge installation failure required an unchanged-source retry, which completed the regression successfully. |
+| Optional MCP | Verified, reused | 59/59 on fresh Windows checkout and qualified hosted Linux scope; actual local fixture discovery, denial and clean disconnect. |
+| Reviewer usability | Verified, reused | Fresh Windows checkout, 50 pagination tests and all three scripted capstone modes independently demonstrated in 10.6.4. |
+| Native capstone | Execution only, reused | Real process exit 0 and validated aggregate report; unconfirmed descendant cleanup blocks G4. No individual scenario qualification. |
+| Reviewed/degraded capstone closure | Simulation only, reused | Simulated passing lane finalized, degraded lane remained active; both advisory NO GO, neither release authorized. |
+| Security/disclosure | Blocked or conditional | SEC-IMG-001 / issue #80 and ARCH-008 open. Historical strict exit 42, 14 HIGH. Fresh source/history and public artifact disclosure review pending; no new scan. |
+| Final lesson integration | Pending | Four required CI jobs, regular authorized merge, matching trees, independent post-merge CI verification and branch cleanup. |
+| Source-only release and portfolio publication | Pending | Separate source disclosure and licensing review; explicit owner approval. No image promotion, production deployment or autonomous service claim. |
+
+PR #105 [pre-merge CI](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50889709407)
+and [post-merge CI](https://github.com/yevgenylevin/agentic-qa-framework/actions/runs/50890610033):
+all four jobs independently verified after the post-merge retry.
+The failed installation attempt remains part of the run history.
+Do not infer a product regression or waive the CI requirement.
+
+The updated local default regression is new evidence. The other
+qualified runs are reused under the documentation-only regression
+policy because no executable inputs have changed. If such inputs
+change, requalify applicable gates. Counts are scoped executions,
+not unique requirements or a combined coverage percentage.
+Complete the end-of-lesson integration gate after all four
+Lesson 10.7 sublessons; functional acceptance alone is not course
+completion or release approval.
