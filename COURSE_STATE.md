@@ -17180,3 +17180,56 @@ lesson merge: 12/28 sublessons.
 
 Next: Lesson 10.4, on a new lesson branch only after the integration
 checkpoint and verified cleanup of feature/lesson-10.3.
+
+## Lesson 10.3 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #102 merged at 3af2467103ea98012384bd6049dba0b0d714d1d4;
+  matching feature/merged tree 296f000ca5a1dc8c40e7d1471449d87c8ef6fca5
+  and independent zero-file comparison. Feature tip fff02880cbd24ce0d5965215aa62ccd32415bac4
+  verified; all seven final sublesson blob hashes matched.
+- Student confirmed full Windows default 3809 passes, five expected
+  skips; optional MCP 49/49, dependency checks and output guard passed.
+  Pre-merge CI 50813948933 all four jobs succeeded.
+- Post-merge CI 50814855776 independently verified successful.
+  Initial GAD browser installation timed out; subsequent regression
+  returned exit 1 with raw output withheld; unchanged-source retry
+  passed 53/53 with verified resource cleanup. Hosted native/container
+  3813 passed + one expected skip each; MCP 49/49, zero skips/warnings,
+  61 applicable exact pins. No failed gate waived.
+- Strict image policy remains blocked (exit code 42, 14 HIGH findings).
+  Issue #80 independently verified open; SEC-IMG-001 and ARCH-008 open.
+- Student deleted feature/lesson-10.3 locally/remotely, synchronized
+  main and created feature/lesson-10.4.
+
+## Lesson 10.4.1 - Final Case Study, Requirements and Measurable Acceptance Criteria
+
+Date: 2026-12-21.
+
+Status: Case study design prepared; documentation validation, commit,
+push and independent verification pending.
+
+- Selected existing inventory page-size limit boundary instead of a
+  new application or live GAD dependency. Reviewed committed OpenAPI,
+  pagination tests and MCP architecture. Four existing test scenarios
+  map to explicit requirements revision, two risks and four required
+  boundary data candidates; measurable gates documented.
+- [Capstone case study](docs/capstone-case-study.md) separates simulated
+  reviewed positive/failed workflows from a real native sequential
+  invocation. Existing DirectChildRunner does not establish descendant
+  cleanup; its reconciliation requirement cannot be waived to complete
+  G4 or closure. No real execution evidence claimed yet.
+- Documentation only; reuse the verified lesson 10.3 regression
+  evidence because executable inputs and dependencies are unchanged.
+  Full default and optional regressions remain lesson integration gates.
+- Strict image security remains blocked; no paid model API or extra
+  coding-agent credit expenditure.
+
+Chapter 10 progress after documentation acceptance and independent
+remote verification: 13/28 sublessons.
+
+Next: Lesson 10.4.2 - MCP-Driven Requirements Analysis, Risk Planning
+and Test Design, on feature/lesson-10.4.

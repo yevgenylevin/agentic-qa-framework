@@ -1,0 +1,120 @@
+# Capstone: Inventory Pagination Acceptance
+
+Lesson 10.4.1 | Requirement revision 1 | 2026-12-21
+
+## Case selection
+
+Verify the existing inventory API's page-size boundary through the
+controlled STLC and local MCP workflow. The inventory API uses local
+deterministic fixtures and already has functional tests and an OpenAPI
+contract. This is smaller and more reproducible than introducing a
+live GAD execution dependency. No new application, API, test engine,
+paid model provider or dependency is required.
+
+Reviewed source at main
+`3af2467103ea98012384bd6049dba0b0d714d1d4`:
+[OpenAPI specification](../exercises/api_testing/openapi.yaml),
+[existing pagination tests](../tests/test_item_pagination.py),
+[dataset tests](../tests/test_api_dataset_integration.py) and
+[controlled MCP integration](mcp-workflow-integration.md).
+
+## Requirement and scenario catalog
+
+Requirement ID: `REQ-INV-LIMIT`, revision 1.
+
+> The inventory GET /items/paginated limit parameter is an ASCII-decimal
+> integer with inclusive bounds 1 to 100. In-range limits return HTTP
+> 200 with the requested limit and consistent page metadata. Out-of-range
+> limits return HTTP 400 with error code invalid_query.
+
+This is a paraphrase of the committed contract, scoped to explicit
+numeric page-size boundaries. It does not cover the full pagination
+feature or claim a new tested property.
+
+| Risk ID | Risk | Impact / likelihood (scripted estimate) |
+| --- | --- | --- |
+| R-ACCEPT | Valid edge values are incorrectly rejected or metadata is wrong. | 4 / 3 |
+| R-REJECT | Out-of-range values are accepted or return an incorrect error. | 4 / 3 |
+
+Reviewed constraint ID: `LIMIT`, minimum 1, maximum 100. Required
+data candidate IDs are `LIMIT:minimum`, `LIMIT:maximum`,
+`LIMIT:below_min` and `LIMIT:above_max`. These refer to numeric
+semantics, not HTTP serialization: query values are transmitted as
+text, so the generic integer wrong-type string candidate must not
+be used to declare a decimal query string invalid.
+
+All four scenarios already exist in
+`tests/test_item_pagination.py`. Their identifiers are trusted catalog
+metadata, not selectable MCP commands or executable pytest arguments.
+
+| Scenario ID | Risk | Required value | Existing test and measurable expected result |
+| --- | --- | ---: | --- |
+| SCN-LIMIT-MIN | R-ACCEPT | 1 | `test_minimum_limit_preserves_exact_multiple_page_count`: seeded two records; page 2 contains the second record, total/pages both 2, correct navigation flags. |
+| SCN-LIMIT-MAX | R-ACCEPT | 100 | `test_empty_collection_has_no_pages_at_default_and_max_bounds`: empty collection at page 1000000 returns 200, limit 100, total/pages 0, no next page and previous true. |
+| SCN-LIMIT-BELOW | R-REJECT | 0 | `test_invalid_pagination_parameters_return_structured_error[limit-below-minimum]`: HTTP 400 with structured invalid_query error. |
+| SCN-LIMIT-ABOVE | R-REJECT | 101 | `test_invalid_pagination_parameters_return_structured_error[limit-above-maximum]`: HTTP 400 with structured invalid_query error. |
+
+Positive boundary tests use the local loopback API and OpenAPI response
+validator. Negative boundary tests use the existing Flask test client
+and check the real application response and error shape. The upper
+boundary test uses an empty collection, not a populated 100-item page;
+load/performance and concurrent inventory traversal remain out of scope.
+This design does not claim that an aggregate run proves execution of
+each linked scenario.
+
+## Acceptance and demonstration plan
+
+| Gate | Measurable acceptance |
+| --- | --- |
+| G1 requirements | Scripted analysis bound to REQ-INV-LIMIT revision 1; no unresolved required ambiguity; trusted operator review before G2. |
+| G2 risk/data | Both risks assessed, four named boundary candidates derived from the reviewed constraint, trusted readiness before G3. |
+| G3 test design | Four existing scenario IDs, both risks and all four required candidates mapped; zero required gaps; digest-bound coverage review and transition approval. |
+| G4 execution evidence | Fixed sequential regression profile only, separate revision-bound authorization and one attempt per session; unauthorized attempt rejected without runner invocation. Compare native status with validated same-run publication and preserve any evidence or cleanup limitation. |
+| G5 triage/closure | Review the actual or explicitly simulated outcome and unresolved risks. A complete simulated pass can advance through reviewed closure; failure or missing evidence must not yield a false pass or release recommendation. Finalization uses existing review and approval contracts. |
+
+Three reproducible demonstration lanes are planned:
+
+1. **Reviewed positive workflow:** scripted model proposals and an
+   inert publishing runner generate clearly labeled simulated complete
+   passing evidence. The existing session, authorization, gates and
+   closure review are real; the QA outcome and human-review fixtures
+   are synthetic.
+2. **Real native execution:** explicitly authorized local
+   PytestExecutionAdapter with the existing DirectChildRunner and
+   sequential default regression profile. No remote commands, arbitrary
+   arguments or second test engine. Preserve native exit code, validated
+   report status, run identity and reconciliation flag. The current
+   direct-child runner cannot establish descendant cleanup, so even
+   native exit zero and a complete report cannot independently pass G4
+   or finalize this workflow. Do not fabricate cleanup or a closure
+   verdict. Keep its raw evidence private and expose bounded facts only.
+3. **Degraded workflow:** a separate fresh session with denied execution
+   before authorization and/or simulated failed complete or missing
+   evidence. Preserve observed failure and unresolved risks, demonstrate
+   an appropriate NO GO or blocked gate, and distinguish a reviewed
+   recommendation from a finalized workflow. No ad hoc recovery or replay.
+
+The actual native operation is an optional, explicitly invoked local
+demonstration; ordinary MCP tests use inert doubles. The operator owns
+the interpreter, checkout, temporary checkpoint, execution timeout,
+budgets and trusted decisions. No live LLM calls, external data,
+automatic release, production execution, live GAD adapter qualification
+or unrestricted process-tree supervision is included.
+
+## Reproduction and integration scope
+
+Review the four existing scenario references using normal collection;
+no additional default tests are required for this case design. The
+qualified sequential full default suite remains the actual execution
+profile. Retain the verified baseline: Windows 3809 passed / five
+expected skips; hosted 3813 passed / one expected skip; separate GAD
+53/53; optional MCP 49/49 before capstone implementation.
+
+Lessons 10.4.2–10.4.4 implement the demonstration incrementally. All
+applicable regressions, dependency checks, safe output guards, mandatory
+hosted jobs and Git integration gates remain required. Documentation
+alone does not establish capstone completion.
+
+SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+remains blocked: exit code 42, 14 HIGH findings. No result or closure
+recommendation overrides this security boundary.
