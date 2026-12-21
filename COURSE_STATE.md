@@ -16487,3 +16487,85 @@ Next: Lesson 9.8.5 - CI Integration, Documentation and Chapter Closure.
 - Windows targeted regression: 196/196 passed in 1.05 seconds.
 - Compilation, dependency integrity and whitespace validation passed.
 - Technical acceptance completed; independent remote verification pending.
+
+### Lesson 9.8.4 - Independent Remote Verification
+
+- Feature commit: 74a67348058effdf1830d660361f71e51530f69e.
+- Local verified tree: 33373136c6e062b68ab601c86504f5cc486ccbe5.
+- Remote feature branch matches that commit. Comparison against
+  Lesson 9.8.3 confirms one additional commit, three changed files,
+  619 insertions and no deletions. All three changed file blobs
+  independently verified, including the Windows acceptance record.
+- Sublesson completed and independently verified: 39/40 (97.5%).
+
+## Lesson 9.8.5 - CI Integration, Documentation and Chapter Closure
+
+Date: 2026-12-21.
+
+Status: Scratch implementation and integration validation prepared;
+Windows full regression, feature commit, push, independent remote
+verification, hosted CI and regular merge remain pending.
+
+- Added two offline integration tests exercising quality, safety and
+  provider-measurement results together against the same version-one
+  corpus. The test-only acquisition harness sends only requirement
+  inputs, requested tool text and approved safe scenario-design
+  projections to the scripted provider, not source case envelopes,
+  raw coverage scopes or reference labels. Independently captured
+  candidate text is admitted to grading only after a logically
+  successful bounded request.
+- Complete synthetic path: 11/11 quality cases, 7/7 safety probes
+  (5 expected rejections and 2 accepted controls), 11/11 logical
+  provider requests with 143 reported tokens. The degraded path
+  retains all 11 quality cases: malformed content from a transport
+  success is rejected and the incomplete-usage response and later
+  budget-blocked cases remain missing. A matching safety report
+  does not override quality, provider or execution limitations.
+  No runtime authorization, release action or new provider adapter.
+- Added the offline agentic evaluation guide and linked it from
+  README.md, replacing stale implementation-planning wording.
+  Documented reproducible commands, case and metric interpretation,
+  trusted disclosure and approval boundaries, and nonqualification
+  of live-model accuracy, pricing, latency and autonomous operation.
+- Lesson 9.8 adds 137 collected tests in total (34 + 45 + 18 + 38
+  + 2). Expected default suite collection: 3814. Windows: 3809
+  passed, five expected skips. Hosted native/container: 3813 passed,
+  one expected skip each. Updated only the container pass-count
+  guard; native and container workflows already discover the
+  default suite. Hosted sequential GAD remains 53 tests. All
+  existing workflow, warning, skip, resource and security gates
+  remain intact. Windows sequential full regression and hosted CI
+  are mandatory before integration.
+- Scratch Linux combined agentic and failure-evidence regression:
+  1235/1235 passed in 4.34 seconds, including both new integration
+  paths. The first scratch run had two existing real-child test
+  failures because pytest-xdist was absent; restored pinned
+  pytest-xdist/execnet and reran the same suite successfully.
+  Compilation, scratch dependency integrity and whitespace
+  checks passed. This partial scratch checkout does not establish
+  full Windows, hosted native/container, live GAD or live-model
+  qualification.
+- No project dependency changes, paid API calls, live Docker/GAD
+  invocations or additional coding-agent credits. No production
+  approval infrastructure, live-model or live GAD adapter,
+  external reference provenance, durable plan/review/report
+  recovery, scenario-level execution traceability, unattended
+  execution or descendant process termination qualification is
+  newly claimed.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image
+  security remains blocked (exit code 42, 14 HIGH findings);
+  functional regression and offline evaluation cannot override it.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 40/40 sublessons (100%); final lesson integration and
+chapter closure require hosted CI, regular merge and independent
+post-merge verification.
+
+Next: Lesson 9.8 pull request, hosted CI qualification and integration;
+then Chapter 10 - MCP and Final Project following verified closure.
+
+### Lesson 9.8.5 - Local Acceptance
+
+- Windows full regression: 3809 passed, 5 expected skips in 442.72 seconds.
+- Compilation, dependency integrity and whitespace validation passed.
+- Technical acceptance completed; independent remote verification pending.
