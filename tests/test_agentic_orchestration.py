@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from exercises.agentic_qa.budget import BudgetUnavailableError, TokenBudget
+from exercises.agentic_qa.closure import TrustedClosureReview
 from exercises.agentic_qa.contracts import ModelResponse, TokenUsage
 from exercises.agentic_qa.controller import (
     ApprovalBinding, ControlErrorKind, ScopedReadiness, TransitionProposal,
@@ -85,6 +86,7 @@ class Boundary:
     ):
         self.approvals = ApprovalLookup[TrustedApproval]()
         self.reviews = ApprovalLookup[TrustedCoverageReview]()
+        self.closure_reviews = ApprovalLookup[TrustedClosureReview]()
         self.authorizations = ApprovalLookup[PytestExecutionAuthorization]()
         self.workflow = WorkflowTransitionController(
             root / "workflow.json",
@@ -107,6 +109,7 @@ class Boundary:
             budget=self.budget,
             call_limits=PlanningCallLimits(input_token_upper_bound=100, max_output_tokens=100),
             reviews=self.reviews, max_clarifications=max_clarifications,
+            closure_reviews=self.closure_reviews,
         )
 
     def to_risks(self):

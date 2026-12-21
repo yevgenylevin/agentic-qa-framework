@@ -8,6 +8,11 @@ from uuid import UUID
 from pydantic import Field, UUID4, model_validator
 
 from .budget import TokenBudget
+from .closure import (
+    ClarificationSummary, ClosureBinding, ClosureReport, ClosureRequest, ClosureReviewBinding,
+    ClosureReviewSource, ClosureRun, ClosureSource, FeedbackSummary, TrustedClosureReview,
+    build_closure_report,
+)
 from .contracts import _Contract
 from .controller import ScopedReadiness, TransitionProposal, WorkflowTransitionController
 from .data_design import DataConstraint, generate_data_candidates
@@ -60,6 +65,8 @@ class OrchestrationErrorKind(StrEnum):
     FEEDBACK_REUSED = "feedback_reused"
     CLARIFICATION_MISMATCH = "clarification_mismatch"
     CLARIFICATION_LIMIT = "clarification_limit"
+    CLOSURE_REPORT_MISMATCH = "closure_report_mismatch"
+    CLOSURE_REVIEW_INVALID = "closure_review_invalid"
 
 
 class OrchestrationError(ValueError):
@@ -125,6 +132,7 @@ class RequirementsExecutionSession:
         call_limits: PlanningCallLimits,
         reviews: CoverageReviewSource,
         max_clarifications: int = 0,
+        closure_reviews: ClosureReviewSource | None = None,
     ) -> None:
         if type(max_clarifications) is not int or max_clarifications < 0:
             raise ValueError("Clarification allowance must be a nonnegative integer.")
@@ -161,6 +169,10 @@ class RequirementsExecutionSession:
         self._clarifications: list[ClarificationRecord] = []
         self._history: list[HistoricalExecution] = []
         self._pending_specification_feedback: UUID | None = None
+        self._closure_reviews = closure_reviews
+        self._prepared_closure: ClosureReport | None = None
+        self._closure_report: ClosureReport | None = None
+        self._closure_review: TrustedClosureReview | None = None
 
     def _current(self, phase: WorkflowPhase) -> WorkflowCheckpoint:
         checkpoint = self._workflow.recover()
@@ -234,6 +246,7 @@ class RequirementsExecutionSession:
         self._review = None
         self._review_id = None
         self._execution = None
+        self._prepared_closure = None
 
     def _adapter_matches_history(self) -> bool:
         previous = self._history[-1].receipt.execution if self._history else None
@@ -464,3 +477,95 @@ class RequirementsExecutionSession:
             actual_outcomes_preserved=True,
         )
         return self._advance(WorkflowPhase.EXECUTION, WorkflowEvent.REQUEST_TRIAGE, evidence)
+
+
+    def _closure_source(self) -> ClosureSource:
+        checkpoint = self._current(WorkflowPhase.TRIAGE)
+        if (
+            self._execution is None or not self._history
+            or self._history[-1].receipt != self._execution
+            or self._history[-1].plan != self._plan
+            or not self._adapter_matches_history()
+        ):
+            raise OrchestrationError(OrchestrationErrorKind.RECEIPT_MISMATCH)
+        return ClosureSource(
+            workflow_id=checkpoint.workflow_id, triage_revision=checkpoint.revision,
+            runs=tuple(ClosureRun(
+                review=item.receipt.review, review_id=item.receipt.review_id,
+                links=item.plan.links, execution=item.receipt.execution,
+            ) for item in self._history),
+            feedback=tuple(FeedbackSummary.project(record) for record in self._feedback),
+            clarifications=tuple(ClarificationSummary.project(record) for record in self._clarifications),
+        )
+
+    def closure_binding(self) -> ClosureBinding:
+        """Obtain the exact current triage snapshot identity for trusted disposition input."""
+        return self._closure_source().binding
+
+    def prepare_closure(self, request: ClosureRequest) -> ClosureReport:
+        """Produce a safe draft. A draft with missing dispositions cannot pass G5."""
+        source = self._closure_source()
+        self._prepared_closure = None
+        report = build_closure_report(source, request)
+        self._current(WorkflowPhase.TRIAGE)
+        self._prepared_closure = report
+        return report
+
+    def enter_closure(self, report: ClosureReport) -> WorkflowCheckpoint:
+        """Record G5 readiness; a documented NO GO is permitted to reach closure."""
+        source = self._closure_source()
+        expected = self._prepared_closure
+        if (
+            expected is None or type(report) is not ClosureReport or report != expected
+            or expected.source != source
+        ):
+            raise OrchestrationError(OrchestrationErrorKind.CLOSURE_REPORT_MISMATCH)
+        updated = self._advance(
+            WorkflowPhase.TRIAGE, WorkflowEvent.REQUEST_CLOSURE, expected.readiness,
+        )
+        self._closure_report = expected
+        self._prepared_closure = None
+        return updated
+
+    @property
+    def closure_report(self) -> ClosureReport | None:
+        return self._closure_report
+
+    @property
+    def closure_review(self) -> TrustedClosureReview | None:
+        return self._closure_review
+
+    def closure_review_binding(self) -> ClosureReviewBinding:
+        checkpoint = self._current(WorkflowPhase.CLOSURE)
+        if self._closure_report is None:
+            raise OrchestrationError(OrchestrationErrorKind.MISSING_ARTIFACT)
+        return ClosureReviewBinding(
+            workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+            report_digest=self._closure_report.digest,
+        )
+
+    def finalize_closure(self, *, review_id: UUID, approval_id: UUID) -> WorkflowCheckpoint:
+        """Review the exact closure report, then require separate finalization approval."""
+        expected = self.closure_review_binding()
+        if (
+            self._closure_reviews is None or type(review_id) is not UUID or review_id.version != 4
+            or not self._adapter_matches_history()
+        ):
+            raise OrchestrationError(OrchestrationErrorKind.CLOSURE_REVIEW_INVALID)
+        try:
+            review = self._closure_reviews.lookup(review_id)
+            if type(review) is not TrustedClosureReview:
+                raise ValueError("Missing or invalid closure review.")
+            review = TrustedClosureReview.model_validate(review.model_dump(warnings="error"))
+        except Exception:
+            # Trusted source failure cannot confer approval or disclose private errors.
+            raise OrchestrationError(OrchestrationErrorKind.CLOSURE_REVIEW_INVALID) from None
+        if review.review_id != review_id or review.binding != expected or not review.approved:
+            raise OrchestrationError(OrchestrationErrorKind.CLOSURE_REVIEW_INVALID)
+        if self.closure_review_binding() != expected or not self._adapter_matches_history():
+            raise OrchestrationError(OrchestrationErrorKind.CLOSURE_REVIEW_INVALID)
+        updated = self._advance(
+            WorkflowPhase.CLOSURE, WorkflowEvent.FINALIZE_CLOSURE, None, approval_id=approval_id,
+        )
+        self._closure_review = review
+        return updated

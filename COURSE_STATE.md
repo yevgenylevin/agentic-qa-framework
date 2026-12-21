@@ -15937,3 +15937,99 @@ Next: Lesson 9.7.3 - QA Closure Reports and Release Recommendations.
 - Windows combined regression: 1050/1050 passed in 41.06 seconds.
 - Compilation, dependency integrity and Git whitespace validation passed.
 - Technical acceptance completed; independent remote verification pending.
+
+### Lesson 9.7.2 - Independent Remote Verification
+
+- Feature commit: c453074de1d95d8b8b0da64e381df3466fef4d30.
+- Verified feature tree: 427bb0907889259dce694be9449d8843dda2412b.
+- Parent matches the verified Lesson 9.7.1 commit.
+- Independently verified all five changed file blobs, including the
+  Windows acceptance record; 871 insertions, 18 deletions.
+- Sublesson completed and independently verified; final Lesson 9.7
+  integration remains pending.
+
+Chapter 9 progress: 32/40 sublessons (80%).
+
+## Lesson 9.7.3 - QA Closure Reports and Release Recommendations
+
+Date: 2026-12-21.
+
+Status: Implementation and scratch validation prepared; local Windows
+acceptance, separate feature commit, push and remote verification pending.
+
+- Added a deterministic, immutable closure reporting layer and integrated
+  it with the existing single-writer STLC orchestration session.
+  Bind a closure request to the exact current workflow, triage revision
+  and digest of the ordered retained execution, feedback and clarification
+  lineage.
+- Preserve the original safe plan-to-run mapping, requirement/scenario
+  revisions, native process outcomes, validated report evidence and
+  historical failures, including failures preceding a later passing run.
+  Do not convert plan mapping into evidence that a particular scenario ran.
+- Require individual dispositions for every observed retained diagnostic
+  subject. Recompute triage assessments from the actual scoped execution
+  and bounded classification/corroboration inputs; reject unknown,
+  duplicated or stale subjects, case digests and report bindings.
+  A proposed cause is not a confirmed defect. A trusted resolution
+  reference is recorded, not independently verified proof of a fix.
+- Include known open findings, observed strict security gate facts,
+  missing dispositions, explicit evidence gaps (including omitted
+  diagnostic observations and truncated summaries) and trusted
+  application review of findings and gaps. Unknown security evidence
+  is not successful security acceptance.
+- Deterministic recommendation policy: current nonpassing execution,
+  strict security blocked/unknown, blocking findings, missing required
+  dispositions, insufficient triage evidence or incomplete review/
+  diagnostic evidence yield NO GO. Documented nonblocking conditions
+  and historical nonpassing evidence remain visible. Even a hypothetical
+  passing profile with referenced accepted security evidence is at most
+  CONDITIONAL GO because scenario-level execution traceability is not
+  qualified; GO is reserved for future qualified evidence. No report
+  authorizes release or overrides actual functional/security outcomes.
+- G5 uses the report's derived readiness through the established
+  controller; incomplete dispositions or missing trusted inventory/gap
+  review block progression. A documented NO GO may enter and finalize
+  closure because workflow status, test outcome and QA recommendation
+  are independent dimensions.
+- Finalization requires a separate trusted review lookup bound to the
+  exact safe report digest (including recommendation, reasons and
+  readiness), current workflow and closure revision, plus the existing
+  independent controller approval for FINALIZE_CLOSURE. No deployment,
+  external issue publication or release action is performed.
+- Safe report export contains typed references and approved diagnostic
+  projections only; excludes requirement text, raw test data, rationale,
+  feedback reasons and clarification answer content. No extra model
+  requests or execution invocations.
+- Prepared 44 new closure tests, including the synthetic known blocked
+  security example (strict exit code 42, 14 HIGH findings), stale report
+  and review rejection, preservation of historical failures, omission
+  and truncation handling, and separation of closure finalization from
+  release recommendations. Hypothetical zero-finding fixtures do not
+  claim actual project security acceptance.
+- Scratch Linux: 44/44 closure tests, 1094/1094 combined agentic and
+  failure-evidence tests passed. Pinned relevant test dependencies were
+  restored after a transient package-index failure; compilation and
+  scratch dependency integrity passed. These results are not Windows,
+  hosted CI, live-model or live-GAD qualification.
+- No new project dependencies, paid API calls, coding-agent invocation
+  or source-repository Git mutations. Full regression, container count
+  guard update and hosted CI acceptance remain the Lesson 9.7 integration gate.
+- Limitations: bounded session-local closure reporting (up to 64 runs);
+  no durable report-to-review or clarification/plan/receipt recovery,
+  no independent validation of external security/disposition reference
+  provenance or completeness, one trusted single-writer application
+  session, no scenario-level execution traceability, live-model/live-GAD
+  or unattended execution qualification. All previous limitations remain.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  acceptance remains blocked (exit code 42, 14 HIGH findings).
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 33/40 sublessons (82.5%).
+
+Next: Lesson 9.7.4 - GAD Practical Case Study.
+
+### Lesson 9.7.3 - Local Acceptance
+
+- Windows combined regression: 1094/1094 passed in 53.28 seconds.
+- Compilation, dependency integrity and whitespace validation passed.
+- Technical acceptance completed; remote verification pending.
