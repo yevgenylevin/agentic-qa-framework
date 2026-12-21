@@ -17436,3 +17436,37 @@ Chapter 10 progress after acceptance and independent verified push:
 
 Next: Lesson 10.5.3 - Dependency, Portability, Failure Recovery and
 Resource Ownership Review, on feature/lesson-10.5.
+
+## Lesson 10.5.3 - Dependency, Portability, Failure Recovery and Resource Ownership Review
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.5.2 commit 47c733f61959fc573f4b72ebaea49362999de21f
+independently verified; both changed blob hashes matched.
+
+Status: Targeted documentation review prepared; local acceptance,
+commit, push and independent remote verification pending.
+
+- [Dependency, portability and recovery review](docs/final-attack-surface-audit.md#lesson-1053---dependency-portability-and-recovery-review)
+  reconciles current Windows, hosted Linux/container, sequential GAD
+  and isolated MCP evidence with historic WSL2 and dependency records.
+  Version-pinned environments are not hash-locked supply-chain
+  attestations; unsupported platform combinations remain unqualified.
+- Existing checkpoint and resource handling reviewed: single-writer
+  atomic checkpoint is not durable workflow recovery; direct-child
+  cleanup is not process-tree reconciliation; GAD recovery and
+  report retention require existing verified ownership boundaries.
+  No new confirmed runtime defect established in this scoped review.
+- Documentation only; reuse valid 10.4 regression evidence. No
+  new tests, environment migration, paid API, additional coding-agent
+  credits or security policy changes. Fresh-checkout user acceptance
+  remains due in 10.6.4.
+- SEC-IMG-001 / issue #80 and ARCH-008 remain open; strict image
+  security blocked (historical exit 42, 14 HIGH). Preserve mandatory
+  CI and applicable full regression gates.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 19/28 sublessons.
+
+Next: Lesson 10.5.4 - Final Security and Engineering Acceptance Matrix,
+on feature/lesson-10.5.

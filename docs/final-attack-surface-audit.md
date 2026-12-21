@@ -194,3 +194,70 @@ and independently verify a fresh database and exact-image strict
 security result. Preserve the existing HIGH/CRITICAL policy and
 fail-closed infrastructure/UNKNOWN handling. Close no finding
 until its documented criteria and independent verification are met.
+
+## Lesson 10.5.3 - Dependency, portability and recovery review
+
+Review date: 2026-12-21. Baseline feature commit
+`47c733f61959fc573f4b72ebaea49362999de21f`.
+Reuse the verified Lesson 10.4 checkpoint; no new execution evidence.
+
+| Area | Qualified scope / evidence | Remaining boundary |
+| --- | --- | --- |
+| Default dependencies | Python 3.12; 46 exact version pins in requirements.txt; established pip check and compilation gates. | Version pins are not hashes, SBOM attestations or a complete license/security audit. New Python versions and dependency upgrades require qualification. |
+| Optional MCP dependencies | Separate MCP 2.4.0 environment; original pins preserved; 62 applicable pins on Windows, 61 on hosted Linux. Protocol 2026-07-28; 59/59 optional tests on both at 10.4 checkpoint. | Do not install optional MCP packages into the default runner by assumption. No live paid provider, remote server, alternate protocol or other SDK version qualified. |
+| Native portability | Windows 11 AMD64/Python 3.12.1: 3809 passed, five expected skips. Hosted Ubuntu 24.04 x86_64/Python 3.12: 3813 passed, one expected skip. Earlier WSL2 independent checkout and recovery evidence retained. | Latest WSL2 fresh-checkout repeat, macOS/ARM, other OS/Python combinations and arbitrary filesystems are not established by hosted Linux results. |
+| Container portability | Existing digest-pinned Playwright Noble Linux AMD64 runner; hosted default container regression 3813 passed, one expected skip. Earlier container parallel mode qualified separately. | Containerized GAD, MCP inside the default runner image, untrusted browser workloads and image security acceptance are not qualified. |
+| GAD lifecycle | Separate sequential hosted GAD suite 53/53; earlier disposable-resource ownership and interrupted-run recovery experiments. | No distributed GAD, live agentic GAD adapter qualification, unattended recovery, Docker daemon/host-loss recovery or unrelated container cleanup. |
+| Workflow checkpoint | Strict schema, workflow identity, append-only history semantics, expected revision, atomic replacement and single-writer session checks; adversarial out-of-band change and bridge concurrency tests. | Not a transactional multi-writer database or durable orchestration restart. Grants, budgets, in-memory artifacts and live receipts are session-local. A checkpoint alone cannot safely reconstruct authority or resume execution. |
+| Native subprocess | Existing fixed invocation, bounded time, immediate child handling and private output. Actual capstone run completed with validated report. | DirectChildRunner cannot confirm descendant termination; G4 remains blocked pending reconciliation even on exit zero. No automatic repeat or fabricated cleanup proof. |
+| Report ownership | Private run directories, validated manifest/identity, supported local filesystem permissions and controller coordination; explicit retention dry-run/apply and prior qualification. | No general network filesystem, hostile administrator, storage loss or automatic cleanup/recovery guarantee; do not delete incomplete or unavailable records merely because old. |
+
+Evidence and implementation anchors:
+[environment provisioning](environment-provisioning.md),
+[default requirements](../requirements.txt),
+[optional MCP requirements](../requirements-mcp.txt),
+[SDK qualification](mcp-sdk-qualification.md),
+[container regression](docker-regression-qualification.md),
+[GAD lifecycle](gad-resource-lifecycle.md),
+[report storage](report-storage.md),
+[workflow persistence](../exercises/agentic_qa/persistence.py),
+[direct child runner](../exercises/agentic_qa/process_runner.py),
+[capstone](capstone-case-study.md), and
+[CI](../.github/workflows/qa-ci.yml).
+The SDK qualification guide's Linux statement is historical as of
+Lesson 10.1.3; later hosted MCP qualification supersedes it for the
+tested local transport/runtime scope. The public quickstart must use
+the latest qualified evidence, not historical support statements.
+
+### Failure recovery and ownership decisions
+
+- Native launch or completion failure: preserve native and evidence
+  status separately; no inferred verdict, automatic retry or grant
+  reuse. Unconfirmed resource state requires operator reconciliation.
+- Workflow process interruption: validate existing checkpoint for
+  inspection, not automatic continuation. Keep it private; do not
+  manufacture missing review records, attempt budgets or receipts.
+- Interrupted disposable GAD run: use the existing read-only inspection
+  of the exact recovery record, confirm owning execution ended, then
+  explicitly approve removal by matching full ID after fresh ownership
+  and daemon checks. Do not bulk-remove, prune, or target development
+  containers. Inconclusive scope or incomplete evidence means stop.
+- Interrupted report publication: treat missing/incomplete/invalid
+  evidence as such; preserve data according to the existing storage and
+  retention rules. Only a validated eligible owned run may expire
+  through the established explicit cleanup interface.
+- CI failure: distinguish infrastructure from product/test failure.
+  Use bounded output and independent job/source evidence; do not
+  waive a failed gate or present a retry as cause diagnosis.
+
+### Disposition
+
+No new confirmed runtime defect established by this targeted review.
+Retain the recorded functional qualifications and clearly document
+unsupported scopes. No new implementation, dependency migration,
+recovery mechanism or expanded platform testing is needed for the
+current source portfolio objective. Fresh-checkout quickstart
+verification remains due in 10.6.4. SEC-IMG-001 / issue #80 and
+ARCH-008 remain open; historical strict image gate exit 42, 14 HIGH.
+No exception, image promotion, unattended operation or production
+readiness claim. Next: consolidate the 10.5.4 acceptance matrix.
