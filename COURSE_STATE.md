@@ -17624,3 +17624,47 @@ verified push: 23/28 sublessons.
 
 Next: Lesson 10.6.4 - Independent Fresh-Checkout Usability
 Verification, on feature/lesson-10.6.
+
+## Lesson 10.6.4 - Independent Fresh-Checkout Usability Verification
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.6.3 commit d44b3c08f1aa52a65dfaca9c6c666f6229ebdbcf
+independently verified; all three changed blob hashes matched.
+
+Status: Windows fresh-checkout usability accepted from observed
+terminal output and independent remote source verification;
+documentation commit, push, PR and integration gates pending.
+
+- Student created a fresh temporary clone of the exact reviewed
+  feature commit and separate default/optional environments.
+  Windows Python 3.12.1, default pins installed, both pip checks
+  passed; browser installer invoked without reported errors.
+  Cached dependencies/browser installation permitted.
+- Targeted inventory pagination 50/50 passed (4.69 s).
+  Optional MCP 59/59 passed (53.14 s). Independent fixture CLI
+  negotiated 2026-07-28, three tools/two resources, expected
+  EXECUTION_DISABLED and clean client shutdown.
+- All three capstone outputs matched documented stable fields:
+  planning revision 2/no execution, reviewed simulated passing
+  evidence/finalized closure revision 6, degraded simulated failed
+  evidence/active closure revision 5 and open disposition.
+  Both execution lanes denied unbound execution/finalization,
+  returned advisory NO GO and release_authorized=false.
+  Checkout remained clean and synchronized.
+- [Reviewer guide verification record](docs/reviewer-demo.md#fresh-checkout-verification-evidence)
+  and README updated. This is a new targeted usability run only;
+  full default Windows, hosted Linux/container/GAD, real native
+  capstone and strict security evidence reused within recorded scope,
+  not newly executed. No new runtime/dependency/test changes.
+- Require all four hosted CI jobs, authorized regular merge,
+  matching feature/merged trees, post-merge verification and branch
+  cleanup. SEC-IMG-001, issue #80 and ARCH-008 remain open; strict
+  image security blocked. Source/history secret review and release
+  approval pending. No paid model or additional coding-agent credits.
+
+Chapter 10 progress after acceptance and independent verified
+lesson integration: 24/28 sublessons.
+
+Next: Lesson 10.6 pull request and integration gates, then Lesson
+10.7.1 - Complete Functional Regression and Acceptance Matrix.

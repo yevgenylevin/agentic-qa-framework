@@ -6,9 +6,9 @@ Use synthetic local data, an isolated checkout, the documented Python
 provider, private repository or secret is needed.
 
 The [README](../README.md) is the short entry point; this guide
-explains what to run and how to interpret the results. The commands
-are reviewed against the implementation; independent fresh-checkout
-verification of this guide is still a separate acceptance gate.
+explains what to run and how to interpret the results. See
+[fresh-checkout verification evidence](#fresh-checkout-verification-evidence)
+for the independently reviewed Windows usability run and remaining scope.
 
 ## 1. Understand the actual interfaces
 
@@ -231,3 +231,43 @@ experiments solely to verify documentation. Record those as reused
 evidence, not new runs. Full applicable integration and final course
 regression gates remain required. Source/history secret review and
 public artifact review remain publication prerequisites.
+
+
+## Fresh-checkout verification evidence
+
+Verified 2026-12-21 against remote feature commit
+`d44b3c08f1aa52a65dfaca9c6c666f6229ebdbcf`.
+The student cloned the public repository into a new owned temporary
+checkout, created separate virtual environments and ran the documented
+commands. The assistant independently verified the remote commit and
+reviewed the submitted terminal outputs and expected summary fields.
+
+| Check | Observed result |
+| --- | --- |
+| Checkout identity | Exact reviewed commit; synchronized and clean before/after. |
+| Default Python/dependencies | Python 3.12.1; all declared default pins installed, pip check passed. Cached package wheels permitted. |
+| Playwright install | Chromium, Firefox and WebKit installer invoked; no error reported. Existing host browser cache may be reused; no new independent browser-matrix run asserted. |
+| Inventory pagination | 50/50 passed in 4.69 seconds. |
+| Separate optional MCP environment | pip check passed; pinned SDK negotiated protocol 2026-07-28. |
+| Independent fixture client | Three tools, two resources, synthetic status/analysis, execution disabled and client closed. |
+| Optional MCP integration | 59/59 passed in 53.14 seconds. |
+| Planning capstone | Scripted/in-process; two risks, four scenarios, four boundary candidates, zero gaps, three scripted calls, 45 synthetic tokens, zero execution attempts; test_design revision 2. |
+| Reviewed simulated capstone | One authorized synthetic attempt, denied unbound execution/finalization, passed evidence/G4, closure finalized revision 6, advisory NO GO, release_authorized=false. |
+| Degraded simulated capstone | One authorized synthetic failed attempt, one open disposition, cause unconfirmed, denied unbound execution/finalization; G4 passed, closure active revision 5, advisory NO GO, release_authorized=false. |
+
+The expected stable fields matched the outputs across all three
+capstone modes. No actual new native capstone execution or image
+scan took place; the two closure modes were simulated.
+No sensitive local paths, raw diagnostics, workflow IDs or session
+digests are needed in the public verification record.
+
+The documentation usability gate is accepted for the observed Windows
+checkout, default targeted regression, optional MCP and scripted demo
+scope. Current hosted Linux evidence and earlier WSL2/container/GAD
+qualification are retained, not re-executed by this check. No full
+fresh-checkout default regression, new Linux setup, GAD or Docker
+verification is claimed. Source/history secret review, public
+artifact review, applicable final functional/CI gates and release
+approval remain separate. SEC-IMG-001 / issue #80 and ARCH-008 remain
+open; the historical strict image security result is blocked, exit
+42 with 14 HIGH findings.

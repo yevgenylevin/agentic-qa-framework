@@ -89,8 +89,9 @@ The first run exercises real local inventory pagination tests. Stop and
 investigate any nonzero exit; passing tests are not inferred from missing output.
 For OS/browser prerequisites and WSL2 setup see
 [environment provisioning](docs/environment-provisioning.md).
-The commands are drawn from the qualified interfaces; fresh-checkout
-verification of this new entry point is pending.
+Independent Windows fresh-checkout verification on 2026-12-21 passed
+50 pagination tests, 59 optional MCP tests, fixture discovery/denial and
+all three scripted capstone modes. See [usability evidence](docs/reviewer-demo.md#fresh-checkout-verification-evidence).
 
 ### Regression
 
