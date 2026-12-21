@@ -16784,3 +16784,204 @@ acceptance and verified regular merge.
 Next: Lesson 10.1 pull request, regression and hosted CI qualification;
 then Lesson 10.2.1 - Local MCP Server and Protocol Compatibility after
 verified merge and feature branch cleanup.
+
+## Lesson 10.1 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independent verification passed.
+
+- PR #100 merged at a0ad167a1fd36d973710fa145390519b6fd942bd;
+  verified feature/merged tree 649e3f8adc2978dc435eb978aa434b60a684ee2f
+  (student-provided matching tree hashes; independent remote comparison
+  found zero file differences).
+- Windows sequential regression: 3809 passed, five expected skips in
+  309.48 seconds. Feature commit 78a46c1f5620685724a167f3ccc2f6319842c11f
+  and both final sublesson blob hashes independently matched the patch.
+- Pre-merge CI 50793409578 and post-merge CI 50797039680 independently
+  verified successful; all three required jobs passed each (native,
+  container and sequential GAD). No repeat Windows regression after
+  merge because the tree is equivalent. No Linux MCP probe run claimed.
+- Student reported clean synchronized main, local and remote
+  feature/lesson-10.1 deletion and new feature/lesson-10.2 creation.
+  Issue #80 independently reconfirmed open.
+
+## Lesson 10.2.1 - Local MCP Server and Protocol Compatibility
+
+Date: 2026-12-21.
+
+Status: Local fixture server and independent stdio test prepared;
+pinned Windows acceptance, commit, push and independent remote
+verification pending.
+
+- Added exercises/agentic_qa/mcp_server.py: fixed stdio entry point,
+  deterministic read-only qa_get_status, explicit synthetic projection
+  and pinned MCP SDK guard. No actual STLC session, execution adapter,
+  paid provider, network listener or trusted approval exposed.
+- Added integration_tests/mcp/test_server.py: a real SDK client
+  launches a distinct subprocess, checks SDK/protocol, exact tool
+  discovery, typed structured status and successful context exit.
+  Bounded deadline and no direct server imports in the client test.
+  See [local MCP server](docs/mcp-local-server.md).
+- The default pytest configuration collects tests/ only; keep optional
+  MCP verification explicitly selected in the pinned environment.
+  No root dependency, default suite count or CI guard changes.
+  Scratch syntax and patch validation passed; real SDK 2.4.0
+  execution must pass the student's isolated Windows acceptance.
+  Linux MCP runtime qualification remains pending.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+  No paid model requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 5/28 sublessons.
+
+Next: Lesson 10.2.2 - Typed QA Tools, Safe Resources and Bounded
+Output Schemas, on feature/lesson-10.2.
+
+## Lesson 10.2.2 - Typed QA Tools, Safe Resources and Bounded Output Schemas
+
+Date: 2026-12-21.
+
+Status: Implementation and scratch syntax/contract checks prepared;
+pinned Windows MCP regression, commit, push and independent remote
+verification pending.
+
+- Lesson 10.2.1 accepted on Windows: pip check reported no broken
+  requirements; real stdio integration 1/1 passed in 3.03 seconds.
+  Independently verified commit 12318b19f334ca98c953be4f5dfe8ed167549999
+  (one commit, four files, 202 insertions; all four blob hashes matched).
+- Added strict MCP contracts, exact fixture scope/revision validation
+  before SDK conversion, typed synthetic analysis and an execution
+  proposal that is always denied. Retained status bootstrap. Registered
+  only qa_get_status, qa_analyze_requirement and qa_request_execution.
+  Other capability mappings remain for actual workflow integration.
+- Added two fixed safe resources (qa://capabilities and
+  qa://workflow/status), no resource templates or filesystem reads.
+  Explicit projections enforce 16 KiB UTF-8 JSON, 50 collection items
+  and 256-character summary lengths; tool envelope also size-checked.
+  Invalid/foreign/stale requests and disabled execution return fixed
+  safe codes rather than raw errors. No QA execution or model call.
+- Optional suite now expects eight tests: three real stdio cases
+  (discovery/status, typed calls and denials, resource scope) plus
+  five projection cases. Default test discovery and root dependencies
+  unchanged. No Linux MCP runtime qualification claimed.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+  No paid model requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 6/28 sublessons.
+
+Next: Lesson 10.2.3 - Independent Local MCP Client and Interactive
+Discovery, on feature/lesson-10.2.
+
+## Lesson 10.2.3 - Independent Local MCP Client and Interactive Discovery
+
+Date: 2026-12-21.
+
+Status: Independent fixture CLI and CLI integration tests prepared;
+pinned Windows acceptance, feature commit, push and independent
+remote verification pending.
+
+- Lesson 10.2.2 accepted on Windows: pip check passed and explicit
+  MCP suite 8/8 passed in 5.48 seconds. The patch was already present
+  locally; reverse-check passed without reverting, and the temporary
+  interpreter variable was restored. Independently verified commit
+  93b0621be4c8a080b62bc164676c06824a983b31 (one commit, six files,
+  395 insertions and 45 deletions; all six blob hashes matched).
+- Added exercises/agentic_qa/mcp_client.py with a reproducible demo
+  and an interactive menu. Independent SDK client launches the fixed
+  separate stdio server, verifies modern protocol and exact discovery,
+  validates bounded typed status/analysis and resource projections,
+  checks scope consistency, and demonstrates execution denial with
+  unchanged fixture status. No arbitrary command or URI interface,
+  server implementation import, real QA run, paid provider or approval.
+- Added two CLI integration tests for demo and scripted interactive
+  discovery/commands, including unsupported command rejection. Optional
+  MCP suite now expects 10 tests. Default collection, dependency pins,
+  CI guard and production runtime unchanged. See
+  [local MCP server and client](docs/mcp-local-server.md).
+  Scratch syntax and strict JSON model round-trip checks passed;
+  actual pinned Windows CLI integration remains pending.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+  No paid model requests or additional coding-agent credits.
+  Linux MCP runtime qualification remains pending.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 7/28 sublessons.
+
+Next: Lesson 10.2.4 - Protocol, Transport, Lifecycle and Error-Handling
+Verification, on feature/lesson-10.2.
+
+## Lesson 10.2.4 - Protocol, Transport, Lifecycle and Error-Handling Verification
+
+Date: 2026-12-21.
+
+Status: Failure/lifecycle tests and isolated hosted MCP gate prepared;
+Windows MCP and full default regression, local acceptance, feature
+commit, push, independent remote verification, hosted CI and regular
+merge remain pending.
+
+- Lesson 10.2.3 accepted on Windows: MCP regression 10/10 passed in
+  13.35 seconds; standalone fixture demo produced actual negotiated
+  protocol 2026-07-28, exact tool/resource discovery, scoped status
+  and proposal, expected execution denial and normal client exit.
+  Independently verified commit e2c850e75faab3084cb64acb1635c70bdda7e4b0:
+  one commit, four files, 342 insertions and three deletions; all
+  four remote blob hashes matched the validated patch.
+- Added four optional integration cases: raw stdio malformed-frame
+  recovery, unsupported version, unknown method and invalid arguments,
+  valid fixture status after rejection and actual direct-child exit
+  on stdin EOF; unsupported server CLI transport; client refusal of
+  early child exit; real SDK tool read-timeout using an inert slow
+  test-only server. No descendant termination or real QA execution
+  qualification is claimed.
+- Added a fourth job to Agentic QA CI, Optional MCP protocol integration:
+  isolated hosted Ubuntu Python 3.12 environment, binary-only pinned
+  optional requirements, pip check, applicable exact pin verification,
+  compilation and explicit sequential MCP regression. JUnit acceptance
+  requires 14 tests with no errors, failures or skips. The original
+  three jobs and default/container pass-count guards are unchanged;
+  hosted Linux MCP qualification awaits this actual CI run.
+- Expected default collection remains 3814. Require full Windows
+  sequential 3809 passed and five expected skips; hosted native/
+  container 3813 passed and one expected skip each, sequential GAD
+  53/53 and optional MCP 14/14 on Windows and hosted Linux. No prior
+  run is represented as new evidence.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  remains blocked (exit code 42, 14 HIGH findings). No paid model
+  requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 8/28 sublessons. Lesson 10.2 integration requires all
+applicable regression and CI gates and independently verified merge.
+
+Next: Lesson 10.2 pull request, required CI and verified integration;
+then Lesson 10.3.1 - Integration with Existing Orchestration and Tool
+Registry after branch cleanup.
+
+### Lesson 10.2.4 - CI Correction
+
+- Local Windows acceptance: MCP 14/14 passed in 15.87 seconds;
+  default regression 3809 passed and five expected skips in 302.19
+  seconds. Default dependency integrity and whitespace checks passed.
+  Independently verified final sublesson commit
+  1a810f8f34754ee8ca197b40c585367b0eac034a; four file blobs matched.
+- PR #101 initial CI run 50803524419: native, container/security and
+  sequential GAD passed; optional MCP job 156783390246 failed before
+  test execution. Linux dependency installation, pip check and
+  verification of all 61 applicable exact pins succeeded.
+- Root cause: the existing diagnostic-capture policy correctly
+  rejected --junitxml (xmlpath), exit code 4. Do not relax that policy.
+  Replaced the JUnit invocation with .github/scripts/mcp_regression.py
+  using the existing native safe capture and success projection.
+  Require exit code zero, exactly 14 passes, zero skips and warnings;
+  withhold raw output. Added a self-test for the count and disclosure
+  boundary; existing three jobs and default suite unchanged.
+- Corrective commit on the same lesson branch, without rewriting
+  history; no default test inputs or dependencies change. Prior
+  Windows default regression is reused, not newly executed. Require
+  local wrapper self-test and MCP regression, then all four hosted
+  jobs before merge. Hosted Linux MCP execution remains pending.

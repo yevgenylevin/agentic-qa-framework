@@ -933,3 +933,90 @@ jobs:
           python .github/scripts/gad_regression.py
 
           test -z "$(git status --porcelain)"
+
+  mcp-integration:
+    name: Optional MCP protocol integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              test "$GITHUB_REF" = "refs/heads/main"
+              ;;
+            pull_request)
+              test "${GITHUB_BASE_REF:-}" = "main"
+              [[ "$GITHUB_REF" =~ ^refs/pull/[1-9][0-9]*/merge$ ]]
+              ;;
+            *)
+              exit 1
+              ;;
+          esac
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+
+      - name: Install isolated pinned MCP environment
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/mcp-venv"
+          mcp_python="$RUNNER_TEMP/mcp-venv/bin/python"
+          "$mcp_python" -c "import sys; assert sys.version_info[:2] == (3, 12); assert sys.prefix != sys.base_prefix"
+          "$mcp_python" -m pip --isolated install --disable-pip-version-check --no-cache-dir --only-binary=:all: -r requirements-mcp.txt
+          "$mcp_python" -m pip check
+          printf '%s\n' "$RUNNER_TEMP/mcp-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Verify applicable exact dependency pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from importlib.metadata import version
+          from pathlib import Path
+          from packaging.requirements import Requirement
+
+          count = 0
+          for filename in ("requirements.txt", "requirements-mcp.txt"):
+              for line in Path(filename).read_text(encoding="utf-8-sig").splitlines():
+                  line = line.strip()
+                  if not line or line.startswith("#") or line == "-r requirements.txt":
+                      continue
+                  requirement = Requirement(line)
+                  specifiers = list(requirement.specifier)
+                  assert len(specifiers) == 1 and specifiers[0].operator == "=="
+                  assert "*" not in specifiers[0].version and requirement.url is None
+                  if requirement.marker and not requirement.marker.evaluate():
+                      continue
+                  assert version(requirement.name) == specifiers[0].version, requirement.name
+                  count += 1
+          assert count > 0
+          print(f"Verified applicable exact dependency pins: {count}")
+          PY
+
+      - name: Execute isolated MCP integration and verify counts
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "${PYTEST_ADDOPTS:-}"
+          test -z "${PYTEST_PLUGINS:-}"
+          python -m compileall -q exercises/agentic_qa integration_tests/mcp
+          python .github/scripts/mcp_regression.py --self-test
+          python .github/scripts/mcp_regression.py
+          test -z "$(git status --porcelain)"
