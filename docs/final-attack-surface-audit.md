@@ -1,0 +1,129 @@
+# Final attack-surface and disclosure audit
+
+Lesson 10.5.1 | 2026-12-21
+
+## Scope and evidence
+
+Source baseline: `657c7e6390b2e85acfe9db22668e0c5d3169894a`,
+tree `91160dbbe100577f1d91c2321fd833aad11734d5`.
+PR #103 is merged. Pre-merge CI 50868651223 and post-merge CI
+50869589124 each independently show success for all four jobs.
+The Windows 3809 passed / five expected skips and MCP 59/59 results
+are reused checkpoint evidence, not new executions.
+
+This is a targeted source, test-evidence and disclosure review,
+not a penetration test, full code audit, secret scan, supply-chain
+attestation or new vulnerability scan. Review the implementation,
+not just the advertised tool descriptions. Threat actors considered:
+an untrusted MCP caller, manipulated requirement/model output,
+an out-of-scope evidence consumer and accidental artifact disclosure.
+The application, isolated local operator, reviewed checkout,
+interpreter, dependencies and host OS remain trusted.
+
+## Attack-surface decisions
+
+| Surface / threat | Controls and evidence | Qualification boundary |
+| --- | --- | --- |
+| MCP tool/resource access | Fixture has three tools; workflow has six. Both expose only two fixed resource URIs. Strict schemas, extra-field rejection, fixed sequential profile, stable errors and bounded results. | Qualified local fixture and application-bound workflow; no general shell, file, Docker, Git, publication or approval endpoint. |
+| Identity, phase and replay | Bridge checks current workflow ID, revision and active phase under a nonblocking lock. Session rechecks checkpoint, duplicate work and live receipt; adapter independently checks trusted grant and limits. Prior negative and concurrent tests. | One trusted application/session; IDs are scope handles, not credentials or caller authentication. No hostile multi-client isolation or persistent authorization recovery qualified. |
+| Prompt injection and excessive agency | Requirements and model responses remain data/proposals. Approved host inputs, typed validation, deterministic transition gates and separate execution authorization constrain effects. Valid and invalid injected outputs tested. | No general prompt-injection immunity; only tested scripted-provider behavior. No live-provider security or performance claim. |
+| Execution and resource ownership | Fixed registry arguments, trusted interpreter and repository, allowlisted runtime environment, one capstone attempt; direct child stdout/stderr suppressed and timeout enforced. | Not an OS sandbox. No descendant termination assurance. Real capstone exit zero and complete evidence still required reconciliation, leaving G4 blocked. |
+| Evidence selection and false success | Same active revision and bridge-invoked run only; session compares the retained receipt and adapter evidence. Separate native status, report outcome, completeness, counts and cleanup status. | Report coverage is not scenario coverage. Missing or inconsistent evidence and unresolved cleanup prevent a qualified verdict. |
+| Availability and protocol handling | Planning and execution budgets, timeouts, nonblocking session lock, strict schema and 16 KiB result limit. | Result bounds do not establish wire-level input quotas, resistance to arbitrary resource exhaustion or remote service availability. |
+| Dependency, container and CI trust | Exact pins, source identity verification, read-only CI permissions, pinned action references and checkout credential persistence disabled. Functional container and discovery evidence are separate from strict security. | Pins alone do not attest dependency contents or live upstream security. SEC-IMG-001 / #80 and ARCH-008 remain open. Strict image gate blocked (42, 14 HIGH). |
+| GAD and authenticated data | Existing sequential GAD ownership/capture restrictions and private reporting policy retained; MCP capstone uses inventory regression, not live GAD adapter invocation. | Existing hosted GAD qualification is separate; no live agentic GAD adapter claim. |
+
+Source anchors:
+[mcp_contracts.py](../exercises/agentic_qa/mcp_contracts.py),
+[mcp_server.py](../exercises/agentic_qa/mcp_server.py),
+[mcp_workflow.py](../exercises/agentic_qa/mcp_workflow.py),
+[mcp_client.py](../exercises/agentic_qa/mcp_client.py),
+[pytest_adapter.py](../exercises/agentic_qa/pytest_adapter.py),
+[process_runner.py](../exercises/agentic_qa/process_runner.py),
+[workflow adversarial tests](../integration_tests/mcp/test_workflow_security.py),
+[capstone case study](capstone-case-study.md),
+[agentic trust boundaries](agentic-trust-boundaries.md),
+[GAD resource lifecycle](gad-resource-lifecycle.md) and
+[CI](../.github/workflows/qa-ci.yml).
+
+## Disclosure review
+
+| Channel | Approved public content | Restricted / not established |
+| --- | --- | --- |
+| MCP responses and errors | Fixed capability metadata, workflow/run IDs for the live session, phase/revision, proposal counts/digest, outcome enums, bounded counts and fixed rejection codes. | Raw inputs/model responses, authorization IDs, reports, diagnostic identities, paths and arbitrary exception text. IDs/digests are not authentication; do not reuse live identifiers as public examples unless reviewed. |
+| Capstone CLI | Reviewed bounded JSON summary; distinguish scripted models and reviews, simulated evidence, real native execution, blocked G4 and advisory NO GO. | Raw reports, executable logs and private files; a finalized simulated closure is not release authority. |
+| Native diagnostics and local artifacts | Safe report contract and reviewed aggregate facts. | Native pytest output, authenticated traces, screenshots, videos, JUnit, browser state, raw reports and local recovery records are not portfolio attachments. Keep private even if ignored. |
+| Hosted CI | Safe summaries, exit codes, validation controls and job conclusions. MCP wrapper withholds raw output and checks exact pass count. | No claim that every possible SDK/host failure log or historical CI output is scrubbed. No public raw artifact upload; private staging is not publication permission. |
+| Repository and build context | Tracked code/docs, empty secret templates, synthetic examples, permitted reviewed evidence. | No local secrets, browser auth exports, raw scan artifacts or generated reports. Ignore patterns are safeguards, not a content scanner. |
+
+The complete recursive tracked tree at the baseline contained 522
+blobs. A targeted path review found no tracked generated
+`.qa-reports`, `.gad-recovery`, test-results, playwright-report,
+private key extensions or non-template .env files. Authentication
+named source/tests and Postman templates are expected: the reviewed
+.env.example token is empty and the Postman local environment's
+credential variables are empty; the collection references variables.
+This is a filename inventory plus selected template review, not a
+content scan of all 522 blobs or Git history. It cannot establish
+absence of committed secrets or leaked historical logs.
+
+[Git exclusions](../.gitignore) and
+[Docker exclusions](../.dockerignore) cover common generated paths.
+The Docker build context still permits reviewed source/docs and
+test inputs; do not put private artifacts in allowlisted directories.
+Use a clean tracked checkout for builds. Local ignore rules do not
+remove previously committed files, protect other paths, or redact
+terminal output.
+
+Relevant controls: [safe reporting contract](safe-reporting-contract.md),
+[report storage](report-storage.md),
+[artifact inventory](reporting-artifact-inventory.md),
+[MCP regression guard](../.github/scripts/mcp_regression.py) and
+[image security evidence](docker-image-security.md).
+
+## Portfolio disclosure gate
+
+Before any release, README rewrite, example upload or interview demo:
+
+- Use a clean, reviewed source checkout and synthetic examples;
+  review staged paths, content and external links for sensitive data.
+- Perform a fresh tracked-content and history secret review using
+  suitable local tooling, without echoing discovered values.
+  Review public CI logs/artifact listings and demo outputs separately.
+  If a real secret is found, stop publication and rotate/revoke it;
+  do not assume deletion or ignoring the file resolves exposure.
+- Use only reviewed bounded summaries and sanitized error codes;
+  never share raw reports, authenticated traffic or scanner JSON.
+- Label simulated outcomes and historical scan evidence explicitly.
+  State that the real native run did not establish G4 acceptance.
+- Separate demonstrated local source behavior from image promotion,
+  live-model behavior, remote hosting and production authorization.
+- Keep the strict image security block and issue #80 visible. Do not
+  publish an unconditional security/readiness claim or promote an image.
+
+## Disposition and next steps
+
+No new confirmed defect requiring a runtime change was established
+by this scoped review. Conditional host trust, wire-level resource
+limits, secret/history review and descendant cleanup remain limitations,
+not verified passes. The public source portfolio decision is deferred
+to final engineering acceptance and publication readiness. Existing
+security and architecture findings are not closed. Lesson 10.5.2
+will review SEC-IMG-001 and ARCH-008 remediation feasibility;
+10.5.3 covers recovery, portability and resource ownership;
+10.5.4 consolidates the final acceptance matrix.
+
+No executable files, dependency pins, configuration, test collection
+or security thresholds change in this sublesson. Reuse the valid
+Lesson 10.4 regression evidence under AGENTS.md, provided the exact
+source baseline and doc-only scope are confirmed. Preserve mandatory
+lesson-level CI and applicable full regression gates.
+
+Reference check on 2026-12-21:
+[Automation College AI-era QA syllabus](https://automation.co.il/qa-ai-syllabus/),
+[official MCP security guidance](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices),
+[OWASP prompt injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/)
+and [OWASP excessive agency](https://genai.owasp.org/llm2026/llm032026-excessive-agency/).
+These support the focus on application-enforced permissions, scope
+and disclosure; they do not certify this framework. No new tooling,
+paid service or curriculum expansion is warranted for this audit.

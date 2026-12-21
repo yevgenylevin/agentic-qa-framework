@@ -17351,3 +17351,52 @@ integration: 16/28 sublessons.
 
 Next: Lesson 10.4 pull request and integration gates; then Lesson 10.5.1
 - Final Attack-Surface and Disclosure Audit, on a new lesson branch.
+
+## Lesson 10.4 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #103 merged at 657c7e6390b2e85acfe9db22668e0c5d3169894a;
+  verified merged tree 91160dbbe100577f1d91c2321fd833aad11734d5.
+  Feature tip d77e85cc4d34c6acd68fb2d88f464dab1599725f.
+- Pre-merge CI 50868651223 and post-merge CI 50869589124:
+  all four jobs independently confirmed successful.
+- Student checkpoint: Windows full regression 3809 passed, five
+  expected skips; optional MCP 59/59; native capstone executed,
+  G4 remained blocked on unconfirmed descendant cleanup; reviewed
+  and degraded simulated lanes demonstrated. Feature branch deleted
+  locally/remotely, main synchronized.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image
+  security blocked (exit 42, 14 HIGH). Chapter 10: 16/28.
+
+## Lesson 10.5.1 - Final Attack-Surface and Disclosure Audit
+
+Date: 2026-12-21.
+
+Status: Targeted source and disclosure audit prepared; student
+documentation acceptance, commit, push and independent remote
+verification pending.
+
+- [Final attack-surface audit](docs/final-attack-surface-audit.md)
+  maps MCP tools/resources, trust and scope, injected proposals,
+  invocation, validated evidence, availability, CI, image and GAD
+  boundaries to existing source and verified tests.
+- Reviewed complete tracked path inventory (522 blobs), selected
+  credential templates, ignore/build exclusions, output projections
+  and CI guards. No new confirmed runtime defect established in
+  this scoped review. This is not a full content/history secret scan
+  or penetration test; public release disclosure review remains due.
+- No executable, dependency, configuration or test changes.
+  Reuse the verified 10.4 default and MCP regression evidence;
+  no new regression run asserted. Preserve mandatory CI and
+  applicable full regression gates.
+- No paid services or extra coding-agent credits. No issue closure,
+  image security exception, promotion or release authorization.
+
+Chapter 10 progress after documentation acceptance and independently
+verified push: 17/28 sublessons.
+
+Next: Lesson 10.5.2 - SEC-IMG-001 and ARCH-008 Remediation
+Feasibility Review, on feature/lesson-10.5.
