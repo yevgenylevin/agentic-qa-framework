@@ -1016,13 +1016,16 @@ for agentic AI architecture, LLM integration, state-driven
 STLC orchestration, controlled tool execution, intelligent
 test planning, failure triage and agent evaluation.
 
-The agentic layer will reuse the existing qualified QA
-framework rather than replace its execution infrastructure.
+The implemented agentic layer reuses the existing QA
+framework rather than replacing its execution infrastructure.
 
 Deterministic test outcomes, validated evidence, resource
 ownership and security policies remain authoritative.
 
-Chapter 9 is approved for implementation.
+See the [Offline Agentic Evaluation Guide](docs/agentic-evaluation.md)
+for reproducible quality, safety and provider-measurement qualification.
+See [COURSE_STATE.md](COURSE_STATE.md) for the current verified
+integration status and outstanding acceptance limitations.
 
 MCP and final portfolio integration are planned for Chapter 10.
 

@@ -107,7 +107,7 @@ def execute_regression(container_id, failure_probe=False):
           json.dumps(summary, sort_keys=True))
 
     if (
-        summary["passed"] != 3676
+        summary["passed"] != 3813
         or summary["skipped"] != 1
         or summary["windows_junction_skips"] != 1
         or summary["warnings"] != 0
