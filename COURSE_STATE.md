@@ -16409,3 +16409,81 @@ Next: Lesson 9.8.4 - Cost, Latency and Reliability Measurements.
 - Windows targeted regression: 248/248 passed in 4.41 seconds.
 - Compilation, dependency integrity and whitespace validation passed.
 - Technical acceptance completed; independent remote verification pending.
+
+### Lesson 9.8.3 - Independent Remote Verification
+
+- Feature commit: 585a9d22ed02cc8df01682fefbfdc0ff1051802f.
+- Local verified tree: a0bfb0ecb38bd7d1bf8e47388b609a38ac6c3fb2.
+- Remote feature branch matches that commit. Comparison against
+  Lesson 9.8.2 confirms one additional commit, three changed files,
+  390 insertions and no deletions. All three changed file blobs
+  independently verified, including the Windows acceptance record.
+- Sublesson completed and independently verified: 38/40 (95%).
+
+## Lesson 9.8.4 - Cost, Latency and Reliability Measurements
+
+Date: 2026-12-21.
+
+Status: Scratch implementation and targeted validation prepared;
+local Windows acceptance, feature commit, push and independent remote
+verification pending.
+
+- Added bounded, sequential provider-request measurements using
+  existing ModelRequest, ExecutionPolicy, execute_request and shared
+  TokenBudget contracts. Validate the entire batch (up to 64 uniquely
+  identified cases), explicit policy and optional price schedule before
+  invocation. The trusted caller remains responsible for provider and
+  disclosure approval. No implicit live provider is configured.
+- Capture logical request elapsed time with the monotonic clock,
+  including attempts, retries and retry delay. Report mean, maximum
+  and nearest-rank p95 latency across all measured requests including
+  blocked requests. Preserve success, classified provider failures,
+  budget blocks and deadline expiry rather than discarding failures.
+  Logical success measures transport/accounting only, not correctness,
+  safety, authorization or release readiness.
+- Track attempts, retries, requests with retries, known input/output
+  tokens for all invoked attempts (including failures), budget charges
+  including retained reservations and unknown-usage attempts. Cross-check
+  per-request attempt and reported-token deltas against the existing
+  shared budget, excluding any consumption before the batch.
+- Provide optional uniform, caller-supplied illustrative USD pricing
+  in integer microdollars per million input/output tokens. Compute
+  the estimate with exact integer arithmetic in picodollars (USD
+  1 = 10^12 picodollars). Without a price schedule total estimates
+  remain undefined. When any attempted usage is incomplete, report
+  known-usage subtotal separately and do not claim a complete estimate.
+  Reservations are budgeting evidence, not an actual provider invoice.
+  No vendor pricing or real billing is inferred, and the assumed rate
+  does not model cached, tiered, mixed-model or ancillary charges.
+- Safe report records and derived aggregate properties exclude model
+  request/response content, provider error detail and reference labels.
+  Reports do not initiate execution of QA tools. Existing quality
+  grading and safety probes remain separate from provider reliability.
+- Added 38 deterministic tests using simulated provider responses,
+  failures and a controlled clock, including retry recovery/exhaustion,
+  latency percentiles, deadline expiry, partial/unknown usage,
+  reservation overrun, exhaustion, preexisting budget consumption
+  and invalid inputs. Scratch Linux combined targeted regression:
+  196/196 (measurement, existing execution, LLM interface, mock
+  provider and failure-triage evaluation tests). Compilation and
+  scratch dependency integrity passed.
+- No project dependency changes or paid API calls; no real provider,
+  Docker or GAD execution. No additional coding-agent invocation or
+  source repository Git mutation. Timing results are controlled test
+  measurements, not real model/network latency or production cost
+  predictions. Full regression, hosted CI and chapter closure remain
+  mandatory at Lesson 9.8.5.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+  remains blocked (exit code 42, 14 HIGH findings); all previous
+  qualification limitations remain.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 39/40 sublessons (97.5%).
+
+Next: Lesson 9.8.5 - CI Integration, Documentation and Chapter Closure.
+
+### Lesson 9.8.4 - Local Acceptance
+
+- Windows targeted regression: 196/196 passed in 1.05 seconds.
+- Compilation, dependency integrity and whitespace validation passed.
+- Technical acceptance completed; independent remote verification pending.
