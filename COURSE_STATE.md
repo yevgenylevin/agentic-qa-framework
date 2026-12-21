@@ -17351,3 +17351,158 @@ integration: 16/28 sublessons.
 
 Next: Lesson 10.4 pull request and integration gates; then Lesson 10.5.1
 - Final Attack-Surface and Disclosure Audit, on a new lesson branch.
+
+## Lesson 10.4 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #103 merged at 657c7e6390b2e85acfe9db22668e0c5d3169894a;
+  verified merged tree 91160dbbe100577f1d91c2321fd833aad11734d5.
+  Feature tip d77e85cc4d34c6acd68fb2d88f464dab1599725f.
+- Pre-merge CI 50868651223 and post-merge CI 50869589124:
+  all four jobs independently confirmed successful.
+- Student checkpoint: Windows full regression 3809 passed, five
+  expected skips; optional MCP 59/59; native capstone executed,
+  G4 remained blocked on unconfirmed descendant cleanup; reviewed
+  and degraded simulated lanes demonstrated. Feature branch deleted
+  locally/remotely, main synchronized.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image
+  security blocked (exit 42, 14 HIGH). Chapter 10: 16/28.
+
+## Lesson 10.5.1 - Final Attack-Surface and Disclosure Audit
+
+Date: 2026-12-21.
+
+Status: Targeted source and disclosure audit prepared; student
+documentation acceptance, commit, push and independent remote
+verification pending.
+
+- [Final attack-surface audit](docs/final-attack-surface-audit.md)
+  maps MCP tools/resources, trust and scope, injected proposals,
+  invocation, validated evidence, availability, CI, image and GAD
+  boundaries to existing source and verified tests.
+- Reviewed complete tracked path inventory (522 blobs), selected
+  credential templates, ignore/build exclusions, output projections
+  and CI guards. No new confirmed runtime defect established in
+  this scoped review. This is not a full content/history secret scan
+  or penetration test; public release disclosure review remains due.
+- No executable, dependency, configuration or test changes.
+  Reuse the verified 10.4 default and MCP regression evidence;
+  no new regression run asserted. Preserve mandatory CI and
+  applicable full regression gates.
+- No paid services or extra coding-agent credits. No issue closure,
+  image security exception, promotion or release authorization.
+
+Chapter 10 progress after documentation acceptance and independently
+verified push: 17/28 sublessons.
+
+Next: Lesson 10.5.2 - SEC-IMG-001 and ARCH-008 Remediation
+Feasibility Review, on feature/lesson-10.5.
+
+## Lesson 10.5.2 - SEC-IMG-001 and ARCH-008 Remediation Feasibility Review
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.5.1 commit 357d6f1d915adaefc08f4086017b9b168fc42a9f
+independently verified; both changed blob hashes matched, one commit
+ahead of main.
+
+Status: Student-approved remediation deferral documented; local
+documentation acceptance, commit, push and independent remote
+verification pending.
+
+- Refreshed official Ubuntu and setuptools advisories: 11 of 14
+  historical HIGH records have published standard Noble fixes;
+  two GStreamer records are ESM-dependent and one setuptools
+  SBOM-derived record remains unresolved. Exact-image package
+  candidate availability and actual remediation are unverified.
+- [Remediation feasibility and disposition](docs/final-attack-surface-audit.md#lesson-1052---remediation-feasibility-and-disposition)
+  records candidate alternatives, compatibility constraints,
+  student-approved time-boxed deferral, and required future
+  exact-image qualification. No proposed local package probe,
+  rebuild, upgrade, scan, dependency or runtime change performed.
+- SEC-IMG-001 / issue #80 and ARCH-008 remain open. Strict image
+  security remains blocked (historical exit 42, 14 HIGH). No waiver,
+  exception, image promotion or unconditional release approval.
+  Continue source portfolio work with explicit limitations.
+- Documentation-only change; reuse valid 10.4 regression evidence.
+  Preserve applicable full regression and mandatory CI gates.
+  No paid APIs or additional coding-agent credits.
+
+Chapter 10 progress after acceptance and independent verified push:
+18/28 sublessons.
+
+Next: Lesson 10.5.3 - Dependency, Portability, Failure Recovery and
+Resource Ownership Review, on feature/lesson-10.5.
+
+## Lesson 10.5.3 - Dependency, Portability, Failure Recovery and Resource Ownership Review
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.5.2 commit 47c733f61959fc573f4b72ebaea49362999de21f
+independently verified; both changed blob hashes matched.
+
+Status: Targeted documentation review prepared; local acceptance,
+commit, push and independent remote verification pending.
+
+- [Dependency, portability and recovery review](docs/final-attack-surface-audit.md#lesson-1053---dependency-portability-and-recovery-review)
+  reconciles current Windows, hosted Linux/container, sequential GAD
+  and isolated MCP evidence with historic WSL2 and dependency records.
+  Version-pinned environments are not hash-locked supply-chain
+  attestations; unsupported platform combinations remain unqualified.
+- Existing checkpoint and resource handling reviewed: single-writer
+  atomic checkpoint is not durable workflow recovery; direct-child
+  cleanup is not process-tree reconciliation; GAD recovery and
+  report retention require existing verified ownership boundaries.
+  No new confirmed runtime defect established in this scoped review.
+- Documentation only; reuse valid 10.4 regression evidence. No
+  new tests, environment migration, paid API, additional coding-agent
+  credits or security policy changes. Fresh-checkout user acceptance
+  remains due in 10.6.4.
+- SEC-IMG-001 / issue #80 and ARCH-008 remain open; strict image
+  security blocked (historical exit 42, 14 HIGH). Preserve mandatory
+  CI and applicable full regression gates.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 19/28 sublessons.
+
+Next: Lesson 10.5.4 - Final Security and Engineering Acceptance Matrix,
+on feature/lesson-10.5.
+
+## Lesson 10.5.4 - Final Security and Engineering Acceptance Matrix
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.5.3 commit 33964c82ea5be3eab4a710c15054946b0b9e0b4e
+independently verified; both changed blob hashes matched. Three
+sublesson commits ahead of main; only the course state and audit
+document changed.
+
+Status: Consolidated acceptance matrix prepared; documentation
+acceptance, commit, independent push verification, PR and lesson
+integration gates pending.
+
+- [Final security and engineering matrix](docs/final-attack-surface-audit.md#lesson-1054---final-security-and-engineering-acceptance-matrix)
+  separates verified functional, MCP/GAD and simulated closure
+  scope from conditional portability/recovery/publication and
+  blocked strict image security. Real native execution remains
+  unqualified for G4; no scenario-level execution or deployment
+  claim. SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Documentation-only lesson: reuse valid 10.4 Windows regression,
+  dependency integrity and compilation evidence under AGENTS.md
+  after confirming unchanged executable inputs and conditions.
+  No new local regression, scan, paid API or extra coding-agent
+  credits. Require all four hosted jobs before and after regular
+  merge, verified equivalent trees and authorized branch cleanup.
+- Source portfolio documentation may proceed after integration;
+  release/publication approval, content/history secret review,
+  licensing, fresh-checkout usability and final course acceptance
+  remain pending.
+
+Chapter 10 progress after acceptance and independently verified
+lesson integration: 20/28 sublessons.
+
+Next: Lesson 10.5 PR and integration gates; then Lesson 10.6.1 -
+Repository Structure, Stale Content, Dependencies and Licensing Audit.
