@@ -41,44 +41,61 @@ def fixture_status() -> FixtureStatus:
     )
 
 
-class FixtureServer(MCPServer):
-    """Enforce the fixture boundary before SDK tool argument conversion."""
+class BoundaryRejected(MCPError):
+    """Application-owned stable rejection, converted to a tool-level error."""
+
+    def __init__(self, reason: str) -> None:
+        allowed = {
+            "EXECUTION_DISABLED", "SESSION_BUSY", "FOREIGN_WORKFLOW",
+            "STALE_REVISION", "WRONG_PHASE", "SESSION_SCOPE_CHANGED",
+            "ARTIFACT_ALREADY_PREPARED", "ORCHESTRATION_REJECTED",
+        }
+        super().__init__(-32602, reason if reason in allowed else "TOOL_REJECTED")
+
+
+class BoundedMCPServer(MCPServer):
+    """Shared strict argument and safe response boundary, not a dispatcher."""
+
+    request_contracts: dict = {}
+    resource_uris: tuple[str, ...] = ()
+
+    def scope_rejection(self, request: WorkflowScope) -> str | None:
+        return None
 
     async def call_tool(self, name, arguments, context=None):
-        if name not in TOOL_NAMES:
+        if name not in self.request_contracts:
             return rejected("UNSUPPORTED_TOOL")
         if not isinstance(arguments, dict):
             return rejected("INVALID_ARGUMENTS")
 
-        if name == "qa_get_status":
+        contract = self.request_contracts[name]
+        if contract is None:
             if arguments:
                 return rejected("INVALID_ARGUMENTS")
         else:
             if set(arguments) != {"request"}:
                 return rejected("INVALID_ARGUMENTS")
-            contract = ExecutionRequest if name == "qa_request_execution" else WorkflowScope
             try:
                 request = contract.model_validate(arguments["request"])
             except ValidationError:
                 return rejected("INVALID_ARGUMENTS")
-            if request.workflow_id != str(FIXTURE_WORKFLOW_ID):
-                return rejected("FOREIGN_WORKFLOW")
-            if request.expected_revision != 0:
-                return rejected("STALE_REVISION")
+            reason = self.scope_rejection(request)
+            if reason is not None:
+                return rejected(reason)
 
         try:
             result = await super().call_tool(name, arguments, context)
             if not isinstance(result, CallToolResult):
                 return rejected("UNSUPPORTED_RESULT")
             if result.is_error:
-                return rejected(
-                    "EXECUTION_DISABLED" if name == "qa_request_execution" else "TOOL_REJECTED"
-                )
+                return rejected("TOOL_REJECTED")
             if result.structured_content is None:
                 return rejected("UNSUPPORTED_RESULT")
             bounded_json(result.structured_content)
             if len(result.model_dump_json(by_alias=True, exclude_none=True).encode("utf-8")) > MAX_RESULT_BYTES:
                 return rejected("PROJECTION_LIMIT")
+        except BoundaryRejected as exc:
+            return rejected(exc.message)
         except ProjectionLimitError:
             return rejected("PROJECTION_LIMIT")
         except Exception:
@@ -86,12 +103,32 @@ class FixtureServer(MCPServer):
         return result
 
     async def read_resource(self, uri, context=None):
-        if str(uri) not in RESOURCE_URIS:
+        if str(uri) not in self.resource_uris:
             raise MCPError(-32002, "RESOURCE_NOT_FOUND")
         try:
             return await super().read_resource(uri, context)
+        except BoundaryRejected as exc:
+            raise MCPError(-32602, exc.message) from None
         except Exception:
             raise MCPError(-32603, "RESOURCE_READ_FAILED") from None
+
+
+class FixtureServer(BoundedMCPServer):
+    """Retain the original fixture's fixed scope and inert operations."""
+
+    request_contracts = {
+        "qa_get_status": None,
+        "qa_analyze_requirement": WorkflowScope,
+        "qa_request_execution": ExecutionRequest,
+    }
+    resource_uris = RESOURCE_URIS
+
+    def scope_rejection(self, request: WorkflowScope) -> str | None:
+        if request.workflow_id != str(FIXTURE_WORKFLOW_ID):
+            return "FOREIGN_WORKFLOW"
+        if request.expected_revision != 0:
+            return "STALE_REVISION"
+        return None
 
 
 def build_server() -> MCPServer:
@@ -121,7 +158,7 @@ def build_server() -> MCPServer:
     @server.tool()
     def qa_request_execution(request: ExecutionRequest) -> CallToolResult:
         """Reject execution in the offline protocol fixture."""
-        return rejected("EXECUTION_DISABLED")
+        raise BoundaryRejected("EXECUTION_DISABLED")
 
     @server.resource(RESOURCE_URIS[0], mime_type="application/json")
     def capabilities() -> str:

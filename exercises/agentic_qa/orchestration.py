@@ -174,10 +174,15 @@ class RequirementsExecutionSession:
         self._closure_report: ClosureReport | None = None
         self._closure_review: TrustedClosureReview | None = None
 
-    def _current(self, phase: WorkflowPhase) -> WorkflowCheckpoint:
+    def current_checkpoint(self) -> WorkflowCheckpoint:
+        """Read the session-bound checkpoint; reject out-of-band state changes."""
         checkpoint = self._workflow.recover()
         if checkpoint != self._checkpoint:
             raise OrchestrationError(OrchestrationErrorKind.SESSION_SCOPE_CHANGED)
+        return checkpoint
+
+    def _current(self, phase: WorkflowPhase) -> WorkflowCheckpoint:
+        checkpoint = self.current_checkpoint()
         if checkpoint.state.phase is not phase or checkpoint.state.status is not WorkflowStatus.ACTIVE:
             raise OrchestrationError(OrchestrationErrorKind.WRONG_PHASE)
         return checkpoint

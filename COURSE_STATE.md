@@ -16985,3 +16985,64 @@ Registry after branch cleanup.
   Windows default regression is reused, not newly executed. Require
   local wrapper self-test and MCP regression, then all four hosted
   jobs before merge. Hosted Linux MCP execution remains pending.
+
+## Lesson 10.2 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #101 merged at 86611d0ae50f31f83623643aa7089d0c52d3bbe8;
+  verified feature/merged tree 2b46d6a23f19977d01f570de6f5cfe6c41ee67e6
+  (student-provided matching tree hashes and independent zero-file diff).
+- Windows default regression 3809 passed, five expected skips in
+  302.19 seconds. Optional Windows MCP 14/14 passed in 15.87 seconds.
+  Initial CI diagnostics failure corrected at b1bd700cd7637904817b7df08d05056ce44691a9;
+  all four correction blob hashes independently matched. The established
+  security diagnostic policy and all pass-count gates were preserved.
+- Pre-merge CI 50804782282 and post-merge CI 50805558469: all four jobs
+  independently verified successful. Hosted Linux MCP 61 applicable
+  exact pins and 14/14 passed, no skips or warnings, in 7.65 and 8.88
+  seconds respectively. Prior Windows full evidence reused after
+  source-equivalent merge. Strict image security remains blocked.
+- Student reported feature branch cleanup, synchronized main and
+  creation of feature/lesson-10.3. Issue #80 independently verified open.
+
+## Lesson 10.3.1 - Integration with Existing Orchestration and Tool Registry
+
+Date: 2026-12-21.
+
+Status: Shared MCP boundary and actual session planning integration
+prepared; targeted Windows acceptance, commit, push and independent
+remote verification pending.
+
+- Added read-only current_checkpoint to RequirementsExecutionSession
+  using its existing out-of-band state check. The shared bounded MCP
+  server preserves the original fixture interface and safe errors.
+- Added WorkflowMCPBridge and build_workflow_server with explicit
+  tools for actual session status, requirements analysis, risk assessment,
+  scenario proposals and a refused fixed execution profile. The
+  application owns the session, reviewed inputs, required coverage and
+  trusted operator path. The session lock covers scope validation and
+  operations; projections omit raw model/requirement/evidence data.
+  Existing phase, budget, duplicate and coverage contracts remain
+  authoritative. Execution translation uses RegressionToolProposal
+  and existing pytest_tool_args; execution is still prohibited.
+- Added trusted test host with scripted provider, actual checkpoint
+  and refusal-only runner; three independent stdio phase tests plus
+  fixed registry translation. Optional MCP expected count 18;
+  synchronized hosted safe count guard. Default collection unchanged.
+  See [workflow integration](docs/mcp-workflow-integration.md).
+- Patch, syntax and guard self-test prepared; actual targeted
+  orchestration and MCP runtime acceptance pending. Mandatory full
+  default regression and four hosted jobs remain lesson-level gates.
+  No real QA run, new approval mechanism or live provider claimed.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  remains blocked (exit code 42, 14 HIGH findings). No paid model
+  requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 9/28 sublessons.
+
+Next: Lesson 10.3.2 - Human Authorization, Revision Checks and
+Execution Budgets, on feature/lesson-10.3.
