@@ -16961,3 +16961,27 @@ applicable regression and CI gates and independently verified merge.
 Next: Lesson 10.2 pull request, required CI and verified integration;
 then Lesson 10.3.1 - Integration with Existing Orchestration and Tool
 Registry after branch cleanup.
+
+### Lesson 10.2.4 - CI Correction
+
+- Local Windows acceptance: MCP 14/14 passed in 15.87 seconds;
+  default regression 3809 passed and five expected skips in 302.19
+  seconds. Default dependency integrity and whitespace checks passed.
+  Independently verified final sublesson commit
+  1a810f8f34754ee8ca197b40c585367b0eac034a; four file blobs matched.
+- PR #101 initial CI run 50803524419: native, container/security and
+  sequential GAD passed; optional MCP job 156783390246 failed before
+  test execution. Linux dependency installation, pip check and
+  verification of all 61 applicable exact pins succeeded.
+- Root cause: the existing diagnostic-capture policy correctly
+  rejected --junitxml (xmlpath), exit code 4. Do not relax that policy.
+  Replaced the JUnit invocation with .github/scripts/mcp_regression.py
+  using the existing native safe capture and success projection.
+  Require exit code zero, exactly 14 passes, zero skips and warnings;
+  withhold raw output. Added a self-test for the count and disclosure
+  boundary; existing three jobs and default suite unchanged.
+- Corrective commit on the same lesson branch, without rewriting
+  history; no default test inputs or dependencies change. Prior
+  Windows default regression is reused, not newly executed. Require
+  local wrapper self-test and MCP regression, then all four hosted
+  jobs before merge. Hosted Linux MCP execution remains pending.

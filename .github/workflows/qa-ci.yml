@@ -1017,18 +1017,6 @@ jobs:
           test -z "${PYTEST_ADDOPTS:-}"
           test -z "${PYTEST_PLUGINS:-}"
           python -m compileall -q exercises/agentic_qa integration_tests/mcp
-          python -m pytest integration_tests/mcp -q -n 0 --junitxml="$RUNNER_TEMP/mcp-results.xml"
-          python - <<'PY'
-          from pathlib import Path
-          from xml.etree import ElementTree
-          import os
-
-          root = ElementTree.parse(Path(os.environ["RUNNER_TEMP"]) / "mcp-results.xml").getroot()
-          suites = list(root.iter("testsuite"))
-          assert suites, "Missing MCP test results"
-          assert sum(int(suite.get("tests", "0")) for suite in suites) == 14
-          for field in ("errors", "failures", "skipped"):
-              assert sum(int(suite.get(field, "0")) for suite in suites) == 0, field
-          print("MCP acceptance: 14 passed, no skips")
-          PY
+          python .github/scripts/mcp_regression.py --self-test
+          python .github/scripts/mcp_regression.py
           test -z "$(git status --porcelain)"

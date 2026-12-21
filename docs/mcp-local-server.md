@@ -98,7 +98,10 @@ read timeout on an inert test-only slow tool.
 
 The dedicated hosted Linux MCP job installs the optional requirements
 in a clean virtual environment, verifies every applicable exact pin,
-runs the full optional suite and checks its JUnit count. The original
+runs the full optional suite and verifies its count via the existing
+safe console-summary projection (14 passes, no skips or warnings).
+The raw pytest console output and forbidden JUnit diagnostic capture
+are not published. The original
 native, container/security and sequential GAD jobs are unchanged.
 Windows and hosted Linux MCP acceptance require actual passing runs.
 No general descendant-process termination, arbitrary transport,
