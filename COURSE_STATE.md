@@ -17180,3 +17180,174 @@ lesson merge: 12/28 sublessons.
 
 Next: Lesson 10.4, on a new lesson branch only after the integration
 checkpoint and verified cleanup of feature/lesson-10.3.
+
+## Lesson 10.3 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #102 merged at 3af2467103ea98012384bd6049dba0b0d714d1d4;
+  matching feature/merged tree 296f000ca5a1dc8c40e7d1471449d87c8ef6fca5
+  and independent zero-file comparison. Feature tip fff02880cbd24ce0d5965215aa62ccd32415bac4
+  verified; all seven final sublesson blob hashes matched.
+- Student confirmed full Windows default 3809 passes, five expected
+  skips; optional MCP 49/49, dependency checks and output guard passed.
+  Pre-merge CI 50813948933 all four jobs succeeded.
+- Post-merge CI 50814855776 independently verified successful.
+  Initial GAD browser installation timed out; subsequent regression
+  returned exit 1 with raw output withheld; unchanged-source retry
+  passed 53/53 with verified resource cleanup. Hosted native/container
+  3813 passed + one expected skip each; MCP 49/49, zero skips/warnings,
+  61 applicable exact pins. No failed gate waived.
+- Strict image policy remains blocked (exit code 42, 14 HIGH findings).
+  Issue #80 independently verified open; SEC-IMG-001 and ARCH-008 open.
+- Student deleted feature/lesson-10.3 locally/remotely, synchronized
+  main and created feature/lesson-10.4.
+
+## Lesson 10.4.1 - Final Case Study, Requirements and Measurable Acceptance Criteria
+
+Date: 2026-12-21.
+
+Status: Case study design prepared; documentation validation, commit,
+push and independent verification pending.
+
+- Selected existing inventory page-size limit boundary instead of a
+  new application or live GAD dependency. Reviewed committed OpenAPI,
+  pagination tests and MCP architecture. Four existing test scenarios
+  map to explicit requirements revision, two risks and four required
+  boundary data candidates; measurable gates documented.
+- [Capstone case study](docs/capstone-case-study.md) separates simulated
+  reviewed positive/failed workflows from a real native sequential
+  invocation. Existing DirectChildRunner does not establish descendant
+  cleanup; its reconciliation requirement cannot be waived to complete
+  G4 or closure. No real execution evidence claimed yet.
+- Documentation only; reuse the verified lesson 10.3 regression
+  evidence because executable inputs and dependencies are unchanged.
+  Full default and optional regressions remain lesson integration gates.
+- Strict image security remains blocked; no paid model API or extra
+  coding-agent credit expenditure.
+
+Chapter 10 progress after documentation acceptance and independent
+remote verification: 13/28 sublessons.
+
+Next: Lesson 10.4.2 - MCP-Driven Requirements Analysis, Risk Planning
+and Test Design, on feature/lesson-10.4.
+
+## Lesson 10.4.2 - MCP-Driven Requirements Analysis, Risk Planning and Test Design
+
+Date: 2026-12-21.
+
+Prior checkpoint: Lesson 10.4.1 commit 80fa4c24b7349bc4ed9675c0a5a14ca45a01b1b8
+independently verified; both changed blob hashes matched.
+
+Status: Scripted capstone planning prepared; pinned SDK acceptance,
+commit, push and independent verification pending.
+
+- Added optional mcp_capstone module with the reviewed REQ-INV-LIMIT
+  revision 1, two risk proposals, four existing scenario IDs and
+  deterministic boundary candidates. Reuses MockProvider, existing
+  RequirementsExecutionSession, WorkflowMCPBridge and application-owned
+  sources and budgets. No executable test selector or new approval tool.
+- One continuous local workflow uses official SDK 2.4.0 in-process
+  Client(MCPServer), verified against its tagged implementation.
+  Separate trusted local scripted review calls intervene between MCP
+  planning tools. This is not another stdio transport qualification;
+  the existing independent stdio tests remain required.
+- Expected test_design revision 2, two risks, four scenario/candidate
+  mappings, zero gaps, digest bound to exact expected plan, three
+  scripted model attempts, 45 synthetic reported tokens, zero execution
+  attempts. No G3 or invocation grant, run or closure verdict yet.
+- Two optional MCP cases cover exact boundary mapping and continuous
+  SDK planning. Guard count 51; default regression collection unchanged.
+  Syntax, patch validation, safe guard and direct domain harness passed
+  with import substitutes; actual pinned SDK runtime acceptance pending.
+- Full regression and four hosted jobs remain mandatory lesson gates.
+  No paid API expenditure or additional coding-agent credits.
+  SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  blocked (exit code 42, 14 HIGH findings).
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 14/28 sublessons.
+
+Next: Lesson 10.4.3 - Controlled Real Native Test Execution, Failure
+Analysis and Evidence, on feature/lesson-10.4.
+
+## Lesson 10.4.3 - Controlled Real Native Test Execution, Failure Analysis and Evidence
+
+Date: 2026-12-21.
+
+Prior checkpoint: feature tip f4e61d506238ec47c3adf6567c98640f4e464f87
+independently confirmed; student reported MCP 51/51 and last Windows
+default 3809 passed, five expected skips.
+
+Status: Native capstone path prepared; actual pinned MCP regression,
+explicit native demonstration, commit, push and independent verification
+pending.
+
+- Default CLI remains planning-only; explicit --native continues the
+  same reviewed session through G3, denied unbound request, separate
+  local grant and one fixed sequential PytestExecutionAdapter invocation
+  using DirectChildRunner. Scope and receipt are preserved.
+- Read only validated same-run evidence through existing MCP projection,
+  distinguish native facts, report outcome and diagnostic coverage from
+  the QA verdict. Observe failures without diagnosing an unverified
+  cause. G4 must remain blocked on missing evidence or reconciliation;
+  real direct-child completion cannot qualify descendant cleanup.
+- Five optional cases use existing inert runner fixtures; hosted MCP
+  safe count guard becomes 56. No default collection change. Syntax,
+  patch validation, safe count guard and five direct-domain cases
+  with SDK/GAD import substitutes passed. Pinned SDK/native execution and applicable full regression and four hosted
+  CI jobs remain acceptance gates; no real run claimed by this patch.
+- SEC-IMG-001, issue #80, ARCH-008 remain open; strict image security
+  blocked (exit 42, 14 HIGH). No paid model or extra agent credits.
+
+Chapter 10 progress after acceptance and independent remote verification:
+15/28 sublessons.
+
+Next: Lesson 10.4.4 - Reviewed QA Closure, Degraded Workflow and
+Reproducible Demonstration, on feature/lesson-10.4.
+
+## Lesson 10.4.4 - Reviewed QA Closure, Degraded Workflow and Reproducible Demonstration
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.4.3 feature commit fcbcc510afdc6925f856fb17a4c76575074418bd
+independently verified; all five changed blob hashes matched. Student
+reported MCP 56/56 (38.94 s), pip check and safe output guard passed.
+Real sequential native run d6ac4711-4547-4b2d-8568-3df207caad8b:
+3814 report executions, native exit 0, complete evidence and verified
+report collection, zero diagnostic observations or omissions.
+Unauthorized invocation denied, one authorized attempt, reconciliation
+required, QA verdict unqualified, G4 correctly blocked. No per-scenario
+execution or descendant cleanup claim.
+
+Status: Closure demonstration prepared; pinned MCP regression, local
+demo outputs, mandatory lesson regression, commit and independent
+remote verification pending.
+
+- Added fixed --reviewed and --degraded local demo modes. Fresh synthetic
+  publication runner uses existing safe report storage and never launches
+  a process. Existing native mode and planning-only default retained.
+- Reviewed simulated pass traverses existing G4/G5 and digest-bound
+  local review; finalization without separate grant is denied, then
+  approved finalization records the advisory NO GO, not release authority.
+- Complete simulated failed outcome retains an open blocking disposition
+  and unknown cause. Reviewed NO GO stays active in closure; no grant to
+  finalize or rerun. Missing publication blocks G4 without closure.
+- Existing security facts preserved as a labeled historical scripted
+  fixture: exit 42, 14 HIGH findings; SEC-IMG-001, issue #80 and ARCH-008
+  remain open. No actual new scan, paid model call or extra credit.
+- Three new optional MCP cases; hosted safe count guard becomes 59.
+  Syntax, whitespace, safe count guard and direct-domain simulation
+  checks with SDK/GAD import substitutes pass; actual pinned runtime
+  acceptance pending. Default collection unchanged. Require Windows
+  sequential 3809 passes + five expected skips, dependency integrity,
+  compilation, all four hosted jobs, regular merge and independent
+  equivalent-tree/post-merge CI verification.
+
+Chapter 10 progress after acceptance and independent verified lesson
+integration: 16/28 sublessons.
+
+Next: Lesson 10.4 pull request and integration gates; then Lesson 10.5.1
+- Final Attack-Surface and Disclosure Audit, on a new lesson branch.
