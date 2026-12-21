@@ -15,7 +15,7 @@ from exercises.agentic_qa.tool_contracts import pytest_tool_args
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = {
     "qa_get_status", "qa_analyze_requirement", "qa_assess_risks",
-    "qa_propose_scenarios", "qa_request_execution",
+    "qa_propose_scenarios", "qa_request_execution", "qa_get_execution_evidence",
 }
 
 

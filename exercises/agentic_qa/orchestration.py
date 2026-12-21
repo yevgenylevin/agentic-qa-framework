@@ -461,18 +461,27 @@ class RequirementsExecutionSession:
         self._history.append(HistoricalExecution(plan=self._plan, receipt=self._execution))
         return self._execution
 
-    def enter_triage(self) -> WorkflowCheckpoint:
-        """G4 handoff; a complete failed run is evidence, not a passing run."""
-        self._current(WorkflowPhase.EXECUTION)
+    def current_execution_receipt(self) -> ExecutionReceipt:
+        """Return the current session receipt only while its adapter facts match."""
+        checkpoint = self._current(WorkflowPhase.EXECUTION)
         if self._execution is None:
             raise OrchestrationError(OrchestrationErrorKind.MISSING_ARTIFACT)
         receipt = self._execution.execution
         if (
-            self._adapter.last_execution != receipt or self._adapter.attempts_used != receipt.result.attempt
+            receipt.scope != ExecutionScope(
+                workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+            )
+            or not self._history or self._history[-1].receipt != self._execution
+            or self._adapter.last_execution != receipt
+            or self._adapter.attempts_used != receipt.result.attempt
             or self._adapter.reconciliation_required != receipt.result.reconciliation_required
         ):
             raise OrchestrationError(OrchestrationErrorKind.RECEIPT_MISMATCH)
-        result = receipt.result
+        return receipt
+
+    def enter_triage(self) -> WorkflowCheckpoint:
+        """G4 handoff; a complete failed run is evidence, not a passing run."""
+        result = self.current_execution_receipt().result
         evidence = ExecutionEvidence(
             execution_evidence_validated=(
                 result.report_evidence.status is EvidenceStatus.COMPLETE

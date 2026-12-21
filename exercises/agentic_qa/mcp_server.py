@@ -51,7 +51,7 @@ class BoundaryRejected(MCPError):
             "ARTIFACT_ALREADY_PREPARED", "ORCHESTRATION_REJECTED",
             "AUTHORIZATION_REJECTED", "EXECUTION_ALREADY_ATTEMPTED",
             "EXECUTION_BUDGET_EXHAUSTED", "PLANNING_BUDGET_EXHAUSTED",
-            "RECONCILIATION_REQUIRED",
+            "RECONCILIATION_REQUIRED", "EVIDENCE_UNAVAILABLE",
         }
         super().__init__(-32602, reason if reason in allowed else "TOOL_REJECTED")
 

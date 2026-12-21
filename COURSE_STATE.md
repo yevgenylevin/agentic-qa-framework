@@ -17090,3 +17090,47 @@ verification: 10/28 sublessons.
 
 Next: Lesson 10.3.3 - Validated Execution Evidence and Safe QA
 Result Consumption, on feature/lesson-10.3.
+
+## Lesson 10.3.3 - Validated Execution Evidence and Safe QA Result Consumption
+
+Date: 2026-12-21.
+
+Prior checkpoint: Lesson 10.3.2 Windows MCP 28/28 (28.28 s),
+existing orchestration/pytest adapter 81/81 (4.65 s), safe count
+guard self-test passed. Feature tip ae5638962174c7ccf9938dc2a050335423ac9f61
+independently verified; all seven changed blob hashes matched.
+
+Status: Scoped run evidence consumption prepared; pinned Windows MCP,
+targeted evidence/adapter/orchestration regression, commit, push and
+independent remote verification pending.
+
+- Execution returns a run identity and receipt acknowledgement, not a
+  verdict. The new qa_get_execution_evidence accepts only the same
+  workflow, active execution revision and run ID invoked by this bridge.
+  Unknown runs, prior revisions and other phases fail closed. No caller
+  path, publication selection, reexecution or state transition.
+- Reused existing session receipt/adapter comparison (also used by G4)
+  and validated ReportEvidence. The projection separates native status
+  and code, observed report outcome, evidence status, diagnostic
+  collection coverage and bounded counts. Passed/failed require complete
+  consistent evidence and confirmed cleanup; no_tests is explicit;
+  all other cases unqualified. No raw reports, diagnostic identities,
+  approval IDs or release/readiness decision disclosed.
+- Test-only publishing runner constructs synthetic safe observations
+  through real RunReportStorage and adapter publication validation; never
+  launches pytest. Thirteen new optional cases: nine result variants,
+  exact read scope, three independent stdio tests. Existing fixture
+  remains inert. Expected MCP count 41 with synchronized safe CI guard.
+- Direct offline evidence harness and syntax, patch and CI count guard
+  checks passed; pinned SDK stdio and targeted regression pending.
+  Full default regression and all four hosted jobs remain mandatory
+  lesson-level gates.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+  remains blocked (exit code 42, 14 HIGH findings). No paid API or
+  additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 11/28 sublessons.
+
+Next: Lesson 10.3.4 - Unauthorized Operations, Injection Testing and
+Integration Verification, on feature/lesson-10.3.

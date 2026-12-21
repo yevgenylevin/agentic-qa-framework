@@ -6,22 +6,29 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from threading import Lock
 from typing import Literal
+from uuid import UUID
 
 import anyio
 from mcp.server import MCPServer
 from pydantic import UUID4, Field
 
 from .budget import BudgetUnavailableError
-from .mcp_contracts import ExecutionRequest, McpContract, WorkflowScope, bounded_json
+from exercises.diagnostics.reporting import ReportOutcome
+
+from .mcp_contracts import (
+    ExecutionEvidenceRequest, ExecutionRequest, McpContract, WorkflowScope, bounded_json,
+)
 from .mcp_server import BoundaryRejected, BoundedMCPServer, RESOURCE_URIS
 from .orchestration import OrchestrationError, RequirementsExecutionSession
-from .pytest_adapter import ExecutionScope, PytestExecutionRejected, PytestRejectionKind
+from .process_runner import ProcessStatus
+from .pytest_adapter import ExecutionReceipt, ExecutionScope, PytestExecutionRejected, PytestRejectionKind
+from .report_evidence import EvidenceStatus
 from .tool_contracts import RegressionToolProposal
 from .workflow import WorkflowPhase, WorkflowStatus
 
 WORKFLOW_TOOLS = (
     "qa_get_status", "qa_analyze_requirement", "qa_assess_risks",
-    "qa_propose_scenarios", "qa_request_execution",
+    "qa_propose_scenarios", "qa_request_execution", "qa_get_execution_evidence",
 )
 
 
@@ -59,8 +66,63 @@ class ExecutionReceiptProjection(McpContract):
     revision: int = Field(ge=0)
     operation: Literal["pytest_regression"] = "pytest_regression"
     profile: Literal["sequential"] = "sequential"
+    run_id: UUID4
     attempt_recorded: Literal[True] = True
     qa_verdict: Literal["not_projected"] = "not_projected"
+
+
+class ExecutionEvidenceProjection(McpContract):
+    """Bounded observations, not a release, coverage or closure decision."""
+
+    source: Literal["workflow"] = "workflow"
+    workflow_id: UUID4
+    revision: int = Field(ge=0)
+    run_id: UUID4
+    attempt: int = Field(gt=0)
+    process_status: ProcessStatus
+    native_exit_code: int | None
+    reconciliation_required: bool
+    evidence_status: EvidenceStatus
+    reported_outcome: ReportOutcome | None
+    report_coverage_verified: bool
+    execution_count: int = Field(ge=0)
+    diagnostic_observation_count: int | None = Field(ge=0)
+    diagnostic_omitted_count: int | None = Field(ge=0)
+    qa_verdict: Literal["passed", "failed", "no_tests", "unqualified"]
+
+
+def project_execution_evidence(receipt: ExecutionReceipt) -> ExecutionEvidenceProjection:
+    """Consume only adapter-validated facts; never read a caller-selected publication."""
+    result = receipt.result
+    evidence = result.report_evidence
+    verdict = "unqualified"
+    if (
+        evidence.status is EvidenceStatus.COMPLETE
+        and result.status is ProcessStatus.COMPLETED
+        and not result.reconciliation_required
+    ):
+        verdict = {
+            ReportOutcome.PASSED: "passed",
+            ReportOutcome.FAILED: "failed",
+            ReportOutcome.NO_TESTS: "no_tests",
+        }.get(evidence.outcome, "unqualified")
+    diagnostics = evidence.diagnostics
+    return ExecutionEvidenceProjection(
+        workflow_id=receipt.scope.workflow_id,
+        revision=receipt.scope.source_revision,
+        run_id=result.run_id,
+        attempt=result.attempt,
+        process_status=result.status,
+        native_exit_code=result.native_exit_code,
+        reconciliation_required=result.reconciliation_required,
+        evidence_status=evidence.status,
+        reported_outcome=evidence.outcome,
+        report_coverage_verified=evidence.coverage_verified,
+        execution_count=evidence.execution_count,
+        diagnostic_observation_count=len(diagnostics.executions) if diagnostics is not None else None,
+        diagnostic_omitted_count=diagnostics.omitted_execution_count if diagnostics is not None else None,
+        qa_verdict=verdict,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +147,7 @@ class WorkflowMCPBridge:
         self._selection = selection
         self._lock = Lock()
         self._execution_reference: ExecutionReference | None = None
+        self._invoked_run_id: UUID | None = None
 
     @contextmanager
     def operator_session(self):
@@ -211,10 +274,33 @@ class WorkflowMCPBridge:
             # The application-owned adapter independently rechecks the live
             # grant, coverage review, exact scope, replay and attempt limits.
             receipt = session.execute(proposal, authorization_id=reference.authorization_id)
+            run_id = receipt.execution.result.run_id
+            if run_id is None:
+                raise BoundaryRejected("EVIDENCE_UNAVAILABLE")
+            self._invoked_run_id = run_id
             return ExecutionReceiptProjection(
                 workflow_id=receipt.execution.scope.workflow_id,
                 revision=receipt.execution.scope.source_revision,
+                run_id=run_id,
             )
+
+    def execution_evidence(self, request: ExecutionEvidenceRequest) -> ExecutionEvidenceProjection:
+        with self._scoped(request, WorkflowPhase.EXECUTION) as (session, checkpoint):
+            # Only a run invoked through this bridge is eligible for disclosure.
+            # An arbitrary UUID or a prior revision's run cannot select a file.
+            if self._invoked_run_id is None or request.run_id != str(self._invoked_run_id):
+                raise BoundaryRejected("EVIDENCE_UNAVAILABLE")
+            try:
+                receipt = session.current_execution_receipt()
+            except OrchestrationError:
+                raise BoundaryRejected("EVIDENCE_UNAVAILABLE") from None
+            if (
+                receipt.scope.workflow_id != checkpoint.workflow_id
+                or receipt.scope.source_revision != checkpoint.revision
+                or receipt.result.run_id != self._invoked_run_id
+            ):
+                raise BoundaryRejected("EVIDENCE_UNAVAILABLE")
+            return project_execution_evidence(receipt)
 
 
 class WorkflowServer(BoundedMCPServer):
@@ -224,6 +310,7 @@ class WorkflowServer(BoundedMCPServer):
         "qa_assess_risks": WorkflowScope,
         "qa_propose_scenarios": WorkflowScope,
         "qa_request_execution": ExecutionRequest,
+        "qa_get_execution_evidence": ExecutionEvidenceRequest,
     }
     resource_uris = RESOURCE_URIS
 
@@ -259,6 +346,11 @@ def build_workflow_server(bridge: WorkflowMCPBridge) -> MCPServer:
     async def qa_request_execution(request: ExecutionRequest) -> ExecutionReceiptProjection:
         """Request the fixed profile only with a separately issued trusted grant."""
         return await anyio.to_thread.run_sync(bridge.request_execution, request)
+
+    @server.tool()
+    async def qa_get_execution_evidence(request: ExecutionEvidenceRequest) -> ExecutionEvidenceProjection:
+        """Read the current authorized run's bounded, validated evidence facts."""
+        return await anyio.to_thread.run_sync(bridge.execution_evidence, request)
 
     @server.resource(RESOURCE_URIS[0], mime_type="application/json")
     def capabilities() -> str:

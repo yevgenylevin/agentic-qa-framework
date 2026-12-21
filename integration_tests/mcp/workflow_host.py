@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from exercises.agentic_qa.budget import TokenBudget
 from exercises.agentic_qa.contracts import ModelResponse, TokenUsage
@@ -31,11 +31,19 @@ from exercises.agentic_qa.scenario_design import CatalogScenario, ScenarioSelect
 from exercises.agentic_qa.tool_contracts import RegressionToolProposal
 from exercises.agentic_qa.traceability import CoverageReviewBinding, TrustedCoverageReview
 from exercises.agentic_qa.workflow import WorkflowEvent, WorkflowPhase, WorkflowState
+from exercises.diagnostics.context import DiagnosticContext, new_identity
+from exercises.diagnostics.events import Phase
+from exercises.diagnostics.failures import ErrorCategory, FailureSummary
+from exercises.diagnostics.phase_events import PhaseEvent, PhaseOutcome
+from exercises.diagnostics.reporting import ExecutionEvidence, SafeRunReport, SessionStatus
+from exercises.diagnostics.report_storage import RunReportStorage
 
 
+EVIDENCE_CASES = ("passed", "failed", "no_tests", "incomplete", "inconsistent", "invalid", "timeout", "cleanup")
 EXECUTION_STAGES = (
     "execution_authorized", "execution_unbound", "execution_missing",
     "execution_denied", "execution_stale", "execution_mismatch", "execution_budget",
+    *(f"evidence_{case}" for case in EVIDENCE_CASES),
 )
 STAGES = ("requirements", "risk_planning", "test_design", "risk_budget", *EXECUTION_STAGES)
 
@@ -63,6 +71,51 @@ class RecordingRunner:
         self.calls.append(invocation)
         return ProcessOutcome(
             status=ProcessStatus.COMPLETED, native_exit_code=0, cleanup_confirmed=True,
+        )
+
+
+class PublishingRunner(RecordingRunner):
+    """Publish synthetic safe observations through the real storage contract."""
+
+    def __init__(self, root, case):
+        super().__init__()
+        if case not in EVIDENCE_CASES:
+            raise ValueError("Unknown evidence fixture")
+        self.root, self.case = root, case
+
+    def run(self, invocation):
+        self.calls.append(invocation)
+        if self.case == "timeout":
+            return ProcessOutcome(status=ProcessStatus.TIMED_OUT, cleanup_confirmed=True)
+        run_id = UUID(hex=invocation.argv[-1])
+        failed = self.case in ("failed", "inconsistent", "incomplete")
+        context = DiagnosticContext(run_id, new_identity(), new_identity())
+        execution = ExecutionEvidence(
+            context,
+            tuple(
+                PhaseEvent(
+                    phase, PhaseOutcome.FAILED if failed and phase is Phase.CALL else PhaseOutcome.PASSED,
+                    12,
+                    FailureSummary((ErrorCategory.ASSERTION,), False, False)
+                    if failed and phase is Phase.CALL else None,
+                    context,
+                )
+                for phase in Phase
+            ),
+        )
+        report = SafeRunReport(
+            run_id, () if self.case == "no_tests" else (execution,),
+            SessionStatus.FINISHED, self.case != "incomplete",
+        )
+        with RunReportStorage.allocate(self.root, run_id) as storage:
+            storage.publish(report, failure_evidence=True)
+        if self.case == "invalid":
+            path = self.root / ".qa-reports" / run_id.hex / "failure-evidence.json"
+            path.write_bytes(b"Private-MCP-marker: intentionally invalid publication")
+        return ProcessOutcome(
+            status=ProcessStatus.COMPLETED,
+            native_exit_code=5 if self.case == "no_tests" else 1 if self.case in ("failed", "incomplete") else 0,
+            cleanup_confirmed=self.case != "cleanup",
         )
 
 
@@ -110,11 +163,13 @@ def create_bridge(root: Path, stage: str, *, runner=None) -> WorkflowMCPBridge:
         approvals=approvals,
     )
     controller.initialize()
+    if runner is None:
+        if stage.startswith("evidence_"):
+            runner = PublishingRunner(root, stage.removeprefix("evidence_"))
+        else:
+            runner = RecordingRunner() if stage in EXECUTION_STAGES else NeverRunner()
     adapter = PytestExecutionAdapter(
-        controller, authorizations=authorizations,
-        runner=runner if runner is not None else (
-            RecordingRunner() if stage in EXECUTION_STAGES else NeverRunner()
-        ),
+        controller, authorizations=authorizations, runner=runner,
         limits=PytestExecutionLimits(
             max_attempts=0 if stage == "execution_budget" else 1, timeout_seconds=30,
         ),

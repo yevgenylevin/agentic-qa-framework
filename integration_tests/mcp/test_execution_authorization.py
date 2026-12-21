@@ -1,7 +1,7 @@
 """Verify the real adapter's authorization and budget boundary without running QA."""
 
 import sys
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import anyio
 import pytest
@@ -118,10 +118,13 @@ def test_execution_approval_over_independent_stdio(stage):
                     assert_rejected(result, "AUTHORIZATION_REJECTED")
                 else:
                     assert not result.is_error
+                    run_id = result.structured_content["run_id"]
+                    assert UUID(run_id).version == 4
                     assert result.structured_content == {
                         "source": "workflow", "workflow_id": before["workflow_id"],
                         "revision": before["revision"], "operation": "pytest_regression",
-                        "profile": "sequential", "attempt_recorded": True, "qa_verdict": "not_projected",
+                        "profile": "sequential", "run_id": run_id,
+                        "attempt_recorded": True, "qa_verdict": "not_projected",
                     }
                     assert_rejected(
                         await client.call_tool("qa_request_execution", {"request": request}),

@@ -32,6 +32,10 @@ class ExecutionRequest(WorkflowScope):
     profile: Literal["sequential"]
 
 
+class ExecutionEvidenceRequest(WorkflowScope):
+    run_id: CanonicalUUID4
+
+
 class FixtureStatus(McpContract):
     source: Literal["fixture"]
     workflow_id: UUID4

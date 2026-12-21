@@ -1,6 +1,6 @@
 # Controlled MCP Workflow Integration
 
-Lessons 10.3.1–10.3.2 | 2026-12-21
+Lessons 10.3.1–10.3.3 | 2026-12-21
 
 The separate fixture CLI and server from Lesson 10.2 remain available.
 The new application-owned bridge can register a real
@@ -43,9 +43,10 @@ coverage review and grant on every invocation, enforce single-attempt
 session semantics and attempt limits, and reserve the run identity.
 No MCP tool sets limits, paths, commands, environment or approvals.
 
-The call returns only an attempt-recorded receipt projection. Native
-exit code, validated evidence and QA verdict are not yet disclosed.
-A failed or missing report cannot be represented as a passing run.
+The execution call returns an attempt-recorded receipt and run ID,
+not a QA verdict. A separate read-only tool consumes validated facts
+for that exact run. A failed or missing report cannot be represented
+as a passing run.
 The capabilities resource describes the authorization requirement;
 it does not announce that a grant exists. The fixture still denies
 all execution. The host and its grant sources remain trusted local
@@ -56,11 +57,42 @@ authorization rejection, duplicate attempts, exhausted planning or
 execution budgets, and reconciliation required. Rejection details and
 authorization IDs are never echoed.
 
+## Read-only execution evidence
+
+After an accepted execution attempt, qa_get_execution_evidence requires
+the same workflow ID, active execution revision and exact run ID returned
+by qa_request_execution. Only the run invoked through this live bridge
+is eligible. The session rechecks its current receipt against the
+existing adapter and history (the same receipt check used by the G4
+handoff). The tool never reads paths, lists past runs, opens a
+client-selected report, invokes a runner or advances the workflow.
+After the phase or revision changes, the old run is not readable
+through this interface.
+
+The adapter already qualified the publication against its run identity,
+artifact manifest, safe report, failure evidence and native exit code.
+MCP projects the retained facts, not the publication itself:
+
+- Native process status and exit code, separate from the report outcome.
+- Evidence status, report collection coverage flag, execution count,
+  and bounded diagnostic observation and omission counts.
+- QA verdict: passed/failed only when evidence is complete and cleanup
+  confirmed; no_tests explicitly denotes zero tests; otherwise unqualified.
+
+A native zero alone is not a pass. An inconsistent or incomplete report
+may preserve its observed outcome but cannot establish a verdict. Missing,
+invalid or timed-out evidence contains no report facts. Reconciliation
+required blocks qualification even with a complete report. Report
+coverage is diagnostic collection completeness, not requirement coverage,
+release approval, or scenario-level execution proof. Raw reports,
+worker/test identifiers, private paths, approvals and diagnostic content
+are not exposed. The fixture CLI remains unchanged.
+
 ## Verification
 
 ```powershell
 & $mcpPy -m pytest integration_tests/mcp -q -n 0
-python -m pytest tests/test_agentic_orchestration.py tests/test_agentic_pytest_adapter.py -q -n 0
+python -m pytest tests/test_agentic_orchestration.py tests/test_agentic_pytest_adapter.py tests/test_agentic_report_evidence.py tests/test_agentic_diagnostic_evidence.py -q -n 0
 ```
 
 The test-only trusted host uses a temporary workflow and scripted
@@ -73,14 +105,17 @@ Execution stages use an inert recording runner and real adapter.
 The added tests verify exact grant matching, missing/denied/stale
 grants, profile mismatch, both budgets, foreign/stale request scope,
 no rejected runner calls, replay refusal, and client-side approval
-field rejection over stdio. The runner cannot spawn a QA process or
-publish a report. These are actual authorization controls evaluated
-with offline doubles, not evidence of a real QA run.
+field rejection over stdio. The authorization-only runner cannot spawn
+a QA process or publish a report. The evidence-specific test runner
+publishes synthetic safe observations through the real RunReportStorage
+and adapter validation. Nine outcome cases, scoped read/refusal, and
+three independent stdio cases qualify result consumption without actually
+launching pytest. They are not evidence of a real QA run.
 
-Expected optional MCP suite: 28 tests, all must execute. The default
+Expected optional MCP suite: 41 tests, all must execute. The default
 test collection remains unchanged; its full regression and all four
-hosted jobs are required at the lesson gate. Validated evidence and
-broader security qualification follow in Lessons 10.3.3–10.3.4.
+hosted jobs are required at the lesson gate. Broader security and
+integration qualification follow in Lesson 10.3.4.
 
 SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
 remains blocked (exit code 42, 14 HIGH findings).
