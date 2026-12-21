@@ -261,3 +261,77 @@ verification remains due in 10.6.4. SEC-IMG-001 / issue #80 and
 ARCH-008 remain open; historical strict image gate exit 42, 14 HIGH.
 No exception, image promotion, unattended operation or production
 readiness claim. Next: consolidate the 10.5.4 acceptance matrix.
+
+## Lesson 10.5.4 - Final security and engineering acceptance matrix
+
+Review date: 2026-12-21. Baseline feature commit
+`33964c82ea5be3eab4a710c15054946b0b9e0b4e`.
+This closes the Lesson 10.5 review scope, not Chapter 10, the course,
+a release decision or an image-security waiver.
+
+Status terminology: verified means demonstrated for the stated
+scope and recorded conditions; conditional means dependent on
+specified prerequisites or further acceptance; blocked means a
+required criterion is unmet. Unsupported/unqualified capabilities
+are not accepted by inference from related passing tests.
+
+| Acceptance area | Status | Evidence / limitation |
+| --- | --- | --- |
+| Default functional regression | Verified | Lesson 10.4 Windows 3809 + five expected skips; hosted native/container 3813 + one expected skip each. |
+| Sequential GAD integration | Verified | Hosted 53/53 at Lesson 10.4; disposable ownership and isolation contract retained. |
+| Local MCP protocol and workflow | Verified | Pinned SDK 2.4.0, negotiated 2026-07-28, 59/59 optional tests on Windows and hosted Linux; separate application-owned authorization. |
+| Controlled scripted STLC and evidence handling | Verified | Existing typed proposals, exact scope, budgets, replay refusal, safe projection, reviewed simulated pass/failure and missing-publication behavior. No live-model claim. |
+| Real native capstone operation | Verified for execution only | Actual exit 0, 3814 report executions, complete validated aggregate evidence; G4 blocked because descendant cleanup was not confirmed. No per-scenario execution proof. |
+| Reviewed QA closure | Verified for simulation | Reviewed simulated pass finalized with advisory NO GO; simulated failure stayed active in closure with NO GO; missing publication blocked G4. No release authority. |
+| Local reporting and diagnostic disclosure | Verified within contract | Validated same-run evidence, bounded projections, private storage/retention and qualified hosted summary controls. Not proof of universal log sanitization. |
+| Dependency and runtime portability | Conditional | Exact tested pins/environments retained; other runtimes/platforms, hash-locked supply-chain attestation and fresh-checkout usability remain unqualified or pending. |
+| Resource recovery | Conditional | Verified owned GAD recovery and supported local report retention; no durable workflow restart or independent process-tree cleanup. |
+| Strict image security | Blocked | SEC-IMG-001 / [issue #80](https://github.com/yevgenylevin/agentic-qa-framework/issues/80): historical exit 42, 14 HIGH. ARCH-008 open for unconditional image acceptance. Remediation deferred explicitly, not waived. |
+| Source integration security evidence | Verified for 10.4 | Controlled scan identity/policy/failure handling and separate source decision; passing CI does not mean strict image approval. |
+| Public source portfolio readiness | Conditional | Continue documentation and usability work. Fresh tracked-content/history secret review, public output review, licensing and independently verified final acceptance remain due. |
+| Image promotion or production deployment | Blocked / outside scope | No strict image pass, approved exception or deployment authorization. |
+| Hosted or unattended agentic service | Unqualified | No remote authorization, hostile multi-client isolation, live model evaluation, live agentic GAD adapter or durable recovery qualification. |
+
+Evidence basis: [course checkpoint](../COURSE_STATE.md),
+[capstone](capstone-case-study.md), [MCP workflow integration](mcp-workflow-integration.md),
+[execution readiness](execution-readiness.md),
+[image security](docker-image-security.md) and
+[CI source integration assessment](../.github/scripts/source_integration_assessment.py).
+PR #103 pre-merge 50868651223 and post-merge 50869589124 each had
+four successful CI jobs. Counts above are reused checkpoint
+evidence, not results of new executions.
+
+### Lesson integration gate
+
+All Lesson 10.5 changes are documentation-only. At the 10.5.3
+verified tip, comparison against main
+`657c7e6390b2e85acfe9db22668e0c5d3169894a` showed exactly
+COURSE_STATE.md and this document changed. Confirm the same final
+scope after 10.5.4 and verify clean state, staged whitespace,
+documentation consistency and both file hashes. Under the approved
+risk-based policy, reuse the valid 10.4 Windows regression,
+dependency and compilation evidence unless execution inputs or
+conditions changed. No need to repeat the native capstone demo or
+simulate already qualified paths. This reuse is not a new regression.
+
+Require the regular pull request, all four required hosted jobs
+(native, optional MCP, sequential GAD, container/security evidence),
+authorized regular merge, equivalent feature/merge trees,
+successful post-merge CI and independent verification before
+branch cleanup. Failed or missing jobs must not be waived.
+The mandatory CI may rebuild the routine qualified source runner
+for evidence; this is not the deferred remediation candidate and
+does not grant image promotion authority.
+
+### Portfolio handoff
+
+Proceed to Lesson 10.6 only after 10.5 integration. Preserve the
+above scope distinctions in the public README and demonstration
+guides. In particular, disclose the image-security block and
+native cleanup limitation near the relevant verified capabilities;
+label the scripted model, simulated outcomes and advisory NO GO.
+Document the supported prerequisites without promising unrelated
+platforms. Reconcile stale historical documentation, licenses,
+secret/history review and fresh-checkout usability before the final
+10.7 regression and acceptance checkpoint. Release, posting and
+external distribution remain subject to explicit student approval.

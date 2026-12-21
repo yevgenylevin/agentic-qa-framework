@@ -17470,3 +17470,39 @@ verified push: 19/28 sublessons.
 
 Next: Lesson 10.5.4 - Final Security and Engineering Acceptance Matrix,
 on feature/lesson-10.5.
+
+## Lesson 10.5.4 - Final Security and Engineering Acceptance Matrix
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.5.3 commit 33964c82ea5be3eab4a710c15054946b0b9e0b4e
+independently verified; both changed blob hashes matched. Three
+sublesson commits ahead of main; only the course state and audit
+document changed.
+
+Status: Consolidated acceptance matrix prepared; documentation
+acceptance, commit, independent push verification, PR and lesson
+integration gates pending.
+
+- [Final security and engineering matrix](docs/final-attack-surface-audit.md#lesson-1054---final-security-and-engineering-acceptance-matrix)
+  separates verified functional, MCP/GAD and simulated closure
+  scope from conditional portability/recovery/publication and
+  blocked strict image security. Real native execution remains
+  unqualified for G4; no scenario-level execution or deployment
+  claim. SEC-IMG-001, issue #80 and ARCH-008 remain open.
+- Documentation-only lesson: reuse valid 10.4 Windows regression,
+  dependency integrity and compilation evidence under AGENTS.md
+  after confirming unchanged executable inputs and conditions.
+  No new local regression, scan, paid API or extra coding-agent
+  credits. Require all four hosted jobs before and after regular
+  merge, verified equivalent trees and authorized branch cleanup.
+- Source portfolio documentation may proceed after integration;
+  release/publication approval, content/history secret review,
+  licensing, fresh-checkout usability and final course acceptance
+  remain pending.
+
+Chapter 10 progress after acceptance and independently verified
+lesson integration: 20/28 sublessons.
+
+Next: Lesson 10.5 PR and integration gates; then Lesson 10.6.1 -
+Repository Structure, Stale Content, Dependencies and Licensing Audit.
