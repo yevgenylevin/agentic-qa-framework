@@ -17828,3 +17828,49 @@ verified push: 27/28 sublessons; final integration gate pending.
 
 Next: Lesson 10.7.4 - Interview Demonstration, CV Description
 and LinkedIn Presentation Preparation, on feature/lesson-10.7.
+
+## Lesson 10.7.4 - Interview Demonstration, CV Description and LinkedIn Presentation Preparation
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.7.3 commit 311570c31fe935af007c59d5261cc575fea9696c
+independently verified; remote tip and both changed blob hashes matched.
+
+Status: Final sublesson portfolio materials prepared. Documentation
+acceptance, commit, push, independent verification and final lesson
+integration remain pending. All curricular sublessons will be complete
+on accepted remote verification; course closure requires the final gate.
+
+- docs/portfolio-presentation.md provides 30-second recruiter,
+  five-minute QA lead and 15-minute technical interview walkthroughs.
+  Uses the fresh-checkout verified pagination smoke, MCP fixture,
+  planning and reviewed/degraded demonstrations, and bounded
+  engineering evidence. Distinguishes actual versus simulated
+  execution, verified versus unsupported capabilities, and failure
+  observations versus root cause.
+- Draft CV descriptions and LinkedIn announcement prepared; keep CV
+  project ongoing pending final integration and owner review.
+  No CV edit, external posting, repository metadata change,
+  release/tag creation or license grant. The public README and
+  reviewer guide remain the primary technical entry points.
+- Disclosure review: new documents contain only reviewed project
+  facts, sanitized summary counts, public links and illustrative
+  execution commands. No scanner values, raw artifacts or private
+  local paths included. Preserve source-only publication conditions,
+  no image promotion, security block, open SEC-IMG-001 / issue #80
+  and ARCH-008, unconfirmed native G4, scripted model/simulated
+  closure limits. No paid services, additional agent credits or
+  executable changes.
+- Reuse final 10.7.1 Windows full regression 3809 passed, five
+  expected skips, dependency and compilation evidence while source
+  equivalence holds. Reuse verified 59/59 MCP and preceding capstone
+  qualification within scope. Complete final source/documentation
+  review, mandatory four-job CI, regular authorized merge, matching
+  trees, independent post-merge CI verification and branch cleanup
+  according to the 10.7.2 gate. Do not declare the course closed
+  until these actual results are confirmed.
+
+Chapter 10 progress after documentation acceptance and independently
+verified push: 28/28 sublessons. Final course integration pending.
+
+Next: Final Lesson 10.7 pull request, integration and course closure.
