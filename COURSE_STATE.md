@@ -16092,8 +16092,62 @@ Next: Lesson 9.7.5 - End-to-End Workflow Qualification.
 - Compilation, dependency integrity and whitespace validation passed.
 - Technical acceptance completed; remote verification pending.
 
-### Lesson 9.7.4 - Local Acceptance
 
-- Windows focused regression: 87/87 passed in 12.37 seconds.
-- Compilation, dependency integrity and whitespace validation passed.
-- Technical acceptance completed; remote verification pending.
+### Lesson 9.7.4 - Independent Remote Verification
+
+- Implementation commit: 6fd4fb30f8e9646a5e4e063aa58a91f40098d86b.
+- Implementation tree: 778d8f6ad6c9f87f98844a32d3ef9177cd8a0be4.
+- Documentation-only follow-up: 1fc23eae118761099c1f33399ddcbbce93f9bce2.
+- Verified tree: ef8377995286e2c4ef53b37f7c27a7b41d1545e7.
+- Parent chain, all changed blobs and Windows acceptance independently
+  verified. Removed the duplicate acceptance record in the next
+  sublesson without rewriting commit history.
+- Sublesson completed and independently verified: 34/40 (85%).
+
+## Lesson 9.7.5 - End-to-End Workflow Qualification
+
+Date: 2026-12-21.
+
+Status: Scratch validation prepared; Windows full regression and
+independent remote verification pending.
+
+- Qualify the existing requirements-to-execution, feedback and closure
+  workflow as one offline acceptance path. Extend the requirement
+  revision test through reviewed finalization, preserving the original
+  and revised plan digests, execution receipts and failure disposition.
+- Verify both a synthetic resolved disposition with hypothetical security
+  acceptance (CONDITIONAL GO only) and the known strict image security
+  blocker (NO GO), despite a subsequent passing execution. Verify the
+  exact report-bound review, separate finalization approval, and shared
+  model and execution attempt counts across the feedback loop.
+- Reuse the GAD case study and existing negative-path tests for invalid
+  approvals, stale bindings, evidence gaps and unsafe invocation.
+  No new runtime functionality or dependencies.
+- One additional collected test. Lesson 9.7 adds 126 tests in total:
+  expected full collection 3677, Windows 3672 passed and five expected
+  skips; hosted native/container 3676 passed and one expected skip each.
+  Updated the container regression count guard; hosted sequential GAD
+  remains 53 tests. Full Windows regression is mandatory before commit.
+- Scratch focused qualification: 48/48 (closure and GAD case study).
+  Combined agentic and failure-evidence regression: 1098/1098 passed
+  in 6.20 seconds. Compilation and dependency integrity passed.
+  This is not full Windows or hosted CI qualification.
+- This remains offline, mock-provider and process-double qualification.
+  It does not qualify live-model responses, live GAD adapter invocations,
+  production approval infrastructure, durable plan/review/report recovery,
+  external reference provenance, scenario-level execution traceability,
+  unattended execution or descendant process termination.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+  acceptance remains blocked (exit code 42, 14 HIGH findings).
+  All previous limitations remain. No paid model calls or coding-agent
+  invocation.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 35/40 sublessons (87.5%).
+
+Next: Lesson 9.7 pull request, hosted CI qualification and integration.
+
+### Lesson 9.7.5 - Local Acceptance
+
+- Windows full regression: 3672 passed, 5 expected skips in 436.38 seconds.
+- Technical acceptance completed; independent remote verification pending.

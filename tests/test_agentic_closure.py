@@ -351,11 +351,12 @@ def test_historical_open_disposition_keeps_explicit_risk(tmp_path, status, expec
     assert report.dispositions[0].record.status is status
 
 
-def test_report_preserves_clarification_and_original_requirement_revisions(tmp_path):
+@pytest.mark.parametrize("strict_blocked", [False, True])
+def test_revised_requirement_to_reviewed_final_closure(tmp_path, strict_blocked):
     b = Boundary(tmp_path, script=(ANALYSIS, RISKS, SELECTION, REVISED_ANALYSIS,
                                    REVISED_RISKS, REVISED_SELECTION),
                  max_attempts=6, max_rollbacks=1, max_reexecutions=1, max_clarifications=1)
-    _, _, old = _triage(b)
+    old_plan, _, old = _triage(b)
     feedback = _request(b, SPEC, run_id=old.execution.result.run_id)
     b.session.apply_feedback(feedback, approval_id=_approve(b, feedback))
     clarification = _clarify(b, feedback_id=feedback.feedback_id)
@@ -366,16 +367,39 @@ def test_report_preserves_clarification_and_original_requirement_revisions(tmp_p
     plan = _select_revised(b)
     checkpoint = b.session.enter_execution(review_id=b.grant_review(plan), approval_id=b.grant_transition())
     b.runner.case = "passed"
-    b.session.execute(SEQUENTIAL, authorization_id=_grant(b.authorizations, checkpoint))
+    latest = b.session.execute(SEQUENTIAL, authorization_id=_grant(b.authorizations, checkpoint))
     b.session.enter_triage()
-    report = b.session.prepare_closure(_input(b, dispositions=(_disposition(old),)))
+    disposition = _disposition(old, DispositionStatus.REVIEWED_RESOLVED)
+    report = b.session.prepare_closure(_input(
+        b, dispositions=(disposition,),
+        security=_security_blocked() if strict_blocked else _security_ok(),
+    ))
     assert tuple(run.links[0].revision for run in report.source.runs) == (REQ.revision, REVISED.revision)
+    assert tuple(run.review.plan_digest for run in report.source.runs) == (old_plan.digest, plan.digest)
+    assert tuple(run.execution for run in report.source.runs) == (old.execution, latest.execution)
+    assert old_plan.digest != plan.digest
+    assert report.dispositions[0].record == disposition
+    assert ReleaseReason.HISTORICAL_NONPASSING_EXECUTION in report.reasons
+    assert ReleaseReason.SCENARIO_EXECUTION_UNQUALIFIED in report.reasons
+    assert report.recommendation is (
+        ReleaseRecommendation.NO_GO if strict_blocked else ReleaseRecommendation.CONDITIONAL_GO
+    )
+    assert (ReleaseReason.SECURITY_BLOCKED in report.reasons) == strict_blocked
     (summary,) = report.source.clarifications
     assert summary.clarification_id == clarification.clarification_id
     assert summary.feedback_id == feedback.feedback_id
     assert summary.previous_revision == REQ.revision and summary.revised_revision == REVISED.revision
     serialized = json.dumps(report.safe_projection())
     assert clarification.answer not in serialized and REVISED.text not in serialized
+    b.session.enter_closure(report)
+    review_id = _review(b)
+    final = b.session.finalize_closure(review_id=review_id, approval_id=_finalize_approval(b))
+    assert final.state == WorkflowState(phase=WorkflowPhase.CLOSURE, status=WorkflowStatus.FINALIZED)
+    assert b.session.closure_review.review_id == review_id
+    assert b.session.closure_review.binding.report_digest == report.digest
+    assert b.session.closure_report == report
+    assert b.provider.invocation_count == b.budget.attempts_used == 6
+    assert len(b.runner.calls) == b.adapter.attempts_used == 2
 
 
 def test_snapshot_gap_blocks_release_even_with_native_pass(passing):
