@@ -16702,3 +16702,43 @@ verification: 2/28 sublessons.
 
 Next: Lesson 10.1.3 - SDK Selection, Dependency Compatibility and
 Local Transport Experiment, on feature/lesson-10.1.
+
+## Lesson 10.1.3 - SDK Selection, Dependency Compatibility and Local Transport Experiment
+
+Date: 2026-12-21.
+
+Status: Windows dependency resolution and local stdio probe passed;
+pinned environment acceptance, feature commit, push and independent
+remote verification pending.
+
+- Lesson 10.1.2 completed and independently verified at commit
+  9daa06cc8fe5176e941e61507208db4e9427d94b, tree
+  e697a6c54d447e5be3141d1d9094412b292c01b5. Compared with its parent:
+  one commit, two documentation files, 177 insertions; both blob hashes
+  matched the validated patch. Local whitespace validation and clean
+  branch were reported.
+- Selected official Python MCP SDK 2.4.0 (MIT, Python 3.12 supported)
+  and protocol 2026-07-28. See
+  [SDK qualification](docs/mcp-sdk-qualification.md).
+- An isolated Windows installation resolved all 46 original pins
+  unchanged plus 16 additional packages. Student reported pip check:
+  no broken requirements; SDK 2.4.0, protocol 2026-07-28, discovery,
+  typed tool listing, invocation and client context shutdown passed.
+  Added optional requirements-mcp.txt with exact version pins and
+  Windows-only pywin32 marker; default requirements unchanged.
+- Added tools/mcp_stdio_probe.py, a bounded separate-process stdio
+  experiment exposing only inert integer addition. No model, QA
+  execution authority or remote service. Linux runtime qualification
+  and independent descendant termination are not claimed.
+- Targeted qualification is the appropriate sublesson gate; default
+  runtime and test inputs are unchanged. Retain Chapter 9 regression
+  evidence, not a new run; complete applicable lesson regression
+  and CI gates before merge. SEC-IMG-001, issue #80 and ARCH-008 remain
+  open; strict image security remains blocked (exit code 42, 14 HIGH
+  findings). No paid requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 3/28 sublessons.
+
+Next: Lesson 10.1.4 - QA MCP Architecture, Capability Mapping and Trust
+Boundaries, on feature/lesson-10.1.
