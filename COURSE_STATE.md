@@ -17555,3 +17555,37 @@ verified push: 21/28 sublessons.
 
 Next: Lesson 10.6.2 - Complete User-Facing README Rewrite, on
 feature/lesson-10.6.
+
+## Lesson 10.6.2 - Complete User-Facing README Rewrite
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.6.1 commit 432450c9f1a749e3b5bd21202d2a2a0ab9c2e67f
+independently verified; both changed blobs matched.
+
+Status: Concise public entry point and detailed usage reference
+prepared; documentation acceptance, commit, push and independent
+remote verification pending.
+
+- Replaced the 1,034-line development-oriented README with a concise
+  reviewer-facing project overview, architecture, Windows/Linux
+  quickstart, default/optional regression and MCP/capstone examples,
+  verified counts, scope restrictions and technical guide links.
+- Preserved the former README's operative configuration/reporting,
+  API, SQL, database, parallel and UI/GAD examples in
+  docs/framework-usage-reference.md with corrected relative links.
+  Historical lesson records and execution inputs are unchanged.
+- No project license declared or granted. Keep existing third-party
+  terms; owner licensing authorization and provenance review remain
+  required for a future license grant. No public metadata change.
+- Documentation only; reuse existing valid functional qualification.
+  New quickstart and diagram require review in 10.6.3 and independent
+  fresh-checkout verification in 10.6.4. Preserve mandatory CI.
+  Strict image security blocked, exit 42 / 14 HIGH; SEC-IMG-001,
+  issue #80 and ARCH-008 open. No paid model or extra agent credits.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 22/28 sublessons.
+
+Next: Lesson 10.6.3 - Architecture Diagrams, Quickstart,
+Demonstration and Technical Guides, on feature/lesson-10.6.
