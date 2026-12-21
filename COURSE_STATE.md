@@ -16784,3 +16784,57 @@ acceptance and verified regular merge.
 Next: Lesson 10.1 pull request, regression and hosted CI qualification;
 then Lesson 10.2.1 - Local MCP Server and Protocol Compatibility after
 verified merge and feature branch cleanup.
+
+## Lesson 10.1 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independent verification passed.
+
+- PR #100 merged at a0ad167a1fd36d973710fa145390519b6fd942bd;
+  verified feature/merged tree 649e3f8adc2978dc435eb978aa434b60a684ee2f
+  (student-provided matching tree hashes; independent remote comparison
+  found zero file differences).
+- Windows sequential regression: 3809 passed, five expected skips in
+  309.48 seconds. Feature commit 78a46c1f5620685724a167f3ccc2f6319842c11f
+  and both final sublesson blob hashes independently matched the patch.
+- Pre-merge CI 50793409578 and post-merge CI 50797039680 independently
+  verified successful; all three required jobs passed each (native,
+  container and sequential GAD). No repeat Windows regression after
+  merge because the tree is equivalent. No Linux MCP probe run claimed.
+- Student reported clean synchronized main, local and remote
+  feature/lesson-10.1 deletion and new feature/lesson-10.2 creation.
+  Issue #80 independently reconfirmed open.
+
+## Lesson 10.2.1 - Local MCP Server and Protocol Compatibility
+
+Date: 2026-12-21.
+
+Status: Local fixture server and independent stdio test prepared;
+pinned Windows acceptance, commit, push and independent remote
+verification pending.
+
+- Added exercises/agentic_qa/mcp_server.py: fixed stdio entry point,
+  deterministic read-only qa_get_status, explicit synthetic projection
+  and pinned MCP SDK guard. No actual STLC session, execution adapter,
+  paid provider, network listener or trusted approval exposed.
+- Added integration_tests/mcp/test_server.py: a real SDK client
+  launches a distinct subprocess, checks SDK/protocol, exact tool
+  discovery, typed structured status and successful context exit.
+  Bounded deadline and no direct server imports in the client test.
+  See [local MCP server](docs/mcp-local-server.md).
+- The default pytest configuration collects tests/ only; keep optional
+  MCP verification explicitly selected in the pinned environment.
+  No root dependency, default suite count or CI guard changes.
+  Scratch syntax and patch validation passed; real SDK 2.4.0
+  execution must pass the student's isolated Windows acceptance.
+  Linux MCP runtime qualification remains pending.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+  No paid model requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 5/28 sublessons.
+
+Next: Lesson 10.2.2 - Typed QA Tools, Safe Resources and Bounded
+Output Schemas, on feature/lesson-10.2.
