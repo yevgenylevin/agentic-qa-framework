@@ -17506,3 +17506,52 @@ lesson integration: 20/28 sublessons.
 
 Next: Lesson 10.5 PR and integration gates; then Lesson 10.6.1 -
 Repository Structure, Stale Content, Dependencies and Licensing Audit.
+
+## Lesson 10.5 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #104 merged at 3ae3400b6b1733d6392fd999bc093cda52baec2c;
+  feature tip d092a08fd781b35be66dd8a4386bc2b50a10a0a1; matching
+  tree 3f8793a57056d74b161093cd3da3ac1f1afafb5a and independent
+  zero-file comparison. All four documentation sublesson commits
+  preserved; both changed blobs independently matched.
+- Pre-merge CI 50873379876 and post-merge CI 50874711219: all four
+  jobs independently verified successful. Reused prior Windows
+  regression evidence under the approved documentation-only policy.
+- Student confirmed local/remote feature branch cleanup and main
+  synchronization. SEC-IMG-001, issue #80 and ARCH-008 remain open;
+  strict security blocked (historical exit 42, 14 HIGH).
+  Chapter 10 progress 20/28.
+
+## Lesson 10.6.1 - Repository Structure, Stale Content, Dependencies and Licensing Audit
+
+Date: 2026-12-21.
+
+Status: Inventory and README rewrite plan prepared; local
+documentation acceptance, commit, push and independent verification
+pending.
+
+- [Repository documentation audit](docs/portfolio-documentation-audit.md)
+  reviews 523 tracked files, 1,034-line README and 34 valid
+  baseline-relative link paths. Identified stale historical claims
+  and metadata; preserve useful technical guidance and historical
+  records while replacing the public entry point in 10.6.2.
+- Reviewed default and optional MCP declarations, optional Swagger
+  lock metadata, external pinned GAD upstream tag GPLv3 license
+  and project licensing status. No framework license detected;
+  owner decision and provenance review required before license
+  grant. Not an exhaustive third-party or source/history audit.
+- No runtime, configuration, dependency, test or public metadata
+  changes. Reuse valid 10.5/10.4 regression evidence. Preserve
+  applicable full regression and mandatory CI gates. No paid APIs
+  or extra coding-agent credits. Image security and known findings
+  remain open; no deployment or release authorization.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 21/28 sublessons.
+
+Next: Lesson 10.6.2 - Complete User-Facing README Rewrite, on
+feature/lesson-10.6.
