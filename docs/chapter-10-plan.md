@@ -304,7 +304,7 @@ it materially contributes to a later lesson.
 
 ## Chapter completion and release criteria
 
-- [ ] Chapter 9 final integration checkpoint recorded.
+- [x] Chapter 9 final integration checkpoint recorded.
 - [ ] MCP server and independent client qualified.
 - [ ] Existing authorization, state, resource and security controls preserved.
 - [ ] Successful and degraded capstone scenarios reproducible.

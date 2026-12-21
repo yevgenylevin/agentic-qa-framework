@@ -16633,3 +16633,36 @@ Next: resume Lesson 10.1.1 after local patch acceptance and independent
 remote verification, and complete the MCP readiness/architecture
 planning on feature/lesson-10.1. Do not advance implementation
 without verifying the current branch and approved plan.
+
+## Lesson 10.1.1 - Chapter 9 Closure, Chapter 10 Planning and Readiness Audit
+
+Date: 2026-12-21.
+
+Status: Static readiness audit prepared; local documentation
+acceptance, feature commit, push and independent verification pending.
+
+- Independently verified planning checkpoint e0ef0b389ce2f0599523850200b70d86b0598387
+  and tree 88cf907f0da1e6771a7e697c9a75461e2535b938 against main
+  665824cc0c0750d383a0cf74d84aafc0999f5916. One commit ahead,
+  two documentation files changed, 389 insertions, no deletions.
+  The Chapter 9 closure record and approved 7-lesson, 28-sublesson
+  curriculum agree with the baseline.
+- Added [MCP readiness audit](docs/mcp-readiness-audit.md) with
+  source-reviewed integration boundaries, candidate capabilities,
+  existing verification anchors and gaps. Preserve the existing
+  sequential STLC session, trusted approval/review sources, fixed
+  execution profiles, report validation, resource limits, safe
+  projections and single-writer ownership. MCP is not authority.
+- No MCP SDK selected, runtime code, test, dependency or CI changes.
+  Existing Chapter 9 regression evidence is reused under the
+  risk-based regression policy; no new regression is claimed.
+  SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+- No paid model requests or additional coding-agent credits;
+  no source repository Git mutation.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 1/28 sublessons.
+
+Next: Lesson 10.1.2 - MCP Protocol, Clients, Servers, Tools,
+Resources and Prompts, on feature/lesson-10.1.
