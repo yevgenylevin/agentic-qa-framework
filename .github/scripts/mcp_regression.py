@@ -5,7 +5,7 @@ import sys
 
 from native_regression import capture, project_success
 
-EXPECTED_PASSED = 14
+EXPECTED_PASSED = 49
 
 
 def qualify(output):
@@ -20,16 +20,16 @@ def qualify(output):
 
 
 def self_test():
-    sample = "RAW_MCP_SENTINEL\n14 passed in 1.25s\n"
+    sample = f"RAW_MCP_SENTINEL\n{EXPECTED_PASSED} passed in 1.25s\n"
     projected = qualify(sample)
     if projected["passed"] != EXPECTED_PASSED or "SENTINEL" in json.dumps(projected):
         raise SystemExit("MCP safe output projection failed")
 
     for invalid in (
-        "13 passed in 1.25s",
-        "14 passed, 1 skipped in 1.25s",
-        "14 passed, 1 warning in 1.25s",
-        "1 failed, 13 passed in 1.25s",
+        f"{EXPECTED_PASSED - 1} passed in 1.25s",
+        f"{EXPECTED_PASSED} passed, 1 skipped in 1.25s",
+        f"{EXPECTED_PASSED} passed, 1 warning in 1.25s",
+        f"1 failed, {EXPECTED_PASSED - 1} passed in 1.25s",
         "missing summary",
     ):
         try:
@@ -65,7 +65,7 @@ def run():
         return 1
 
     print("Hosted MCP regression summary: " + json.dumps(summary, sort_keys=True))
-    print("MCP acceptance: 14 passed, no skips")
+    print(f"MCP acceptance: {EXPECTED_PASSED} passed, no skips")
     return 0
 
 

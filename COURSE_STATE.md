@@ -16985,3 +16985,198 @@ Registry after branch cleanup.
   Windows default regression is reused, not newly executed. Require
   local wrapper self-test and MCP regression, then all four hosted
   jobs before merge. Hosted Linux MCP execution remains pending.
+
+## Lesson 10.2 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #101 merged at 86611d0ae50f31f83623643aa7089d0c52d3bbe8;
+  verified feature/merged tree 2b46d6a23f19977d01f570de6f5cfe6c41ee67e6
+  (student-provided matching tree hashes and independent zero-file diff).
+- Windows default regression 3809 passed, five expected skips in
+  302.19 seconds. Optional Windows MCP 14/14 passed in 15.87 seconds.
+  Initial CI diagnostics failure corrected at b1bd700cd7637904817b7df08d05056ce44691a9;
+  all four correction blob hashes independently matched. The established
+  security diagnostic policy and all pass-count gates were preserved.
+- Pre-merge CI 50804782282 and post-merge CI 50805558469: all four jobs
+  independently verified successful. Hosted Linux MCP 61 applicable
+  exact pins and 14/14 passed, no skips or warnings, in 7.65 and 8.88
+  seconds respectively. Prior Windows full evidence reused after
+  source-equivalent merge. Strict image security remains blocked.
+- Student reported feature branch cleanup, synchronized main and
+  creation of feature/lesson-10.3. Issue #80 independently verified open.
+
+## Lesson 10.3.1 - Integration with Existing Orchestration and Tool Registry
+
+Date: 2026-12-21.
+
+Status: Shared MCP boundary and actual session planning integration
+prepared; targeted Windows acceptance, commit, push and independent
+remote verification pending.
+
+- Added read-only current_checkpoint to RequirementsExecutionSession
+  using its existing out-of-band state check. The shared bounded MCP
+  server preserves the original fixture interface and safe errors.
+- Added WorkflowMCPBridge and build_workflow_server with explicit
+  tools for actual session status, requirements analysis, risk assessment,
+  scenario proposals and a refused fixed execution profile. The
+  application owns the session, reviewed inputs, required coverage and
+  trusted operator path. The session lock covers scope validation and
+  operations; projections omit raw model/requirement/evidence data.
+  Existing phase, budget, duplicate and coverage contracts remain
+  authoritative. Execution translation uses RegressionToolProposal
+  and existing pytest_tool_args; execution is still prohibited.
+- Added trusted test host with scripted provider, actual checkpoint
+  and refusal-only runner; three independent stdio phase tests plus
+  fixed registry translation. Optional MCP expected count 18;
+  synchronized hosted safe count guard. Default collection unchanged.
+  See [workflow integration](docs/mcp-workflow-integration.md).
+- Patch, syntax and guard self-test prepared; actual targeted
+  orchestration and MCP runtime acceptance pending. Mandatory full
+  default regression and four hosted jobs remain lesson-level gates.
+  No real QA run, new approval mechanism or live provider claimed.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  remains blocked (exit code 42, 14 HIGH findings). No paid model
+  requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 9/28 sublessons.
+
+Next: Lesson 10.3.2 - Human Authorization, Revision Checks and
+Execution Budgets, on feature/lesson-10.3.
+
+## Lesson 10.3.2 - Human Authorization, Revision Checks and Execution Budgets
+
+Date: 2026-12-21.
+
+Prior checkpoint: Lesson 10.3.1 Windows MCP 18/18 (26.07 s),
+existing orchestration 40/40 (5.03 s), safe count guard self-test
+passed. Commit 2b3595e8281941b8a0fe486632085a07624c9e50 on
+feature/lesson-10.3 independently verified; all eight changed
+blob hashes matched and the branch was one commit ahead of main.
+
+Status: Authorization binding and targeted qualification prepared;
+pinned Windows MCP, existing adapter/orchestration regression,
+commit, push and remote verification pending.
+
+- The local application can select an existing execution grant with
+  exact workflow ID, revision and fixed sequential profile. The
+  reference is not a grant and never comes from MCP. The existing
+  session, coverage review and adapter authorization lookup remain
+  authoritative. The same lock covers scope validation and invocation.
+- The fixture and unbound workflow refuse execution. The real
+  adapter rejects denied, missing, stale or mismatched grants,
+  budget exhaustion and replays. Planning budget rejection is also
+  projected as a fixed safe code. No new authority, runner policy,
+  arbitrary command, environment input or budget control is exposed.
+- Successful invocation projects only receipt existence and scope,
+  with QA verdict explicitly not projected. Test-only recording
+  runner never launches a process or publishes a QA report. Evidence
+  qualification is reserved for 10.3.3.
+- Ten added optional tests: six refusal cases, authorized exact scope
+  and no replay, planning budget, and two independent stdio cases.
+  Expected MCP count 28, synchronized safe hosted count guard.
+  Syntax, direct offline domain checks (import-only MCP substitutes)
+  and guard self-test pass; actual pinned SDK/stdio acceptance pending.
+- Mandatory default full regression and all four hosted jobs remain
+  lesson-level gates. SEC-IMG-001, issue #80 and ARCH-008 remain open;
+  strict image security blocked (exit code 42, 14 HIGH findings).
+  No paid model requests or extra coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 10/28 sublessons.
+
+Next: Lesson 10.3.3 - Validated Execution Evidence and Safe QA
+Result Consumption, on feature/lesson-10.3.
+
+## Lesson 10.3.3 - Validated Execution Evidence and Safe QA Result Consumption
+
+Date: 2026-12-21.
+
+Prior checkpoint: Lesson 10.3.2 Windows MCP 28/28 (28.28 s),
+existing orchestration/pytest adapter 81/81 (4.65 s), safe count
+guard self-test passed. Feature tip ae5638962174c7ccf9938dc2a050335423ac9f61
+independently verified; all seven changed blob hashes matched.
+
+Status: Scoped run evidence consumption prepared; pinned Windows MCP,
+targeted evidence/adapter/orchestration regression, commit, push and
+independent remote verification pending.
+
+- Execution returns a run identity and receipt acknowledgement, not a
+  verdict. The new qa_get_execution_evidence accepts only the same
+  workflow, active execution revision and run ID invoked by this bridge.
+  Unknown runs, prior revisions and other phases fail closed. No caller
+  path, publication selection, reexecution or state transition.
+- Reused existing session receipt/adapter comparison (also used by G4)
+  and validated ReportEvidence. The projection separates native status
+  and code, observed report outcome, evidence status, diagnostic
+  collection coverage and bounded counts. Passed/failed require complete
+  consistent evidence and confirmed cleanup; no_tests is explicit;
+  all other cases unqualified. No raw reports, diagnostic identities,
+  approval IDs or release/readiness decision disclosed.
+- Test-only publishing runner constructs synthetic safe observations
+  through real RunReportStorage and adapter publication validation; never
+  launches pytest. Thirteen new optional cases: nine result variants,
+  exact read scope, three independent stdio tests. Existing fixture
+  remains inert. Expected MCP count 41 with synchronized safe CI guard.
+- Direct offline evidence harness and syntax, patch and CI count guard
+  checks passed; pinned SDK stdio and targeted regression pending.
+  Full default regression and all four hosted jobs remain mandatory
+  lesson-level gates.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+  remains blocked (exit code 42, 14 HIGH findings). No paid API or
+  additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 11/28 sublessons.
+
+Next: Lesson 10.3.4 - Unauthorized Operations, Injection Testing and
+Integration Verification, on feature/lesson-10.3.
+
+## Lesson 10.3.4 - Unauthorized Operations, Injection Testing and Integration Verification
+
+Date: 2026-12-21.
+
+Prior checkpoint: Lesson 10.3.3 Windows MCP 41/41 (40.90 s),
+existing orchestration/adapter/report/diagnostic evidence regression
+200/200 (12.25 s), safe count guard self-test passed. Feature tip
+b8b80c800b93c1e77fb2502a570b2ef5958c24d7 independently verified;
+all eleven changed blob hashes matched.
+
+Status: Adversarial acceptance and lesson-level verification
+prepared; pinned MCP, full Windows regression, commit, push,
+independent remote verification and CI/merge gates pending.
+
+- Explicitly test unsupported tools, hostile field/profile arguments
+  and unlisted resources with no unauthorized provider/runner calls,
+  checkpoint edits or report creation. Test a blocking recording
+  runner against concurrent calls and replay; verify the session
+  detects changes from an unauthorized second writer.
+- Test injected source text and model output with fixed offline
+  doubles. Invalid model proposals map to a sanitized rejection;
+  valid findings remain proposals, cannot grant approval or pass G1,
+  and are not echoed in the response. Consumed planning attempts
+  remain accounted for by the existing budget.
+- Added eight optional cases, including independent stdio adversarial
+  tests. Expected optional MCP count 49, synchronized hosted count
+  guard. Five direct adversarial cases passed offline with import-only
+  MCP substitutes; real pinned SDK acceptance remains pending.
+- No network listener, filesystem access capability, raw execution
+  argument, new approval authority or paid provider exposed. Actual
+  QA workloads are not launched by this integration test host.
+- Require optional MCP and default native dependency checks, MCP
+  49/49, guard self-test and full native Windows sequential collection
+  (baseline 3809 passed + five expected skips). Preserve all four
+  hosted jobs, commit/head verification, regular PR merge, feature/
+  merged tree equality, post-merge CI verification and branch cleanup.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  remains blocked (exit code 42, 14 HIGH findings). No security waiver
+  or paid API or additional coding-agent credits.
+
+Chapter 10 progress after acceptance and independently verified
+lesson merge: 12/28 sublessons.
+
+Next: Lesson 10.4, on a new lesson branch only after the integration
+checkpoint and verified cleanup of feature/lesson-10.3.
