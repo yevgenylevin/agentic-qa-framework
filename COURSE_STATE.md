@@ -17272,3 +17272,38 @@ verification: 14/28 sublessons.
 
 Next: Lesson 10.4.3 - Controlled Real Native Test Execution, Failure
 Analysis and Evidence, on feature/lesson-10.4.
+
+## Lesson 10.4.3 - Controlled Real Native Test Execution, Failure Analysis and Evidence
+
+Date: 2026-12-21.
+
+Prior checkpoint: feature tip f4e61d506238ec47c3adf6567c98640f4e464f87
+independently confirmed; student reported MCP 51/51 and last Windows
+default 3809 passed, five expected skips.
+
+Status: Native capstone path prepared; actual pinned MCP regression,
+explicit native demonstration, commit, push and independent verification
+pending.
+
+- Default CLI remains planning-only; explicit --native continues the
+  same reviewed session through G3, denied unbound request, separate
+  local grant and one fixed sequential PytestExecutionAdapter invocation
+  using DirectChildRunner. Scope and receipt are preserved.
+- Read only validated same-run evidence through existing MCP projection,
+  distinguish native facts, report outcome and diagnostic coverage from
+  the QA verdict. Observe failures without diagnosing an unverified
+  cause. G4 must remain blocked on missing evidence or reconciliation;
+  real direct-child completion cannot qualify descendant cleanup.
+- Five optional cases use existing inert runner fixtures; hosted MCP
+  safe count guard becomes 56. No default collection change. Syntax,
+  patch validation, safe count guard and five direct-domain cases
+  with SDK/GAD import substitutes passed. Pinned SDK/native execution and applicable full regression and four hosted
+  CI jobs remain acceptance gates; no real run claimed by this patch.
+- SEC-IMG-001, issue #80, ARCH-008 remain open; strict image security
+  blocked (exit 42, 14 HIGH). No paid model or extra agent credits.
+
+Chapter 10 progress after acceptance and independent remote verification:
+15/28 sublessons.
+
+Next: Lesson 10.4.4 - Reviewed QA Closure, Degraded Workflow and
+Reproducible Demonstration, on feature/lesson-10.4.

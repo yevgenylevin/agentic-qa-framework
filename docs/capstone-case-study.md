@@ -149,3 +149,48 @@ establishes planning and coverage mapping, not execution or release
 readiness. The output identifies its source and contains only bounded
 metadata. Optional MCP count becomes 51; default collection remains
 unchanged.
+
+## Controlled native execution (10.4.3)
+
+The original no-argument command still performs planning only.
+From the reviewed checkout, the local operator explicitly opts into a
+single real sequential regression by running:
+
+```powershell
+& $mcpPy -m exercises.agentic_qa.mcp_capstone --native
+```
+
+Use the existing pinned MCP environment with the default QA runtime
+dependencies and browser installation. The operator must supervise the
+run and reconcile any remaining child resources. The CLI owns the
+repository path and uses the current interpreter, fixed sequential
+profile and 600-second direct-child timeout. The MCP client has an
+additional timeout margin. No caller-supplied arguments or environment
+are passed to pytest. The native adapter publishes under the existing
+private report root; do not publish the report directory or raw output.
+
+The same session completes scripted G3 review, demonstrates an unbound
+execution denial with zero attempts, issues a separate local grant for
+the exact execution revision and invokes the existing MCP tool once.
+The explicit --native invocation is the local operator's authorization;
+model proposals and planning reviews remain scripted. Read back the
+same run's validated evidence, preserving process status, native exit,
+report outcome, diagnostic completeness and reconciliation independently.
+
+Expected on a successful native regression: process completed, exit 0,
+complete passing report (if publication succeeds), reconciliation
+required, QA verdict unqualified, G4 blocked and workflow still active
+in execution revision 3. Do not infer a pass from exit zero. Failure
+observations distinguish noncompletion, reported failure, nonzero
+exit, missing/inconsistent evidence and zero tests without asserting
+a root cause. A failed or incomplete execution is not retried and
+cannot establish a release verdict. The existing G4 controller blocks
+the handoff where evidence or cleanup is insufficient. No closure
+decision is finalized here.
+
+Five optional MCP tests use existing inert publishing/recording runners
+to check the authorization boundary, actual receipt and same-run
+projection, blocked G4 and failure observations. They do not execute
+pytest through the native runner. Complete synthetic outcomes remain
+in execution for the separate reviewed closure demonstration in 10.4.4.
+Expected optional MCP regression: 56/56; default collection unchanged.

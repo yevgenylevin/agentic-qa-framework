@@ -7,25 +7,36 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import anyio
 from mcp.client import Client
 
 from .budget import TokenBudget
 from .contracts import ModelResponse, TokenUsage
-from .controller import WorkflowTransitionController
+from .controller import (
+    ApprovalBinding, ControlErrorKind, TrustedApproval, WorkflowControlError,
+    WorkflowTransitionController,
+)
 from .data_design import IntegerRangeConstraint, generate_data_candidates
 from .execution import ExecutionPolicy
-from .mcp_workflow import TrustedSelection, WorkflowMCPBridge, build_workflow_server
+from .mcp_workflow import ExecutionReference, TrustedSelection, WorkflowMCPBridge, build_workflow_server
 from .mock_provider import MockProvider
 from .orchestration import PlanningCallLimits, RequirementsExecutionSession
 from .persistence import WorkflowLimits
-from .pytest_adapter import PytestExecutionAdapter, PytestExecutionLimits
+from .process_runner import DirectChildRunner
+from .pytest_adapter import (
+    ExecutionScope, PytestExecutionAdapter, PytestExecutionAuthorization, PytestExecutionLimits,
+)
+from .quality_gates import CoverageEvidence
 from .requirements import RequirementAnalysisProposal, RequirementInput
 from .risk_planning import RiskAssessmentProposal, RiskFinding
 from .scenario_design import CatalogScenario, ScenarioDesignContext, ScenarioSelectionProposal, SelectedScenario
-from .traceability import CoverageScope, build_traceability_plan
+from .tool_contracts import RegressionToolProposal
+from .traceability import CoverageReviewBinding, CoverageScope, TrustedCoverageReview, build_traceability_plan
+from .workflow import WorkflowEvent, WorkflowPhase, WorkflowState
+
+NATIVE_TIMEOUT_SECONDS = 600
 
 LIMIT_EXCERPT = "The inventory GET /items/paginated limit parameter is an ASCII-decimal integer with inclusive bounds 1 to 100."
 ACCEPT_EXCERPT = "In-range limits return HTTP 200 with the requested limit and consistent page metadata."
@@ -158,7 +169,7 @@ class CapstoneHost:
             controller,
             authorizations=self.authorizations,
             runner=runner if runner is not None else PlanningOnlyRunner(),
-            limits=PytestExecutionLimits(max_attempts=1, timeout_seconds=600),
+            limits=PytestExecutionLimits(max_attempts=1, timeout_seconds=NATIVE_TIMEOUT_SECONDS),
             python_executable=Path(sys.executable),
             repository_root=repository_root if repository_root is not None else workspace,
         )
@@ -182,6 +193,54 @@ class CapstoneHost:
                 constraints=(CONSTRAINT,), catalog=CATALOG,
                 risk_assessment_complete=True, required_test_data_ready=True,
             )
+
+
+    def review_design(self, digest: str):
+        """Scripted local G3 decision, bound to the independently reviewed catalog."""
+        require(digest == expected_plan().digest, "UNEXPECTED_COVERAGE_PLAN")
+        with self.bridge.operator_session() as session:
+            checkpoint = session.current_checkpoint()
+            review_id, approval_id = uuid4(), uuid4()
+            self.reviews.records[review_id] = TrustedCoverageReview(
+                review_id=review_id, approved=True,
+                binding=CoverageReviewBinding(
+                    workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+                    plan_digest=digest,
+                ),
+            )
+            self.approvals.records[approval_id] = TrustedApproval(
+                approval_id=approval_id, approved=True,
+                binding=ApprovalBinding(
+                    workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+                    event=WorkflowEvent.REQUEST_EXECUTION,
+                    target=WorkflowState(phase=WorkflowPhase.EXECUTION),
+                    evidence=CoverageEvidence(
+                        required_coverage_mapped=True, required_coverage_approved=True,
+                    ),
+                ),
+            )
+            return session.enter_execution(review_id=review_id, approval_id=approval_id)
+
+    def authorize_execution(self, *, approved: bool):
+        """Separate trusted local decision; never derives authority from MCP input."""
+        require(approved is True, "LOCAL_EXECUTION_NOT_APPROVED")
+        with self.bridge.operator_session() as session:
+            checkpoint = session.current_checkpoint()
+            require(checkpoint.state.phase is WorkflowPhase.EXECUTION, "UNEXPECTED_WORKFLOW_STATE")
+            reference = ExecutionReference(
+                scope=ExecutionScope(
+                    workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+                ),
+                proposal=RegressionToolProposal(operation="pytest_regression", profile="sequential"),
+                authorization_id=uuid4(),
+            )
+            self.authorizations.records[reference.authorization_id] = PytestExecutionAuthorization(
+                authorization_id=reference.authorization_id,
+                workflow_id=reference.scope.workflow_id,
+                source_revision=reference.scope.source_revision,
+                proposal=reference.proposal, approved=True,
+            )
+        self.bridge.bind_execution_reference(reference)
 
 
 async def call_projection(client: Client, tool: str, arguments: dict) -> dict:
@@ -266,20 +325,113 @@ async def planning_demo(workspace: Path) -> dict:
         return await plan_capstone(host, client)
 
 
+def failure_observation(evidence: dict) -> str:
+    """Report bounded observations rather than assigning a root cause or defect."""
+    if evidence["process_status"] != "completed":
+        return "native_process_not_completed"
+    if evidence["reported_outcome"] == "failed":
+        return "reported_failure_cause_unconfirmed"
+    if evidence["reported_outcome"] == "no_tests":
+        return "no_tests_reported"
+    if evidence["native_exit_code"] != 0:
+        return "native_nonzero_cause_unconfirmed"
+    if evidence["evidence_status"] != "complete":
+        return "insufficient_validated_evidence"
+    return "no_failure_reported_not_release_approval"
+
+
+async def execute_capstone(host: CapstoneHost, client: Client, *, approved: bool) -> dict:
+    """Continue the same reviewed session. No automatic reexecution or closure."""
+    require(approved is True, "LOCAL_EXECUTION_NOT_APPROVED")
+    summary = await plan_capstone(host, client)
+    workflow_id = summary["workflow_id"]
+    host.review_design(summary["plan_digest"])
+    status = await scoped_status(client, "execution", 3, workflow_id)
+    request = {"request": {**scope_of(status), "profile": "sequential"}}
+
+    denied = await client.call_tool("qa_request_execution", request)
+    require(
+        denied.is_error and denied.structured_content is None
+        and len(denied.content) == 1 and denied.content[0].type == "text"
+        and denied.content[0].text == "EXECUTION_DISABLED"
+        and host.adapter.attempts_used == 0,
+        "UNEXPECTED_UNAUTHORIZED_EXECUTION",
+    )
+    await scoped_status(client, "execution", 3, workflow_id)
+    host.authorize_execution(approved=approved)
+    receipt = await call_projection(client, "qa_request_execution", request)
+    require(
+        receipt.get("workflow_id") == workflow_id and receipt.get("revision") == 3
+        and receipt.get("attempt_recorded") is True
+        and receipt.get("qa_verdict") == "not_projected"
+        and receipt.get("profile") == "sequential",
+        "UNEXPECTED_EXECUTION_RECEIPT",
+    )
+    evidence = await call_projection(
+        client, "qa_get_execution_evidence",
+        {"request": {**scope_of(status), "run_id": receipt["run_id"]}},
+    )
+    require(
+        evidence.get("workflow_id") == workflow_id and evidence.get("revision") == 3
+        and evidence.get("run_id") == receipt["run_id"]
+        and evidence.get("attempt") == host.adapter.attempts_used == 1,
+        "UNEXPECTED_EXECUTION_EVIDENCE",
+    )
+    # Only attempt the existing G4 handoff when evidence is visibly insufficient.
+    # A qualified simulated run is left in execution for the reviewed 10.4.4 lane.
+    g4 = "not_evaluated"
+    if (
+        evidence["reconciliation_required"] or evidence["evidence_status"] != "complete"
+        or evidence["execution_count"] == 0
+    ):
+        with host.bridge.operator_session() as session:
+            try:
+                session.enter_triage()
+            except WorkflowControlError as error:
+                require(error.kind is ControlErrorKind.GATE_BLOCKED, "UNEXPECTED_G4_REJECTION")
+            else:
+                raise CapstoneError("UNQUALIFIED_G4_ADVANCE")
+        g4 = "blocked"
+    await scoped_status(client, "execution", 3, workflow_id)
+    return {
+        **summary, "phase": "execution", "revision": 3, "execution_attempts": 1,
+        "unauthorized_attempt_denied": True, "g4": g4,
+        "execution_evidence": evidence,
+        "failure_observation": failure_observation(evidence),
+    }
+
+
+async def native_demo(workspace: Path, *, repository_root: Path, approved: bool) -> dict:
+    require(approved is True, "LOCAL_EXECUTION_NOT_APPROVED")
+    host = CapstoneHost(workspace, repository_root=repository_root, runner=DirectChildRunner())
+    async with Client(
+        build_workflow_server(host.bridge), mode="auto", cache=None,
+        read_timeout_seconds=NATIVE_TIMEOUT_SECONDS + 30,
+    ) as client:
+        summary = await execute_capstone(host, client, approved=approved)
+    return {**summary, "execution_source": "real_native", "authorization": "explicit_local_invocation"}
+
+
 def main() -> None:
-    if sys.argv[1:]:
-        raise SystemExit("Usage: python -m exercises.agentic_qa.mcp_capstone")
+    if sys.argv[1:] not in ([], ["--native"]):
+        raise SystemExit("Usage: python -m exercises.agentic_qa.mcp_capstone [--native]")
+    native = sys.argv[1:] == ["--native"]
     if version("mcp") != "2.4.0" or version("mcp-types") != "2.4.0":
         raise SystemExit("Install the pinned MCP environment")
     try:
         with TemporaryDirectory(prefix="qa-capstone-") as directory:
             async def run():
-                with anyio.fail_after(30):
+                with anyio.fail_after(NATIVE_TIMEOUT_SECONDS + 60 if native else 30):
+                    if native:
+                        return await native_demo(
+                            Path(directory), repository_root=Path(__file__).resolve().parents[2],
+                            approved=True,
+                        )
                     return await planning_demo(Path(directory))
 
             summary = anyio.run(run)
     except Exception:
-        raise SystemExit("CAPSTONE_PLANNING_FAILED") from None
+        raise SystemExit("CAPSTONE_NATIVE_FAILED" if native else "CAPSTONE_PLANNING_FAILED") from None
     print(json.dumps(summary, sort_keys=True))
 
 
