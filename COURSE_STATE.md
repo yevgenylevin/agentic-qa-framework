@@ -17589,3 +17589,38 @@ verified push: 22/28 sublessons.
 
 Next: Lesson 10.6.3 - Architecture Diagrams, Quickstart,
 Demonstration and Technical Guides, on feature/lesson-10.6.
+
+## Lesson 10.6.3 - Architecture Diagrams, Quickstart, Demonstration and Technical Guides
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.6.2 commit a32dc908d8bffd0a0286e4f24a5e10d162007d8d
+independently verified; all three changed blob hashes matched.
+
+Status: Reviewer guide and architecture clarification prepared;
+documentation acceptance, commit, push and independent remote
+verification pending.
+
+- [Reviewer demo](docs/reviewer-demo.md) maps the independent
+  stdio fixture and application-owned in-process capstone, actual
+  six workflow tools, trusted local review/grant boundary and
+  fixed registry/adapter/evidence path to existing source.
+- README diagram clarified to show actual capstone peer and
+  adapter mapping. Documented Windows/Linux quickstart and
+  isolated optional SDK setup, fixture rejection, expected
+  59-test MCP regression and stable planning/reviewed/degraded
+  summary fields. Native run remains opt-in, G4 unqualified.
+- Reproducibility checklist for 10.6.4 uses a fresh reviewed
+  checkout and targeted smoke/demo evidence. Do not represent
+  reviewed commands or previous full regression as newly run.
+- Documentation only. No new runtime/test/dependency, paid
+  model service, security policy or license grant. Reuse valid
+  previous qualification; mandatory integration and final
+  regression gates retained. Strict image security blocked;
+  SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 23/28 sublessons.
+
+Next: Lesson 10.6.4 - Independent Fresh-Checkout Usability
+Verification, on feature/lesson-10.6.

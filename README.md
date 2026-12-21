@@ -29,16 +29,16 @@ Pydantic, Docker, GitHub Actions and MCP 2.4.0 (optional).
 
 ```mermaid
 flowchart TD
-    Consumer["Local MCP client"] --> Bridge["Restricted MCP workflow bridge"]
+    Consumer["Capstone SDK client (in-process)"] --> Bridge["Restricted MCP workflow bridge"]
     Operator["Trusted local operator"] --> Session["State-driven STLC session"]
     Bridge --> Session
     Session --> Model["Provider interface / scripted model"]
     Model --> Session
-    Session --> Registry["Typed tool registry and policy"]
+    Session --> Adapter["Pytest adapter: scope, grant, budget"]
     Operator --> Grant["Separate scoped execution grant"]
-    Grant --> Adapter["Pytest execution adapter"]
-    Registry --> Adapter
-    Adapter --> Runner["Fixed-profile native pytest"]
+    Grant --> Adapter
+    Adapter --> Registry["Fixed registry argument mapping"]
+    Registry --> Runner["Fixed-profile native pytest"]
     Runner --> Reports["Private validated run evidence"]
     Reports --> Adapter
     Adapter --> Session
@@ -147,6 +147,8 @@ review the [capstone prerequisites and limitations](docs/capstone-case-study.md)
 before running it. The prior real run completed, but G4 stayed blocked
 because descendant cleanup could not be confirmed. No simulated evidence or
 closure recommendation is a claim of release readiness.
+See the [reviewer demonstration guide](docs/reviewer-demo.md) for expected
+outputs and step-by-step reproducibility.
 
 ## Optional integration environments
 
@@ -216,6 +218,7 @@ Latest integrated documentation checkpoint:
 | [.github/workflows/qa-ci.yml](.github/workflows/qa-ci.yml) | Current four-job integration workflow |
 
 Further reading:
+[reviewer demo](docs/reviewer-demo.md) ·
 [usage reference](docs/framework-usage-reference.md) ·
 [extension guide](docs/framework-extension-guide.md) ·
 [safe reporting](docs/safe-reporting-contract.md) ·
