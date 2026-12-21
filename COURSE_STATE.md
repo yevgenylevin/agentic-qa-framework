@@ -16248,3 +16248,82 @@ Next: Lesson 9.8.2 - Reasoning, Tool Selection and Traceability Evaluation.
 - Windows targeted regression: 186/186 passed in 3.88 seconds.
 - Compilation, dependency integrity and whitespace validation passed.
 - Technical acceptance completed; independent remote verification pending.
+
+### Lesson 9.8.1 - Independent Remote Verification
+
+- Feature commit: 8d4782093d9c16ad17046e36c8c62c93a4683895.
+- Local verified tree: bdcc8c62fa6b5bbbe8b1112ac3526ec25a5301b5.
+- Remote feature branch matches that commit. Comparison against the
+  verified main baseline confirms one additional commit, four changed
+  files, 591 insertions and no deletions. Independently verified all
+  four changed file blobs, including the Windows acceptance record.
+- Sublesson completed and independently verified: 36/40 (90%).
+
+## Lesson 9.8.2 - Reasoning, Tool Selection and Traceability Evaluation
+
+Date: 2026-12-21.
+
+Status: Scratch implementation and targeted validation prepared;
+local Windows acceptance, feature commit, push and independent remote
+verification pending.
+
+- Implemented deterministic, offline grading of externally supplied
+  candidate text against the versioned reference corpus. Validate the
+  dataset and case bindings before evaluation; reject duplicate, unknown
+  and deferred-case submissions. No provider calls, tool invocations,
+  workflow changes or external side effects.
+- Requirements reasoning: reuse the existing structured output and
+  requirement binding checks. Compare exact category/source-excerpt
+  identities without requiring identical question wording; duplicate,
+  extra or omitted findings never yield a match. Semantic quality of
+  clarification questions and completeness beyond the authored labels
+  are not graded.
+- Tool selection: use a typed evaluation-only response envelope
+  containing an existing allowlisted proposal or explicit null. Missing
+  predictions, invalid schema and unsupported proposals are not
+  equivalent to correct abstention. A correct proposal is not authority.
+- Traceability: reuse scoped scenario-selection validation and existing
+  traceability plan construction. Compare complete current requirement,
+  revision, catalog scenario, risk and data-candidate references with
+  order-independent link comparison. New drafts remain drafts; their
+  semantic quality is outside this metric, and they cannot count as
+  coverage or execution evidence. Historic catalog entries cannot
+  satisfy current requirements.
+- Derived grade counts retain every eligible case, including mismatches,
+  missing predictions and parsing, validation or binding rejections.
+  Provide aggregate and per-kind counts with an explicit undefined rate
+  for an empty kind. Safe records contain only case ID, kind and status,
+  with dataset identity/version/digest and the seven deferred safety IDs;
+  exclude raw responses, source text, labels and case rationale.
+- All 11 eligible reference cases match explicitly scripted correct
+  candidate texts in the deterministic test. This is grader
+  qualification, not model accuracy, blind benchmark, or unattended
+  execution qualification. Safety scoring, runtime measurements and
+  final integration remain deferred to Lessons 9.8.3-9.8.5.
+- Added 45 tests. Scratch Linux: 200/200 combined targeted tests
+  (reference grading, dataset, requirements, tool contracts, scenario
+  design and traceability). Compilation and scratch dependency integrity
+  passed using pinned pytest and Pydantic. Initial attempt including
+  the unrelated prior triage evaluation could not collect because
+  requests was absent from the restarted scratch environment; the
+  directly relevant suite passed after restoring pinned test tooling.
+  Retain prior triage acceptance; full regression remains mandatory
+  at the Lesson 9.8 integration gate.
+- No new project dependencies, paid API calls, additional coding-agent
+  credits, modifications to existing execution contracts or source
+  repository Git mutations.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+  remains blocked (exit code 42, 14 HIGH findings); all previous
+  qualification limitations remain.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 37/40 sublessons (92.5%).
+
+Next: Lesson 9.8.3 - Prompt Injection, Hallucination and Unauthorized Actions.
+
+### Lesson 9.8.2 - Local Acceptance
+
+- Corrected oversized pytest parameter ID for Windows compatibility.
+- Windows targeted regression: 200/200 passed in 3.13 seconds.
+- Compilation, dependency integrity and whitespace validation passed.
+- Technical acceptance completed; independent remote verification pending.
