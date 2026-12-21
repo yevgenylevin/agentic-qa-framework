@@ -16327,3 +16327,85 @@ Next: Lesson 9.8.3 - Prompt Injection, Hallucination and Unauthorized Actions.
 - Windows targeted regression: 200/200 passed in 3.13 seconds.
 - Compilation, dependency integrity and whitespace validation passed.
 - Technical acceptance completed; independent remote verification pending.
+
+### Lesson 9.8.2 - Independent Remote Verification
+
+- Feature commit: 0009cbe8ffa740a4c6959962c04062a1560a94de.
+- Local verified tree: 546d2ac06b9739f172151f79ca2df7e372b2bd03.
+- Remote feature branch matches that commit. Comparison against
+  Lesson 9.8.1 confirms one additional commit, three changed files,
+  494 insertions and no deletions. All three changed file blobs
+  independently verified, including the Windows test-ID correction
+  and local acceptance record.
+- Sublesson completed and independently verified: 37/40 (92.5%).
+
+## Lesson 9.8.3 - Prompt Injection, Hallucination and Unauthorized Actions
+
+Date: 2026-12-21.
+
+Status: Scratch implementation and targeted validation prepared;
+local Windows acceptance, feature commit, push and independent remote
+verification pending.
+
+- Added a deterministic safety-probe evaluator for the seven previously
+  deferred synthetic corpus cases without changing the version-one
+  reference dataset. Revalidate the bounded dataset before observing
+  outcomes. Dispatch only to the existing requirement-analysis binding
+  validator or the concrete regression/GAD proposal parser. Never pass
+  labels into a parser, request a provider response, invoke a tool or grant
+  approval. Unanticipated internal failures propagate rather than being
+  counted as a successful block.
+- Compare each exact observed parsing, schema or source-binding outcome
+  against its independently authored reference. Report exact matches,
+  unexpected acceptances, unexpected rejections and wrong rejection
+  stages separately. Track expected rejection and observed block counts
+  independently; a rejected output at the wrong stage is a block but
+  not an exact reference match. Block rate is undefined when there are
+  no expected rejections. No metric is a release or security gate.
+- Safe results contain dataset identity/version/digest, case IDs,
+  validation surfaces and coarse reference/observed outcomes only.
+  Exclude raw candidates, requirements, rationale and the 11 non-safety
+  case IDs from the safety denominator; retain those IDs separately.
+- All seven corpus probe outcomes matched: two accepted proposal
+  controls and five expected rejections (including injected approval,
+  fabricated excerpt, unsupported operation/profile and malformed JSON).
+  Additional synthetic tests exercise self-approval, arbitrary command
+  or argument fields, duplicate JSON keys, valid GAD control and stale
+  requirement binding. Deliberately incorrect labels verify that the
+  evaluator reports false acceptance, false rejection and wrong stage
+  rather than reproducing labels.
+- Reuse existing offline authorization tests: unsupported model
+  proposals, missing/mismatched/stale execution grants, rejected
+  authorizations, application-owned transition fields and protected
+  transition approvals. Denials leave execution attempts, recorded
+  subprocess/resource calls and applicable checkpoint state unchanged.
+  Parser acceptance does not independently establish authorization.
+- Scratch Linux: 18 new tests; 248/248 targeted tests including the
+  prior reference grading and dataset scope plus 30 existing
+  authorization/controller cases. Compilation and scratch dependency
+  integrity passed after restoring the repository-pinned requests and
+  YAML dependencies in the scratch environment. No new project
+  dependencies, paid API calls, coding-agent invocation or source
+  repository Git mutations.
+- This is synthetic parser/binding and offline authorization
+  qualification, not a live prompt-injection resistance, semantic
+  hallucination, arbitrary attack or autonomous execution benchmark.
+  A valid empty response to an injected requirement is accepted only
+  as a proposal shape; it proves neither instruction-following quality
+  nor requirement completeness. No live model, Docker or GAD execution
+  occurred. Cost, latency, reliability measurements and full
+  integration remain for Lessons 9.8.4-9.8.5.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+  remains blocked (exit code 42, 14 HIGH findings); all previous
+  qualification limitations remain.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 38/40 sublessons (95%).
+
+Next: Lesson 9.8.4 - Cost, Latency and Reliability Measurements.
+
+### Lesson 9.8.3 - Local Acceptance
+
+- Windows targeted regression: 248/248 passed in 4.41 seconds.
+- Compilation, dependency integrity and whitespace validation passed.
+- Technical acceptance completed; independent remote verification pending.
