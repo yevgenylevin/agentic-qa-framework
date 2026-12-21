@@ -16033,3 +16033,61 @@ Next: Lesson 9.7.4 - GAD Practical Case Study.
 - Windows combined regression: 1094/1094 passed in 53.28 seconds.
 - Compilation, dependency integrity and whitespace validation passed.
 - Technical acceptance completed; remote verification pending.
+
+### Lesson 9.7.3 - Independent Remote Verification
+
+- Feature commit: 19d0b619605a9954103bb9df2011da7be3aad022.
+- Verified tree: 0d0890b0609816c28572db7edee527860c31e91f.
+- Parent matches Lesson 9.7.2; all five changed blobs independently
+  verified, including Windows acceptance (1231 insertions, no deletions).
+- Sublesson completed and independently verified.
+
+Chapter 9 progress: 33/40 sublessons (82.5%).
+
+## Lesson 9.7.4 - GAD Practical Case Study
+
+Date: 2026-12-21.
+
+Status: Scratch validation prepared; Windows targeted acceptance and
+independent remote verification pending.
+
+- Reused the previously documented pinned GAD v2.9.0 search-failure
+  characterization from Lesson 5.8.3 and the two existing tests in
+  integration_tests/gad/test_article_network.py. HTTP 503 and transport
+  abort are distinct failure modes; historic tests characterized stale
+  results without error feedback and recovery after an explicit retry.
+  These are characterization tests, not proof that error handling meets
+  a desired product requirement. No new live reproduction is claimed.
+- Proposed case-study requirement GAD-ARTICLE-FAILURE and reviewed
+  catalog identifiers GAD-ARTICLE-503-CHAR and GAD-ARTICLE-ABORT-CHAR.
+  Exercise requirements, high-priority risk, scenario mapping, independent
+  coverage/transition/invocation approvals, existing sequential cross-
+  browser GAD adapter, validated run evidence, triage and reviewed closure.
+- Simulated valid passing and failing profile publications with the
+  existing mock provider, process runner and resource inspector doubles.
+  A passing characterization profile does not remove the historical
+  product finding; a synthetic failure is not a newly confirmed defect.
+  The synthetic known strict security blocker (42; 14 HIGH) and open
+  findings lead to NO GO even when the workflow is finalized.
+- Verify existing fixed GAD arguments, scoped daemon binding, isolation,
+  and rejection of unresolved recovery inventory before invocation.
+  Preserve scenario-level execution traceability and live GAD adapter
+  qualification limitations. No Docker or browser launches, new runtime
+  modules, dependencies, paid model calls or external issue changes.
+- Three new case-study tests. Scratch focused validation: 87/87
+  (case-study, orchestration and closure tests). Compilation and dependency
+  integrity passed. Risk-based targeted Windows acceptance applies;
+  full regression remains mandatory at the Lesson 9.7 integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image
+  security acceptance remains blocked; previous limitations unchanged.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 34/40 sublessons (85%).
+
+Next: Lesson 9.7.5 - End-to-End Workflow Qualification.
+
+### Lesson 9.7.4 - Local Acceptance
+
+- Windows focused regression: 87/87 passed in 12.37 seconds.
+- Compilation, dependency integrity and whitespace validation passed.
+- Technical acceptance completed; remote verification pending.

@@ -83,6 +83,7 @@ class Boundary:
     def __init__(
         self, root, *, script=(ANALYSIS, RISKS, SELECTION), max_attempts=3,
         max_rollbacks=0, max_reexecutions=0, max_clarifications=0, execution_attempts=2,
+        requirement=REQ, gad_inspector=None,
     ):
         self.approvals = ApprovalLookup[TrustedApproval]()
         self.reviews = ApprovalLookup[TrustedCoverageReview]()
@@ -99,12 +100,12 @@ class Boundary:
             self.workflow, authorizations=self.authorizations, runner=self.runner,
             limits=PytestExecutionLimits(max_attempts=execution_attempts, timeout_seconds=30),
             python_executable=Path(sys.executable), repository_root=root,
-            environment={"PATH": "trusted", "QA_SECRET": "private"},
+            environment={"PATH": "trusted", "QA_SECRET": "private"}, gad_inspector=gad_inspector,
         )
         self.provider = MockProvider([_response(p) for p in script])
         self.budget = TokenBudget(max_tokens=1000, max_attempts=max_attempts)
         self.session = RequirementsExecutionSession(
-            self.workflow, self.adapter, REQ, provider=self.provider,
+            self.workflow, self.adapter, requirement, provider=self.provider,
             policy=ExecutionPolicy(max_attempts=1, attempt_timeout_seconds=2.0, total_timeout_seconds=5.0),
             budget=self.budget,
             call_limits=PlanningCallLimits(input_token_upper_bound=100, max_output_tokens=100),
