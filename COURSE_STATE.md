@@ -17506,3 +17506,165 @@ lesson integration: 20/28 sublessons.
 
 Next: Lesson 10.5 PR and integration gates; then Lesson 10.6.1 -
 Repository Structure, Stale Content, Dependencies and Licensing Audit.
+
+## Lesson 10.5 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, regular merge and independently verified.
+
+- PR #104 merged at 3ae3400b6b1733d6392fd999bc093cda52baec2c;
+  feature tip d092a08fd781b35be66dd8a4386bc2b50a10a0a1; matching
+  tree 3f8793a57056d74b161093cd3da3ac1f1afafb5a and independent
+  zero-file comparison. All four documentation sublesson commits
+  preserved; both changed blobs independently matched.
+- Pre-merge CI 50873379876 and post-merge CI 50874711219: all four
+  jobs independently verified successful. Reused prior Windows
+  regression evidence under the approved documentation-only policy.
+- Student confirmed local/remote feature branch cleanup and main
+  synchronization. SEC-IMG-001, issue #80 and ARCH-008 remain open;
+  strict security blocked (historical exit 42, 14 HIGH).
+  Chapter 10 progress 20/28.
+
+## Lesson 10.6.1 - Repository Structure, Stale Content, Dependencies and Licensing Audit
+
+Date: 2026-12-21.
+
+Status: Inventory and README rewrite plan prepared; local
+documentation acceptance, commit, push and independent verification
+pending.
+
+- [Repository documentation audit](docs/portfolio-documentation-audit.md)
+  reviews 523 tracked files, 1,034-line README and 34 valid
+  baseline-relative link paths. Identified stale historical claims
+  and metadata; preserve useful technical guidance and historical
+  records while replacing the public entry point in 10.6.2.
+- Reviewed default and optional MCP declarations, optional Swagger
+  lock metadata, external pinned GAD upstream tag GPLv3 license
+  and project licensing status. No framework license detected;
+  owner decision and provenance review required before license
+  grant. Not an exhaustive third-party or source/history audit.
+- No runtime, configuration, dependency, test or public metadata
+  changes. Reuse valid 10.5/10.4 regression evidence. Preserve
+  applicable full regression and mandatory CI gates. No paid APIs
+  or extra coding-agent credits. Image security and known findings
+  remain open; no deployment or release authorization.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 21/28 sublessons.
+
+Next: Lesson 10.6.2 - Complete User-Facing README Rewrite, on
+feature/lesson-10.6.
+
+## Lesson 10.6.2 - Complete User-Facing README Rewrite
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.6.1 commit 432450c9f1a749e3b5bd21202d2a2a0ab9c2e67f
+independently verified; both changed blobs matched.
+
+Status: Concise public entry point and detailed usage reference
+prepared; documentation acceptance, commit, push and independent
+remote verification pending.
+
+- Replaced the 1,034-line development-oriented README with a concise
+  reviewer-facing project overview, architecture, Windows/Linux
+  quickstart, default/optional regression and MCP/capstone examples,
+  verified counts, scope restrictions and technical guide links.
+- Preserved the former README's operative configuration/reporting,
+  API, SQL, database, parallel and UI/GAD examples in
+  docs/framework-usage-reference.md with corrected relative links.
+  Historical lesson records and execution inputs are unchanged.
+- No project license declared or granted. Keep existing third-party
+  terms; owner licensing authorization and provenance review remain
+  required for a future license grant. No public metadata change.
+- Documentation only; reuse existing valid functional qualification.
+  New quickstart and diagram require review in 10.6.3 and independent
+  fresh-checkout verification in 10.6.4. Preserve mandatory CI.
+  Strict image security blocked, exit 42 / 14 HIGH; SEC-IMG-001,
+  issue #80 and ARCH-008 open. No paid model or extra agent credits.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 22/28 sublessons.
+
+Next: Lesson 10.6.3 - Architecture Diagrams, Quickstart,
+Demonstration and Technical Guides, on feature/lesson-10.6.
+
+## Lesson 10.6.3 - Architecture Diagrams, Quickstart, Demonstration and Technical Guides
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.6.2 commit a32dc908d8bffd0a0286e4f24a5e10d162007d8d
+independently verified; all three changed blob hashes matched.
+
+Status: Reviewer guide and architecture clarification prepared;
+documentation acceptance, commit, push and independent remote
+verification pending.
+
+- [Reviewer demo](docs/reviewer-demo.md) maps the independent
+  stdio fixture and application-owned in-process capstone, actual
+  six workflow tools, trusted local review/grant boundary and
+  fixed registry/adapter/evidence path to existing source.
+- README diagram clarified to show actual capstone peer and
+  adapter mapping. Documented Windows/Linux quickstart and
+  isolated optional SDK setup, fixture rejection, expected
+  59-test MCP regression and stable planning/reviewed/degraded
+  summary fields. Native run remains opt-in, G4 unqualified.
+- Reproducibility checklist for 10.6.4 uses a fresh reviewed
+  checkout and targeted smoke/demo evidence. Do not represent
+  reviewed commands or previous full regression as newly run.
+- Documentation only. No new runtime/test/dependency, paid
+  model service, security policy or license grant. Reuse valid
+  previous qualification; mandatory integration and final
+  regression gates retained. Strict image security blocked;
+  SEC-IMG-001, issue #80 and ARCH-008 remain open.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 23/28 sublessons.
+
+Next: Lesson 10.6.4 - Independent Fresh-Checkout Usability
+Verification, on feature/lesson-10.6.
+
+## Lesson 10.6.4 - Independent Fresh-Checkout Usability Verification
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.6.3 commit d44b3c08f1aa52a65dfaca9c6c666f6229ebdbcf
+independently verified; all three changed blob hashes matched.
+
+Status: Windows fresh-checkout usability accepted from observed
+terminal output and independent remote source verification;
+documentation commit, push, PR and integration gates pending.
+
+- Student created a fresh temporary clone of the exact reviewed
+  feature commit and separate default/optional environments.
+  Windows Python 3.12.1, default pins installed, both pip checks
+  passed; browser installer invoked without reported errors.
+  Cached dependencies/browser installation permitted.
+- Targeted inventory pagination 50/50 passed (4.69 s).
+  Optional MCP 59/59 passed (53.14 s). Independent fixture CLI
+  negotiated 2026-07-28, three tools/two resources, expected
+  EXECUTION_DISABLED and clean client shutdown.
+- All three capstone outputs matched documented stable fields:
+  planning revision 2/no execution, reviewed simulated passing
+  evidence/finalized closure revision 6, degraded simulated failed
+  evidence/active closure revision 5 and open disposition.
+  Both execution lanes denied unbound execution/finalization,
+  returned advisory NO GO and release_authorized=false.
+  Checkout remained clean and synchronized.
+- [Reviewer guide verification record](docs/reviewer-demo.md#fresh-checkout-verification-evidence)
+  and README updated. This is a new targeted usability run only;
+  full default Windows, hosted Linux/container/GAD, real native
+  capstone and strict security evidence reused within recorded scope,
+  not newly executed. No new runtime/dependency/test changes.
+- Require all four hosted CI jobs, authorized regular merge,
+  matching feature/merged trees, post-merge verification and branch
+  cleanup. SEC-IMG-001, issue #80 and ARCH-008 remain open; strict
+  image security blocked. Source/history secret review and release
+  approval pending. No paid model or additional coding-agent credits.
+
+Chapter 10 progress after acceptance and independent verified
+lesson integration: 24/28 sublessons.
+
+Next: Lesson 10.6 pull request and integration gates, then Lesson
+10.7.1 - Complete Functional Regression and Acceptance Matrix.
