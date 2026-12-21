@@ -127,3 +127,70 @@ and [OWASP excessive agency](https://genai.owasp.org/llm2026/llm032026-excessive
 These support the focus on application-enforced permissions, scope
 and disclosure; they do not certify this framework. No new tooling,
 paid service or curriculum expansion is warranted for this audit.
+
+## Lesson 10.5.2 - Remediation feasibility and disposition
+
+Review date: 2026-12-21. Baseline feature commit
+`357d6f1d915adaefc08f4086017b9b168fc42a9f`.
+
+The historical qualified Noble runner (Playwright 1.65.3, Python
+3.12) has 14 HIGH scanner records across five vulnerabilities.
+The official upstream advisories were rechecked for the affected
+distribution and package families. The existing
+[image security record](docker-image-security.md) and
+[issue #80](https://github.com/yevgenylevin/agentic-qa-framework/issues/80)
+remain authoritative for the observed image and open acceptance criteria.
+
+| Component | Historical HIGH records | Published fix / feasibility |
+| --- | ---: | --- |
+| D-Bus | 7 | Noble 1.14.10-4ubuntu4.2; [Ubuntu advisory](https://ubuntu.com/security/CVE-2026-143951). |
+| glibc | 2 | Noble 2.39-0ubuntu8.13; [Ubuntu advisory](https://ubuntu.com/security/CVE-2026-136270). |
+| shadow-utils | 2 | Noble 1:4.13+dfsg1-4ubuntu3.4; [Ubuntu advisory](https://ubuntu.com/security/CVE-2026-150246). |
+| GStreamer | 2 | Noble 1.24.2-1ubuntu4+esm1 via ESM Apps; [Ubuntu advisory](https://ubuntu.com/security/CVE-2025-3887). Standard repository remediation not established. |
+| setuptools | 1 | Fix threshold 78.1.1; [GitHub advisory](https://github.com/advisories/GHSA-5rjg-fvgr-3xxf). Historical 70.3.0 metadata remains unresolved. |
+
+Eleven historical records have published standard Ubuntu fixes.
+This does not establish candidate availability in the exact image's
+package repositories, successful installation, unchanged behavior,
+or any reduction in the current strict gate's observed finding count.
+The GStreamer fix requires a distribution-channel decision; the
+setuptools finding requires component-level provenance evidence,
+not merely an import check or an additional installed wheel.
+
+A targeted OS-only candidate could address some records, but would
+leave unresolved findings and require a new exact-image build,
+identity and full regression/security qualification. A newer
+Playwright release requires compatible package and browser versions
+([official Docker guidance](https://playwright.dev/python/docs/docker)).
+The Ubuntu 26.04 migration changes the default Python to 3.14
+([Ubuntu Python availability](https://ubuntu.com/developers/docs/reference/availability/python/)),
+outside the established Python 3.12 runner contract. Neither
+alternative has been built, scanned or qualified.
+
+**Student-approved decision:** defer image changes and continue the
+source portfolio. Do not run the proposed disposable package-candidate
+experiment, rebuild the image, adopt ESM, change dependencies,
+remove packages or alter scanners to pursue partial remediation
+during the final portfolio phase. This is a time-boxed feasibility
+review, not successful remediation or risk acceptance for deployment.
+
+- SEC-IMG-001 / issue #80: open, known security finding.
+- ARCH-008: open; runner implementation, functional qualification and
+  demonstrated scan-gate behavior retained within their recorded
+  scope; unconditional image security acceptance remains outstanding.
+- Strict security: blocked, historical exit 42 with 14 HIGH records.
+  No new scan, waiver, exception, false-positive classification or
+  image promotion. Source CI assessment does not override the gate.
+- Source portfolio engineering may proceed with explicit limitations;
+  publication and release decisions remain subject to final acceptance.
+
+Revisit when a supported patched base or consistent package update
+path is available, or if image distribution/deployment becomes a
+requirement. Before accepting a changed runner, confirm applicable
+package versions and component provenance, pin the candidate identity,
+verify the installed dependencies and browser compatibility, run
+applicable full native/container/GAD/MCP regression and CI gates,
+and independently verify a fresh database and exact-image strict
+security result. Preserve the existing HIGH/CRITICAL policy and
+fail-closed infrastructure/UNKNOWN handling. Close no finding
+until its documented criteria and independent verification are met.

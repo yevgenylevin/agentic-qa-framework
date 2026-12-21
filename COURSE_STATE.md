@@ -17400,3 +17400,39 @@ verified push: 17/28 sublessons.
 
 Next: Lesson 10.5.2 - SEC-IMG-001 and ARCH-008 Remediation
 Feasibility Review, on feature/lesson-10.5.
+
+## Lesson 10.5.2 - SEC-IMG-001 and ARCH-008 Remediation Feasibility Review
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.5.1 commit 357d6f1d915adaefc08f4086017b9b168fc42a9f
+independently verified; both changed blob hashes matched, one commit
+ahead of main.
+
+Status: Student-approved remediation deferral documented; local
+documentation acceptance, commit, push and independent remote
+verification pending.
+
+- Refreshed official Ubuntu and setuptools advisories: 11 of 14
+  historical HIGH records have published standard Noble fixes;
+  two GStreamer records are ESM-dependent and one setuptools
+  SBOM-derived record remains unresolved. Exact-image package
+  candidate availability and actual remediation are unverified.
+- [Remediation feasibility and disposition](docs/final-attack-surface-audit.md#lesson-1052---remediation-feasibility-and-disposition)
+  records candidate alternatives, compatibility constraints,
+  student-approved time-boxed deferral, and required future
+  exact-image qualification. No proposed local package probe,
+  rebuild, upgrade, scan, dependency or runtime change performed.
+- SEC-IMG-001 / issue #80 and ARCH-008 remain open. Strict image
+  security remains blocked (historical exit 42, 14 HIGH). No waiver,
+  exception, image promotion or unconditional release approval.
+  Continue source portfolio work with explicit limitations.
+- Documentation-only change; reuse valid 10.4 regression evidence.
+  Preserve applicable full regression and mandatory CI gates.
+  No paid APIs or additional coding-agent credits.
+
+Chapter 10 progress after acceptance and independent verified push:
+18/28 sublessons.
+
+Next: Lesson 10.5.3 - Dependency, Portability, Failure Recovery and
+Resource Ownership Review, on feature/lesson-10.5.
