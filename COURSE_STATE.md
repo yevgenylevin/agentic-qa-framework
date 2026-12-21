@@ -15756,3 +15756,103 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 30/40 sublessons (75%).
 
 Next: Lesson 9.6 pull request, hosted CI qualification and final integration.
+
+## Lesson 9.6 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #97. Baseline main commit:
+  66ea0b5fd32fb71f83ed8747a46cf31b1e724f1c.
+- Final feature commit: 6bdf775739d4d17be3e0128dfbd8358b2263a6fa.
+- Regular merge commit: b1dd10b2520033562abfce18e4c14ce41b1fef9a.
+- Independently verified identical feature and merged tree:
+  22186264a03e447fc4f230511ba3ccb87e4b648a.
+- Pre-merge CI run 50678552900, same feature HEAD throughout:
+  - Attempt 1: native and container jobs passed; sequential GAD
+    regression failed (exit 1, raw output withheld; root cause
+    not established from the available safe log).
+  - Attempt 2: native and container jobs passed; sequential GAD
+    failed during Playwright browser/system dependency installation
+    (Microsoft Ubuntu package repository returned HTTP 403,
+    installation exit 100). No application defect inferred.
+  - Attempt 3: all three jobs passed; no source change between attempts.
+- Post-merge CI run 50679882208: all three jobs passed on attempt 1;
+  verified main HEAD and tree matched the integrated lesson.
+- Windows pre-merge regression: 3546 passed, five expected skips.
+  Reused under the risk-based policy because the merged tree was
+  identical; no duplicate post-merge Windows run claimed.
+- Hosted native and container regressions: 3550 passed, one expected
+  skip each; hosted sequential GAD: 53/53 passed.
+- Scratch combined agentic and failure-evidence regression: 972/972.
+- Local and remote main synchronized and clean according to the
+  student checkpoint; completed feature branch deleted locally and
+  independently confirmed absent remotely.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image
+  security acceptance remains blocked (exit 42, 14 HIGH findings).
+  All previously recorded qualification limitations remain in effect.
+
+Chapter 9 progress: 30/40 sublessons (75%).
+
+## Lesson 9.7.1 - Requirements-to-Execution Orchestration
+
+Date: 2026-12-21.
+
+Status: Implementation and scratch validation prepared; local Windows
+acceptance, separate feature commit, push and remote verification pending.
+
+- Added a forward-only, single-requirement orchestration session over
+  the established STLC controller, existing planning functions,
+  shared provider budget, coverage review source and pytest adapter.
+- G1 requires trusted application review; empty findings do not
+  establish readiness, and unresolved findings block this forward-only
+  slice. G2 requires explicit risk and required test-data confirmation,
+  using bounded application-owned constraints and reviewed catalog data.
+- G3 uses the deterministic plan mapping and exact workflow/revision/
+  digest-bound coverage review, followed by a separate transition approval.
+  Unapproved or missing coverage cannot enter execution.
+- Recheck the original plan review immediately before invoking the
+  separately authorized typed profile through the existing adapter;
+  do not introduce a second execution engine or authorize reruns.
+- Preserve the session-local reviewed-plan-to-invocation association
+  and actual native exit code, run identity and validated report evidence.
+  G4 allows complete passing or failing evidence, not absent, incomplete,
+  conflicting, empty or unreconciled evidence. No test verdict is rewritten.
+- Plan mapping does not prove that a particular scenario was executed.
+  The existing broad allowlisted execution profiles do not establish
+  scenario-to-native-test identity. This remains a qualification limit.
+- Scope: one fresh, sequential, single-writer workflow; reject stale
+  checkpoints and duplicate attempts. Planning artifacts and review
+  association are session-local, not recovered on restart. Feedback,
+  clarification, reruns and closure remain subsequent sublessons.
+- Reviewed the existing Israeli QA curriculum benchmark (Automation
+  College AI-era syllabus) and official OpenAI human-review guidance;
+  retained the existing dependency-free orchestration approach. The
+  AI QA Textbook was not accessible during this check.
+- Prepared 40 new targeted tests. Scratch Linux validation against
+  connector-fetched and blob-verified relevant source: 40/40 new tests
+  and 1012/1012 combined agentic/failure-evidence tests passed.
+  Initial combined scratch run lacked the GAD compose file and xdist;
+  after restoring the verified file and installing pinned test tooling,
+  all combined tests passed. Compilation and scratch pip check passed.
+  Scratch results are not Windows, hosted CI or live-system qualification.
+- No new project dependencies, paid model calls, external issues,
+  Git mutations on the source repository or coding-agent invocation.
+- Full regression and container count guard update deferred to the
+  Lesson 9.7 integration gate under the risk-based policy.
+- All open security findings and previously documented limitations
+  remain unchanged, including live-model and live GAD adapter execution,
+  descendant termination, unattended execution, production approval
+  infrastructure and persistent plan-to-review association.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 31/40 sublessons (77.5%).
+
+Next: Lesson 9.7.2 - Feedback Loops and Clarification Records.
+
+### Lesson 9.7.1 - Local Acceptance
+
+- Windows combined regression: 1012/1012 passed in 31.37 seconds.
+- Compilation, dependency integrity and Git whitespace validation passed.
+- Technical acceptance completed; independent remote verification pending.
