@@ -16875,3 +16875,42 @@ verification: 6/28 sublessons.
 
 Next: Lesson 10.2.3 - Independent Local MCP Client and Interactive
 Discovery, on feature/lesson-10.2.
+
+## Lesson 10.2.3 - Independent Local MCP Client and Interactive Discovery
+
+Date: 2026-12-21.
+
+Status: Independent fixture CLI and CLI integration tests prepared;
+pinned Windows acceptance, feature commit, push and independent
+remote verification pending.
+
+- Lesson 10.2.2 accepted on Windows: pip check passed and explicit
+  MCP suite 8/8 passed in 5.48 seconds. The patch was already present
+  locally; reverse-check passed without reverting, and the temporary
+  interpreter variable was restored. Independently verified commit
+  93b0621be4c8a080b62bc164676c06824a983b31 (one commit, six files,
+  395 insertions and 45 deletions; all six blob hashes matched).
+- Added exercises/agentic_qa/mcp_client.py with a reproducible demo
+  and an interactive menu. Independent SDK client launches the fixed
+  separate stdio server, verifies modern protocol and exact discovery,
+  validates bounded typed status/analysis and resource projections,
+  checks scope consistency, and demonstrates execution denial with
+  unchanged fixture status. No arbitrary command or URI interface,
+  server implementation import, real QA run, paid provider or approval.
+- Added two CLI integration tests for demo and scripted interactive
+  discovery/commands, including unsupported command rejection. Optional
+  MCP suite now expects 10 tests. Default collection, dependency pins,
+  CI guard and production runtime unchanged. See
+  [local MCP server and client](docs/mcp-local-server.md).
+  Scratch syntax and strict JSON model round-trip checks passed;
+  actual pinned Windows CLI integration remains pending.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+  No paid model requests or additional coding-agent credits.
+  Linux MCP runtime qualification remains pending.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 7/28 sublessons.
+
+Next: Lesson 10.2.4 - Protocol, Transport, Lifecycle and Error-Handling
+Verification, on feature/lesson-10.2.

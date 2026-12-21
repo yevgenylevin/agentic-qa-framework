@@ -1,6 +1,6 @@
 # Local MCP Server
 
-Lessons 10.2.1–10.2.2 | 2026-12-21
+Lessons 10.2.1–10.2.3 | 2026-12-21
 
 The initial server is a deterministic protocol fixture, not an
 operational QA session. It exposes only the fixture capabilities below.
@@ -56,7 +56,37 @@ envelope is also size-checked. Oversized data is rejected, not trimmed.
 
 This fixture exposes no real workflow or approval and does not claim
 live execution, risk planning, triage or closure integration. The
-remaining capabilities, independent client, protocol failure cases
-and actual workflow integration follow in the approved lessons.
+remaining capabilities and actual workflow integration follow in
+the approved lessons.
+
+## Independent client
+
+Run the reproducible demo from the repository root:
+
+```powershell
+& $mcpPy -m exercises.agentic_qa.mcp_client
+```
+
+For interactive discovery and fixture exploration:
+
+```powershell
+& $mcpPy -m exercises.agentic_qa.mcp_client --interactive
+```
+
+Commands: `discover`, `status`, `analyze`, `resources`,
+`execution-denial`, `help`, `quit`.
+
+The independent consumer starts the server as a separate process,
+verifies the actual negotiated protocol and exact advertised inventory,
+validates and bounds structured projections and checks scope consistency.
+It uses fixed commands, not arbitrary tool names or filesystem URIs.
+The execution-denial demonstration must return EXECUTION_DISABLED
+and unchanged fixture status; it is not a test run. The CLI and server
+share wire data contracts but the client never imports the server or
+invokes its implementation methods directly. No live model or QA
+workload is executed.
+
+Additional protocol failure cases follow in Lesson 10.2.4.
+
 SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
 remains blocked.
