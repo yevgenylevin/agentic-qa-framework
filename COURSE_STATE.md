@@ -15756,3 +15756,398 @@ Status: Technical acceptance completed; integration pending.
 Chapter 9 progress: 30/40 sublessons (75%).
 
 Next: Lesson 9.6 pull request, hosted CI qualification and final integration.
+
+## Lesson 9.6 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, merged and independently verified.
+
+- Pull request: #97. Baseline main commit:
+  66ea0b5fd32fb71f83ed8747a46cf31b1e724f1c.
+- Final feature commit: 6bdf775739d4d17be3e0128dfbd8358b2263a6fa.
+- Regular merge commit: b1dd10b2520033562abfce18e4c14ce41b1fef9a.
+- Independently verified identical feature and merged tree:
+  22186264a03e447fc4f230511ba3ccb87e4b648a.
+- Pre-merge CI run 50678552900, same feature HEAD throughout:
+  - Attempt 1: native and container jobs passed; sequential GAD
+    regression failed (exit 1, raw output withheld; root cause
+    not established from the available safe log).
+  - Attempt 2: native and container jobs passed; sequential GAD
+    failed during Playwright browser/system dependency installation
+    (Microsoft Ubuntu package repository returned HTTP 403,
+    installation exit 100). No application defect inferred.
+  - Attempt 3: all three jobs passed; no source change between attempts.
+- Post-merge CI run 50679882208: all three jobs passed on attempt 1;
+  verified main HEAD and tree matched the integrated lesson.
+- Windows pre-merge regression: 3546 passed, five expected skips.
+  Reused under the risk-based policy because the merged tree was
+  identical; no duplicate post-merge Windows run claimed.
+- Hosted native and container regressions: 3550 passed, one expected
+  skip each; hosted sequential GAD: 53/53 passed.
+- Scratch combined agentic and failure-evidence regression: 972/972.
+- Local and remote main synchronized and clean according to the
+  student checkpoint; completed feature branch deleted locally and
+  independently confirmed absent remotely.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image
+  security acceptance remains blocked (exit 42, 14 HIGH findings).
+  All previously recorded qualification limitations remain in effect.
+
+Chapter 9 progress: 30/40 sublessons (75%).
+
+## Lesson 9.7.1 - Requirements-to-Execution Orchestration
+
+Date: 2026-12-21.
+
+Status: Implementation and scratch validation prepared; local Windows
+acceptance, separate feature commit, push and remote verification pending.
+
+- Added a forward-only, single-requirement orchestration session over
+  the established STLC controller, existing planning functions,
+  shared provider budget, coverage review source and pytest adapter.
+- G1 requires trusted application review; empty findings do not
+  establish readiness, and unresolved findings block this forward-only
+  slice. G2 requires explicit risk and required test-data confirmation,
+  using bounded application-owned constraints and reviewed catalog data.
+- G3 uses the deterministic plan mapping and exact workflow/revision/
+  digest-bound coverage review, followed by a separate transition approval.
+  Unapproved or missing coverage cannot enter execution.
+- Recheck the original plan review immediately before invoking the
+  separately authorized typed profile through the existing adapter;
+  do not introduce a second execution engine or authorize reruns.
+- Preserve the session-local reviewed-plan-to-invocation association
+  and actual native exit code, run identity and validated report evidence.
+  G4 allows complete passing or failing evidence, not absent, incomplete,
+  conflicting, empty or unreconciled evidence. No test verdict is rewritten.
+- Plan mapping does not prove that a particular scenario was executed.
+  The existing broad allowlisted execution profiles do not establish
+  scenario-to-native-test identity. This remains a qualification limit.
+- Scope: one fresh, sequential, single-writer workflow; reject stale
+  checkpoints and duplicate attempts. Planning artifacts and review
+  association are session-local, not recovered on restart. Feedback,
+  clarification, reruns and closure remain subsequent sublessons.
+- Reviewed the existing Israeli QA curriculum benchmark (Automation
+  College AI-era syllabus) and official OpenAI human-review guidance;
+  retained the existing dependency-free orchestration approach. The
+  AI QA Textbook was not accessible during this check.
+- Prepared 40 new targeted tests. Scratch Linux validation against
+  connector-fetched and blob-verified relevant source: 40/40 new tests
+  and 1012/1012 combined agentic/failure-evidence tests passed.
+  Initial combined scratch run lacked the GAD compose file and xdist;
+  after restoring the verified file and installing pinned test tooling,
+  all combined tests passed. Compilation and scratch pip check passed.
+  Scratch results are not Windows, hosted CI or live-system qualification.
+- No new project dependencies, paid model calls, external issues,
+  Git mutations on the source repository or coding-agent invocation.
+- Full regression and container count guard update deferred to the
+  Lesson 9.7 integration gate under the risk-based policy.
+- All open security findings and previously documented limitations
+  remain unchanged, including live-model and live GAD adapter execution,
+  descendant termination, unattended execution, production approval
+  infrastructure and persistent plan-to-review association.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 31/40 sublessons (77.5%).
+
+Next: Lesson 9.7.2 - Feedback Loops and Clarification Records.
+
+### Lesson 9.7.1 - Local Acceptance
+
+- Windows combined regression: 1012/1012 passed in 31.37 seconds.
+- Compilation, dependency integrity and Git whitespace validation passed.
+- Technical acceptance completed; independent remote verification pending.
+
+### Lesson 9.7.1 - Independent Remote Verification
+
+- Feature commit: 9bb9937e539697692ce8fe185572ed31e4bf230b.
+- Verified feature tree: 5063e6b041567e2cfa1cf9e0c13b24e8e4653822.
+- Parent matches the Lesson 9.6 verified merge commit.
+- Independently verified all three changed file blobs, including
+  the Windows acceptance record; 885 insertions, zero deletions.
+- Sublesson completed and independently verified; final Lesson 9.7
+  integration remains pending.
+
+Chapter 9 progress: 31/40 sublessons (77.5%).
+
+## Lesson 9.7.2 - Feedback Loops and Clarification Records
+
+Date: 2026-12-21.
+
+Status: Implementation and scratch validation prepared; local Windows
+acceptance, separate feature commit, push and remote verification pending.
+
+- Extended the existing orchestration session with trusted application-owned
+  specification, risk and test-design feedback records. Bind proposals to
+  the current workflow ID, transition revision, phase, requirement ID,
+  requirement revision and source digest; triage feedback additionally
+  requires the current execution run ID.
+- Reuse the existing controller for the three rollback events, independent
+  transition approval, revision checks and rollback/reexecution allowances.
+  No model response authorizes feedback or execution.
+- Specification feedback requires a bounded, trusted clarification record
+  before G1 can pass. Bind the record to the current requirement and relevant
+  findings or specification feedback. Require changed source text, the
+  same requirement ID and the next requirement revision, fresh analysis,
+  and explicit application review. Requirement and checkpoint revisions
+  remain independent; clarification does not invent a new workflow event.
+- Invalidate affected downstream artifacts, coverage review, current
+  execution association and approvals when returning to earlier phases.
+  Retain unaffected requirement analysis or risk/data context where
+  appropriate. Allow the trusted application to supply a corrected catalog
+  and require a new traceability plan and revision-bound coverage review.
+- Replanned execution requires a new transition and separate invocation
+  authorization; shared model, workflow reexecution and adapter attempt
+  allowances are not reset. Preserve a distinct historical plan/receipt
+  association for each execution, including original requirement/scenario
+  revisions, run identity, report evidence and native outcome. Safe
+  history projection excludes source text, raw data and private reasoning.
+- A historical failed run does not become passing after a subsequent run;
+  earlier reviews and invocation authorizations do not grant new execution.
+- Clarification and feedback records are trusted internal inputs, not
+  validated statements of product behavior; private answers/reasons are
+  not forwarded to the model. Revised requirements remain subject to
+  the existing application disclosure boundary.
+- The existing controlled rerun service from Lesson 9.6.4 is unchanged;
+  this forward/replan coordinator does not authorize direct triage-to-
+  execution reruns. Out-of-band transitions invalidate the session.
+- Prepared 38 new feedback tests and retained the 40 orchestration tests.
+  Scratch Linux: 78/78 focused tests and 1050/1050 combined agentic and
+  failure-evidence regression passed; compilation and scratch dependency
+  integrity passed. Verified against the previous sublesson's remote
+  changed-file blobs and the existing verified scratch baseline.
+- No new project dependencies, paid API calls, external issue actions
+  or coding-agent invocation. Full regression and CI acceptance remain
+  the Lesson 9.7 integration gate.
+- Limitations: one requirement, one sequential single-writer application
+  session; clarification records, retained plans, review association and
+  execution lineage are not durable recovery state. Actual scenario-level
+  execution traceability is not established by broad regression profiles.
+  No live model, live GAD adapter, unattended execution or production
+  approval infrastructure qualification. Previous limitations remain.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  acceptance remains blocked (exit code 42, 14 HIGH findings).
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 32/40 sublessons (80%).
+
+Next: Lesson 9.7.3 - QA Closure Reports and Release Recommendations.
+
+### Lesson 9.7.2 - Local Acceptance
+
+- Windows combined regression: 1050/1050 passed in 41.06 seconds.
+- Compilation, dependency integrity and Git whitespace validation passed.
+- Technical acceptance completed; independent remote verification pending.
+
+### Lesson 9.7.2 - Independent Remote Verification
+
+- Feature commit: c453074de1d95d8b8b0da64e381df3466fef4d30.
+- Verified feature tree: 427bb0907889259dce694be9449d8843dda2412b.
+- Parent matches the verified Lesson 9.7.1 commit.
+- Independently verified all five changed file blobs, including the
+  Windows acceptance record; 871 insertions, 18 deletions.
+- Sublesson completed and independently verified; final Lesson 9.7
+  integration remains pending.
+
+Chapter 9 progress: 32/40 sublessons (80%).
+
+## Lesson 9.7.3 - QA Closure Reports and Release Recommendations
+
+Date: 2026-12-21.
+
+Status: Implementation and scratch validation prepared; local Windows
+acceptance, separate feature commit, push and remote verification pending.
+
+- Added a deterministic, immutable closure reporting layer and integrated
+  it with the existing single-writer STLC orchestration session.
+  Bind a closure request to the exact current workflow, triage revision
+  and digest of the ordered retained execution, feedback and clarification
+  lineage.
+- Preserve the original safe plan-to-run mapping, requirement/scenario
+  revisions, native process outcomes, validated report evidence and
+  historical failures, including failures preceding a later passing run.
+  Do not convert plan mapping into evidence that a particular scenario ran.
+- Require individual dispositions for every observed retained diagnostic
+  subject. Recompute triage assessments from the actual scoped execution
+  and bounded classification/corroboration inputs; reject unknown,
+  duplicated or stale subjects, case digests and report bindings.
+  A proposed cause is not a confirmed defect. A trusted resolution
+  reference is recorded, not independently verified proof of a fix.
+- Include known open findings, observed strict security gate facts,
+  missing dispositions, explicit evidence gaps (including omitted
+  diagnostic observations and truncated summaries) and trusted
+  application review of findings and gaps. Unknown security evidence
+  is not successful security acceptance.
+- Deterministic recommendation policy: current nonpassing execution,
+  strict security blocked/unknown, blocking findings, missing required
+  dispositions, insufficient triage evidence or incomplete review/
+  diagnostic evidence yield NO GO. Documented nonblocking conditions
+  and historical nonpassing evidence remain visible. Even a hypothetical
+  passing profile with referenced accepted security evidence is at most
+  CONDITIONAL GO because scenario-level execution traceability is not
+  qualified; GO is reserved for future qualified evidence. No report
+  authorizes release or overrides actual functional/security outcomes.
+- G5 uses the report's derived readiness through the established
+  controller; incomplete dispositions or missing trusted inventory/gap
+  review block progression. A documented NO GO may enter and finalize
+  closure because workflow status, test outcome and QA recommendation
+  are independent dimensions.
+- Finalization requires a separate trusted review lookup bound to the
+  exact safe report digest (including recommendation, reasons and
+  readiness), current workflow and closure revision, plus the existing
+  independent controller approval for FINALIZE_CLOSURE. No deployment,
+  external issue publication or release action is performed.
+- Safe report export contains typed references and approved diagnostic
+  projections only; excludes requirement text, raw test data, rationale,
+  feedback reasons and clarification answer content. No extra model
+  requests or execution invocations.
+- Prepared 44 new closure tests, including the synthetic known blocked
+  security example (strict exit code 42, 14 HIGH findings), stale report
+  and review rejection, preservation of historical failures, omission
+  and truncation handling, and separation of closure finalization from
+  release recommendations. Hypothetical zero-finding fixtures do not
+  claim actual project security acceptance.
+- Scratch Linux: 44/44 closure tests, 1094/1094 combined agentic and
+  failure-evidence tests passed. Pinned relevant test dependencies were
+  restored after a transient package-index failure; compilation and
+  scratch dependency integrity passed. These results are not Windows,
+  hosted CI, live-model or live-GAD qualification.
+- No new project dependencies, paid API calls, coding-agent invocation
+  or source-repository Git mutations. Full regression, container count
+  guard update and hosted CI acceptance remain the Lesson 9.7 integration gate.
+- Limitations: bounded session-local closure reporting (up to 64 runs);
+  no durable report-to-review or clarification/plan/receipt recovery,
+  no independent validation of external security/disposition reference
+  provenance or completeness, one trusted single-writer application
+  session, no scenario-level execution traceability, live-model/live-GAD
+  or unattended execution qualification. All previous limitations remain.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  acceptance remains blocked (exit code 42, 14 HIGH findings).
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 33/40 sublessons (82.5%).
+
+Next: Lesson 9.7.4 - GAD Practical Case Study.
+
+### Lesson 9.7.3 - Local Acceptance
+
+- Windows combined regression: 1094/1094 passed in 53.28 seconds.
+- Compilation, dependency integrity and whitespace validation passed.
+- Technical acceptance completed; remote verification pending.
+
+### Lesson 9.7.3 - Independent Remote Verification
+
+- Feature commit: 19d0b619605a9954103bb9df2011da7be3aad022.
+- Verified tree: 0d0890b0609816c28572db7edee527860c31e91f.
+- Parent matches Lesson 9.7.2; all five changed blobs independently
+  verified, including Windows acceptance (1231 insertions, no deletions).
+- Sublesson completed and independently verified.
+
+Chapter 9 progress: 33/40 sublessons (82.5%).
+
+## Lesson 9.7.4 - GAD Practical Case Study
+
+Date: 2026-12-21.
+
+Status: Scratch validation prepared; Windows targeted acceptance and
+independent remote verification pending.
+
+- Reused the previously documented pinned GAD v2.9.0 search-failure
+  characterization from Lesson 5.8.3 and the two existing tests in
+  integration_tests/gad/test_article_network.py. HTTP 503 and transport
+  abort are distinct failure modes; historic tests characterized stale
+  results without error feedback and recovery after an explicit retry.
+  These are characterization tests, not proof that error handling meets
+  a desired product requirement. No new live reproduction is claimed.
+- Proposed case-study requirement GAD-ARTICLE-FAILURE and reviewed
+  catalog identifiers GAD-ARTICLE-503-CHAR and GAD-ARTICLE-ABORT-CHAR.
+  Exercise requirements, high-priority risk, scenario mapping, independent
+  coverage/transition/invocation approvals, existing sequential cross-
+  browser GAD adapter, validated run evidence, triage and reviewed closure.
+- Simulated valid passing and failing profile publications with the
+  existing mock provider, process runner and resource inspector doubles.
+  A passing characterization profile does not remove the historical
+  product finding; a synthetic failure is not a newly confirmed defect.
+  The synthetic known strict security blocker (42; 14 HIGH) and open
+  findings lead to NO GO even when the workflow is finalized.
+- Verify existing fixed GAD arguments, scoped daemon binding, isolation,
+  and rejection of unresolved recovery inventory before invocation.
+  Preserve scenario-level execution traceability and live GAD adapter
+  qualification limitations. No Docker or browser launches, new runtime
+  modules, dependencies, paid model calls or external issue changes.
+- Three new case-study tests. Scratch focused validation: 87/87
+  (case-study, orchestration and closure tests). Compilation and dependency
+  integrity passed. Risk-based targeted Windows acceptance applies;
+  full regression remains mandatory at the Lesson 9.7 integration gate.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image
+  security acceptance remains blocked; previous limitations unchanged.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 34/40 sublessons (85%).
+
+Next: Lesson 9.7.5 - End-to-End Workflow Qualification.
+
+### Lesson 9.7.4 - Local Acceptance
+
+- Windows focused regression: 87/87 passed in 12.37 seconds.
+- Compilation, dependency integrity and whitespace validation passed.
+- Technical acceptance completed; remote verification pending.
+
+
+### Lesson 9.7.4 - Independent Remote Verification
+
+- Implementation commit: 6fd4fb30f8e9646a5e4e063aa58a91f40098d86b.
+- Implementation tree: 778d8f6ad6c9f87f98844a32d3ef9177cd8a0be4.
+- Documentation-only follow-up: 1fc23eae118761099c1f33399ddcbbce93f9bce2.
+- Verified tree: ef8377995286e2c4ef53b37f7c27a7b41d1545e7.
+- Parent chain, all changed blobs and Windows acceptance independently
+  verified. Removed the duplicate acceptance record in the next
+  sublesson without rewriting commit history.
+- Sublesson completed and independently verified: 34/40 (85%).
+
+## Lesson 9.7.5 - End-to-End Workflow Qualification
+
+Date: 2026-12-21.
+
+Status: Scratch validation prepared; Windows full regression and
+independent remote verification pending.
+
+- Qualify the existing requirements-to-execution, feedback and closure
+  workflow as one offline acceptance path. Extend the requirement
+  revision test through reviewed finalization, preserving the original
+  and revised plan digests, execution receipts and failure disposition.
+- Verify both a synthetic resolved disposition with hypothetical security
+  acceptance (CONDITIONAL GO only) and the known strict image security
+  blocker (NO GO), despite a subsequent passing execution. Verify the
+  exact report-bound review, separate finalization approval, and shared
+  model and execution attempt counts across the feedback loop.
+- Reuse the GAD case study and existing negative-path tests for invalid
+  approvals, stale bindings, evidence gaps and unsafe invocation.
+  No new runtime functionality or dependencies.
+- One additional collected test. Lesson 9.7 adds 126 tests in total:
+  expected full collection 3677, Windows 3672 passed and five expected
+  skips; hosted native/container 3676 passed and one expected skip each.
+  Updated the container regression count guard; hosted sequential GAD
+  remains 53 tests. Full Windows regression is mandatory before commit.
+- Scratch focused qualification: 48/48 (closure and GAD case study).
+  Combined agentic and failure-evidence regression: 1098/1098 passed
+  in 6.20 seconds. Compilation and dependency integrity passed.
+  This is not full Windows or hosted CI qualification.
+- This remains offline, mock-provider and process-double qualification.
+  It does not qualify live-model responses, live GAD adapter invocations,
+  production approval infrastructure, durable plan/review/report recovery,
+  external reference provenance, scenario-level execution traceability,
+  unattended execution or descendant process termination.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+  acceptance remains blocked (exit code 42, 14 HIGH findings).
+  All previous limitations remain. No paid model calls or coding-agent
+  invocation.
+
+Chapter 9 progress after local acceptance and independent remote
+verification: 35/40 sublessons (87.5%).
+
+Next: Lesson 9.7 pull request, hosted CI qualification and integration.
+
+### Lesson 9.7.5 - Local Acceptance
+
+- Windows full regression: 3672 passed, 5 expected skips in 436.38 seconds.
+- Technical acceptance completed; independent remote verification pending.
