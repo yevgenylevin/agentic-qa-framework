@@ -17046,3 +17046,47 @@ verification: 9/28 sublessons.
 
 Next: Lesson 10.3.2 - Human Authorization, Revision Checks and
 Execution Budgets, on feature/lesson-10.3.
+
+## Lesson 10.3.2 - Human Authorization, Revision Checks and Execution Budgets
+
+Date: 2026-12-21.
+
+Prior checkpoint: Lesson 10.3.1 Windows MCP 18/18 (26.07 s),
+existing orchestration 40/40 (5.03 s), safe count guard self-test
+passed. Commit 2b3595e8281941b8a0fe486632085a07624c9e50 on
+feature/lesson-10.3 independently verified; all eight changed
+blob hashes matched and the branch was one commit ahead of main.
+
+Status: Authorization binding and targeted qualification prepared;
+pinned Windows MCP, existing adapter/orchestration regression,
+commit, push and remote verification pending.
+
+- The local application can select an existing execution grant with
+  exact workflow ID, revision and fixed sequential profile. The
+  reference is not a grant and never comes from MCP. The existing
+  session, coverage review and adapter authorization lookup remain
+  authoritative. The same lock covers scope validation and invocation.
+- The fixture and unbound workflow refuse execution. The real
+  adapter rejects denied, missing, stale or mismatched grants,
+  budget exhaustion and replays. Planning budget rejection is also
+  projected as a fixed safe code. No new authority, runner policy,
+  arbitrary command, environment input or budget control is exposed.
+- Successful invocation projects only receipt existence and scope,
+  with QA verdict explicitly not projected. Test-only recording
+  runner never launches a process or publishes a QA report. Evidence
+  qualification is reserved for 10.3.3.
+- Ten added optional tests: six refusal cases, authorized exact scope
+  and no replay, planning budget, and two independent stdio cases.
+  Expected MCP count 28, synchronized safe hosted count guard.
+  Syntax, direct offline domain checks (import-only MCP substitutes)
+  and guard self-test pass; actual pinned SDK/stdio acceptance pending.
+- Mandatory default full regression and all four hosted jobs remain
+  lesson-level gates. SEC-IMG-001, issue #80 and ARCH-008 remain open;
+  strict image security blocked (exit code 42, 14 HIGH findings).
+  No paid model requests or extra coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 10/28 sublessons.
+
+Next: Lesson 10.3.3 - Validated Execution Evidence and Safe QA
+Result Consumption, on feature/lesson-10.3.

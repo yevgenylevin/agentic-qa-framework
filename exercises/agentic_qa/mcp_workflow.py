@@ -1,4 +1,4 @@
-"""Offer scoped planning operations over the existing application-owned session."""
+"""Offer scoped planning and authorized execution operations over the existing application-owned session."""
 
 from __future__ import annotations
 
@@ -9,12 +9,13 @@ from typing import Literal
 
 import anyio
 from mcp.server import MCPServer
-from mcp_types import CallToolResult
 from pydantic import UUID4, Field
 
+from .budget import BudgetUnavailableError
 from .mcp_contracts import ExecutionRequest, McpContract, WorkflowScope, bounded_json
 from .mcp_server import BoundaryRejected, BoundedMCPServer, RESOURCE_URIS
 from .orchestration import OrchestrationError, RequirementsExecutionSession
+from .pytest_adapter import ExecutionScope, PytestExecutionRejected, PytestRejectionKind
 from .tool_contracts import RegressionToolProposal
 from .workflow import WorkflowPhase, WorkflowStatus
 
@@ -44,6 +45,24 @@ class PlanningProjection(McpContract):
     plan_digest: str | None = None
 
 
+class ExecutionReference(McpContract):
+    """Trusted host selection of a grant; never accepted from MCP."""
+
+    scope: ExecutionScope
+    proposal: RegressionToolProposal
+    authorization_id: UUID4
+
+
+class ExecutionReceiptProjection(McpContract):
+    source: Literal["workflow"] = "workflow"
+    workflow_id: UUID4
+    revision: int = Field(ge=0)
+    operation: Literal["pytest_regression"] = "pytest_regression"
+    profile: Literal["sequential"] = "sequential"
+    attempt_recorded: Literal[True] = True
+    qa_verdict: Literal["not_projected"] = "not_projected"
+
+
 @dataclass(frozen=True, slots=True)
 class TrustedSelection:
     """Application-owned required coverage; never received as MCP arguments."""
@@ -65,6 +84,7 @@ class WorkflowMCPBridge:
         self._session = session
         self._selection = selection
         self._lock = Lock()
+        self._execution_reference: ExecutionReference | None = None
 
     @contextmanager
     def operator_session(self):
@@ -97,7 +117,18 @@ class WorkflowMCPBridge:
                     "session_scope_changed": "SESSION_SCOPE_CHANGED",
                     "wrong_phase": "WRONG_PHASE",
                     "artifact_already_prepared": "ARTIFACT_ALREADY_PREPARED",
+                    "execution_already_attempted": "EXECUTION_ALREADY_ATTEMPTED",
+                    "coverage_review_invalid": "AUTHORIZATION_REJECTED",
                 }.get(exc.kind.value, "ORCHESTRATION_REJECTED")
+                raise BoundaryRejected(reason) from None
+            except BudgetUnavailableError:
+                raise BoundaryRejected("PLANNING_BUDGET_EXHAUSTED") from None
+            except PytestExecutionRejected as exc:
+                reason = {
+                    PytestRejectionKind.ATTEMPT_LIMIT: "EXECUTION_BUDGET_EXHAUSTED",
+                    PytestRejectionKind.AUTHORIZATION_REUSED: "EXECUTION_ALREADY_ATTEMPTED",
+                    PytestRejectionKind.RECONCILIATION_REQUIRED: "RECONCILIATION_REQUIRED",
+                }.get(exc.kind, "AUTHORIZATION_REJECTED")
                 raise BoundaryRejected(reason) from None
 
     def status(self) -> WorkflowStatusProjection:
@@ -148,10 +179,42 @@ class WorkflowMCPBridge:
                 plan_digest=plan.digest,
             )
 
-    def request_execution(self, request: ExecutionRequest) -> None:
-        with self._scoped(request):
-            profile_proposal(request)
-            raise BoundaryRejected("EXECUTION_DISABLED")
+    def bind_execution_reference(self, reference: ExecutionReference) -> None:
+        """Select a pre-existing grant locally, without issuing any approval."""
+        with self._scoped(None, WorkflowPhase.EXECUTION) as (_, checkpoint):
+            reference = ExecutionReference.model_validate(reference.model_dump())
+            if (
+                reference.scope.workflow_id != checkpoint.workflow_id
+                or reference.scope.source_revision != checkpoint.revision
+                or reference.proposal.profile != "sequential"
+            ):
+                raise BoundaryRejected("AUTHORIZATION_REJECTED")
+            self._execution_reference = reference
+
+    def request_execution(self, request: ExecutionRequest) -> ExecutionReceiptProjection:
+        with self._scoped(request) as (session, checkpoint):
+            reference = self._execution_reference
+            if reference is None:
+                raise BoundaryRejected("EXECUTION_DISABLED")
+            if (
+                checkpoint.state.phase is not WorkflowPhase.EXECUTION
+                or checkpoint.state.status is not WorkflowStatus.ACTIVE
+            ):
+                raise BoundaryRejected("WRONG_PHASE")
+            proposal = profile_proposal(request)
+            if (
+                reference.scope.workflow_id != checkpoint.workflow_id
+                or reference.scope.source_revision != checkpoint.revision
+                or reference.proposal != proposal
+            ):
+                raise BoundaryRejected("AUTHORIZATION_REJECTED")
+            # The application-owned adapter independently rechecks the live
+            # grant, coverage review, exact scope, replay and attempt limits.
+            receipt = session.execute(proposal, authorization_id=reference.authorization_id)
+            return ExecutionReceiptProjection(
+                workflow_id=receipt.execution.scope.workflow_id,
+                revision=receipt.execution.scope.source_revision,
+            )
 
 
 class WorkflowServer(BoundedMCPServer):
@@ -169,7 +232,7 @@ def build_workflow_server(bridge: WorkflowMCPBridge) -> MCPServer:
     """Register only the explicit operations of an application-owned bridge."""
     server = WorkflowServer(
         "agentic-qa-workflow",
-        instructions="Scoped STLC planning proposals; no execution authorization.",
+        instructions="Scoped STLC planning and separately authorized execution.",
     )
 
     @server.tool()
@@ -193,15 +256,15 @@ def build_workflow_server(bridge: WorkflowMCPBridge) -> MCPServer:
         return await anyio.to_thread.run_sync(bridge.propose_scenarios, request)
 
     @server.tool()
-    async def qa_request_execution(request: ExecutionRequest) -> CallToolResult:
-        """Validate a fixed execution profile, but deny execution at this checkpoint."""
-        await anyio.to_thread.run_sync(bridge.request_execution, request)
-        raise BoundaryRejected("EXECUTION_DISABLED")
+    async def qa_request_execution(request: ExecutionRequest) -> ExecutionReceiptProjection:
+        """Request the fixed profile only with a separately issued trusted grant."""
+        return await anyio.to_thread.run_sync(bridge.request_execution, request)
 
     @server.resource(RESOURCE_URIS[0], mime_type="application/json")
     def capabilities() -> str:
         return bounded_json({
-            "source": "workflow", "tools": list(WORKFLOW_TOOLS), "execution_allowed": False,
+            "source": "workflow", "tools": list(WORKFLOW_TOOLS),
+            "execution_requires_trusted_authorization": True,
         })
 
     @server.resource(RESOURCE_URIS[1], mime_type="application/json")

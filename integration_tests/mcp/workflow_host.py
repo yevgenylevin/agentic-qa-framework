@@ -5,32 +5,65 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from exercises.agentic_qa.budget import TokenBudget
 from exercises.agentic_qa.contracts import ModelResponse, TokenUsage
-from exercises.agentic_qa.controller import WorkflowTransitionController
+from exercises.agentic_qa.controller import (
+    ApprovalBinding, TrustedApproval, WorkflowTransitionController,
+)
 from exercises.agentic_qa.data_design import IntegerRangeConstraint
 from exercises.agentic_qa.execution import ExecutionPolicy
 from exercises.agentic_qa.mcp_workflow import (
-    TrustedSelection, WorkflowMCPBridge, build_workflow_server,
+    ExecutionReference, TrustedSelection, WorkflowMCPBridge, build_workflow_server,
 )
 from exercises.agentic_qa.mock_provider import MockProvider
 from exercises.agentic_qa.orchestration import PlanningCallLimits, RequirementsExecutionSession
 from exercises.agentic_qa.persistence import WorkflowLimits
-from exercises.agentic_qa.pytest_adapter import PytestExecutionAdapter, PytestExecutionLimits
+from exercises.agentic_qa.process_runner import ProcessOutcome, ProcessStatus
+from exercises.agentic_qa.pytest_adapter import (
+    ExecutionScope, PytestExecutionAdapter, PytestExecutionAuthorization, PytestExecutionLimits,
+)
+from exercises.agentic_qa.quality_gates import CoverageEvidence
 from exercises.agentic_qa.requirements import RequirementAnalysisProposal, RequirementInput
 from exercises.agentic_qa.risk_planning import RiskAssessmentProposal, RiskFinding
 from exercises.agentic_qa.scenario_design import CatalogScenario, ScenarioSelectionProposal, SelectedScenario
+from exercises.agentic_qa.tool_contracts import RegressionToolProposal
+from exercises.agentic_qa.traceability import CoverageReviewBinding, TrustedCoverageReview
+from exercises.agentic_qa.workflow import WorkflowEvent, WorkflowPhase, WorkflowState
 
 
-class EmptyLookup:
+EXECUTION_STAGES = (
+    "execution_authorized", "execution_unbound", "execution_missing",
+    "execution_denied", "execution_stale", "execution_mismatch", "execution_budget",
+)
+STAGES = ("requirements", "risk_planning", "test_design", "risk_budget", *EXECUTION_STAGES)
+
+
+class Lookup:
+    def __init__(self):
+        self.records = {}
+
     def lookup(self, reference):
-        return None
+        return self.records.get(reference)
 
 
 class NeverRunner:
     def run(self, invocation):
         raise AssertionError("No QA execution is authorized in this test host")
+
+
+class RecordingRunner:
+    """Produce native process facts only; never launch a process or create a report."""
+
+    def __init__(self):
+        self.calls = []
+
+    def run(self, invocation):
+        self.calls.append(invocation)
+        return ProcessOutcome(
+            status=ProcessStatus.COMPLETED, native_exit_code=0, cleanup_confirmed=True,
+        )
 
 
 def response(proposal):
@@ -40,7 +73,7 @@ def response(proposal):
     )
 
 
-def create_bridge(root: Path, stage: str) -> WorkflowMCPBridge:
+def create_bridge(root: Path, stage: str, *, runner=None) -> WorkflowMCPBridge:
     requirement = RequirementInput(
         requirement_id="REQ-MCP", revision=1,
         text="Private-MCP-marker: page size is a strict integer from 1 to 100.",
@@ -70,15 +103,21 @@ def create_bridge(root: Path, stage: str) -> WorkflowMCPBridge:
         proposed=(),
     )
 
+    approvals, reviews, authorizations = Lookup(), Lookup(), Lookup()
     controller = WorkflowTransitionController(
         root / "workflow.json",
         limits=WorkflowLimits(max_rollbacks=0, max_reexecutions=0),
-        approvals=EmptyLookup(),
+        approvals=approvals,
     )
     controller.initialize()
     adapter = PytestExecutionAdapter(
-        controller, authorizations=EmptyLookup(), runner=NeverRunner(),
-        limits=PytestExecutionLimits(max_attempts=1, timeout_seconds=30),
+        controller, authorizations=authorizations,
+        runner=runner if runner is not None else (
+            RecordingRunner() if stage in EXECUTION_STAGES else NeverRunner()
+        ),
+        limits=PytestExecutionLimits(
+            max_attempts=0 if stage == "execution_budget" else 1, timeout_seconds=30,
+        ),
         python_executable=Path(sys.executable), repository_root=root,
         environment={"PATH": "trusted"},
     )
@@ -86,9 +125,9 @@ def create_bridge(root: Path, stage: str) -> WorkflowMCPBridge:
         controller, adapter, requirement,
         provider=MockProvider([response(p) for p in (analysis, risks, selection)]),
         policy=ExecutionPolicy(max_attempts=1, attempt_timeout_seconds=2.0, total_timeout_seconds=5.0),
-        budget=TokenBudget(max_tokens=1000, max_attempts=3),
+        budget=TokenBudget(max_tokens=1000, max_attempts=1 if stage == "risk_budget" else 3),
         call_limits=PlanningCallLimits(input_token_upper_bound=100, max_output_tokens=100),
-        reviews=EmptyLookup(),
+        reviews=reviews,
     )
     bridge = WorkflowMCPBridge(
         session,
@@ -97,21 +136,70 @@ def create_bridge(root: Path, stage: str) -> WorkflowMCPBridge:
 
     # These decisions are fixed test-application setup, not remote MCP calls.
     with bridge.operator_session() as trusted:
-        if stage in ("risk_planning", "test_design"):
+        if stage != "requirements":
             trusted.analyze()
             trusted.confirm_requirements(requirements_reviewed=True)
-        if stage == "test_design":
+        if stage == "test_design" or stage in EXECUTION_STAGES:
             trusted.assess_risks()
             trusted.prepare_design(
                 constraints=(constraint,), catalog=(catalog,),
                 risk_assessment_complete=True, required_test_data_ready=True,
             )
 
+        if stage in EXECUTION_STAGES:
+            plan = trusted.select_scenarios(
+                required_scenario_ids=("SCN-MCP",),
+                required_risk_ids=("R1",),
+                required_data_candidate_ids=("C1:minimum", "C1:below_min"),
+            )
+            checkpoint = trusted.current_checkpoint()
+            review_id, approval_id = uuid4(), uuid4()
+            reviews.records[review_id] = TrustedCoverageReview(
+                review_id=review_id, approved=True,
+                binding=CoverageReviewBinding(
+                    workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+                    plan_digest=plan.digest,
+                ),
+            )
+            approvals.records[approval_id] = TrustedApproval(
+                approval_id=approval_id, approved=True,
+                binding=ApprovalBinding(
+                    workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+                    event=WorkflowEvent.REQUEST_EXECUTION,
+                    target=WorkflowState(phase=WorkflowPhase.EXECUTION),
+                    evidence=CoverageEvidence(
+                        required_coverage_mapped=True, required_coverage_approved=True,
+                    ),
+                ),
+            )
+            checkpoint = trusted.enter_execution(review_id=review_id, approval_id=approval_id)
+
+    if stage in EXECUTION_STAGES and stage != "execution_unbound":
+        reference = ExecutionReference(
+            scope=ExecutionScope(
+                workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+            ),
+            proposal=RegressionToolProposal(operation="pytest_regression", profile="sequential"),
+            authorization_id=uuid4(),
+        )
+        if stage != "execution_missing":
+            authorizations.records[reference.authorization_id] = PytestExecutionAuthorization(
+                authorization_id=reference.authorization_id,
+                workflow_id=checkpoint.workflow_id,
+                source_revision=checkpoint.revision - (stage == "execution_stale"),
+                proposal=RegressionToolProposal(
+                    operation="pytest_regression",
+                    profile="parallel_2" if stage == "execution_mismatch" else "sequential",
+                ),
+                approved=stage != "execution_denied",
+            )
+        bridge.bind_execution_reference(reference)
+
     return bridge
 
 
 def main() -> None:
-    if len(sys.argv) != 2 or sys.argv[1] not in ("requirements", "risk_planning", "test_design"):
+    if len(sys.argv) != 2 or sys.argv[1] not in STAGES:
         raise SystemExit("Expected fixed trusted test stage")
     with TemporaryDirectory(prefix="qa-mcp-workflow-") as directory:
         bridge = create_bridge(Path(directory), sys.argv[1])
