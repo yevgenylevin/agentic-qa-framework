@@ -17307,3 +17307,47 @@ Chapter 10 progress after acceptance and independent remote verification:
 
 Next: Lesson 10.4.4 - Reviewed QA Closure, Degraded Workflow and
 Reproducible Demonstration, on feature/lesson-10.4.
+
+## Lesson 10.4.4 - Reviewed QA Closure, Degraded Workflow and Reproducible Demonstration
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.4.3 feature commit fcbcc510afdc6925f856fb17a4c76575074418bd
+independently verified; all five changed blob hashes matched. Student
+reported MCP 56/56 (38.94 s), pip check and safe output guard passed.
+Real sequential native run d6ac4711-4547-4b2d-8568-3df207caad8b:
+3814 report executions, native exit 0, complete evidence and verified
+report collection, zero diagnostic observations or omissions.
+Unauthorized invocation denied, one authorized attempt, reconciliation
+required, QA verdict unqualified, G4 correctly blocked. No per-scenario
+execution or descendant cleanup claim.
+
+Status: Closure demonstration prepared; pinned MCP regression, local
+demo outputs, mandatory lesson regression, commit and independent
+remote verification pending.
+
+- Added fixed --reviewed and --degraded local demo modes. Fresh synthetic
+  publication runner uses existing safe report storage and never launches
+  a process. Existing native mode and planning-only default retained.
+- Reviewed simulated pass traverses existing G4/G5 and digest-bound
+  local review; finalization without separate grant is denied, then
+  approved finalization records the advisory NO GO, not release authority.
+- Complete simulated failed outcome retains an open blocking disposition
+  and unknown cause. Reviewed NO GO stays active in closure; no grant to
+  finalize or rerun. Missing publication blocks G4 without closure.
+- Existing security facts preserved as a labeled historical scripted
+  fixture: exit 42, 14 HIGH findings; SEC-IMG-001, issue #80 and ARCH-008
+  remain open. No actual new scan, paid model call or extra credit.
+- Three new optional MCP cases; hosted safe count guard becomes 59.
+  Syntax, whitespace, safe count guard and direct-domain simulation
+  checks with SDK/GAD import substitutes pass; actual pinned runtime
+  acceptance pending. Default collection unchanged. Require Windows
+  sequential 3809 passes + five expected skips, dependency integrity,
+  compilation, all four hosted jobs, regular merge and independent
+  equivalent-tree/post-merge CI verification.
+
+Chapter 10 progress after acceptance and independent verified lesson
+integration: 16/28 sublessons.
+
+Next: Lesson 10.4 pull request and integration gates; then Lesson 10.5.1
+- Final Attack-Surface and Disclosure Audit, on a new lesson branch.

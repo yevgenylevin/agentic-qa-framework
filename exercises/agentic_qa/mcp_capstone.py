@@ -12,7 +12,18 @@ from uuid import UUID, uuid4
 import anyio
 from mcp.client import Client
 
+from exercises.diagnostics.context import DiagnosticContext, new_identity
+from exercises.diagnostics.events import Phase
+from exercises.diagnostics.failures import ErrorCategory, FailureSummary
+from exercises.diagnostics.phase_events import PhaseEvent, PhaseOutcome
+from exercises.diagnostics.reporting import ExecutionEvidence, SafeRunReport, SessionStatus
+from exercises.diagnostics.report_storage import RunReportStorage
+
 from .budget import TokenBudget
+from .closure import (
+    ClosureRequest, DispositionInput, DispositionStatus, OpenFinding,
+    ReleaseRecommendation, StrictSecurityEvidence, TrustedClosureReview,
+)
 from .contracts import ModelResponse, TokenUsage
 from .controller import (
     ApprovalBinding, ControlErrorKind, TrustedApproval, WorkflowControlError,
@@ -20,11 +31,12 @@ from .controller import (
 )
 from .data_design import IntegerRangeConstraint, generate_data_candidates
 from .execution import ExecutionPolicy
+from .failure_classification import TriageSubject
 from .mcp_workflow import ExecutionReference, TrustedSelection, WorkflowMCPBridge, build_workflow_server
 from .mock_provider import MockProvider
 from .orchestration import PlanningCallLimits, RequirementsExecutionSession
 from .persistence import WorkflowLimits
-from .process_runner import DirectChildRunner
+from .process_runner import DirectChildRunner, ProcessOutcome, ProcessStatus
 from .pytest_adapter import (
     ExecutionScope, PytestExecutionAdapter, PytestExecutionAuthorization, PytestExecutionLimits,
 )
@@ -34,7 +46,7 @@ from .risk_planning import RiskAssessmentProposal, RiskFinding
 from .scenario_design import CatalogScenario, ScenarioDesignContext, ScenarioSelectionProposal, SelectedScenario
 from .tool_contracts import RegressionToolProposal
 from .traceability import CoverageReviewBinding, CoverageScope, TrustedCoverageReview, build_traceability_plan
-from .workflow import WorkflowEvent, WorkflowPhase, WorkflowState
+from .workflow import WorkflowEvent, WorkflowPhase, WorkflowState, WorkflowStatus
 
 NATIVE_TIMEOUT_SECONDS = 600
 
@@ -122,6 +134,41 @@ class _Lookup:
 class PlanningOnlyRunner:
     def run(self, invocation):
         raise AssertionError("Planning-only demo cannot launch QA")
+
+
+class SimulatedCapstoneRunner:
+    """Inert, clearly synthetic publication fixture; never starts a process."""
+
+    def __init__(self, root: Path, case: str):
+        require(case in ("passed", "failed", "missing"), "UNKNOWN_SIMULATION_CASE")
+        self.root = root
+        self.case = case
+
+    def run(self, invocation):
+        failed = self.case == "failed"
+        if self.case != "missing":
+            run_id = UUID(hex=invocation.argv[-1])
+            context = DiagnosticContext(run_id, new_identity(), new_identity())
+            execution = ExecutionEvidence(
+                context,
+                tuple(
+                    PhaseEvent(
+                        phase, PhaseOutcome.FAILED if failed and phase is Phase.CALL else PhaseOutcome.PASSED,
+                        12,
+                        FailureSummary((ErrorCategory.ASSERTION,), False, False)
+                        if failed and phase is Phase.CALL else None,
+                        context,
+                    )
+                    for phase in Phase
+                ),
+            )
+            report = SafeRunReport(run_id, (execution,), SessionStatus.FINISHED, True)
+            with RunReportStorage.allocate(self.root, run_id) as storage:
+                storage.publish(report, failure_evidence=True)
+        return ProcessOutcome(
+            status=ProcessStatus.COMPLETED, native_exit_code=1 if failed else 0,
+            cleanup_confirmed=True,
+        )
 
 
 def _response(proposal):
@@ -412,10 +459,124 @@ async def native_demo(workspace: Path, *, repository_root: Path, approved: bool)
     return {**summary, "execution_source": "real_native", "authorization": "explicit_local_invocation"}
 
 
+def review_simulated_closure(host: CapstoneHost, *, finalize: bool) -> dict:
+    """Trusted, scripted review for a qualified synthetic run only."""
+    with host.bridge.operator_session() as session:
+        receipt = session.current_execution_receipt()
+        evidence = receipt.result.report_evidence
+        require(evidence.diagnostics is not None, "MISSING_DIAGNOSTICS")
+        subjects = tuple(
+            TriageSubject(run_id=receipt.result.run_id, test_id=item.test_id)
+            for item in evidence.diagnostics.executions
+        ) + tuple(
+            TriageSubject(run_id=receipt.result.run_id, issue=issue)
+            for issue in evidence.issues
+        )
+        session.enter_triage()
+        # Keep every observed synthetic failure open; no inferred root cause.
+        request = ClosureRequest(
+            binding=session.closure_binding(),
+            dispositions=tuple(
+                DispositionInput(
+                    disposition_id=uuid4(), review_id=uuid4(), subject=subject,
+                    status=DispositionStatus.OPEN_BLOCKING,
+                )
+                for subject in subjects
+            ),
+            open_findings=(
+                OpenFinding(finding_id="SEC-IMG-001", release_blocking=True),
+                OpenFinding(finding_id="ISSUE-80", release_blocking=True),
+                OpenFinding(finding_id="ARCH-008", release_blocking=False),
+            ),
+            # Scripted reference to the previously recorded blocked security facts,
+            # not a new scan, actual evidence ID, or permission to promote an image.
+            security=StrictSecurityEvidence(evidence_id=uuid4(), exit_code=42, high_findings=14),
+            findings_reviewed=True, evidence_gaps_reviewed=True,
+        )
+        report = session.prepare_closure(request)
+        require(
+            not report.missing_subjects and report.recommendation is ReleaseRecommendation.NO_GO,
+            "UNEXPECTED_CLOSURE_REPORT",
+        )
+        checkpoint = session.enter_closure(report)
+        binding = session.closure_review_binding()
+        require(binding.report_digest == report.digest, "UNEXPECTED_CLOSURE_BINDING")
+        review_id = uuid4()
+        host.closure_reviews.records[review_id] = TrustedClosureReview(
+            review_id=review_id, binding=binding, approved=True,
+        )
+        # A reviewed report alone cannot finalize the workflow.
+        approval_id = uuid4()
+        try:
+            session.finalize_closure(review_id=review_id, approval_id=approval_id)
+        except WorkflowControlError as error:
+            require(error.kind is ControlErrorKind.APPROVAL_NOT_FOUND, "UNEXPECTED_FINALIZATION_REJECTION")
+        else:
+            raise CapstoneError("UNAUTHORIZED_FINALIZATION")
+        require(session.current_checkpoint() == checkpoint, "UNEXPECTED_WORKFLOW_STATE")
+        if finalize:
+            host.approvals.records[approval_id] = TrustedApproval(
+                approval_id=approval_id, approved=True,
+                binding=ApprovalBinding(
+                    workflow_id=checkpoint.workflow_id, source_revision=checkpoint.revision,
+                    event=WorkflowEvent.FINALIZE_CLOSURE,
+                    target=WorkflowState(phase=WorkflowPhase.CLOSURE, status=WorkflowStatus.FINALIZED),
+                    evidence=None,
+                ),
+            )
+            checkpoint = session.finalize_closure(review_id=review_id, approval_id=approval_id)
+        return {
+            "phase": checkpoint.state.phase.value, "revision": checkpoint.revision,
+            "workflow_status": checkpoint.state.status.value, "g4": "passed",
+            "closure_report_digest": report.digest, "closure_review": "scripted_local",
+            "unauthorized_finalization_denied": True,
+            "recommendation": report.recommendation.value,
+            "release_reasons": [reason.value for reason in report.reasons],
+            "evidence_gaps": [gap.kind.value for gap in report.evidence_gaps],
+            "disposition_count": len(report.dispositions), "missing_disposition_count": len(report.missing_subjects),
+            "open_findings": [item.finding_id for item in request.open_findings],
+            "security_status": request.security.status.value,
+            "security_evidence_source": "historical_scripted_fixture",
+            "strict_security_exit_code": request.security.exit_code,
+            "strict_security_high_findings": request.security.high_findings,
+            "finalized": checkpoint.state.status is WorkflowStatus.FINALIZED,
+        }
+
+
+async def simulated_demo(workspace: Path, *, case: str) -> dict:
+    """Fresh synthetic session: passed, failed, or missing evidence."""
+    host = CapstoneHost(workspace, runner=SimulatedCapstoneRunner(workspace, case))
+    async with Client(build_workflow_server(host.bridge), mode="auto", cache=None,
+                      read_timeout_seconds=10) as client:
+        summary = await execute_capstone(host, client, approved=True)
+        evidence = summary["execution_evidence"]
+        require(
+            evidence["qa_verdict"] == ("unqualified" if case == "missing" else case),
+            "UNEXPECTED_SIMULATED_OUTCOME",
+        )
+        if summary["g4"] == "blocked":
+            result = {
+                **summary, "workflow_status": "active", "finalized": False,
+                "recommendation": None, "closure_review": "not_reached",
+            }
+        else:
+            result = {**summary, **review_simulated_closure(host, finalize=case == "passed")}
+        status = await call_projection(client, "qa_get_status", {})
+        require(
+            status["workflow_id"] == summary["workflow_id"]
+            and status["phase"] == result["phase"] and status["revision"] == result["revision"]
+            and status["status"] == result["workflow_status"],
+            "UNEXPECTED_WORKFLOW_STATE",
+        )
+    return {**result, "execution_source": "simulated", "simulation_case": case,
+            "authorization": "scripted_local", "release_authorized": False}
+
+
 def main() -> None:
-    if sys.argv[1:] not in ([], ["--native"]):
-        raise SystemExit("Usage: python -m exercises.agentic_qa.mcp_capstone [--native]")
+    if sys.argv[1:] not in ([], ["--native"], ["--reviewed"], ["--degraded"]):
+        raise SystemExit("Usage: python -m exercises.agentic_qa.mcp_capstone [--native|--reviewed|--degraded]")
     native = sys.argv[1:] == ["--native"]
+    simulation = {"--reviewed": "passed", "--degraded": "failed"}.get(sys.argv[1] if sys.argv[1:] else "")
     if version("mcp") != "2.4.0" or version("mcp-types") != "2.4.0":
         raise SystemExit("Install the pinned MCP environment")
     try:
@@ -427,11 +588,16 @@ def main() -> None:
                             Path(directory), repository_root=Path(__file__).resolve().parents[2],
                             approved=True,
                         )
+                    if simulation is not None:
+                        return await simulated_demo(Path(directory), case=simulation)
                     return await planning_demo(Path(directory))
 
             summary = anyio.run(run)
     except Exception:
-        raise SystemExit("CAPSTONE_NATIVE_FAILED" if native else "CAPSTONE_PLANNING_FAILED") from None
+        raise SystemExit(
+            "CAPSTONE_NATIVE_FAILED" if native else
+            "CAPSTONE_SIMULATION_FAILED" if simulation is not None else "CAPSTONE_PLANNING_FAILED"
+        ) from None
     print(json.dumps(summary, sort_keys=True))
 
 

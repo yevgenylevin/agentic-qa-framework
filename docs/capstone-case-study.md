@@ -194,3 +194,53 @@ projection, blocked G4 and failure observations. They do not execute
 pytest through the native runner. Complete synthetic outcomes remain
 in execution for the separate reviewed closure demonstration in 10.4.4.
 Expected optional MCP regression: 56/56; default collection unchanged.
+
+## Reviewed closure and degraded workflow (10.4.4)
+
+Run the two additional opt-in demonstrations from the pinned MCP environment:
+
+```powershell
+& $mcpPy -m exercises.agentic_qa.mcp_capstone --reviewed
+& $mcpPy -m exercises.agentic_qa.mcp_capstone --degraded
+```
+
+Both commands create fresh, isolated sessions. They reuse the actual SDK,
+workflow, fixed-profile adapter, report storage and authorization checks
+but publish deliberately **simulated** one-execution observations. They
+do not start pytest or inspect an image. No model calls are live.
+The passing lane enters triage and closure through G4/G5, binds a
+scripted review to the exact report digest, demonstrates denial without
+a separately issued finalization grant, then finalizes the workflow.
+Finalizing a QA report is not permission to release. Its recommendation
+is NO GO because strict image security remains blocked, findings are
+open and scenario-level execution is not qualified.
+
+The degraded lane publishes a complete simulated failed execution.
+The observed assertion failure receives an open blocking disposition
+with no invented root cause or resolution. G4 can pass because failed
+outcomes remain valid evidence; G5 can pass because the disposition and
+gaps are documented. A scripted local review is recorded, finalization
+without a grant is rejected, and no finalization grant is issued.
+The resulting NO GO is advisory and the workflow remains active in
+closure. An additional missing-publication fixture is covered in MCP
+regression: native-code simulation zero does not establish a QA pass,
+G4 remains blocked, and no closure report or recommendation is created.
+
+| Lane | Evidence source | QA verdict | G4 | Workflow | Recommendation |
+| --- | --- | --- | --- | --- | --- |
+| Reviewed | Simulated | Passed | Passed | Closure, finalized (revision 6) | NO GO |
+| Degraded | Simulated | Failed | Passed | Closure, active (revision 5) | NO GO |
+| Missing-publication test | Simulated | Unqualified | Blocked | Execution, active (revision 3) | Not reached |
+| Native (--native) | Real local regression | Unqualified when cleanup unconfirmed | Blocked | Execution, active (revision 3) | Not reached |
+
+The previously verified native run on 2026-12-21 reported 3814
+executions, exit 0, complete evidence and zero diagnostic observations
+or omissions; reconciliation remained required and G4 blocked.
+This aggregate report does not prove individual catalog scenario
+execution, nor does it establish an image security pass. The closure
+examples label the historical security facts (exit 42, 14 HIGH) as a
+scripted fixture reference, not a new scan or genuine security approval.
+No lane authorizes release, deployment, issue closure, or rerun.
+
+Expected optional MCP suite: 59/59. All original mandatory hosted
+checks and full default Windows regression remain integration gates.
