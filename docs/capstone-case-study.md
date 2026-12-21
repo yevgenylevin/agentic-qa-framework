@@ -118,3 +118,34 @@ alone does not establish capstone completion.
 SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
 remains blocked: exit code 42, 14 HIGH findings. No result or closure
 recommendation overrides this security boundary.
+
+## Scripted planning demo (10.4.2)
+
+In the existing pinned MCP environment:
+
+```powershell
+& $mcpPy -m exercises.agentic_qa.mcp_capstone
+```
+
+The SDK 2.4.0 [Client implementation](https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.0/src/mcp/client/client.py)
+supports passing an MCPServer directly for local in-process testing.
+The capstone uses this direct SDK peer path so that one trusted
+application owns the session and reviews, while its MCP client issues
+only the existing scoped tools. There is no second operator channel,
+network listener or new approval tool. This is not another stdio wire
+qualification; the independent stdio integration suite still covers
+that transport.
+
+Expected: one workflow at test_design revision 2, two proposed risks,
+four catalog links, four required boundary candidates, zero gaps,
+three scripted model attempts and 45 synthetic reported tokens;
+zero execution attempts. The local reviewer checks the actual projected
+plan digest against the independently reconstructed reviewed catalog
+before accepting this checkpoint. No execution approval is issued yet.
+
+The example uses actual session and SDK operations but synthetic
+model outputs and scripted local review decisions. This checkpoint
+establishes planning and coverage mapping, not execution or release
+readiness. The output identifies its source and contains only bounded
+metadata. Optional MCP count becomes 51; default collection remains
+unchanged.

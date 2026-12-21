@@ -17233,3 +17233,42 @@ remote verification: 13/28 sublessons.
 
 Next: Lesson 10.4.2 - MCP-Driven Requirements Analysis, Risk Planning
 and Test Design, on feature/lesson-10.4.
+
+## Lesson 10.4.2 - MCP-Driven Requirements Analysis, Risk Planning and Test Design
+
+Date: 2026-12-21.
+
+Prior checkpoint: Lesson 10.4.1 commit 80fa4c24b7349bc4ed9675c0a5a14ca45a01b1b8
+independently verified; both changed blob hashes matched.
+
+Status: Scripted capstone planning prepared; pinned SDK acceptance,
+commit, push and independent verification pending.
+
+- Added optional mcp_capstone module with the reviewed REQ-INV-LIMIT
+  revision 1, two risk proposals, four existing scenario IDs and
+  deterministic boundary candidates. Reuses MockProvider, existing
+  RequirementsExecutionSession, WorkflowMCPBridge and application-owned
+  sources and budgets. No executable test selector or new approval tool.
+- One continuous local workflow uses official SDK 2.4.0 in-process
+  Client(MCPServer), verified against its tagged implementation.
+  Separate trusted local scripted review calls intervene between MCP
+  planning tools. This is not another stdio transport qualification;
+  the existing independent stdio tests remain required.
+- Expected test_design revision 2, two risks, four scenario/candidate
+  mappings, zero gaps, digest bound to exact expected plan, three
+  scripted model attempts, 45 synthetic reported tokens, zero execution
+  attempts. No G3 or invocation grant, run or closure verdict yet.
+- Two optional MCP cases cover exact boundary mapping and continuous
+  SDK planning. Guard count 51; default regression collection unchanged.
+  Syntax, patch validation, safe guard and direct domain harness passed
+  with import substitutes; actual pinned SDK runtime acceptance pending.
+- Full regression and four hosted jobs remain mandatory lesson gates.
+  No paid API expenditure or additional coding-agent credits.
+  SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  blocked (exit code 42, 14 HIGH findings).
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 14/28 sublessons.
+
+Next: Lesson 10.4.3 - Controlled Real Native Test Execution, Failure
+Analysis and Evidence, on feature/lesson-10.4.

@@ -5,7 +5,7 @@ import sys
 
 from native_regression import capture, project_success
 
-EXPECTED_PASSED = 49
+EXPECTED_PASSED = 51
 
 
 def qualify(output):
