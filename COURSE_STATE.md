@@ -16569,3 +16569,67 @@ then Chapter 10 - MCP and Final Project following verified closure.
 - Windows full regression: 3809 passed, 5 expected skips in 442.72 seconds.
 - Compilation, dependency integrity and whitespace validation passed.
 - Technical acceptance completed; independent remote verification pending.
+
+## Lesson 9.8 and Chapter 9 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, merged and independently verified (40/40
+sublessons; Chapter 9 closed).
+
+- Pull request: #99, regular merge.
+- Main HEAD: 665824cc0c0750d383a0cf74d84aafc0999f5916.
+- Verified tree (student-provided verification): 063405dd19695beeef93b58befea0b4c56062100.
+- Pre-merge CI: 50760776937; all three required jobs passed.
+- Post-merge CI: 50761923895; all three required jobs passed.
+- Windows sequential regression: 3809 passed, 5 expected skips.
+- Hosted native and container regression: 3813 passed, 1 expected
+  skip each. Sequential hosted GAD: 53/53 passed.
+- Combined scratch agentic/failure-evidence regression: 1235/1235.
+- Local and remote feature branch cleanup reported complete.
+- GitHub main HEAD, merged PR, both CI run job conclusions and
+  open issue #80 independently reconfirmed during Chapter 10 planning.
+  Tree hash, local regression and branch cleanup evidence are from
+  the supplied final checkpoint; no new regression is claimed.
+
+The offline evaluation and source integration remain qualified in
+their existing scope. Live-model accuracy, live GAD adapter execution,
+production approval infrastructure, durable plan/review/report
+recovery, external reference provenance, scenario-level execution
+traceability, unattended execution and descendant process termination
+remain unqualified or limited as previously recorded.
+
+SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+acceptance remains blocked (exit code 42, 14 HIGH findings).
+Functional source qualification is not unconditional image security
+acceptance or deployment authorization.
+
+## Chapter 10 - Approved Curriculum and Planning Checkpoint
+
+Date: 2026-12-21.
+
+Status: Curriculum approved by the student. Documentation-only
+planning checkpoint; MCP implementation has not started.
+
+- Baseline: 665824cc0c0750d383a0cf74d84aafc0999f5916.
+- Seven lessons and 28 sublessons planned; see
+  [the approved Chapter 10 plan](docs/chapter-10-plan.md).
+- Focus: controlled local MCP integration, end-to-end capstone,
+  honest security and reliability qualification, concise user-facing
+  documentation, reproducible external review and portfolio readiness.
+- Preserve all existing Git, security, resource ownership,
+  authorization, regression and independent verification policies.
+- No paid model API calls or additional coding-agent credits.
+  Prefer small, validated, downloadable patches and targeted tests.
+- User reported 16% of the five-hour allowance remaining during
+  planning. Pause substantial implementation until the next reset;
+  do not infer the amount of time or credit remaining.
+- This checkpoint introduces no executable code, dependency,
+  execution configuration or test changes. Existing regression
+  evidence remains applicable under the risk-based regression policy;
+  no duplicate functional regression has been run for this patch.
+
+Next: resume Lesson 10.1.1 after local patch acceptance and independent
+remote verification, and complete the MCP readiness/architecture
+planning on feature/lesson-10.1. Do not advance implementation
+without verifying the current branch and approved plan.
