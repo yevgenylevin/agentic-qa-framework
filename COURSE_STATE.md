@@ -17134,3 +17134,49 @@ verification: 11/28 sublessons.
 
 Next: Lesson 10.3.4 - Unauthorized Operations, Injection Testing and
 Integration Verification, on feature/lesson-10.3.
+
+## Lesson 10.3.4 - Unauthorized Operations, Injection Testing and Integration Verification
+
+Date: 2026-12-21.
+
+Prior checkpoint: Lesson 10.3.3 Windows MCP 41/41 (40.90 s),
+existing orchestration/adapter/report/diagnostic evidence regression
+200/200 (12.25 s), safe count guard self-test passed. Feature tip
+b8b80c800b93c1e77fb2502a570b2ef5958c24d7 independently verified;
+all eleven changed blob hashes matched.
+
+Status: Adversarial acceptance and lesson-level verification
+prepared; pinned MCP, full Windows regression, commit, push,
+independent remote verification and CI/merge gates pending.
+
+- Explicitly test unsupported tools, hostile field/profile arguments
+  and unlisted resources with no unauthorized provider/runner calls,
+  checkpoint edits or report creation. Test a blocking recording
+  runner against concurrent calls and replay; verify the session
+  detects changes from an unauthorized second writer.
+- Test injected source text and model output with fixed offline
+  doubles. Invalid model proposals map to a sanitized rejection;
+  valid findings remain proposals, cannot grant approval or pass G1,
+  and are not echoed in the response. Consumed planning attempts
+  remain accounted for by the existing budget.
+- Added eight optional cases, including independent stdio adversarial
+  tests. Expected optional MCP count 49, synchronized hosted count
+  guard. Five direct adversarial cases passed offline with import-only
+  MCP substitutes; real pinned SDK acceptance remains pending.
+- No network listener, filesystem access capability, raw execution
+  argument, new approval authority or paid provider exposed. Actual
+  QA workloads are not launched by this integration test host.
+- Require optional MCP and default native dependency checks, MCP
+  49/49, guard self-test and full native Windows sequential collection
+  (baseline 3809 passed + five expected skips). Preserve all four
+  hosted jobs, commit/head verification, regular PR merge, feature/
+  merged tree equality, post-merge CI verification and branch cleanup.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  remains blocked (exit code 42, 14 HIGH findings). No security waiver
+  or paid API or additional coding-agent credits.
+
+Chapter 10 progress after acceptance and independently verified
+lesson merge: 12/28 sublessons.
+
+Next: Lesson 10.4, on a new lesson branch only after the integration
+checkpoint and verified cleanup of feature/lesson-10.3.

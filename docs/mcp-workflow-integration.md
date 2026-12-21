@@ -1,6 +1,6 @@
 # Controlled MCP Workflow Integration
 
-Lessons 10.3.1–10.3.3 | 2026-12-21
+Lessons 10.3.1–10.3.4 | 2026-12-21
 
 The separate fixture CLI and server from Lesson 10.2 remain available.
 The new application-owned bridge can register a real
@@ -18,7 +18,7 @@ It does not introduce another orchestrator or test runner.
   The existing session revalidates its checkpoint, phase, model input,
   budgets and duplicate artifacts. The bridge projects only workflow
   identifiers, phase/status, proposal kind, counts and plan digest.
-  No raw requirements, model text, review record or execution evidence.
+  No raw requirements, model text, review records or raw execution evidence.
 - The registered planning tools map to the existing analyze, assess_risks
   and select_scenarios methods. Requirement review, design preparation
   and transition/coverage approvals remain application-owned.
@@ -88,6 +88,25 @@ release approval, or scenario-level execution proof. Raw reports,
 worker/test identifiers, private paths, approvals and diagnostic content
 are not exposed. The fixture CLI remains unchanged.
 
+## Adversarial qualification and limits
+
+The explicit tool and resource allowlists are the only public MCP surface.
+Unknown tools and invalid arguments are rejected before dispatch.
+Tests exercise hostile fields, alternate profiles, unauthorized resource
+URIs and injected requirement/model text. A schema-invalid model
+proposal is rejected with MODEL_PROPOSAL_REJECTED, with no echoed
+model content; a schema-valid finding remains a proposal and cannot
+clear the existing requirements gate. The consumed model attempt still
+counts against its budget. The same bridge lock rejects concurrent
+operations and the session detects out-of-band checkpoint changes.
+
+These checks demonstrate local application-boundary controls, not
+universal prompt-injection resistance or hostile multi-client isolation.
+The application and stdio process owner remain trusted; the bridge is
+not a network service, sandbox, process-tree supervisor, persistent
+authorization store or security scanner. Test doubles deliberately
+avoid launching actual QA workloads or consuming paid model APIs.
+
 ## Verification
 
 ```powershell
@@ -112,10 +131,17 @@ and adapter validation. Nine outcome cases, scoped read/refusal, and
 three independent stdio cases qualify result consumption without actually
 launching pytest. They are not evidence of a real QA run.
 
-Expected optional MCP suite: 41 tests, all must execute. The default
-test collection remains unchanged; its full regression and all four
-hosted jobs are required at the lesson gate. Broader security and
-integration qualification follow in Lesson 10.3.4.
+Eight new adversarial cases cover pre-dispatch rejection with no
+provider or runner calls, concurrent/replayed execution, out-of-band
+checkpoint changes, both valid and invalid injected model outputs,
+and independent stdio resource/policy checks.
+
+Expected optional MCP suite: 49 tests, all must execute. The default
+test collection remains unchanged. Require the full native sequential
+regression, safe count guard, all four hosted jobs before a regular
+merge, matching feature/merged trees and successful post-merge CI.
+The security evidence job succeeding does not unblock strict image
+security.
 
 SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
 remains blocked (exit code 42, 14 HIGH findings).

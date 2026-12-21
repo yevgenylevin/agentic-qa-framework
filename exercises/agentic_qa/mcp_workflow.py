@@ -23,6 +23,8 @@ from .orchestration import OrchestrationError, RequirementsExecutionSession
 from .process_runner import ProcessStatus
 from .pytest_adapter import ExecutionReceipt, ExecutionScope, PytestExecutionRejected, PytestRejectionKind
 from .report_evidence import EvidenceStatus
+from .requirements import AnalysisBindingError
+from .structured_output import StructuredOutputError
 from .tool_contracts import RegressionToolProposal
 from .workflow import WorkflowPhase, WorkflowStatus
 
@@ -184,6 +186,8 @@ class WorkflowMCPBridge:
                     "coverage_review_invalid": "AUTHORIZATION_REJECTED",
                 }.get(exc.kind.value, "ORCHESTRATION_REJECTED")
                 raise BoundaryRejected(reason) from None
+            except (StructuredOutputError, AnalysisBindingError):
+                raise BoundaryRejected("MODEL_PROPOSAL_REJECTED") from None
             except BudgetUnavailableError:
                 raise BoundaryRejected("PLANNING_BUDGET_EXHAUSTED") from None
             except PytestExecutionRejected as exc:
