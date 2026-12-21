@@ -16569,3 +16569,218 @@ then Chapter 10 - MCP and Final Project following verified closure.
 - Windows full regression: 3809 passed, 5 expected skips in 442.72 seconds.
 - Compilation, dependency integrity and whitespace validation passed.
 - Technical acceptance completed; independent remote verification pending.
+
+## Lesson 9.8 and Chapter 9 - Final Integration Checkpoint
+
+Date: 2026-12-21.
+
+Status: Completed, merged and independently verified (40/40
+sublessons; Chapter 9 closed).
+
+- Pull request: #99, regular merge.
+- Main HEAD: 665824cc0c0750d383a0cf74d84aafc0999f5916.
+- Verified tree (student-provided verification): 063405dd19695beeef93b58befea0b4c56062100.
+- Pre-merge CI: 50760776937; all three required jobs passed.
+- Post-merge CI: 50761923895; all three required jobs passed.
+- Windows sequential regression: 3809 passed, 5 expected skips.
+- Hosted native and container regression: 3813 passed, 1 expected
+  skip each. Sequential hosted GAD: 53/53 passed.
+- Combined scratch agentic/failure-evidence regression: 1235/1235.
+- Local and remote feature branch cleanup reported complete.
+- GitHub main HEAD, merged PR, both CI run job conclusions and
+  open issue #80 independently reconfirmed during Chapter 10 planning.
+  Tree hash, local regression and branch cleanup evidence are from
+  the supplied final checkpoint; no new regression is claimed.
+
+The offline evaluation and source integration remain qualified in
+their existing scope. Live-model accuracy, live GAD adapter execution,
+production approval infrastructure, durable plan/review/report
+recovery, external reference provenance, scenario-level execution
+traceability, unattended execution and descendant process termination
+remain unqualified or limited as previously recorded.
+
+SEC-IMG-001, issue #80 and ARCH-008 remain open. Strict image security
+acceptance remains blocked (exit code 42, 14 HIGH findings).
+Functional source qualification is not unconditional image security
+acceptance or deployment authorization.
+
+## Chapter 10 - Approved Curriculum and Planning Checkpoint
+
+Date: 2026-12-21.
+
+Status: Curriculum approved by the student. Documentation-only
+planning checkpoint; MCP implementation has not started.
+
+- Baseline: 665824cc0c0750d383a0cf74d84aafc0999f5916.
+- Seven lessons and 28 sublessons planned; see
+  [the approved Chapter 10 plan](docs/chapter-10-plan.md).
+- Focus: controlled local MCP integration, end-to-end capstone,
+  honest security and reliability qualification, concise user-facing
+  documentation, reproducible external review and portfolio readiness.
+- Preserve all existing Git, security, resource ownership,
+  authorization, regression and independent verification policies.
+- No paid model API calls or additional coding-agent credits.
+  Prefer small, validated, downloadable patches and targeted tests.
+- User reported 16% of the five-hour allowance remaining during
+  planning. Pause substantial implementation until the next reset;
+  do not infer the amount of time or credit remaining.
+- This checkpoint introduces no executable code, dependency,
+  execution configuration or test changes. Existing regression
+  evidence remains applicable under the risk-based regression policy;
+  no duplicate functional regression has been run for this patch.
+
+Next: resume Lesson 10.1.1 after local patch acceptance and independent
+remote verification, and complete the MCP readiness/architecture
+planning on feature/lesson-10.1. Do not advance implementation
+without verifying the current branch and approved plan.
+
+## Lesson 10.1.1 - Chapter 9 Closure, Chapter 10 Planning and Readiness Audit
+
+Date: 2026-12-21.
+
+Status: Static readiness audit prepared; local documentation
+acceptance, feature commit, push and independent verification pending.
+
+- Independently verified planning checkpoint e0ef0b389ce2f0599523850200b70d86b0598387
+  and tree 88cf907f0da1e6771a7e697c9a75461e2535b938 against main
+  665824cc0c0750d383a0cf74d84aafc0999f5916. One commit ahead,
+  two documentation files changed, 389 insertions, no deletions.
+  The Chapter 9 closure record and approved 7-lesson, 28-sublesson
+  curriculum agree with the baseline.
+- Added [MCP readiness audit](docs/mcp-readiness-audit.md) with
+  source-reviewed integration boundaries, candidate capabilities,
+  existing verification anchors and gaps. Preserve the existing
+  sequential STLC session, trusted approval/review sources, fixed
+  execution profiles, report validation, resource limits, safe
+  projections and single-writer ownership. MCP is not authority.
+- No MCP SDK selected, runtime code, test, dependency or CI changes.
+  Existing Chapter 9 regression evidence is reused under the
+  risk-based regression policy; no new regression is claimed.
+  SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+- No paid model requests or additional coding-agent credits;
+  no source repository Git mutation.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 1/28 sublessons.
+
+Next: Lesson 10.1.2 - MCP Protocol, Clients, Servers, Tools,
+Resources and Prompts, on feature/lesson-10.1.
+
+## Lesson 10.1.2 - MCP Protocol, Clients, Servers, Tools, Resources and Prompts
+
+Date: 2026-12-21.
+
+Status: Protocol documentation prepared; local documentation
+acceptance, feature commit, push and independent verification pending.
+
+- Lesson 10.1.1 completed and independently verified at commit
+  0df7cda5cc34b33f3238685e86b34c29b8cdbf14, tree
+  a618f6fc7735660b9cd875ff05719313605212b1. Compared with its parent:
+  one commit, three documentation files, 153 insertions and one
+  deletion; all three remote file blob hashes matched the validated
+  patch. Local whitespace validation and a clean branch were reported.
+- Added [MCP protocol fundamentals](docs/mcp-protocol-fundamentals.md),
+  comparing current 2026-07-28 per-request version metadata and
+  discovery with the legacy initialization handshake. Documented
+  host/client/server roles, JSON-RPC, tool/resource/prompt semantics,
+  safe results and errors, and local stdio lifecycle.
+- Prefer an initial local stdio experiment, not a remote service.
+  No SDK or supported implementation version approved yet. Preserve
+  the existing application-owned state, trusted authorization,
+  bounded output and reconciliation; a protocol response is not a
+  test verdict or release decision.
+- Documentation-only; no new executable code, dependency, tests,
+  configuration or CI changes. Reuse Chapter 9 qualification under
+  the risk-based regression policy, without claiming a new run.
+  SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image
+  security remains blocked (exit code 42, 14 HIGH findings).
+  No paid requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 2/28 sublessons.
+
+Next: Lesson 10.1.3 - SDK Selection, Dependency Compatibility and
+Local Transport Experiment, on feature/lesson-10.1.
+
+## Lesson 10.1.3 - SDK Selection, Dependency Compatibility and Local Transport Experiment
+
+Date: 2026-12-21.
+
+Status: Windows dependency resolution and local stdio probe passed;
+pinned environment acceptance, feature commit, push and independent
+remote verification pending.
+
+- Lesson 10.1.2 completed and independently verified at commit
+  9daa06cc8fe5176e941e61507208db4e9427d94b, tree
+  e697a6c54d447e5be3141d1d9094412b292c01b5. Compared with its parent:
+  one commit, two documentation files, 177 insertions; both blob hashes
+  matched the validated patch. Local whitespace validation and clean
+  branch were reported.
+- Selected official Python MCP SDK 2.4.0 (MIT, Python 3.12 supported)
+  and protocol 2026-07-28. See
+  [SDK qualification](docs/mcp-sdk-qualification.md).
+- An isolated Windows installation resolved all 46 original pins
+  unchanged plus 16 additional packages. Student reported pip check:
+  no broken requirements; SDK 2.4.0, protocol 2026-07-28, discovery,
+  typed tool listing, invocation and client context shutdown passed.
+  Added optional requirements-mcp.txt with exact version pins and
+  Windows-only pywin32 marker; default requirements unchanged.
+- Added tools/mcp_stdio_probe.py, a bounded separate-process stdio
+  experiment exposing only inert integer addition. No model, QA
+  execution authority or remote service. Linux runtime qualification
+  and independent descendant termination are not claimed.
+- Targeted qualification is the appropriate sublesson gate; default
+  runtime and test inputs are unchanged. Retain Chapter 9 regression
+  evidence, not a new run; complete applicable lesson regression
+  and CI gates before merge. SEC-IMG-001, issue #80 and ARCH-008 remain
+  open; strict image security remains blocked (exit code 42, 14 HIGH
+  findings). No paid requests or additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 3/28 sublessons.
+
+Next: Lesson 10.1.4 - QA MCP Architecture, Capability Mapping and Trust
+Boundaries, on feature/lesson-10.1.
+
+## Lesson 10.1.4 - QA MCP Architecture, Capability Mapping and Trust Boundaries
+
+Date: 2026-12-21.
+
+Status: Architecture and capability policy prepared; local acceptance,
+full lesson regression, feature commit, push, independent verification,
+required hosted CI and regular merge remain pending.
+
+- Lesson 10.1.3 independently verified at commit
+  2d2d138095cfbfe60d17f19d964eb0378f98d42d. Compared with its parent:
+  one commit, four files, 226 insertions; all four remote blob hashes
+  matched the validated patches. Local commit/push and clean branch
+  reported. Windows isolated MCP pip check and actual stdio probe had
+  passed; Linux runtime qualification remains pending.
+- Added [Controlled QA MCP Architecture](docs/mcp-qa-architecture.md).
+  Selected local stdio, SDK 2.4.0 and protocol 2026-07-28 in the optional
+  environment. Mapped each candidate capability to existing contracts,
+  with application-owned session, human review and trusted approval,
+  fixed execution profiles, strict scope/revision checks, serialized
+  dispatch, budgets, bounded safe projections and error semantics.
+  Defined protocol fixture vs actual QA integration boundaries and
+  negative acceptance cases. No generic dispatcher, new test engine,
+  remote service or paid provider.
+- This sublesson is documentation-only. Lesson 10.1 includes the
+  optional SDK pins and separate stdio probe from 10.1.3. Default
+  collection remains 3814; expected Windows sequential 3809 passed,
+  five expected skips; hosted native/container 3813 passed and one
+  expected skip each; sequential hosted GAD 53 tests. Applicable lesson
+  regression and required CI are gates before merge. Existing Chapter 9
+  results are not a newly executed regression.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  blocked (exit code 42, 14 HIGH findings). No paid model requests or
+  additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 4/28 sublessons. Lesson 10.1 integration requires
+acceptance and verified regular merge.
+
+Next: Lesson 10.1 pull request, regression and hosted CI qualification;
+then Lesson 10.2.1 - Local MCP Server and Protocol Compatibility after
+verified merge and feature branch cleanup.
