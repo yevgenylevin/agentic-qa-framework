@@ -17728,3 +17728,60 @@ verified push: 25/28 sublessons.
 
 Next: Lesson 10.7.2 - Final CI, Independent Merge Verification
 and Course Closure, on feature/lesson-10.7.
+
+## Lesson 10.7.2 - Final CI, Independent Merge Verification and Course Closure
+
+Date: 2026-12-21.
+
+Prior checkpoint: 10.7.1 commit 996aa180a334867493e464450ecd8966e0fa670c
+independently verified. Remote feature tip identical, all three blob
+hashes match; comparison with main shows one documentation-only commit.
+
+Status: Final integration and closure gate prepared; actual final
+merge, post-merge verification and course closure remain pending.
+Keep the agreed single lesson branch through 10.7.4. Do not merge
+early or mark the course completed on this preparation alone.
+
+### Final integration gate (execute after 10.7.4)
+
+1. Verify all four sublesson commits independently, clean synchronized
+   feature tip, expected changed paths, source and documentation
+   consistency, and whitespace. Review the complete comparison with
+   main. Record the exact tip commit and tree.
+2. Reuse 10.7.1 Windows full regression, dependency and compilation
+   evidence if all subsequent changes are documentation-only. Reuse
+   independently qualified optional and capstone evidence within
+   scope; rerun applicable tests if executable inputs changed.
+3. Open the Lesson 10.7 PR against main after technical acceptance.
+   Require all four jobs for the exact feature tip: native reporting,
+   container/security evidence, sequential GAD, optional MCP.
+   Treat failed, skipped or missing jobs as unmet. For infrastructure
+   failures, identify the failed step before any unchanged-source retry.
+4. Obtain student authorization and perform a regular merge with
+   exact head matching. Confirm PR merged and remote main identity;
+   pull with --ff-only, compare feature and merged tree hashes,
+   and independently verify source equivalence.
+5. Independently verify all four required jobs on the merged source.
+   Do not waive failures or count historical/reused evidence as a
+   fresh run. Delete the feature branch locally/remotely only after
+   successful merge verification; confirm synchronized clean main.
+6. Record PR, verified feature/merge commits and tree, pre/post-merge
+   run IDs and conclusions, final functional regression and retained
+   limitations in the closing checkpoint. The course is complete only
+   after this gate. Any durable checkpoint recorded before the merge
+   must remain conditional; retain actual final evidence in the PR
+   and verification record without an unauthorized main commit.
+
+The completed educational source portfolio is not production release
+approval. The strict image gate remains blocked (historical exit 42,
+14 HIGH); SEC-IMG-001, issue #80 and ARCH-008 remain open. G4 native
+cleanup remains unconfirmed; model/review examples are scripted.
+Source-only release and external publication are separate decisions,
+subject to disclosure review, licensing scope and explicit approval.
+No paid APIs or additional credits.
+
+Chapter 10 progress after documentation acceptance and independent
+verified push: 26/28 sublessons; final integration gate pending.
+
+Next: Lesson 10.7.3 - GitHub Presentation, Project Metadata and
+Release Preparation, on feature/lesson-10.7.
