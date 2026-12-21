@@ -16742,3 +16742,45 @@ verification: 3/28 sublessons.
 
 Next: Lesson 10.1.4 - QA MCP Architecture, Capability Mapping and Trust
 Boundaries, on feature/lesson-10.1.
+
+## Lesson 10.1.4 - QA MCP Architecture, Capability Mapping and Trust Boundaries
+
+Date: 2026-12-21.
+
+Status: Architecture and capability policy prepared; local acceptance,
+full lesson regression, feature commit, push, independent verification,
+required hosted CI and regular merge remain pending.
+
+- Lesson 10.1.3 independently verified at commit
+  2d2d138095cfbfe60d17f19d964eb0378f98d42d. Compared with its parent:
+  one commit, four files, 226 insertions; all four remote blob hashes
+  matched the validated patches. Local commit/push and clean branch
+  reported. Windows isolated MCP pip check and actual stdio probe had
+  passed; Linux runtime qualification remains pending.
+- Added [Controlled QA MCP Architecture](docs/mcp-qa-architecture.md).
+  Selected local stdio, SDK 2.4.0 and protocol 2026-07-28 in the optional
+  environment. Mapped each candidate capability to existing contracts,
+  with application-owned session, human review and trusted approval,
+  fixed execution profiles, strict scope/revision checks, serialized
+  dispatch, budgets, bounded safe projections and error semantics.
+  Defined protocol fixture vs actual QA integration boundaries and
+  negative acceptance cases. No generic dispatcher, new test engine,
+  remote service or paid provider.
+- This sublesson is documentation-only. Lesson 10.1 includes the
+  optional SDK pins and separate stdio probe from 10.1.3. Default
+  collection remains 3814; expected Windows sequential 3809 passed,
+  five expected skips; hosted native/container 3813 passed and one
+  expected skip each; sequential hosted GAD 53 tests. Applicable lesson
+  regression and required CI are gates before merge. Existing Chapter 9
+  results are not a newly executed regression.
+- SEC-IMG-001, issue #80 and ARCH-008 remain open; strict image security
+  blocked (exit code 42, 14 HIGH findings). No paid model requests or
+  additional coding-agent credits.
+
+Chapter 10 progress after local acceptance and independent remote
+verification: 4/28 sublessons. Lesson 10.1 integration requires
+acceptance and verified regular merge.
+
+Next: Lesson 10.1 pull request, regression and hosted CI qualification;
+then Lesson 10.2.1 - Local MCP Server and Protocol Compatibility after
+verified merge and feature branch cleanup.
